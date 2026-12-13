@@ -1,7 +1,10 @@
 package ca.uwaterloo.flix.language.phase
 
 import ca.uwaterloo.flix.TestUtils
-import ca.uwaterloo.flix.language.errors.TerminationError.{ForbiddenExpression, NonRecursiveLocalTailRec, NonRecursiveTailRec, NonStrictlyPositiveType, NonStructuralRecursion, NonTailRecursiveCall, NonTailRecursiveLocalCall, NonTerminatingCall}
+import ca.uwaterloo.flix.language.errors.TerminationError.{
+  ForbiddenExpression, NonRecursiveLocalTailRec, NonRecursiveTailRec, NonStrictlyPositiveType, NonStructuralRecursion,
+  NonTailRecursiveCall, NonTailRecursiveLocalCall, NonTerminatingCall
+}
 import ca.uwaterloo.flix.util.Options
 import org.scalatest.funsuite.AnyFunSuite
 

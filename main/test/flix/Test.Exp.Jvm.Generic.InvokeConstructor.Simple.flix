@@ -73,49 +73,49 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Simple {
     // Tests
 
     @Test
-    def testArrayListAddAfterConstruct01(): Unit \ {Assert, IO} =
+    def testArrayListAddAfterConstruct01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("hello");
         assertEq(expected = 1, l.size())
 
     @Test
-    def testArrayListAddAfterConstruct02(): Unit \ {Assert, IO} =
+    def testArrayListAddAfterConstruct02(): Unit \ { Assert, IO } =
         let l: ArrayList[JInteger] = new ArrayList();
         l.add(JInteger.valueOf(42i32));
         assertEq(expected = 1, l.size())
 
     @Test
-    def testHashMapPutAfterConstruct01(): Unit \ {Assert, IO} =
+    def testHashMapPutAfterConstruct01(): Unit \ { Assert, IO } =
         let m: HashMap[String, JInteger] = new HashMap();
         m.put("key", JInteger.valueOf(1i32));
         assertEq(expected = 1, m.size())
 
     @Test
-    def testLinkedListAddAfterConstruct01(): Unit \ {Assert, IO} =
+    def testLinkedListAddAfterConstruct01(): Unit \ { Assert, IO } =
         let l: LinkedList[String] = new LinkedList();
         l.add("hello");
         assertEq(expected = 1, l.size())
 
     @Test
-    def testHashSetAddAfterConstruct01(): Unit \ {Assert, IO} =
+    def testHashSetAddAfterConstruct01(): Unit \ { Assert, IO } =
         let s: HashSet[String] = new HashSet();
         s.add("hello");
         assertEq(expected = 1, s.size())
 
     @Test
-    def testTreeMapPutAfterConstruct01(): Unit \ {Assert, IO} =
+    def testTreeMapPutAfterConstruct01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, String] = new TreeMap();
         m.put("key", "value");
         assertEq(expected = 1, m.size())
 
     @Test
-    def testConstructorTypeInference01(): Unit \ {Assert, IO} =
+    def testConstructorTypeInference01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("hello");
         assertEq(expected = 1, l.size())
 
     @Test
-    def testConstructorMultipleInstances01(): Unit \ {Assert, IO} =
+    def testConstructorMultipleInstances01(): Unit \ { Assert, IO } =
         let l1: ArrayList[String] = new ArrayList();
         let l2: ArrayList[JInteger] = new ArrayList();
         l1.add("hello");
@@ -124,7 +124,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Simple {
         assertEq(expected = 1, l2.size())
 
     @Test
-    def testArrayListCapacityConstructor01(): Unit \ {Assert, IO} =
+    def testArrayListCapacityConstructor01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList(10);
         l.add("hello");
         assertEq(expected = 1, l.size())

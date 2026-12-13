@@ -9,7 +9,9 @@ package ca.uwaterloo.flix.language.phase
 import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.ast.TypedAst.Pattern.Record
 import ca.uwaterloo.flix.language.ast.TypedAst.Predicate.Body
-import ca.uwaterloo.flix.language.ast.TypedAst.{Expr, ExtMatchRule, ExtPattern, ExtTagPattern, Pattern, RestrictableChoosePattern, Root}
+import ca.uwaterloo.flix.language.ast.TypedAst.{
+  Expr, ExtMatchRule, ExtPattern, ExtTagPattern, Pattern, RestrictableChoosePattern, Root
+}
 import ca.uwaterloo.flix.language.ast.shared.*
 import ca.uwaterloo.flix.language.ast.*
 import ca.uwaterloo.flix.language.dbg.AstPrinter.*
@@ -19,6 +21,7 @@ import ca.uwaterloo.flix.util.collection.MultiMap
 import java.util.concurrent.{ConcurrentHashMap, ConcurrentMap}
 
 object Dependencies {
+
   /**
     * Computes the dependency graph of the given `root`.
     *
@@ -27,40 +30,51 @@ object Dependencies {
     *   - SymUse
     *   - Instance
     */
-  def run(root: Root, oldRoot: Root, changeSet: ChangeSet)(implicit flix: Flix): (Root, Unit) = flix.phase("Dependencies") {
-    implicit val sctx: SharedContext = SharedContext(new ConcurrentHashMap[(SourceName, SourceName), Unit]())
-    val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn))))
-    val effects = changeSet.updateStaleValues(root.effects, oldRoot.effects)(ParOps.parMapValues(_)(visitEff))
-    val enums = changeSet.updateStaleValues(root.enums, oldRoot.enums)(ParOps.parMapValues(_)(visitEnum))
-    val instances = changeSet.updateStaleValueLists(root.instances, oldRoot.instances, (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor)(ParOps.parMapValueList(_)(visitInstance))
-    val structs = changeSet.updateStaleValues(root.structs, oldRoot.structs)(ParOps.parMapValues(_)(visitStruct))
-    val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
-    val typeAliases = changeSet.updateStaleValues(root.typeAliases, oldRoot.typeAliases)(ParOps.parMapValues(_)(visitTypeAlias))
+  def run(root: Root, oldRoot: Root, changeSet: ChangeSet)(implicit flix: Flix): (Root, Unit) =
+    flix.phase("Dependencies") {
+      implicit val sctx: SharedContext = SharedContext(new ConcurrentHashMap[(SourceName, SourceName), Unit]())
+      val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn =>
+        flix.profile(defn.sym, defn.loc)(visitDef(defn))
+      ))
+      val effects = changeSet.updateStaleValues(root.effects, oldRoot.effects)(ParOps.parMapValues(_)(visitEff))
+      val enums = changeSet.updateStaleValues(root.enums, oldRoot.enums)(ParOps.parMapValues(_)(visitEnum))
+      val instances = changeSet.updateStaleValueLists(
+        root.instances,
+        oldRoot.instances,
+        (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor
+      )(ParOps.parMapValueList(_)(visitInstance))
+      val structs = changeSet.updateStaleValues(root.structs, oldRoot.structs)(ParOps.parMapValues(_)(visitStruct))
+      val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
+      val typeAliases =
+        changeSet.updateStaleValues(root.typeAliases, oldRoot.typeAliases)(ParOps.parMapValues(_)(visitTypeAlias))
 
-    // The edges recorded above come only from the entries that were revisited. The fresh entries
-    // were not revisited, and their edges are still valid: keep them from the old graph. An edge
-    // `src -> dst` was recorded when visiting the entries of `dst`, so it is kept exactly when `dst`
-    // is not dirty; the edges into a dirty source have just been recomputed, or the source is gone.
-    var deps = changeSet match {
-      case ChangeSet.Everything => MultiMap.empty[SourceName, SourceName]
-      case ChangeSet.Dirty(dirty) =>
-        MultiMap(oldRoot.dependencyGraph.deps.m.map {
-          case (src, dsts) => src -> dsts.filterNot(dirty.contains)
-        }.filter { case (_, dsts) => dsts.nonEmpty })
+      // The edges recorded above come only from the entries that were revisited. The fresh entries
+      // were not revisited, and their edges are still valid: keep them from the old graph. An edge
+      // `src -> dst` was recorded when visiting the entries of `dst`, so it is kept exactly when `dst`
+      // is not dirty; the edges into a dirty source have just been recomputed, or the source is gone.
+      var deps = changeSet match {
+        case ChangeSet.Everything => MultiMap.empty[SourceName, SourceName]
+        case ChangeSet.Dirty(dirty) =>
+          MultiMap(oldRoot.dependencyGraph.deps.m.map {
+            case (src, dsts) => src -> dsts.filterNot(dirty.contains)
+          }.filter { case (_, dsts) => dsts.nonEmpty })
+      }
+      sctx.deps.forEach { case (k, _) => deps = deps + k }
+      val dg = DependencyGraph(deps)
+      (
+        root.copy(
+          dependencyGraph = dg,
+          defs = defs,
+          effects = effects,
+          enums = enums,
+          instances = instances,
+          structs = structs,
+          traits = traits,
+          typeAliases = typeAliases
+        ),
+        ()
+      )
     }
-    sctx.deps.forEach { case (k, _) => deps = deps + k }
-    val dg = DependencyGraph(deps)
-    (root.copy(
-      dependencyGraph = dg,
-      defs = defs,
-      effects = effects,
-      enums = enums,
-      instances = instances,
-      structs = structs,
-      traits = traits,
-      typeAliases = typeAliases
-    ), ())
-  }
 
   /**
     * Adds a dependency between the source and destination locations.
@@ -70,7 +84,7 @@ object Dependencies {
     sctx.deps.put((src.source.sourceName, dst.source.sourceName), ())
   }
 
-  private def visitDef(defn: TypedAst.Def)(implicit sctx: SharedContext): TypedAst.Def =  {
+  private def visitDef(defn: TypedAst.Def)(implicit sctx: SharedContext): TypedAst.Def = {
     visitExp(defn.exp)
     visitSpec(defn.spec)
     defn
@@ -390,7 +404,7 @@ object Dependencies {
       visitType(eff)
 
     case Expr.StructNew(_, fields, region, tpe, eff, _) =>
-      fields.foreach{ field =>
+      fields.foreach { field =>
         visitSymUse(field._1)
         visitExp(field._2)
       }
@@ -601,7 +615,6 @@ object Dependencies {
     case _ => ()
   }
 
-
   private def visitSpec(spec: TypedAst.Spec)(implicit sctx: SharedContext): Unit = spec match {
     case TypedAst.Spec(_, _, _, _, fparams, declaredScheme, retTpe, eff, tconstrs, econstrs) =>
       fparams.foreach(visitFormalParam)
@@ -707,7 +720,9 @@ object Dependencies {
     visitRestrictableChoosePattern(rule.pat)
   }
 
-  private def visitRestrictableChoosePattern(pattern: TypedAst.RestrictableChoosePattern)(implicit sctx: SharedContext): Unit = pattern match {
+  private def visitRestrictableChoosePattern(pattern: TypedAst.RestrictableChoosePattern)(implicit
+    sctx: SharedContext
+  ): Unit = pattern match {
     case RestrictableChoosePattern.Tag(symUse, pats, tpe, _) =>
       visitSymUse(symUse)
       pats.foreach(visitVarOrWild)
@@ -716,7 +731,9 @@ object Dependencies {
       visitType(tpe)
   }
 
-  private def visitVarOrWild(pattern: TypedAst.RestrictableChoosePattern.VarOrWild)(implicit sctx: SharedContext): Unit = pattern match {
+  private def visitVarOrWild(pattern: TypedAst.RestrictableChoosePattern.VarOrWild)(implicit
+    sctx: SharedContext
+  ): Unit = pattern match {
     case RestrictableChoosePattern.Var(bnd, tpe, _) =>
       visitBinder(bnd)
       visitType(tpe)
@@ -768,7 +785,8 @@ object Dependencies {
   }
 
   private def visitHead(head: TypedAst.Predicate.Head)(implicit sctx: SharedContext): Unit = head match {
-    case TypedAst.Predicate.Head.Atom(_, _, terms, tpe, _) => visitType(tpe)
+    case TypedAst.Predicate.Head.Atom(_, _, terms, tpe, _) =>
+      visitType(tpe)
       terms.foreach(visitExp)
   }
 

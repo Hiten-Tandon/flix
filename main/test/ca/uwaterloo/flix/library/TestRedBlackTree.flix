@@ -44,13 +44,23 @@ mod TestRedBlackTree {
 
     @Test
     def testEmptyAfterRemove02(): Unit \ Assert =
-        assertEq(expected = Map.Map(RedBlackTree.empty()), Map.Map(RedBlackTree.remove(2, RedBlackTree.remove(1,
-            RedBlackTree.remove(0, toTree(List.range(0, 3)))))))
+        assertEq(
+            expected = Map.Map(RedBlackTree.empty()),
+            Map.Map(
+                RedBlackTree.remove(
+                    2,
+                    RedBlackTree.remove(
+                        1,
+                        RedBlackTree.remove(0, toTree(List.range(0, 3)))
+                    )
+                )
+            )
+        )
 
     @Test
     def testEmptyAfterRemove03(): Unit \ Assert =
         let tree =
-        List.foldLeft((acc, x) -> RedBlackTree.remove(x, acc), toTree(List.range(0, 20)), List.range(0, 20));
+            List.foldLeft((acc, x) -> RedBlackTree.remove(x, acc), toTree(List.range(0, 20)), List.range(0, 20));
         assertEq(expected = Map.Map(RedBlackTree.empty()), Map.Map(tree))
 
     @Test
@@ -88,18 +98,21 @@ mod TestRedBlackTree {
     @Test
     def testBinarySearchTreeInvariant09(): Unit \ Assert =
         let tree =
-        List.foldLeft((acc, x) -> RedBlackTree.remove(x, acc), toTree(List.range(0, 20)),
-            12 :: 11 :: 80 :: 93 :: 21 :: 71 :: 39 :: 32 :: 29 :: 95 :: Nil);
+            List.foldLeft(
+                (acc, x) -> RedBlackTree.remove(x, acc),
+                toTree(List.range(0, 20)),
+                12 :: 11 :: 80 :: 93 :: 21 :: 71 :: 39 :: 32 :: 29 :: 95 :: Nil
+            );
         assertTrue(checkBinarySearchTreeInvariant(tree))
 
     @Test
-    def testBinarySearchTreeInvariant10(): Unit \ {Assert, IO} = assertTrue(checkBinarySearchTreeInvariant(random(10)))
+    def testBinarySearchTreeInvariant10(): Unit \ { Assert, IO } = assertTrue(checkBinarySearchTreeInvariant(random(10)))
 
     @Test
-    def testBinarySearchTreeInvariant11(): Unit \ {Assert, IO} = assertTrue(checkBinarySearchTreeInvariant(random(100)))
+    def testBinarySearchTreeInvariant11(): Unit \ { Assert, IO } = assertTrue(checkBinarySearchTreeInvariant(random(100)))
 
     @Test
-    def testBinarySearchTreeInvariant12(): Unit \ {Assert, IO} = assertTrue(checkBinarySearchTreeInvariant(random(1000)))
+    def testBinarySearchTreeInvariant12(): Unit \ { Assert, IO } = assertTrue(checkBinarySearchTreeInvariant(random(1000)))
 
     @Test
     def testRedParentInvariant01(): Unit \ Assert =
@@ -136,18 +149,21 @@ mod TestRedBlackTree {
     @Test
     def testRedParentInvariant09(): Unit \ Assert =
         let tree =
-        List.foldLeft((acc, x) -> RedBlackTree.remove(x, acc), toTree(List.range(0, 20)),
-            12 :: 11 :: 80 :: 93 :: 21 :: 71 :: 39 :: 32 :: 29 :: 95 :: Nil);
+            List.foldLeft(
+                (acc, x) -> RedBlackTree.remove(x, acc),
+                toTree(List.range(0, 20)),
+                12 :: 11 :: 80 :: 93 :: 21 :: 71 :: 39 :: 32 :: 29 :: 95 :: Nil
+            );
         assertTrue(checkRedParentInvariant(tree))
 
     @Test
-    def testRedParentInvariant10(): Unit \ {Assert, IO} = assertTrue(checkRedParentInvariant(random(10)))
+    def testRedParentInvariant10(): Unit \ { Assert, IO } = assertTrue(checkRedParentInvariant(random(10)))
 
     @Test
-    def testRedParentInvariant11(): Unit \ {Assert, IO} = assertTrue(checkRedParentInvariant(random(100)))
+    def testRedParentInvariant11(): Unit \ { Assert, IO } = assertTrue(checkRedParentInvariant(random(100)))
 
     @Test
-    def testRedParentInvariant12(): Unit \ {Assert, IO} = assertTrue(checkRedParentInvariant(random(1000)))
+    def testRedParentInvariant12(): Unit \ { Assert, IO } = assertTrue(checkRedParentInvariant(random(1000)))
 
     ///
     /// Returns `true` if and only if the binary search tree invariant holds for `tree`.
@@ -173,30 +189,32 @@ mod TestRedBlackTree {
     /// Returns `true` if and only if no red node in `tree` has a red parent.
     ///
     def checkRedParentInvariant(tree: RedBlackTree[k, v]): Bool =
-       def loop(t, c) = match t {
-           case Node(Red, a, _, _, b)   =>
+        def loop(t, c) = match t {
+            case Node(Red, a, _, _, b) =>
                 if (isRed(c))
                     false
                 else
                     loop(a, Red) and loop(b, Red)
-           case Node(Black, a, _, _, b) =>
+            case Node(Black, a, _, _, b) =>
                 loop(a, Black) and loop(b, Black)
-           case _                       => true
-       };
-       loop(tree, Black)
+            case _ => true
+        };
+        loop(tree, Black)
 
     ///
     /// Returns a tree with mappings `x -> ()` for all `x` in `xs`.
     ///
-    def toTree(xs: List[Int32]): RedBlackTree[Int32, Unit]
-        = List.foldLeft((acc, x) -> RedBlackTree.insert(x, (), acc), RedBlackTree.empty(), xs)
+    def toTree(xs: List[Int32]): RedBlackTree[Int32, Unit] = List.foldLeft((acc, x) -> RedBlackTree.insert(x, (), acc), RedBlackTree.empty(), xs)
     ///
     /// Returns a tree with `n` nodes `x -> ()` where `x` is a random integer.
     ///
     def random(n: Int32): RedBlackTree[Int32, Unit] \ IO = {
         let rnd = new Random();
-        List.foldLeft((acc, x) -> RedBlackTree.insert(x, (), acc), RedBlackTree.empty(),
-            List.map(_ -> rnd.nextInt(), List.range(0, n)))
+        List.foldLeft(
+            (acc, x) -> RedBlackTree.insert(x, (), acc),
+            RedBlackTree.empty(),
+            List.map(_ -> rnd.nextInt(), List.range(0, n))
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -205,16 +223,16 @@ mod TestRedBlackTree {
 
     @Test
     def insert01(): Unit \ Assert =
-        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32]) |>
-            RedBlackTree.insert(0, 1);
+        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32])
+            |> RedBlackTree.insert(0, 1);
         assertEq(expected = Some(1), RedBlackTree.get(0, tree));
         assertEq(expected = None, RedBlackTree.get(1, tree))
 
     @Test
     def insert02(): Unit \ Assert =
-        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32]) |>
-            RedBlackTree.insert(0, 1) |>
-            RedBlackTree.insert(1, 2);
+        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32])
+            |> RedBlackTree.insert(0, 1)
+            |> RedBlackTree.insert(1, 2);
         assertEq(expected = Some(1), RedBlackTree.get(0, tree));
         assertEq(expected = Some(2), RedBlackTree.get(1, tree));
         assertEq(expected = None, RedBlackTree.get(2, tree))
@@ -231,16 +249,16 @@ mod TestRedBlackTree {
 
     @Test
     def insertWith01(): Unit \ Assert =
-        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32]) |>
-            RedBlackTree.insertWith(_k -> _v -> _v1 -> -1, 0, 1);
+        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32])
+            |> RedBlackTree.insertWith(_k -> _v -> _v1 -> -1, 0, 1);
         assertEq(expected = Some(1), RedBlackTree.get(0, tree));
         assertEq(expected = None, RedBlackTree.get(1, tree))
 
     @Test
     def insertWith02(): Unit \ Assert =
-        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32]) |>
-            RedBlackTree.insert(1, 10) |>
-            RedBlackTree.insertWith(k -> v -> v1 -> k + v + v1, 1, 100);
+        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32])
+            |> RedBlackTree.insert(1, 10)
+            |> RedBlackTree.insertWith(k -> v -> v1 -> k + v + v1, 1, 100);
         assertEq(expected = Some(1 + 10 + 100), RedBlackTree.get(1, tree));
         assertEq(expected = None, RedBlackTree.get(0, tree))
 
@@ -259,19 +277,19 @@ mod TestRedBlackTree {
 
     @Test
     def updateWith01(): Unit \ Assert =
-        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32]) |>
-            RedBlackTree.updateWith(_k -> _v -> Some(1), 0);
+        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32])
+            |> RedBlackTree.updateWith(_k -> _v -> Some(1), 0);
         assertEq(expected = None, RedBlackTree.get(0, tree));
         assertEq(expected = None, RedBlackTree.get(1, tree))
 
     @Test
     def updateWith02(): Unit \ Assert =
-        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32]) |>
-            RedBlackTree.insert(1, 10) |>
-            RedBlackTree.insert(2, 11) |>
-            RedBlackTree.updateWith(k -> v -> Some(k + v), 1) |>
-            RedBlackTree.updateWith(k -> v -> Some(k + v), 3) |>
-            RedBlackTree.updateWith(_ -> _ -> None, 1);
+        let tree = (RedBlackTree.empty(): RedBlackTree[Int32, Int32])
+            |> RedBlackTree.insert(1, 10)
+            |> RedBlackTree.insert(2, 11)
+            |> RedBlackTree.updateWith(k -> v -> Some(k + v), 1)
+            |> RedBlackTree.updateWith(k -> v -> Some(k + v), 3)
+            |> RedBlackTree.updateWith(_ -> _ -> None, 1);
         assertEq(expected = Some(1 + 10), RedBlackTree.get(1, tree));
         assertEq(expected = Some(11), RedBlackTree.get(2, tree));
         assertEq(expected = None, RedBlackTree.get(3, tree));
@@ -345,7 +363,6 @@ mod TestRedBlackTree {
         let expected = List.zip(List.range(0, 2000), List.range(-999, 1001)) |> List.toMap;
         assertEq(expected = expected, Map.Map(RedBlackTree.mapWithKey((_, v) -> v + 1, t)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // parCount                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -359,7 +376,6 @@ mod TestRedBlackTree {
     def parCount02(): Unit \ Assert =
         let Map.Map(t) = List.zip(List.range(0, 2000), List.range(-1000, 1000)) |> List.toMap;
         assertEq(expected = 2000, RedBlackTree.parCount((k, v) -> k - 1000 == v, t))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // parMinimumBy                                                            //
@@ -377,7 +393,6 @@ mod TestRedBlackTree {
         let Map.Map(t) = List.zip(range, List.reverse(range)) |> List.toMap;
         assertEq(expected = Some((1999, 0)), RedBlackTree.parMinimumBy((_, x, _, y) -> x <=> y, t))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // parMaximumBy                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -394,13 +409,12 @@ mod TestRedBlackTree {
         let Map.Map(t) = List.zip(range, List.reverse(range)) |> List.toMap;
         assertEq(expected = Some((0, 1999)), RedBlackTree.parMaximumBy((_, x, _, y) -> x <=> y, t))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // eq                                                                      //
     /////////////////////////////////////////////////////////////////////////////
 
     def toRedBlackTree(xs: List[(k, v)]): RedBlackTree[k, v] with Order[k] =
-        List.foldLeft((acc, kv) -> {let (k,v) = kv; RedBlackTree.insert(k, v, acc)}, RedBlackTree.empty(), xs)
+        List.foldLeft((acc, kv) -> { let (k, v) = kv; RedBlackTree.insert(k, v, acc) }, RedBlackTree.empty(), xs)
 
     @Test
     def eq01(): Unit \ Assert =
@@ -417,7 +431,6 @@ mod TestRedBlackTree {
     @Test
     def neq01(): Unit \ Assert =
         assertTrue(toRedBlackTree((1, 1) :: Nil) != RedBlackTree.empty())
-
 
     /////////////////////////////////////////////////////////////////////////////
     // parExists                                                               //
@@ -441,7 +454,6 @@ mod TestRedBlackTree {
         let l = List.range(1, 2001);
         let Map.Map(t) = List.zip(l, l) |> List.toMap;
         assertFalse(RedBlackTree.parExists((k, v) -> k < 0 or v > 3000, t))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // parForAll                                                               //
@@ -530,7 +542,6 @@ mod TestRedBlackTree {
         let Map.Map(t) = Map#{1 => "a", 2 => "b"};
         assertEq(expected = "1a2b", RedBlackTree.foldMap((k, v) -> "${k}" + v, t))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumValues                                                               //
     /////////////////////////////////////////////////////////////////////////////
@@ -568,7 +579,6 @@ mod TestRedBlackTree {
     def sumValues07(): Unit \ Assert =
         let Map.Map(t) = List.range(1, 101) |> List.zip(List.range(1, 101)) |> List.toMap;
         assertEq(expected = 5050, RedBlackTree.sumValues(t))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sumKeys                                                                 //
@@ -608,7 +618,6 @@ mod TestRedBlackTree {
         let Map.Map(t) = List.range(1, 101) |> List.zip(List.range(1, 101)) |> List.toMap;
         assertEq(expected = 5050, RedBlackTree.sumKeys(t))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -642,7 +651,6 @@ mod TestRedBlackTree {
         let Map.Map(t) = Map#{10 => 10, -10 => -10};
         assertEq(expected = 0, RedBlackTree.sumWith((k, v) -> k + v, t))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // parSumWith                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -656,7 +664,6 @@ mod TestRedBlackTree {
     def parSumWith02(): Unit \ Assert =
         let Map.Map(t) = List.zip(List.range(0, 2000), List.range(-1000, 1000)) |> List.toMap;
         assertEq(expected = 1998000, RedBlackTree.parSumWith((k, v) -> k + v, t))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinKeys                                                                //
@@ -681,7 +688,6 @@ mod TestRedBlackTree {
         let Map.Map(t) = Map#{"0" => 1, "1" => 2, "2" => 2};
         assertEq(expected = "0,1,2", RedBlackTree.joinKeys(",", t))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // joinValues                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -704,7 +710,6 @@ mod TestRedBlackTree {
     def joinValues04(): Unit \ Assert =
         let Map.Map(t) = Map#{0 => "1", 1 => "2", 2 => "2"};
         assertEq(expected = "1,2,2", RedBlackTree.joinValues(",", t))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -743,14 +748,21 @@ mod TestRedBlackTree {
 
     @Test
     def filter03(): Unit \ Assert =
-        assertEq(expected = (2, 2) :: (3, 3) :: (4, 4) :: Nil, RedBlackTree.filter(x -> x > 1, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
-            |> RedBlackTree.toList |> List.sort)
+        assertEq(
+            expected = (2, 2) :: (3, 3) :: (4, 4) :: Nil,
+            RedBlackTree.filter(x -> x > 1, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
+                |> RedBlackTree.toList
+                |> List.sort
+        )
 
     @Test
     def filter04(): Unit \ Assert =
-        assertEq(expected = (2, 2) :: (3, 3) :: (4, 4) :: Nil, Filterable.filter(x -> x > 1, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
-                    |> RedBlackTree.toList |> List.sort)
-
+        assertEq(
+            expected = (2, 2) :: (3, 3) :: (4, 4) :: Nil,
+            Filterable.filter(x -> x > 1, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
+                |> RedBlackTree.toList
+                |> List.sort
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // filter                                                                  //
@@ -758,24 +770,35 @@ mod TestRedBlackTree {
 
     @Test
     def filterMap01(): Unit \ Assert =
-        assertTrue(RedBlackTree.filterMap(x -> if (x > 1) Some("${x}") else None, (RedBlackTree.empty(): RedBlackTree[Int32, Int32]))
-            == RedBlackTree.empty())
+        assertTrue(
+            RedBlackTree.filterMap(x -> if (x > 1) Some("${x}") else None, (RedBlackTree.empty(): RedBlackTree[Int32, Int32]))
+                == RedBlackTree.empty()
+        )
 
     @Test
     def filterMap02(): Unit \ Assert =
-        assertTrue(RedBlackTree.filterMap(x -> if (x > 1) Some("${x}") else None, RedBlackTree.empty() |> RedBlackTree.insert(1, 1))
-            == RedBlackTree.empty())
+        assertTrue(
+            RedBlackTree.filterMap(x -> if (x > 1) Some("${x}") else None, RedBlackTree.empty() |> RedBlackTree.insert(1, 1))
+                == RedBlackTree.empty()
+        )
 
     @Test
     def filterMap03(): Unit \ Assert =
-        assertEq(expected = (2, "2") :: (3, "3") :: (4, "4") :: Nil, RedBlackTree.filterMap(x -> if (x > 1) Some("${x}") else None, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
-            |> RedBlackTree.toList |> List.sort)
+        assertEq(
+            expected = (2, "2") :: (3, "3") :: (4, "4") :: Nil,
+            RedBlackTree.filterMap(x -> if (x > 1) Some("${x}") else None, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
+                |> RedBlackTree.toList
+                |> List.sort
+        )
 
     @Test
     def filterMap04(): Unit \ Assert =
-        assertEq(expected = (2, "2") :: (3, "3") :: (4, "4") :: Nil, Filterable.filterMap(x -> if (x > 1) Some("${x}") else None, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
-            |> RedBlackTree.toList |> List.sort)
-
+        assertEq(
+            expected = (2, "2") :: (3, "3") :: (4, "4") :: Nil,
+            Filterable.filterMap(x -> if (x > 1) Some("${x}") else None, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
+                |> RedBlackTree.toList
+                |> List.sort
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // toMutDeque                                                              //
@@ -789,7 +812,7 @@ mod TestRedBlackTree {
     def mapAWithKey01(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let t: RedBlackTree[Int32, Char] = RedBlackTree.empty();
-        let ans = RedBlackTree.mapAWithKey((_, x) -> {Ref.put(x, st); Identity.Identity(x)}, t);
+        let ans = RedBlackTree.mapAWithKey((_, x) -> { Ref.put(x, st); Identity.Identity(x) }, t);
         assertTrue(ans == Identity.Identity(RedBlackTree.empty()));
         assertEq(expected = '#', Ref.get(st))
     }
@@ -798,7 +821,7 @@ mod TestRedBlackTree {
     def mapAWithKey02(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let t = RedBlackTree.empty() |> RedBlackTree.insert(1, 'a');
-        let ans = RedBlackTree.mapAWithKey((_, x) -> {Ref.put(x, st); Identity.Identity(x)}, t);
+        let ans = RedBlackTree.mapAWithKey((_, x) -> { Ref.put(x, st); Identity.Identity(x) }, t);
         assertTrue(ans == Identity.Identity(RedBlackTree.empty() |> RedBlackTree.insert(1, 'a')));
         assertEq(expected = 'a', Ref.get(st))
     }
@@ -807,7 +830,7 @@ mod TestRedBlackTree {
     def mapAWithKey03(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let t = RedBlackTree.empty() |> RedBlackTree.insert(1, 'a') |> RedBlackTree.insert(2, 'b');
-        let ans = RedBlackTree.mapAWithKey((_, x) -> {Ref.put(x, st); Identity.Identity(x)}, t);
+        let ans = RedBlackTree.mapAWithKey((_, x) -> { Ref.put(x, st); Identity.Identity(x) }, t);
         assertTrue(ans == Identity.Identity(RedBlackTree.empty() |> RedBlackTree.insert(1, 'a') |> RedBlackTree.insert(2, 'b')));
         assertEq(expected = 'b', Ref.get(st))
     }
@@ -816,10 +839,16 @@ mod TestRedBlackTree {
     def mapAWithKey04(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let t = RedBlackTree.empty() |> RedBlackTree.insert(1, 'a') |> RedBlackTree.insert(2, 'b') |> RedBlackTree.insert(3, 'c');
-        let ans = RedBlackTree.mapAWithKey((_, x) -> {Ref.put(x, st); Identity.Identity(x)}, t);
-        assertTrue(ans == Identity.Identity(RedBlackTree.empty()
-                            |> RedBlackTree.insert(1, 'a')
-                            |> RedBlackTree.insert(2, 'b') |> RedBlackTree.insert(3, 'c')));
+        let ans = RedBlackTree.mapAWithKey((_, x) -> { Ref.put(x, st); Identity.Identity(x) }, t);
+        assertTrue(
+            ans
+                == Identity.Identity(
+                    RedBlackTree.empty()
+                        |> RedBlackTree.insert(1, 'a')
+                        |> RedBlackTree.insert(2, 'b')
+                        |> RedBlackTree.insert(3, 'c')
+                )
+        );
         assertEq(expected = 'c', Ref.get(st))
     }
 
@@ -835,22 +864,24 @@ mod TestRedBlackTree {
     @Test
     def iterator02(): Unit \ Assert = region rc {
         let t = RedBlackTree.empty() |> RedBlackTree.insert(1, 'a') |> RedBlackTree.insert(2, 'b')
-                                     |> RedBlackTree.insert(3, 'c') |> RedBlackTree.insert(4, 'd');
+            |> RedBlackTree.insert(3, 'c')
+            |> RedBlackTree.insert(4, 'd');
         assertEq(expected = (1, 'a') :: (2, 'b') :: (3, 'c') :: (4, 'd') :: Nil, RedBlackTree.iterator(rc, t) |> Iterator.toList)
     }
 
     @Test
     def iterator03(): Unit \ Assert = region rc {
         let t = RedBlackTree.empty() |> RedBlackTree.insert(4, 'd') |> RedBlackTree.insert(3, 'c')
-                                     |> RedBlackTree.insert(2, 'b') |> RedBlackTree.insert(1, 'a');
+            |> RedBlackTree.insert(2, 'b')
+            |> RedBlackTree.insert(1, 'a');
         assertEq(expected = (1, 'a') :: (2, 'b') :: (3, 'c') :: (4, 'd') :: Nil, RedBlackTree.iterator(rc, t) |> Iterator.toList)
     }
 
     @Test
     def iterator04(): Unit \ Assert = region rc {
         let l = List.range(1, 100);
-        let t = List.foldLeft((ac, i) -> RedBlackTree.insert(i, i+100, ac), RedBlackTree.empty(), l);
-        assertEq(expected = List.map(i -> (i, i+100), List.range(1, 100)), RedBlackTree.iterator(rc, t) |> Iterator.toList)
+        let t = List.foldLeft((ac, i) -> RedBlackTree.insert(i, i + 100, ac), RedBlackTree.empty(), l);
+        assertEq(expected = List.map(i -> (i, i + 100), List.range(1, 100)), RedBlackTree.iterator(rc, t) |> Iterator.toList)
     }
 
 }

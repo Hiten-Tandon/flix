@@ -14,6 +14,7 @@ sealed trait TraitUsageKind
   * Used to indicate the context of an undefined trait
   */
 object TraitUsageKind {
+
   /**
     * Represents a trait use in an expression
     * e.g. let res = E...

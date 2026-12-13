@@ -69,7 +69,7 @@ mod Test.Currying {
     @Test
     def partial01(): Unit \ Assert = region rc {
         let count = Ref.fresh(rc, 0);
-        let inc = f({Ref.put(Ref.get(count) + 1, count); Ref.get(count)});
+        let inc = f({ Ref.put(Ref.get(count) + 1, count); Ref.get(count) });
         assertEq(expected = 5, inc(1) + inc(2))
     }
 

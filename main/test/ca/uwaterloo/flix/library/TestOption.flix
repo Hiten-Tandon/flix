@@ -1,6 +1,6 @@
 mod TestOption {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone}
 
     /////////////////////////////////////////////////////////////////////////////
     // empty                                                                   //
@@ -131,13 +131,13 @@ mod TestOption {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map01(): Unit \ Assert = assertNone(Option.map(i -> 2*i, None))
+    def map01(): Unit \ Assert = assertNone(Option.map(i -> 2 * i, None))
 
     @Test
-    def map02(): Unit \ Assert = assertEq(expected = Some(2), Option.map(i -> 2*i, Some(1)))
+    def map02(): Unit \ Assert = assertEq(expected = Some(2), Option.map(i -> 2 * i, Some(1)))
 
     @Test
-    def map03(): Unit \ Assert = assertEq(expected = Some(4), Option.map(i -> 2*i, Some(2)))
+    def map03(): Unit \ Assert = assertEq(expected = Some(4), Option.map(i -> 2 * i, Some(2)))
 
     @Test
     def map04(): Unit \ Assert = region rc {
@@ -283,7 +283,6 @@ mod TestOption {
     @Test
     def count03(): Unit \ Assert = assertEq(expected = 1, Option.count(i -> i == 2, Some(2)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -297,7 +296,6 @@ mod TestOption {
     @Test
     def sum03(): Unit \ Assert = assertEq(expected = -2, Option.sum(Some(-2)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -310,7 +308,6 @@ mod TestOption {
 
     @Test
     def sumWith03(): Unit \ Assert = assertEq(expected = -1, Option.sumWith(x -> x + 1, Some(-2)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // find                                                                    //
@@ -598,271 +595,271 @@ mod TestOption {
     def flatMap04(): Unit \ Assert = assertNone((Option.flatMap(_x -> None, None): Option[Unit]))
 
     @Test
-    def flatMap05(): Unit \ Assert = assertNone(Option.flatMap(i -> if (i == 1) None else Some(2*i), None))
+    def flatMap05(): Unit \ Assert = assertNone(Option.flatMap(i -> if (i == 1) None else Some(2 * i), None))
 
     @Test
-    def flatMap06(): Unit \ Assert = assertNone(Option.flatMap(i -> if (i == 1) None else Some(2*i), Some(1)))
+    def flatMap06(): Unit \ Assert = assertNone(Option.flatMap(i -> if (i == 1) None else Some(2 * i), Some(1)))
 
     @Test
-    def flatMap07(): Unit \ Assert = assertEq(expected = Some(4), Option.flatMap(i -> if (i == 1) None else Some(2*i), Some(2)))
+    def flatMap07(): Unit \ Assert = assertEq(expected = Some(4), Option.flatMap(i -> if (i == 1) None else Some(2 * i), Some(2)))
 
     /////////////////////////////////////////////////////////////////////////////
     // map2                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map201(): Unit \ Assert = assertEq(expected = Some(124), Option.map2((x1,x2) -> x1 + x2, Some(123), Some(1)))
+    def map201(): Unit \ Assert = assertEq(expected = Some(124), Option.map2((x1, x2) -> x1 + x2, Some(123), Some(1)))
 
     @Test
-    def map202(): Unit \ Assert = assertNone(Option.map2((x1,x2) -> x1 + x2, Some(123), None))
+    def map202(): Unit \ Assert = assertNone(Option.map2((x1, x2) -> x1 + x2, Some(123), None))
 
     @Test
-    def map203(): Unit \ Assert = assertNone(Option.map2((x1,x2) -> x1 + x2, None, Some(1)))
+    def map203(): Unit \ Assert = assertNone(Option.map2((x1, x2) -> x1 + x2, None, Some(1)))
 
     @Test
-    def map204(): Unit \ Assert = assertNone(Option.map2((x1,x2) -> x1 + x2, None, (None: Option[Int32])))
+    def map204(): Unit \ Assert = assertNone(Option.map2((x1, x2) -> x1 + x2, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map3                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map301(): Unit \ Assert = assertEq(expected = Some(126), Option.map3((x1,x2,x3) -> x1 + x2 + x3, Some(123), Some(1), Some(2)))
+    def map301(): Unit \ Assert = assertEq(expected = Some(126), Option.map3((x1, x2, x3) -> x1 + x2 + x3, Some(123), Some(1), Some(2)))
 
     @Test
-    def map302(): Unit \ Assert = assertNone(Option.map3((x1,x2,x3) -> x1 + x2 + x3, Some(123), Some(1), None))
+    def map302(): Unit \ Assert = assertNone(Option.map3((x1, x2, x3) -> x1 + x2 + x3, Some(123), Some(1), None))
 
     @Test
-    def map303(): Unit \ Assert = assertNone(Option.map3((x1,x2,x3) -> x1 + x2 + x3, Some(123), None, Some(2)))
+    def map303(): Unit \ Assert = assertNone(Option.map3((x1, x2, x3) -> x1 + x2 + x3, Some(123), None, Some(2)))
 
     @Test
-    def map304(): Unit \ Assert = assertNone(Option.map3((x1,x2,x3) -> x1 + x2 + x3, None, Some(1), Some(2)))
+    def map304(): Unit \ Assert = assertNone(Option.map3((x1, x2, x3) -> x1 + x2 + x3, None, Some(1), Some(2)))
 
     @Test
-    def map305(): Unit \ Assert = assertNone(Option.map3((x1,x2,x3) -> x1 + x2 + x3, Some(123), None, None))
+    def map305(): Unit \ Assert = assertNone(Option.map3((x1, x2, x3) -> x1 + x2 + x3, Some(123), None, None))
 
     @Test
-    def map306(): Unit \ Assert = assertNone(Option.map3((x1,x2,x3) -> x1 + x2 + x3, None, Some(1), None))
+    def map306(): Unit \ Assert = assertNone(Option.map3((x1, x2, x3) -> x1 + x2 + x3, None, Some(1), None))
 
     @Test
-    def map307(): Unit \ Assert = assertNone(Option.map3((x1,x2,x3) -> x1 + x2 + x3, None, None, (None: Option[Int32])))
+    def map307(): Unit \ Assert = assertNone(Option.map3((x1, x2, x3) -> x1 + x2 + x3, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map4                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map401(): Unit \ Assert = assertEq(expected = Some(129), Option.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Some(123), Some(1), Some(2), Some(3)))
+    def map401(): Unit \ Assert = assertEq(expected = Some(129), Option.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Some(123), Some(1), Some(2), Some(3)))
 
     @Test
-    def map402(): Unit \ Assert = assertNone(Option.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Some(123), Some(1), Some(2), None))
+    def map402(): Unit \ Assert = assertNone(Option.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Some(123), Some(1), Some(2), None))
 
     @Test
-    def map403(): Unit \ Assert = assertNone(Option.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Some(123), Some(1), None, Some(3)))
+    def map403(): Unit \ Assert = assertNone(Option.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Some(123), Some(1), None, Some(3)))
 
     @Test
-    def map404(): Unit \ Assert = assertNone(Option.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Some(123), None, Some(2), Some(3)))
+    def map404(): Unit \ Assert = assertNone(Option.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Some(123), None, Some(2), Some(3)))
 
     @Test
-    def map405(): Unit \ Assert = assertNone(Option.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, None, Some(1), Some(2), Some(3)))
+    def map405(): Unit \ Assert = assertNone(Option.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, None, Some(1), Some(2), Some(3)))
 
     @Test
-    def map406(): Unit \ Assert = assertNone(Option.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, None, None, None, (None: Option[Int32])))
+    def map406(): Unit \ Assert = assertNone(Option.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map5                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map501(): Unit \ Assert = assertEq(expected = Some(133), Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), Some(2), Some(3), Some(4)))
+    def map501(): Unit \ Assert = assertEq(expected = Some(133), Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), Some(2), Some(3), Some(4)))
 
     @Test
-    def map502(): Unit \ Assert = assertNone(Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), Some(2), Some(3), None))
+    def map502(): Unit \ Assert = assertNone(Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), Some(2), Some(3), None))
 
     @Test
-    def map503(): Unit \ Assert = assertNone(Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), Some(2), None, Some(4)))
+    def map503(): Unit \ Assert = assertNone(Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), Some(2), None, Some(4)))
 
     @Test
-    def map504(): Unit \ Assert = assertNone(Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), None, Some(3), Some(4)))
+    def map504(): Unit \ Assert = assertNone(Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Some(123), Some(1), None, Some(3), Some(4)))
 
     @Test
-    def map505(): Unit \ Assert = assertNone(Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Some(123), None, Some(2), Some(3), Some(4)))
+    def map505(): Unit \ Assert = assertNone(Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Some(123), None, Some(2), Some(3), Some(4)))
 
     @Test
-    def map506(): Unit \ Assert = assertNone(Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, None, Some(1), Some(2), Some(3), Some(4)))
+    def map506(): Unit \ Assert = assertNone(Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, None, Some(1), Some(2), Some(3), Some(4)))
 
     @Test
-    def map507(): Unit \ Assert = assertNone(Option.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, None, None, None, None, (None: Option[Int32])))
+    def map507(): Unit \ Assert = assertNone(Option.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, None, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map6                                                                   //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map601(): Unit \ Assert = assertEq(expected = Some(138), Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5)))
+    def map601(): Unit \ Assert = assertEq(expected = Some(138), Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5)))
 
     @Test
-    def map602(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), Some(3), Some(4), None))
+    def map602(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), Some(3), Some(4), None))
 
     @Test
-    def map603(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), Some(3), None, Some(5)))
+    def map603(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), Some(3), None, Some(5)))
 
     @Test
-    def map604(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), None, Some(4), Some(5)))
+    def map604(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), Some(2), None, Some(4), Some(5)))
 
     @Test
-    def map605(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), None, Some(3), Some(4), Some(5)))
+    def map605(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), Some(1), None, Some(3), Some(4), Some(5)))
 
     @Test
-    def map606(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), None, Some(2), Some(3), Some(4), Some(5)))
+    def map606(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Some(123), None, Some(2), Some(3), Some(4), Some(5)))
 
     @Test
-    def map607(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, None, Some(1), Some(2), Some(3), Some(4), Some(5)))
+    def map607(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, None, Some(1), Some(2), Some(3), Some(4), Some(5)))
 
     @Test
-    def map608(): Unit \ Assert = assertNone(Option.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, None, None, None, None, None, (None: Option[Int32])))
+    def map608(): Unit \ Assert = assertNone(Option.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, None, None, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map7                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map701(): Unit \ Assert = assertEq(expected = Some(144), Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6)))
+    def map701(): Unit \ Assert = assertEq(expected = Some(144), Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6)))
 
     @Test
-    def map702(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None))
+    def map702(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None))
 
     @Test
-    def map703(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6)))
+    def map703(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6)))
 
     @Test
-    def map704(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6)))
+    def map704(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6)))
 
     @Test
-    def map705(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6)))
+    def map705(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6)))
 
     @Test
-    def map706(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6)))
+    def map706(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6)))
 
     @Test
-    def map707(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6)))
+    def map707(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6)))
 
     @Test
-    def map708(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6)))
+    def map708(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6)))
 
     @Test
-    def map709(): Unit \ Assert = assertNone(Option.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, None, None, None, None, None, None, (None: Option[Int32])))
+    def map709(): Unit \ Assert = assertNone(Option.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, None, None, None, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map8                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map801(): Unit \ Assert = assertEq(expected = Some(151), Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7)))
+    def map801(): Unit \ Assert = assertEq(expected = Some(151), Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7)))
 
     @Test
-    def map802(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), None))
+    def map802(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), None))
 
     @Test
-    def map803(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(7)))
+    def map803(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(7)))
 
     @Test
-    def map804(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6), Some(7)))
+    def map804(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6), Some(7)))
 
     @Test
-    def map805(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6), Some(7)))
+    def map805(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6), Some(7)))
 
     @Test
-    def map806(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6), Some(7)))
+    def map806(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6), Some(7)))
 
     @Test
-    def map807(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6), Some(7)))
+    def map807(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6), Some(7)))
 
     @Test
-    def map808(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6), Some(7)))
+    def map808(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6), Some(7)))
 
     @Test
-    def map809(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7)))
+    def map809(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7)))
 
     @Test
-    def map810(): Unit \ Assert = assertNone(Option.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, None, None, None, None, None, None, None, (None: Option[Int32])))
+    def map810(): Unit \ Assert = assertNone(Option.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, None, None, None, None, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map9                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map901(): Unit \ Assert = assertEq(expected = Some(159), Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
+    def map901(): Unit \ Assert = assertEq(expected = Some(159), Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
 
     @Test
-    def map902(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), None))
+    def map902(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), None))
 
     @Test
-    def map903(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), None, Some(8)))
+    def map903(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), None, Some(8)))
 
     @Test
-    def map904(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(7), Some(8)))
+    def map904(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(7), Some(8)))
 
     @Test
-    def map905(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6), Some(7), Some(8)))
+    def map905(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6), Some(7), Some(8)))
 
     @Test
-    def map906(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6), Some(7), Some(8)))
+    def map906(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6), Some(7), Some(8)))
 
     @Test
-    def map907(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6), Some(7), Some(8)))
+    def map907(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6), Some(7), Some(8)))
 
     @Test
-    def map908(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
+    def map908(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
 
     @Test
-    def map909(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
+    def map909(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
 
     @Test
-    def map910(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
+    def map910(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8)))
 
     @Test
-    def map911(): Unit \ Assert = assertNone(Option.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, None, None, None, None, None, None, None, None, (None: Option[Int32])))
+    def map911(): Unit \ Assert = assertNone(Option.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, None, None, None, None, None, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map10                                                                   //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map1001(): Unit \ Assert = assertEq(expected = Some(168), Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
+    def map1001(): Unit \ Assert = assertEq(expected = Some(168), Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1002(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), None))
+    def map1002(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), None))
 
     @Test
-    def map1003(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), None, Some(9)))
+    def map1003(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), None, Some(9)))
 
     @Test
-    def map1004(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), None, Some(8), Some(9)))
+    def map1004(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), None, Some(8), Some(9)))
 
     @Test
-    def map1005(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(7), Some(8), Some(9)))
+    def map1005(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(7), Some(8), Some(9)))
 
     @Test
-    def map1006(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6), Some(7), Some(8), Some(9)))
+    def map1006(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), Some(4), None, Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1007(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6), Some(7), Some(8), Some(9)))
+    def map1007(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), Some(3), None, Some(5), Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1008(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
+    def map1008(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), Some(2), None, Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1009(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
+    def map1009(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), Some(1), None, Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1010(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
+    def map1010(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Some(123), None, Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1011(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
+    def map1011(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, None, Some(1), Some(2), Some(3), Some(4), Some(5), Some(6), Some(7), Some(8), Some(9)))
 
     @Test
-    def map1012(): Unit \ Assert = assertNone(Option.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, None, None, None, None, None, None, None, None, None, (None: Option[Int32])))
+    def map1012(): Unit \ Assert = assertNone(Option.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, None, None, None, None, None, None, None, None, None, (None: Option[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // hash                                                                    //
@@ -882,7 +879,6 @@ mod TestOption {
 
     @Test
     def hash05(): Unit \ Assert = assertTrue(Hash.hash((None: Option[Unit])) != Hash.hash(Some((()))))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                              //

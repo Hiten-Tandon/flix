@@ -36,46 +36,46 @@ mod Test.Exp.Jvm.Generic.InvokeStaticMethod.Simple {
     // Tests
 
     @Test
-    def testOptionalEmpty01(): Unit \ {Assert, IO} =
+    def testOptionalEmpty01(): Unit \ { Assert, IO } =
         let o: Optional[String] = Optional.empty();
         assertTrue(o.isEmpty())
 
     @Test
-    def testOptionalOf01(): Unit \ {Assert, IO} =
+    def testOptionalOf01(): Unit \ { Assert, IO } =
         let o: Optional[String] = Optional.of("hello");
         assertTrue(o.isPresent())
 
     @Test
-    def testOptionalOfGet01(): Unit \ {Assert, IO} =
+    def testOptionalOfGet01(): Unit \ { Assert, IO } =
         let o: Optional[String] = Optional.of("hello");
         let r: String = o.get();
         assertEq(expected = "hello", r)
 
     @Test
-    def testCollectionsSingletonList01(): Unit \ {Assert, IO} =
+    def testCollectionsSingletonList01(): Unit \ { Assert, IO } =
         let l: JList[String] = JCollections.singletonList("hello");
         assertEq(expected = 1, l.size())
 
     @Test
-    def testCollectionsSingletonMap01(): Unit \ {Assert, IO} =
+    def testCollectionsSingletonMap01(): Unit \ { Assert, IO } =
         let m: JMap[String, String] = JCollections.singletonMap("k", "v");
         assertEq(expected = 1, m.size())
 
     @Test
-    def testIntegerValueOf01(): Unit \ {Assert, IO} =
+    def testIntegerValueOf01(): Unit \ { Assert, IO } =
         let l: ArrayList[JInteger] = new ArrayList();
         l.add(JInteger.valueOf(42i32));
         assertEq(expected = 1, l.size())
 
     @Test
-    def testCollectionsUnmodifiableList01(): Unit \ {Assert, IO} =
+    def testCollectionsUnmodifiableList01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("hello");
         let u: JList[String] = JCollections.unmodifiableList(l);
         assertEq(expected = 1, u.size())
 
     @Test
-    def testCollectionsSort01(): Unit \ {Assert, IO} =
+    def testCollectionsSort01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("c");
         l.add("a");
@@ -85,7 +85,7 @@ mod Test.Exp.Jvm.Generic.InvokeStaticMethod.Simple {
         assertEq(expected = "a", r)
 
     @Test
-    def testCollectionsReverse01(): Unit \ {Assert, IO} =
+    def testCollectionsReverse01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("a");
         l.add("b");
@@ -95,7 +95,7 @@ mod Test.Exp.Jvm.Generic.InvokeStaticMethod.Simple {
         assertEq(expected = "c", r)
 
     @Test
-    def testCollectionsFrequency01(): Unit \ {Assert, IO} =
+    def testCollectionsFrequency01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("hello");
         l.add("world");
@@ -104,7 +104,7 @@ mod Test.Exp.Jvm.Generic.InvokeStaticMethod.Simple {
         assertEq(expected = 2, JCollections.frequency(l, o))
 
     @Test
-    def testCollectionsMin01(): Unit \ {Assert, IO} =
+    def testCollectionsMin01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("b");
         l.add("a");
@@ -113,7 +113,7 @@ mod Test.Exp.Jvm.Generic.InvokeStaticMethod.Simple {
         assertEq(expected = "a", r)
 
     @Test
-    def testCollectionsMax01(): Unit \ {Assert, IO} =
+    def testCollectionsMax01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("b");
         l.add("a");
@@ -122,18 +122,18 @@ mod Test.Exp.Jvm.Generic.InvokeStaticMethod.Simple {
         assertEq(expected = "c", r)
 
     @Test
-    def testListOf02(): Unit \ {Assert, IO} =
+    def testListOf02(): Unit \ { Assert, IO } =
         let l: JList[String] = JList.of("a", "b");
         assertEq(expected = 2, l.size())
 
     @Test
-    def testOptionalOrElse01(): Unit \ {Assert, IO} =
+    def testOptionalOrElse01(): Unit \ { Assert, IO } =
         let o: Optional[String] = Optional.empty();
         let r: String = o.orElse("default");
         assertEq(expected = "default", r)
 
     @Test
-    def testArraysAsList01(): Unit \ {Assert, IO} =
+    def testArraysAsList01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("a");
         l.add("b");

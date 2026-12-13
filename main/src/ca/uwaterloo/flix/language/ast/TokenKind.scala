@@ -14,6 +14,7 @@ import ca.uwaterloo.flix.language.errors.LexerError
   * @param flags a bit set of the predicates that hold for this kind, see [[TokenKind.Flags]].
   */
 sealed abstract class TokenKind(private val flags: Int = 0) {
+
   /**
     * A string representation of the [[TokenKind]] suitable for printing.
     * For instance TokenKind.Ampersand.display gives "'&'".
@@ -233,20 +234,21 @@ sealed abstract class TokenKind(private val flags: Int = 0) {
     *
     * Note that a modifier (see [[isModifier]]) and/or [[TokenKind.Annotation]] may lead a declaration.
     */
-  def isFirstInDecl: Boolean = this.isModifier || (this match {
-    case TokenKind.Annotation => true
-    case TokenKind.KeywordDef => true
-    case TokenKind.KeywordEff => true
-    case TokenKind.KeywordEnum => true
-    case TokenKind.KeywordInstance => true
-    case TokenKind.KeywordMod => true
-    case TokenKind.KeywordRestrictable => true
-    case TokenKind.KeywordStruct => true
-    case TokenKind.KeywordTrait => true
-    case TokenKind.KeywordType => true
-    case TokenKind.KeywordVal => true
-    case _ => false
-  })
+  def isFirstInDecl: Boolean = this.isModifier ||
+    (this match {
+      case TokenKind.Annotation => true
+      case TokenKind.KeywordDef => true
+      case TokenKind.KeywordEff => true
+      case TokenKind.KeywordEnum => true
+      case TokenKind.KeywordInstance => true
+      case TokenKind.KeywordMod => true
+      case TokenKind.KeywordRestrictable => true
+      case TokenKind.KeywordStruct => true
+      case TokenKind.KeywordTrait => true
+      case TokenKind.KeywordType => true
+      case TokenKind.KeywordVal => true
+      case _ => false
+    })
 
   /**
     * Returns `true` if this token can validly appear as the first token in a declaration within an effect.
@@ -377,7 +379,7 @@ sealed abstract class TokenKind(private val flags: Int = 0) {
   def notBinaryOperator: Boolean = this match {
     case TokenKind.KeywordDiscard => true
     case TokenKind.KeywordForeach => true
-    case TokenKind.KeywordLet     => true
+    case TokenKind.KeywordLet => true
     case _ => false
   }
 
@@ -394,31 +396,31 @@ sealed abstract class TokenKind(private val flags: Int = 0) {
     *   x { }  // '{' cannot follow a binary operator, so no inference is attempted
     */
   def canFollowBinaryOperator: Boolean = this match {
-    case TokenKind.HoleAnonymous                => true
-    case TokenKind.KeywordFalse                 => true
-    case TokenKind.KeywordIf                    => true
-    case TokenKind.KeywordMatch                 => true
-    case TokenKind.KeywordNot                   => true
-    case TokenKind.KeywordNull                  => true
-    case TokenKind.KeywordTrue                  => true
-    case TokenKind.NameLowercase                => true
-    case TokenKind.NameUppercase                => true
-    case TokenKind.NameMath                     => true
-    case TokenKind.LiteralInt                   => true
-    case TokenKind.LiteralInt8                  => true
-    case TokenKind.LiteralInt16                 => true
-    case TokenKind.LiteralInt32                 => true
-    case TokenKind.LiteralInt64                 => true
-    case TokenKind.LiteralBigInt                => true
-    case TokenKind.LiteralFloat                 => true
-    case TokenKind.LiteralFloat32               => true
-    case TokenKind.LiteralFloat64               => true
-    case TokenKind.LiteralBigDecimal            => true
-    case TokenKind.LiteralChar                  => true
-    case TokenKind.LiteralRegex                 => true
-    case TokenKind.LiteralString                => true
-    case TokenKind.LiteralStringInterpolationL  => true
-    case _                                      => false
+    case TokenKind.HoleAnonymous => true
+    case TokenKind.KeywordFalse => true
+    case TokenKind.KeywordIf => true
+    case TokenKind.KeywordMatch => true
+    case TokenKind.KeywordNot => true
+    case TokenKind.KeywordNull => true
+    case TokenKind.KeywordTrue => true
+    case TokenKind.NameLowercase => true
+    case TokenKind.NameUppercase => true
+    case TokenKind.NameMath => true
+    case TokenKind.LiteralInt => true
+    case TokenKind.LiteralInt8 => true
+    case TokenKind.LiteralInt16 => true
+    case TokenKind.LiteralInt32 => true
+    case TokenKind.LiteralInt64 => true
+    case TokenKind.LiteralBigInt => true
+    case TokenKind.LiteralFloat => true
+    case TokenKind.LiteralFloat32 => true
+    case TokenKind.LiteralFloat64 => true
+    case TokenKind.LiteralBigDecimal => true
+    case TokenKind.LiteralChar => true
+    case TokenKind.LiteralRegex => true
+    case TokenKind.LiteralString => true
+    case TokenKind.LiteralStringInterpolationL => true
+    case _ => false
   }
 
   /** Returns `true` if this token can validly appear as the first token of a type. */
@@ -501,16 +503,16 @@ sealed abstract class TokenKind(private val flags: Int = 0) {
   }
 
   /*
-    * The following isRecover* functions represent sets of TokenKinds used for error-recovery in the parser.
-    * When parsing sequences of expressions in a loop and an unexpected token is found,
-    * a recovery means breaking the loop.
-    *
-    * An example would be:
-    * def foo(): Unit = bar(1,
-    * enum Legumes { case Beans, Chickpeas }
-    * Here we recover from parsing argument expressions of the unfinished call to `bar`
-    * and still discover `Legumes`, because isRecoverDecl return true for TokenKind.KeywordEnum.
-    */
+   * The following isRecover* functions represent sets of TokenKinds used for error-recovery in the parser.
+   * When parsing sequences of expressions in a loop and an unexpected token is found,
+   * a recovery means breaking the loop.
+   *
+   * An example would be:
+   * def foo(): Unit = bar(1,
+   * enum Legumes { case Beans, Chickpeas }
+   * Here we recover from parsing argument expressions of the unfinished call to `bar`
+   * and still discover `Legumes`, because isRecoverDecl return true for TokenKind.KeywordEnum.
+   */
 
   /** Returns `true` if this token warrants breaking a declaration parsing loop. */
   def isRecoverInDecl: Boolean =
@@ -837,7 +839,6 @@ object TokenKind {
   case object KeywordWhere extends TokenKind(Flags.Keyword)
 
   case object KeywordWith extends TokenKind(Flags.Keyword)
-
 
   case object KeywordXor extends TokenKind(Flags.Keyword)
 

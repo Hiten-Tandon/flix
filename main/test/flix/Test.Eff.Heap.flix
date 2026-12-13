@@ -1,6 +1,6 @@
 mod Test.Eff.Heap {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     /////////////////////////////////////////////////////////////////////////////
     // Read and Write                                                          //
@@ -172,7 +172,7 @@ mod Test.Eff.Heap {
     /////////////////////////////////////////////////////////////////////////////
 
     struct Counter[r] {
-        name: String,
+        name:      String,
         mut count: Int32
     }
 
@@ -190,7 +190,7 @@ mod Test.Eff.Heap {
     @Test
     def testStruct01(): Unit \ Assert =
         let result = region rc {
-            let c = new Counter @ rc { name = "c", count = 5 };
+            let c = new Counter @ rc {name = "c", count = 5};
             let before = Counter.count(c);
             Counter.reset(c);
             (Counter.name(c), before, Counter.count(c))

@@ -272,7 +272,7 @@ mod Test.Def.Recursion {
     def mutualSimple1(l: List[a]): Option[a] = match l {
         case Nil          => None
         case Cons(x, Nil) => Some(x)
-        case Cons(_, xs)   => mutualSimple2(xs)
+        case Cons(_, xs)  => mutualSimple2(xs)
     }
 
     def mutualSimple2(l: List[a]): Option[a] = match l {
@@ -299,7 +299,7 @@ mod Test.Def.Recursion {
         case Cons(_, xs)  => mutualHigherOrder2(f, xs)
     }
 
-    def mutualHigherOrder2(f: a -> b, l: List[a]): Option[b] =match l {
+    def mutualHigherOrder2(f: a -> b, l: List[a]): Option[b] = match l {
         case Nil          => None
         case Cons(x, Nil) => Some(f(x))
         case Cons(_, xs)  => mutualHigherOrder1(f, xs)

@@ -20,7 +20,6 @@ mod Test.EvalOrder {
     ///
     /// Defs.
     ///
-
     @Test
     def testDef01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -48,7 +47,6 @@ mod Test.EvalOrder {
     ///
     /// Parameter Usage.
     ///
-
     @Test
     def testParam01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -74,7 +72,6 @@ mod Test.EvalOrder {
     ///
     /// Lambdas.
     ///
-
     @Test
     def testLambda01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -91,7 +88,6 @@ mod Test.EvalOrder {
     ///
     /// Closures.
     ///
-
     @Test
     def testClosure01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -115,7 +111,6 @@ mod Test.EvalOrder {
     ///
     /// Local Defs.
     ///
-
     @Test
     def testLocalDef01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -126,7 +121,6 @@ mod Test.EvalOrder {
     ///
     /// Currying.
     ///
-
     @Test
     def testCurried01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -148,7 +142,6 @@ mod Test.EvalOrder {
     ///
     /// Trait Signatures.
     ///
-
     @Test
     def testSig01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -176,7 +169,6 @@ mod Test.EvalOrder {
     ///
     /// Effect Operations.
     ///
-
     @Test
     def testOp01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -216,7 +208,6 @@ mod Test.EvalOrder {
     ///
     /// Tail Calls.
     ///
-
     @Test
     def testTailCall01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -232,9 +223,8 @@ mod Test.EvalOrder {
     ///
     /// Java Interop.
     ///
-
     @Test
-    def testJava01(): Unit \ {Assert, IO} = region rc {
+    def testJava01(): Unit \ { Assert, IO } = region rc {
         let c = Ref.fresh(rc, 0);
         assertEq(expected = -1, JMath.subtractExact(next(c), next(c)))
     }
@@ -261,7 +251,6 @@ mod Test.EvalOrder {
     ///
     /// Tags.
     ///
-
     @Test
     def testTag01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -271,7 +260,6 @@ mod Test.EvalOrder {
     ///
     /// Array Literals.
     ///
-
     @Test
     def testArrayLit01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -309,7 +297,6 @@ mod Test.EvalOrder {
     ///
     /// New Arrays.
     ///
-
     @Test
     def testArrayNew01(): Unit \ Assert = region rc {
         let c = Ref.fresh(rc, 0);
@@ -330,7 +317,6 @@ mod Test.EvalOrder {
     ///
     /// Array Slices.
     ///
-
     @Test
     def testArraySlice01(): Unit \ Assert = region rc {
         // The region expression is evaluated before the other arguments.
@@ -345,7 +331,6 @@ mod Test.EvalOrder {
     ///
     /// New Structs.
     ///
-
     mod S {
 
         use Assert.assertEq
@@ -354,21 +339,21 @@ mod Test.EvalOrder {
         @Test
         def testStructNew01(): Unit \ Assert = region rc {
             let c = Ref.fresh(rc, 0);
-            let s = new S @ rc { x = next(c), y = next(c), z = next(c) };
+            let s = new S @ rc {x = next(c), y = next(c), z = next(c)};
             assertEq(expected = (0, 1, 2), (s->x, s->y, s->z))
         }
 
         @Test
         def testStructNew02(): Unit \ Assert = region rc {
             let c = Ref.fresh(rc, 0);
-            let s = new S @ rc { z = next(c), y = next(c), x = next(c) };
+            let s = new S @ rc {z = next(c), y = next(c), x = next(c)};
             assertEq(expected = (2, 1, 0), (s->x, s->y, s->z))
         }
 
         @Test
         def testStructNew03(): Unit \ Assert = region rc {
             let c = Ref.fresh(rc, 0);
-            let s = new S @ rc { y = next(c), z = next(c), x = next(c) };
+            let s = new S @ rc {y = next(c), z = next(c), x = next(c)};
             assertEq(expected = (2, 0, 1), (s->x, s->y, s->z))
         }
 

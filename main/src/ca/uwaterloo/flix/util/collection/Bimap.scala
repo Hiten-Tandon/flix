@@ -11,6 +11,7 @@ package ca.uwaterloo.flix.util.collection
   * Companion object of the [[Bimap]] class.
   */
 object Bimap {
+
   /**
     * Returns the empty Bimap.
     */

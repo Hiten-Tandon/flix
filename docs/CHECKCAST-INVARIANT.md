@@ -7,8 +7,7 @@ behind the current implementation.
 ## Background: Type Erasure and GETFIELD
 
 Flix compiles enums, tuples, records, and structs to JVM classes with
-erased field types. For example, a `RedBlackTree.Node(Color, left, key,
-value, right)` compiles to a class `Tag$Obj$Obj$Obj$Obj$Obj` where all
+erased field types. For example, a `RedBlackTree.Node(Color, left, key, value, right)` compiles to a class `Tag$Obj$Obj$Obj$Obj$Obj` where all
 five fields are declared as `java.lang.Object`:
 
 ```java
@@ -164,9 +163,9 @@ address. When the call suspends:
    `frame.pc = N`, save each local to its erased field
    (`frame.l0 = slot4`, etc.). Since lparam fields are erased
    (`Object`), no cast is needed on save.
-2. **Return**: attach the frame to the `Suspension` and return it up
+1. **Return**: attach the frame to the `Suspension` and return it up
    the call stack.
-3. **Resume**: the handler calls `frame.applyFrame(value)`. The
+1. **Resume**: the handler calls `frame.applyFrame(value)`. The
    `tableswitch` jumps to `pcPointLabelN`. `narrowLocals` re-casts
    each local to its declared type.
 

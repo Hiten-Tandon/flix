@@ -1,7 +1,7 @@
 mod TestCodec {
 
-    use Assert.{assertEq, assertErr};
-    use Util.Codec;
+    use Assert.{assertEq, assertErr}
+    use Util.Codec
 
     /////////////////////////////////////////////////////////////////////////////
     // encodeBase64                                                            //
@@ -101,13 +101,17 @@ mod TestCodec {
 
     @Test
     def roundtrip02(): Unit \ Assert =
-        assertEq(expected = Ok("The quick brown fox jumps over the lazy dog"),
-            Codec.decodeBase64String(Codec.encodeBase64String("The quick brown fox jumps over the lazy dog")))
+        assertEq(
+            expected = Ok("The quick brown fox jumps over the lazy dog"),
+            Codec.decodeBase64String(Codec.encodeBase64String("The quick brown fox jumps over the lazy dog"))
+        )
 
     @Test
     def roundtrip03(): Unit \ Assert =
-        assertEq(expected = Ok(String.toBytes("foobar")),
-            Codec.decodeBase64(Codec.encodeBase64(String.toBytes("foobar"))))
+        assertEq(
+            expected = Ok(String.toBytes("foobar")),
+            Codec.decodeBase64(Codec.encodeBase64(String.toBytes("foobar")))
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // encodeHex                                                               //
@@ -199,12 +203,16 @@ mod TestCodec {
 
     @Test
     def hexRoundtrip02(): Unit \ Assert =
-        assertEq(expected = Ok("The quick brown fox jumps over the lazy dog"),
-            Codec.decodeHexString(Codec.encodeHexString("The quick brown fox jumps over the lazy dog")))
+        assertEq(
+            expected = Ok("The quick brown fox jumps over the lazy dog"),
+            Codec.decodeHexString(Codec.encodeHexString("The quick brown fox jumps over the lazy dog"))
+        )
 
     @Test
     def hexRoundtrip03(): Unit \ Assert =
-        assertEq(expected = Ok(String.toBytes("foobar")),
-            Codec.decodeHex(Codec.encodeHex(String.toBytes("foobar"))))
+        assertEq(
+            expected = Ok(String.toBytes("foobar")),
+            Codec.decodeHex(Codec.encodeHex(String.toBytes("foobar")))
+        )
 
 }

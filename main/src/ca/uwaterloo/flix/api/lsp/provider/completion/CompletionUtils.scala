@@ -20,7 +20,8 @@ object CompletionUtils {
 
   private def isUnitType(tpe: Type): Boolean = tpe == Type.Unit
 
-  private def isUnitFunction(fparams: List[TypedAst.FormalParam]): Boolean = fparams.length == 1 && isUnitType(fparams.head.tpe)
+  private def isUnitFunction(fparams: List[TypedAst.FormalParam]): Boolean = fparams.length == 1 &&
+    isUnitType(fparams.head.tpe)
 
   /**
     * Generate a snippet which represents calling a function.
@@ -90,9 +91,9 @@ object CompletionUtils {
   def usePathOf(parts: List[String])(implicit flix: Flix): Option[String] = parts match {
     case Nil => None
     case head :: rest => PackageId.ofCanonicalRoot(head) match {
-      case None => Some(parts.mkString("."))
-      case Some(id) => flix.rootMounts.collectFirst { case (mount, `id`) => s"$mount::${rest.mkString(".")}" }
-    }
+        case None => Some(parts.mkString("."))
+        case Some(id) => flix.rootMounts.collectFirst { case (mount, `id`) => s"$mount::${rest.mkString(".")}" }
+      }
   }
 
   /**
@@ -178,8 +179,8 @@ object CompletionUtils {
     tparams match {
       case Nil => ""
       case _ => tparams.zipWithIndex.map {
-        case (tparam, idx) => "$" + s"{${idx + 1}:${tparam.name}}"
-      }.mkString("[", ", ", "]")
+          case (tparam, idx) => "$" + s"{${idx + 1}:${tparam.name}}"
+        }.mkString("[", ", ", "]")
     }
   }
 
@@ -191,10 +192,9 @@ object CompletionUtils {
     tpes match {
       case Nil => ""
       case _ => tpes.zipWithIndex.map {
-        case (tpe, idx) => "$" + s"{${idx + 1}:?${Pretty.tpe(tpe).plain}}"
-      }.mkString("(", ", ", ")")
+          case (tpe, idx) => "$" + s"{${idx + 1}:?${Pretty.tpe(tpe).plain}}"
+        }.mkString("(", ", ", ")")
     }
-
 
   /**
     * Checks if the given class is public.
@@ -224,7 +224,8 @@ object CompletionUtils {
   /**
     * Checks if the trait of the given symbol is public.
     */
-  def isAvailable(trt: Symbol.TraitSym)(implicit root: TypedAst.Root): Boolean = root.traits.get(trt).exists(isAvailable)
+  def isAvailable(trt: Symbol.TraitSym)(implicit root: TypedAst.Root): Boolean =
+    root.traits.get(trt).exists(isAvailable)
 
   /**
     * Checks if the effect of the given symbol is public.
@@ -234,7 +235,8 @@ object CompletionUtils {
   /**
     * Checks if the enum of the given symbol is public.
     */
-  def isAvailable(enumMap: Symbol.EnumSym)(implicit root: TypedAst.Root): Boolean = root.enums.get(enumMap).exists(isAvailable)
+  def isAvailable(enumMap: Symbol.EnumSym)(implicit root: TypedAst.Root): Boolean =
+    root.enums.get(enumMap).exists(isAvailable)
 
   /**
     * Replaces the given symbol with a variable named by the given `newText`.
@@ -345,7 +347,9 @@ object CompletionUtils {
     * Formats the given Op
     */
   def fmtOp(op: TypedAst.Op): String = {
-    val fparamsString = (op.spec.fparams.collect { case p if p.tpe != Type.Unit => p.bnd.sym.text } :+ "k").mkString(", ")
+    val fparamsString = (op.spec.fparams.collect { case p if p.tpe != Type.Unit => p.bnd.sym.text } :+ "k").mkString(
+      ", "
+    )
     s"    def ${op.sym.name}($fparamsString) = ???"
   }
 }

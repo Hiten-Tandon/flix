@@ -1,6 +1,6 @@
 mod Test.Handler.OneShot.Int64 {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Int64): Int64

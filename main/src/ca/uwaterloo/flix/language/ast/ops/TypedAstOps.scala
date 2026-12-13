@@ -20,11 +20,11 @@ object TypedAstOps {
     case Pattern.Var(Binder(sym, _), tpe, _) => Map(sym -> tpe)
     case Pattern.Cst(_, _, _) => Map.empty
     case Pattern.Tag(_, pats, _, _) => pats.foldLeft(Map.empty[Symbol.VarSym, Type]) {
-      case (macc, pat) => macc ++ binds(pat)
-    }
+        case (macc, pat) => macc ++ binds(pat)
+      }
     case Pattern.Tuple(elms, _, _) => elms.foldLeft(Map.empty[Symbol.VarSym, Type]) {
-      case (macc, elm) => macc ++ binds(elm)
-    }
+        case (macc, elm) => macc ++ binds(elm)
+      }
     case Pattern.Record(pats, pat, _, _) =>
       val patsVal = pats.foldLeft(Map.empty[Symbol.VarSym, Type]) {
         case (macc, rfp) => macc ++ binds(rfp.pat)
@@ -59,7 +59,8 @@ object TypedAstOps {
     case Expr.IfThenElse(exp1, exp2, exp3, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2) ++ sigSymsOf(exp3)
     case Expr.Stm(exps, exp, _, _, _) => exps.foldRight(sigSymsOf(exp))((e, acc) => sigSymsOf(e) ++ acc)
     case Expr.Discard(exp, _, _) => sigSymsOf(exp)
-    case Expr.Match(exp, rules, _, _, _) => sigSymsOf(exp) ++ rules.flatMap(rule => sigSymsOf(rule.exp) ++ rule.guard.toList.flatMap(sigSymsOf))
+    case Expr.Match(exp, rules, _, _, _) => sigSymsOf(exp) ++
+        rules.flatMap(rule => sigSymsOf(rule.exp) ++ rule.guard.toList.flatMap(sigSymsOf))
     case Expr.RestrictableChoose(_, exp, rules, _, _, _) => sigSymsOf(exp) ++ rules.flatMap(rule => sigSymsOf(rule.exp))
     case Expr.ExtMatch(exp, rules, _, _, _) => sigSymsOf(exp) ++ rules.flatMap(r => sigSymsOf(r.exp))
     case Expr.Tag(_, exps, _, _, _) => exps.flatMap(sigSymsOf).toSet
@@ -74,8 +75,10 @@ object TypedAstOps {
     case Expr.ArrayLoad(base, index, _, _, _) => sigSymsOf(base) ++ sigSymsOf(index)
     case Expr.ArrayLength(base, _, _) => sigSymsOf(base)
     case Expr.ArrayStore(base, index, elm, _, _) => sigSymsOf(base) ++ sigSymsOf(index) ++ sigSymsOf(elm)
-    case Expr.ArraySlice(exp1, exp2, exp3, exp4, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2) ++ sigSymsOf(exp3) ++ sigSymsOf(exp4)
-    case Expr.StructNew(_, fields, region, _, _, _) => region.map(sigSymsOf).getOrElse(Set()) ++ fields.flatMap { case (_, v) => sigSymsOf(v) }
+    case Expr.ArraySlice(exp1, exp2, exp3, exp4, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2) ++ sigSymsOf(exp3) ++
+        sigSymsOf(exp4)
+    case Expr.StructNew(_, fields, region, _, _, _) =>
+      region.map(sigSymsOf).getOrElse(Set()) ++ fields.flatMap { case (_, v) => sigSymsOf(v) }
     case Expr.StructGet(e, _, _, _, _) => sigSymsOf(e)
     case Expr.StructPut(e1, _, e2, _, _, _) => sigSymsOf(e1) ++ sigSymsOf(e2)
     case Expr.VectorLit(exps, _, _, _) => exps.flatMap(sigSymsOf).toSet
@@ -102,18 +105,22 @@ object TypedAstOps {
     case Expr.PutField(_, exp1, exp2, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2)
     case Expr.GetStaticField(_, _, _, _) => Set.empty
     case Expr.PutStaticField(_, exp, _, _, _) => sigSymsOf(exp)
-    case Expr.NewObject(_, _, _, _, constructors, methods, _) => (constructors.flatMap(c => sigSymsOf(c.exp)) ++ methods.flatMap(method => sigSymsOf(method.exp))).toSet
+    case Expr.NewObject(_, _, _, _, constructors, methods, _) =>
+      (constructors.flatMap(c => sigSymsOf(c.exp)) ++ methods.flatMap(method => sigSymsOf(method.exp))).toSet
     case Expr.NewChannel(exp, _, _, _) => sigSymsOf(exp)
     case Expr.GetChannel(exp, _, _, _) => sigSymsOf(exp)
     case Expr.PutChannel(exp1, exp2, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2)
-    case Expr.SelectChannel(rules, default, _, _, _) => rules.flatMap(rule => sigSymsOf(rule.chan) ++ sigSymsOf(rule.exp)).toSet ++ default.toSet.flatMap(sigSymsOf)
+    case Expr.SelectChannel(rules, default, _, _, _) =>
+      rules.flatMap(rule => sigSymsOf(rule.chan) ++ sigSymsOf(rule.exp)).toSet ++ default.toSet.flatMap(sigSymsOf)
     case Expr.Spawn(exp1, exp2, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2)
     case Expr.ParYield(frags, exp, _, _, _) => sigSymsOf(exp) ++ frags.flatMap(f => sigSymsOf(f.exp))
     case Expr.FixpointConstraintSet(_, _, _) => Set.empty
     case Expr.FixpointLambda(_, exp, _, _, _) => sigSymsOf(exp)
     case Expr.FixpointMerge(exp1, exp2, _, _, _) => sigSymsOf(exp1) ++ sigSymsOf(exp2)
-    case Expr.FixpointQueryWithProvenance(exps, Head.Atom(_, _, terms, _, _), _, _, _, _) => exps.flatMap(sigSymsOf).toSet ++ terms.flatMap(sigSymsOf).toSet
-    case Expr.FixpointQueryWithSelect(exps, queryExp, selects, _, where, _, _, _, _) => exps.flatMap(sigSymsOf).toSet ++ sigSymsOf(queryExp) ++ selects.flatMap(sigSymsOf).toSet ++ where.flatMap(sigSymsOf).toSet
+    case Expr.FixpointQueryWithProvenance(exps, Head.Atom(_, _, terms, _, _), _, _, _, _) =>
+      exps.flatMap(sigSymsOf).toSet ++ terms.flatMap(sigSymsOf).toSet
+    case Expr.FixpointQueryWithSelect(exps, queryExp, selects, _, where, _, _, _, _) => exps.flatMap(sigSymsOf).toSet ++
+        sigSymsOf(queryExp) ++ selects.flatMap(sigSymsOf).toSet ++ where.flatMap(sigSymsOf).toSet
     case Expr.FixpointSolveWithProject(exps, _, _, _, _, _) => exps.flatMap(sigSymsOf).toSet
     case Expr.FixpointInjectInto(exps, _, _, _, _) => exps.flatMap(sigSymsOf).toSet
     case Expr.Error(_, _, _) => Set.empty
@@ -312,7 +319,6 @@ object TypedAstOps {
 
     case Expr.Ascribe(exp, _, _, _, _, _) =>
       freeVars(exp)
-
 
     case Expr.InstanceOf(exp, _, _) =>
       freeVars(exp)

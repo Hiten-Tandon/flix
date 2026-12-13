@@ -13,7 +13,9 @@ import ca.uwaterloo.flix.language.ast.{Purity, SimpleType, SourceLocation, Symbo
 import ca.uwaterloo.flix.language.jvm.ClassDescs
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{ConstructorMethod, InstanceField, StaticMethod}
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
-import ca.uwaterloo.flix.language.phase.jvm.classes.{GenAbstractArrow, GenArrow, GenFrame, GenResult, GenThunk, GenUnit, GenValue}
+import ca.uwaterloo.flix.language.phase.jvm.classes.{
+  GenAbstractArrow, GenArrow, GenFrame, GenResult, GenThunk, GenUnit, GenValue
+}
 import ca.uwaterloo.flix.util.ParOps
 import org.objectweb.asm.{ClassWriter, Label, MethodVisitor, Opcodes}
 
@@ -68,7 +70,10 @@ object GenFunAndClosureClasses {
   /**
     * Returns the function- and closure-classes for the given `defs` and `clos`.
     */
-  def gen(defs: Map[Symbol.DefnSym, Def], clos: Map[Symbol.DefnSym, Clo])(implicit root: Root, flix: Flix): List[JvmClass] = {
+  def gen(defs: Map[Symbol.DefnSym, Def], clos: Map[Symbol.DefnSym, Clo])(implicit
+    root: Root,
+    flix: Flix
+  ): List[JvmClass] = {
     val functionClasses = ParOps.parMap(defs.values)(genFunctionClass)
     val closureClasses = ParOps.parMap(clos.values)(genClosureClass)
     (functionClasses ++ closureClasses).toList
@@ -125,8 +130,14 @@ object GenFunAndClosureClasses {
 
     // Header
     val functionInterface = GenArrow.descOfArrowType(defn.arrowType)
-    visitor.visit(CompilerConstants.JvmTargetVersion, Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, ClassDescs.internalNameOf(className), null,
-      ClassDescs.internalNameOf(functionInterface), null)
+    visitor.visit(
+      CompilerConstants.JvmTargetVersion,
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      ClassDescs.internalNameOf(className),
+      null,
+      ClassDescs.internalNameOf(functionInterface),
+      null
+    )
     visitor.visitSource(defn.loc.source.name, null)
 
     compileConstructor(functionInterface, visitor)
@@ -180,14 +191,23 @@ object GenFunAndClosureClasses {
     * }
     * }}}
     */
-  private def genControlImpureFunction(className: ClassDesc, defn: Def)(implicit root: Root, flix: Flix): Array[Byte] = {
+  private def genControlImpureFunction(className: ClassDesc, defn: Def)(implicit
+    root: Root,
+    flix: Flix
+  ): Array[Byte] = {
     val visitor = ClassMaker.mkClassWriter()
 
     // Header
     val functionInterface = GenArrow.descOfArrowType(defn.arrowType)
     val frameInterface = GenFrame
-    visitor.visit(CompilerConstants.JvmTargetVersion, Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, ClassDescs.internalNameOf(className), null,
-      ClassDescs.internalNameOf(functionInterface), Array(ClassDescs.internalNameOf(frameInterface.Desc)))
+    visitor.visit(
+      CompilerConstants.JvmTargetVersion,
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      ClassDescs.internalNameOf(className),
+      null,
+      ClassDescs.internalNameOf(functionInterface),
+      Array(ClassDescs.internalNameOf(frameInterface.Desc))
+    )
     visitor.visitSource(defn.loc.source.name, null)
 
     // Fields — lparams use erased types (like fparams) so setPc can store without casting
@@ -268,14 +288,26 @@ object GenFunAndClosureClasses {
     // Header
     val functionInterface = GenAbstractArrow.descOfArrowType(clo.arrowType)
     val frameInterface = GenFrame
-    visitor.visit(CompilerConstants.JvmTargetVersion, Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, ClassDescs.internalNameOf(className), null,
-      ClassDescs.internalNameOf(functionInterface), Array(ClassDescs.internalNameOf(frameInterface.Desc)))
+    visitor.visit(
+      CompilerConstants.JvmTargetVersion,
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      ClassDescs.internalNameOf(className),
+      null,
+      ClassDescs.internalNameOf(functionInterface),
+      Array(ClassDescs.internalNameOf(frameInterface.Desc))
+    )
     visitor.visitSource(clo.loc.source.name, null)
 
     // Fields
     val closureArgTypes = clo.cparams.map(_.tpe)
     for ((argType, index) <- closureArgTypes.zipWithIndex) {
-      val field = visitor.visitField(Opcodes.ACC_PUBLIC, s"clo$index", TypeDescs.toClassDesc(argType).descriptorString(), null, null)
+      val field = visitor.visitField(
+        Opcodes.ACC_PUBLIC,
+        s"clo$index",
+        TypeDescs.toClassDesc(argType).descriptorString(),
+        null,
+        null
+      )
       field.visitEnd()
     }
     // lparams use erased types (like fparams) so setPc can store without casting
@@ -297,11 +329,22 @@ object GenFunAndClosureClasses {
   }
 
   private def compileConstructor(superClass: ClassDesc, visitor: ClassWriter): Unit = {
-    val constructor = visitor.visitMethod(Opcodes.ACC_PUBLIC, ClassMaker.ConstructorMethodName, MethodTypeDescs.NothingToVoid.descriptorString(), null, null)
+    val constructor = visitor.visitMethod(
+      Opcodes.ACC_PUBLIC,
+      ClassMaker.ConstructorMethodName,
+      MethodTypeDescs.NothingToVoid.descriptorString(),
+      null,
+      null
+    )
 
     constructor.visitVarInsn(Opcodes.ALOAD, 0)
-    constructor.visitMethodInsn(Opcodes.INVOKESPECIAL, ClassDescs.internalNameOf(superClass), ClassMaker.ConstructorMethodName,
-      MethodTypeDescs.NothingToVoid.descriptorString(), false)
+    constructor.visitMethodInsn(
+      Opcodes.INVOKESPECIAL,
+      ClassDescs.internalNameOf(superClass),
+      ClassMaker.ConstructorMethodName,
+      MethodTypeDescs.NothingToVoid.descriptorString(),
+      false
+    )
     constructor.visitInsn(Opcodes.RETURN)
 
     constructor.visitMaxs(999, 999)
@@ -309,9 +352,16 @@ object GenFunAndClosureClasses {
   }
 
   private def staticApplyMethod(className: ClassDesc, defn: Def)(implicit root: Root): StaticMethod =
-    StaticMethod(className, ClassMaker.StaticApplyMethodName, MethodTypeDescs.mkDescriptor(defn.fparams.map(fp => TypeDescs.toClassDesc(fp.tpe)) *)(GenResult.Desc))
+    StaticMethod(
+      className,
+      ClassMaker.StaticApplyMethodName,
+      MethodTypeDescs.mkDescriptor(defn.fparams.map(fp => TypeDescs.toClassDesc(fp.tpe))*)(GenResult.Desc)
+    )
 
-  private def compileStaticApplyMethod(visitor: ClassWriter, className: ClassDesc, defn: Def)(implicit root: Root, flix: Flix): Unit = {
+  private def compileStaticApplyMethod(visitor: ClassWriter, className: ClassDesc, defn: Def)(implicit
+    root: Root,
+    flix: Flix
+  ): Unit = {
     // Method header
     val method = staticApplyMethod(className, defn)
     val modifiers = Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL + Opcodes.ACC_STATIC
@@ -331,14 +381,20 @@ object GenFunAndClosureClasses {
 
     xReturn(GenResult.Desc)
 
-
     m.visitMaxs(999, 999)
     m.visitEnd()
   }
 
-  private def compileStaticInvokeMethod(visitor: ClassWriter, className: ClassDesc, defn: Def)(implicit root: Root): Unit = {
-    implicit val m: MethodVisitor = visitor.visitMethod(Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, GenThunk.InvokeMethod.name,
-      MethodTypeDescs.mkDescriptor()(GenResult.Desc).descriptorString(), null, null)
+  private def compileStaticInvokeMethod(visitor: ClassWriter, className: ClassDesc, defn: Def)(implicit
+    root: Root
+  ): Unit = {
+    implicit val m: MethodVisitor = visitor.visitMethod(
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      GenThunk.InvokeMethod.name,
+      MethodTypeDescs.mkDescriptor()(GenResult.Desc).descriptorString(),
+      null,
+      null
+    )
     m.visitCode()
 
     val functionInterface = GenArrow.descOfArrowType(defn.arrowType)
@@ -347,14 +403,24 @@ object GenFunAndClosureClasses {
       // Load the `this` pointer
       m.visitVarInsn(Opcodes.ALOAD, 0)
       // Load arg i
-      m.visitFieldInsn(Opcodes.GETFIELD, ClassDescs.internalNameOf(functionInterface),
-        s"arg$i", TypeDescs.toErasedClassDesc(fp.tpe).descriptorString())
+      m.visitFieldInsn(
+        Opcodes.GETFIELD,
+        ClassDescs.internalNameOf(functionInterface),
+        s"arg$i",
+        TypeDescs.toErasedClassDesc(fp.tpe).descriptorString()
+      )
       // Insert cast to concrete type
       castIfNotPrim(TypeDescs.toClassDesc(fp.tpe))
     }
 
     val method = staticApplyMethod(className, defn)
-    m.visitMethodInsn(Opcodes.INVOKESTATIC, ClassDescs.internalNameOf(className), method.name, method.d.descriptorString(), false)
+    m.visitMethodInsn(
+      Opcodes.INVOKESTATIC,
+      ClassDescs.internalNameOf(className),
+      method.name,
+      method.d.descriptorString(),
+      false
+    )
 
     xReturn(GenResult.Desc)
 
@@ -363,14 +429,25 @@ object GenFunAndClosureClasses {
   }
 
   private def compileInvokeMethod(visitor: ClassWriter, className: ClassDesc): Unit = {
-    implicit val m: MethodVisitor = visitor.visitMethod(Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, GenThunk.InvokeMethod.name,
-      MethodTypeDescs.mkDescriptor()(GenResult.Desc).descriptorString(), null, null)
+    implicit val m: MethodVisitor = visitor.visitMethod(
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      GenThunk.InvokeMethod.name,
+      MethodTypeDescs.mkDescriptor()(GenResult.Desc).descriptorString(),
+      null,
+      null
+    )
     m.visitCode()
 
     val applyMethod = GenFrame.ApplyMethod
     m.visitVarInsn(Opcodes.ALOAD, 0)
     m.visitInsn(Opcodes.ACONST_NULL)
-    m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, ClassDescs.internalNameOf(className), applyMethod.name, applyMethod.d.descriptorString(), false)
+    m.visitMethodInsn(
+      Opcodes.INVOKEVIRTUAL,
+      ClassDescs.internalNameOf(className),
+      applyMethod.name,
+      applyMethod.d.descriptorString(),
+      false
+    )
 
     xReturn(GenResult.Desc)
 
@@ -383,26 +460,54 @@ object GenFunAndClosureClasses {
     * (empty for a function), formal parameters `fparams0`, local parameters `lparams0`, and
     * body `expr`.
     */
-  private def compileFrameMethod(visitor: ClassWriter,
-                                 className: ClassDesc,
-                                 cparams0: List[OffsetFormalParam],
-                                 fparams0: List[OffsetFormalParam],
-                                 lparams0: List[LocalParam],
-                                 pcPoints: Int,
-                                 expr: Expr,
-                                 loc: SourceLocation)(implicit root: Root, flix: Flix): Unit = {
+  private def compileFrameMethod(
+    visitor: ClassWriter,
+    className: ClassDesc,
+    cparams0: List[OffsetFormalParam],
+    fparams0: List[OffsetFormalParam],
+    lparams0: List[LocalParam],
+    pcPoints: Int,
+    expr: Expr,
+    loc: SourceLocation
+  )(implicit root: Root, flix: Flix): Unit = {
     // Method header
     val classInternalName = ClassDescs.internalNameOf(className)
     val applyMethod = GenFrame.ApplyMethod
-    implicit val m: MethodVisitor = visitor.visitMethod(Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, applyMethod.name, applyMethod.d.descriptorString(), null, null)
+    implicit val m: MethodVisitor = visitor.visitMethod(
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      applyMethod.name,
+      applyMethod.d.descriptorString(),
+      null,
+      null
+    )
     val localOffset = 2 // [this: Obj, value: Obj, ...]
 
-    val lparams = lparams0.zipWithIndex.map { case (lp, i) => (s"l$i", lp.offset + localOffset, lp.sym.isWild, TypeDescs.toErasedClassDesc(lp.tpe), Some(TypeDescs.toClassDesc(lp.tpe))) }
-    val cparams = cparams0.zipWithIndex.map { case (cp, i) => (s"clo$i", cp.offset + localOffset, false, TypeDescs.toClassDesc(cp.tpe), None) }
-    val fparams = fparams0.zipWithIndex.map { case (fp, i) => (s"arg$i", fp.offset + localOffset, false, TypeDescs.toErasedClassDesc(fp.tpe), Some(TypeDescs.toClassDesc(fp.tpe))) }
+    val lparams = lparams0.zipWithIndex.map { case (lp, i) =>
+      (
+        s"l$i",
+        lp.offset + localOffset,
+        lp.sym.isWild,
+        TypeDescs.toErasedClassDesc(lp.tpe),
+        Some(TypeDescs.toClassDesc(lp.tpe))
+      )
+    }
+    val cparams = cparams0.zipWithIndex.map { case (cp, i) =>
+      (s"clo$i", cp.offset + localOffset, false, TypeDescs.toClassDesc(cp.tpe), None)
+    }
+    val fparams = fparams0.zipWithIndex.map { case (fp, i) =>
+      (
+        s"arg$i",
+        fp.offset + localOffset,
+        false,
+        TypeDescs.toErasedClassDesc(fp.tpe),
+        Some(TypeDescs.toClassDesc(fp.tpe))
+      )
+    }
 
     def loadParamsOf(params: List[(String, Int, Boolean, ClassDesc, Option[ClassDesc])]): Unit = {
-      params.foreach { case (name, offset, _, fieldType, castTo) => loadFromField(m, className, name, offset, fieldType, castTo) }
+      params.foreach { case (name, offset, _, fieldType, castTo) =>
+        loadFromField(m, className, name, offset, fieldType, castTo)
+      }
     }
 
     m.visitCode()
@@ -426,14 +531,20 @@ object GenFunAndClosureClasses {
         val defaultLabel = new Label()
         m.visitVarInsn(Opcodes.ALOAD, 0)
         m.visitFieldInsn(Opcodes.GETFIELD, classInternalName, "pc", CD_int.descriptorString())
-        m.visitTableSwitchInsn(1, pcLabels.length, defaultLabel, pcLabels *)
+        m.visitTableSwitchInsn(1, pcLabels.length, defaultLabel, pcLabels*)
         m.visitLabel(defaultLabel)
       }
 
       // Generating the expression
       def newFrame(mv: MethodVisitor): Unit = {
         thisLoad()(mv)
-        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, classInternalName, copyName, nothingToTDescriptor(className).descriptorString(), false)
+        mv.visitMethodInsn(
+          Opcodes.INVOKEVIRTUAL,
+          classInternalName,
+          copyName,
+          nothingToTDescriptor(className).descriptorString(),
+          false
+        )
       }
 
       def setPc(mv: MethodVisitor): Unit = {
@@ -470,7 +581,16 @@ object GenFunAndClosureClasses {
         }
       }
 
-      val ctx = GenExpression.EffectContext(enterLabel, Map.empty, newFrame, setPc, narrowLocals, localOffset, pcLabels.prepended(null), Array(0))
+      val ctx = GenExpression.EffectContext(
+        enterLabel,
+        Map.empty,
+        newFrame,
+        setPc,
+        narrowLocals,
+        localOffset,
+        pcLabels.prepended(null),
+        Array(0)
+      )
       GenExpression.compileExpr(expr)(m, ctx, root, flix)
       assert(ctx.pcCounter(0) == pcLabels.size, s"${(className, ctx.pcCounter(0), pcLabels.size)}")
     }
@@ -481,7 +601,14 @@ object GenFunAndClosureClasses {
     m.visitEnd()
   }
 
-  private def loadFromField(m: MethodVisitor, className: ClassDesc, name: String, localIndex: Int, fieldType: ClassDesc, castTo: Option[ClassDesc]): Unit = {
+  private def loadFromField(
+    m: MethodVisitor,
+    className: ClassDesc,
+    name: String,
+    localIndex: Int,
+    fieldType: ClassDesc,
+    castTo: Option[ClassDesc]
+  ): Unit = {
     implicit val mm: MethodVisitor = m
     // retrieve the erased field
     m.visitVarInsn(Opcodes.ALOAD, 0)
@@ -500,7 +627,12 @@ object GenFunAndClosureClasses {
     * Make a new `classType` with all the fields set to the same as `this`.
     * A partial copy is without local parameters and without pc
     */
-  private def mkCopy(className: ClassDesc, cparams0: List[OffsetFormalParam], fparams0: List[OffsetFormalParam], lparams0: List[LocalParam])(implicit mv: MethodVisitor, root: Root): Unit = {
+  private def mkCopy(
+    className: ClassDesc,
+    cparams0: List[OffsetFormalParam],
+    fparams0: List[OffsetFormalParam],
+    lparams0: List[LocalParam]
+  )(implicit mv: MethodVisitor, root: Root): Unit = {
     val classInternalName = ClassDescs.internalNameOf(className)
     val pc = List(("pc", CD_int))
     val fparams = fparams0.zipWithIndex.map(p => (s"arg${p._2}", TypeDescs.toErasedClassDesc(p._1.tpe)))
@@ -525,8 +657,20 @@ object GenFunAndClosureClasses {
     MethodTypeDesc.of(t)
   }
 
-  private def compileCopyMethod(visitor: ClassWriter, className: ClassDesc, cparams: List[OffsetFormalParam], fparams: List[OffsetFormalParam], lparams: List[LocalParam])(implicit root: Root): Unit = {
-    implicit val m: MethodVisitor = visitor.visitMethod(Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL, copyName, nothingToTDescriptor(className).descriptorString(), null, null)
+  private def compileCopyMethod(
+    visitor: ClassWriter,
+    className: ClassDesc,
+    cparams: List[OffsetFormalParam],
+    fparams: List[OffsetFormalParam],
+    lparams: List[LocalParam]
+  )(implicit root: Root): Unit = {
+    implicit val m: MethodVisitor = visitor.visitMethod(
+      Opcodes.ACC_PUBLIC + Opcodes.ACC_FINAL,
+      copyName,
+      nothingToTDescriptor(className).descriptorString(),
+      null,
+      null
+    )
     m.visitCode()
 
     mkCopy(className, cparams, fparams, lparams)
@@ -536,10 +680,18 @@ object GenFunAndClosureClasses {
     m.visitEnd()
   }
 
-  private def compileGetUniqueThreadClosureMethod(visitor: ClassWriter, className: ClassDesc, clo: Clo)(implicit root: Root): Unit = {
+  private def compileGetUniqueThreadClosureMethod(visitor: ClassWriter, className: ClassDesc, clo: Clo)(implicit
+    root: Root
+  ): Unit = {
     val (cloArgs, cloResult) = GenArrow.erasedArgsAndResult(clo.arrowType)
     val closureAbstractClass = GenAbstractArrow.desc(cloArgs, cloResult)
-    implicit val m: MethodVisitor = visitor.visitMethod(Opcodes.ACC_PUBLIC, GenAbstractArrow.GetUniqueThreadClosureMethod(cloArgs, cloResult).name, MethodTypeDescs.mkDescriptor()(closureAbstractClass).descriptorString(), null, null)
+    implicit val m: MethodVisitor = visitor.visitMethod(
+      Opcodes.ACC_PUBLIC,
+      GenAbstractArrow.GetUniqueThreadClosureMethod(cloArgs, cloResult).name,
+      MethodTypeDescs.mkDescriptor()(closureAbstractClass).descriptorString(),
+      null,
+      null
+    )
     m.visitCode()
 
     mkCopy(className, clo.cparams, clo.fparams, clo.lparams)

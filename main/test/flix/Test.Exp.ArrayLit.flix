@@ -162,7 +162,7 @@ mod Test.Exp.ArrayLit {
 
     @Test
     def testArrayLit34(): Unit = region rc {
-        discard Array#{Array#{1,2,3} @ rc} @ rc
+        discard Array#{Array#{1, 2, 3} @ rc} @ rc
     }
 
     @Test
@@ -387,17 +387,17 @@ mod Test.Exp.ArrayLit {
 
     @Test
     def testArrayLit79(): Unit = region rc {
-        discard Array#{(12, 42, 12), (12, 23, 12), (12,12,12)} @ rc
+        discard Array#{(12, 42, 12), (12, 23, 12), (12, 12, 12)} @ rc
     }
 
     @Test
     def testArrayLit80(): Unit = region rc {
-        discard Array#{(12, 42, 12, 12), (12, 23, 12, 12), (12,12,12, 31)} @ rc
+        discard Array#{(12, 42, 12, 12), (12, 23, 12, 12), (12, 12, 12, 31)} @ rc
     }
 
     @Test
     def testArrayLit81(): Unit = region rc {
-        discard Array#{(1,1), (1,1), (2,2), (3,3), (1,1), (2,1), (5,5)} @ rc
+        discard Array#{(1, 1), (1, 1), (2, 2), (3, 3), (1, 1), (2, 1), (5, 5)} @ rc
     }
 
     @Test

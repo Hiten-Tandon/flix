@@ -1,6 +1,6 @@
 mod Test.Handler.Ask.Int8 {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: Int8): Unit

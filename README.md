@@ -6,7 +6,7 @@
 
 **Flix** is a powerful effect-oriented programming language.
 
-We refer you to the [official Flix website (flix.dev)](https://flix.dev/) for more information about Flix. 
+We refer you to the [official Flix website (flix.dev)](https://flix.dev/) for more information about Flix.
 
 [![Build and Tests](https://img.shields.io/github/actions/workflow/status/flix/flix/compiler-build-and-test.yaml?label=build%20and%20tests&branch=master)](https://github.com/flix/flix/actions/workflows/compiler-build-and-test.yaml)
 [![Community Build](https://img.shields.io/github/actions/workflow/status/flix/flix/community-build.yaml?label=community%20build&branch=master)](https://github.com/flix/flix/actions/workflows/community-build.yaml)
@@ -59,7 +59,7 @@ Flix is available under the Apache 2.0 license.
 
 ## Sponsors
 
-We kindly thank [EJ Technologies](https://www.ej-technologies.com/) for providing us with 
+We kindly thank [EJ Technologies](https://www.ej-technologies.com/) for providing us with
 [JProfiler](http://www.ej-technologies.com/products/jprofiler/overview.html)
-and [JetBrains](https://www.jetbrains.com/) for providing us with 
+and [JetBrains](https://www.jetbrains.com/) for providing us with
 [IntelliJ IDEA](https://www.jetbrains.com/idea/).

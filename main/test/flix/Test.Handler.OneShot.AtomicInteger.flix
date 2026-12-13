@@ -1,6 +1,6 @@
 mod Test.Handler.OneShot.AtomicInteger {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     import java.util.concurrent.atomic.AtomicInteger
 

@@ -1,6 +1,6 @@
 mod TestIpv6Addr {
 
-    use Assert.{assertEq, assertNone};
+    use Assert.{assertEq, assertNone}
     use Net.Ipv6Addr
 
     @Test

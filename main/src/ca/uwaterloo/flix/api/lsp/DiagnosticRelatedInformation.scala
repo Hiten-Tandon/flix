@@ -14,9 +14,8 @@ import org.json4s.JsonDSL.*
   * Represents `DiagnosticRelatedInformation` in LSP.
   */
 case class DiagnosticRelatedInformation(location: Location, message: String) {
-  def toJSON: JValue =
-    ("location" -> location.toJSON) ~
-      ("message" -> message)
+  def toJSON: JValue = ("location" -> location.toJSON) ~
+    ("message" -> message)
 
   def toLsp4j: lsp4j.DiagnosticRelatedInformation = {
     val relatedInfo = new lsp4j.DiagnosticRelatedInformation()

@@ -26,9 +26,9 @@ sealed trait BoolFormula {
     case BoolFormula.False => "false"
     case BoolFormula.Var(x) => s"x$x"
     case BoolFormula.Not(f) => f match {
-      case BoolFormula.Var(x) => s"!x$x"
-      case _ => s"!($f)"
-    }
+        case BoolFormula.Var(x) => s"!x$x"
+        case _ => s"!($f)"
+      }
     case BoolFormula.And(f1, f2) => s"(and $f1 $f2)"
     case BoolFormula.Or(f1, f2) => s"(or $f1 $f2)"
   }
@@ -260,7 +260,10 @@ object BoolFormula {
       case BoolFormula.Or(f1, f2) => freeVars(f1) ++ freeVars(f2)
     }
 
-    override def lookupOrComputeSVE(q: BoolFormula, sve: BoolFormula => BoolSubstitution[BoolFormula]): BoolSubstitution[BoolFormula] = {
+    override def lookupOrComputeSVE(
+      q: BoolFormula,
+      sve: BoolFormula => BoolSubstitution[BoolFormula]
+    ): BoolSubstitution[BoolFormula] = {
       // No cache. Just compute the result.
       sve(q)
     }

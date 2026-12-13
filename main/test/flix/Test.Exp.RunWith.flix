@@ -96,7 +96,8 @@ mod Test.Exp.RunWith {
             Test.Exp.RunWith.Print.doIt()
         } with handler Print {
             def doIt(_cont) = ()
-        } with handler Print {
+        }
+          with handler Print {
             def doIt(_cont) = ()
         }
     }
@@ -111,11 +112,13 @@ mod Test.Exp.RunWith {
                     Test.Exp.RunWith.Print2.doIt2()
                 } with handler Print2 {
                     def doIt2(_cont) = ()
-                } with handler Print2 {
+                }
+                  with handler Print2 {
                     def doIt2(_cont) = ()
                 }
             }
-        } with handler Print {
+        }
+          with handler Print {
             def doIt(_cont) = ()
         }
     }
@@ -127,7 +130,8 @@ mod Test.Exp.RunWith {
             f()
         } with handler Print {
             def doIt(_cont) = ()
-        } with handler Print {
+        }
+          with handler Print {
             def doIt(_cont) = ()
         }
     }
@@ -138,7 +142,8 @@ mod Test.Exp.RunWith {
             Test.Exp.RunWith.Greet.greet("Alice")
         } with handler Greet {
             def greet(_, _cont) = ()
-        } with handler Greet {
+        }
+          with handler Greet {
             def greet(_, _cont) = ()
         }
     }
@@ -155,7 +160,9 @@ mod Test.Exp.RunWith {
                     def greet2(_, _cont) = ()
                 }
             }
-        } with handler Print { // Irrelevant effect but here to test the syntax
+        }
+          with handler Print {
+            // Irrelevant effect but here to test the syntax
             def doIt(_) = ()
         }
     }
@@ -174,7 +181,8 @@ mod Test.Exp.RunWith {
             greetAll("Cheshire Cat" :: "Queen of Hearts" :: "White Rabbit" :: "Dormouse" :: Nil)
         } with handler Greet {
             def greet(_, _cont) = ()
-        } with handler Greet {
+        }
+          with handler Greet {
             def greet(_, _cont) = ()
         }
     }
@@ -191,11 +199,12 @@ mod Test.Exp.RunWith {
     def testRunWith14(): Unit = {
         let handle = handler Print {
             def doIt(_cont) = {
-                run Test.Exp.RunWith.Print2.doIt2() with g -> run {
-                    g()
-                } with handler Print2 {
-                    def doIt2(_cont) = ()
-                }
+                run Test.Exp.RunWith.Print2.doIt2() with g ->
+                    run {
+                        g()
+                    } with handler Print2 {
+                        def doIt2(_cont) = ()
+                    }
             }
         };
         run Test.Exp.RunWith.Print.doIt() with handle
@@ -212,28 +221,31 @@ mod Test.Exp.RunWith {
 
     @Test
     def testRunWith16(): Unit = {
-        def handle(x, f) = run {
-            f(x)
-        } with handler Greet {
-            def greet(_, _cont) = ()
-        };
+        def handle(x, f) =
+            run {
+                f(x)
+            } with handler Greet {
+                def greet(_, _cont) = ()
+            };
         run Test.Exp.RunWith.Greet.greet("Alice") with handle(())
     }
 
     @Test
     def testRunWith17(): Unit = {
-        let handler2 = f -> run {
-            f()
-        } with handler Greet2 {
-            def greet2(_, _cont) = ()
-        };
-        def handler1(g, f) = run {
-            f()
-        } with handler Greet {
-            def greet(name, _cont) = {
-                run Test.Exp.RunWith.Greet2.greet2(name) with g
-            }
-        };
+        let handler2 = f ->
+            run {
+                f()
+            } with handler Greet2 {
+                def greet2(_, _cont) = ()
+            };
+        def handler1(g, f) =
+            run {
+                f()
+            } with handler Greet {
+                def greet(name, _cont) = {
+                    run Test.Exp.RunWith.Greet2.greet2(name) with g
+                }
+            };
         run Test.Exp.RunWith.Greet.greet("Duchess") with handler1(handler2)
     }
 
@@ -246,11 +258,12 @@ mod Test.Exp.RunWith {
                 greetAll(tl)
             }
         };
-        def handle(f) = run {
-            f()
-        } with handler Greet {
-            def greet(_, _cont) = ()
-        };
+        def handle(f) =
+            run {
+                f()
+            } with handler Greet {
+                def greet(_, _cont) = ()
+            };
 
         run {
             greetAll("Cheshire Cat" :: "Queen of Hearts" :: "White Rabbit" :: "Dormouse" :: Nil)
@@ -259,27 +272,30 @@ mod Test.Exp.RunWith {
 
     @Test
     def testRunWith19(): Unit = {
-        let handle = f -> run f() with handler Print {
-            def doIt(_cont) = ()
-        };
+        let handle = f ->
+            run f() with handler Print {
+                def doIt(_cont) = ()
+            };
         run {
             Test.Exp.RunWith.Print.doIt()
         } with handle
-        with handler Print {
+          with handler Print {
             def doIt(_cont) = ()
         }
     }
 
     @Test
     def testRunWith20(): Unit = {
-        let handle = f -> run f() with handler Print {
-            def doIt(_cont) = ()
-        };
+        let handle = f ->
+            run f() with handler Print {
+                def doIt(_cont) = ()
+            };
         run {
             Test.Exp.RunWith.Print.doIt()
         } with handler Print {
             def doIt(_cont) = ()
-        } with handle
+        }
+          with handle
     }
 
     def handler21(f: Unit -> Unit \ ef): Unit \ ef - Print =
@@ -291,7 +307,7 @@ mod Test.Exp.RunWith {
         run {
             Test.Exp.RunWith.Print.doIt()
         } with handler21
-        with handler21
+          with handler21
     }
 
     def handler22(f: Unit -> Unit \ ef): Unit \ ef - Print2 =
@@ -306,9 +322,11 @@ mod Test.Exp.RunWith {
             def doIt(_cont) = {
                 run {
                     Test.Exp.RunWith.Print2.doIt2()
-                } with handler22 with handler22
+                } with handler22
+                  with handler22
             }
-        } with handler Print {
+        }
+          with handler Print {
             def doIt(_cont) = ()
         }
     }
@@ -322,7 +340,7 @@ mod Test.Exp.RunWith {
         run {
             f()
         } with handler23(())
-        with handler23(())
+          with handler23(())
     }
 
     def handler24(x: String -> t \ ef1, f: Unit -> t \ ef2): t \ ef1 + (ef2 - Greet) =
@@ -333,7 +351,7 @@ mod Test.Exp.RunWith {
         run {
             Test.Exp.RunWith.Greet.greet("Alice")
         } with handler24(_ -> ())
-        with handler24(_ -> ())
+          with handler24(_ -> ())
     }
 
     @Test
@@ -349,7 +367,8 @@ mod Test.Exp.RunWith {
                     def greet2(_, _cont) = ()
                 }
             }
-        } with handle // Irrelevant effect but here to test the syntax
+        }
+          with handle // Irrelevant effect but here to test the syntax
     }
 
     def handler26(f: Unit -> Unit \ ef): Unit \ ef - Greet =
@@ -367,6 +386,7 @@ mod Test.Exp.RunWith {
 
         run {
             greetAll("Cheshire Cat" :: "Queen of Hearts" :: "White Rabbit" :: "Dormouse" :: Nil)
-        } with handler26 with handler26
+        } with handler26
+          with handler26
     }
 }

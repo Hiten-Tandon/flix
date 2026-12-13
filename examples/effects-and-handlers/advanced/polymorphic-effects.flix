@@ -2,7 +2,7 @@
 /// An effect can be polymorphic in a type. Here `State[s]` describes a
 /// mutable cell holding a value of type `s`.
 ///
-eff State[s] {
+eff State [s] {
     def get(): s
     def put(x: s): Unit
 }

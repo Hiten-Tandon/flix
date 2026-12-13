@@ -1,11 +1,10 @@
 mod Test.Exp.Fixpoint.Large {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     /// `query` should support large minimal models.
     /////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testQueryLargeModel01(): Unit \ Assert =
         let db = inject Vector.range(0, 512) into A/1;
@@ -14,7 +13,6 @@ mod Test.Exp.Fixpoint.Large {
         };
         let result = query db, pr select (x, y) from R(x, y);
         assertEq(expected = 512 * 512, Vector.length(result))
-
 
     @Test
     def testQueryLargeModel02(): Unit \ Assert =
@@ -28,7 +26,6 @@ mod Test.Exp.Fixpoint.Large {
     /////////////////////////////////////////////////////////////////////////////
     /// `pquery` should support large minimal models.
     /////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testPQueryLargeModel01(): Unit \ Assert =
         let db = inject Vector.range(0, 512) into A/1;
@@ -50,7 +47,6 @@ mod Test.Exp.Fixpoint.Large {
     /////////////////////////////////////////////////////////////////////////////
     /// `pquery` should support large provenance paths.
     /////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testPQueryLargePath01(): Unit \ Assert =
         let pr = #{

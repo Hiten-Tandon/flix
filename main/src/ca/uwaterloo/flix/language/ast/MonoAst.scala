@@ -1,10 +1,10 @@
 /*
-  * Copyright 2024 Jonathan Lindegaard Starup
-  * Copyright 2025 Jakob Schneider Villumsen
-  *
-  * Use of this source code is governed by the Apache 2.0 license
-  * that can be found in the LICENSE.md file.
-  */
+ * Copyright 2024 Jonathan Lindegaard Starup
+ * Copyright 2025 Jakob Schneider Villumsen
+ *
+ * Use of this source code is governed by the Apache 2.0 license
+ * that can be found in the LICENSE.md file.
+ */
 
 package ca.uwaterloo.flix.language.ast
 
@@ -18,25 +18,52 @@ object MonoAst {
 
   val empty: Root = Root(Map.empty, Map.empty, Map.empty, Map.empty, None, Set.empty, Map.empty)
 
-  case class Root(defs: Map[Symbol.DefnSym, Def],
-                  enums: Map[Symbol.EnumSym, Enum],
-                  structs: Map[Symbol.StructSym, Struct],
-                  effects: Map[Symbol.EffSym, Effect],
-                  mainEntryPoint: Option[Symbol.DefnSym],
-                  entryPoints: Set[Symbol.DefnSym],
-                  sources: Map[Source, SourceLocation])
+  case class Root(
+    defs: Map[Symbol.DefnSym, Def],
+    enums: Map[Symbol.EnumSym, Enum],
+    structs: Map[Symbol.StructSym, Struct],
+    effects: Map[Symbol.EffSym, Effect],
+    mainEntryPoint: Option[Symbol.DefnSym],
+    entryPoints: Set[Symbol.DefnSym],
+    sources: Map[Source, SourceLocation]
+  )
 
   case class Def(sym: Symbol.DefnSym, spec: Spec, exp: Expr, loc: SourceLocation)
 
-  case class Spec(doc: Doc, ann: Annotations, mod: Modifiers, fparams: Nel[FormalParam], functionType: Type, retTpe: Type, eff: Type, defContext: DefContext)
+  case class Spec(
+    doc: Doc,
+    ann: Annotations,
+    mod: Modifiers,
+    fparams: Nel[FormalParam],
+    functionType: Type,
+    retTpe: Type,
+    eff: Type,
+    defContext: DefContext
+  )
 
   case class Effect(doc: Doc, ann: Annotations, mod: Modifiers, sym: Symbol.EffSym, ops: List[Op], loc: SourceLocation)
 
   case class Op(sym: Symbol.OpSym, spec: Spec, loc: SourceLocation)
 
-  case class Enum(doc: Doc, ann: Annotations, mod: Modifiers, sym: Symbol.EnumSym, tparams: List[TypeParam], cases: Map[Symbol.CaseSym, Case], loc: SourceLocation)
+  case class Enum(
+    doc: Doc,
+    ann: Annotations,
+    mod: Modifiers,
+    sym: Symbol.EnumSym,
+    tparams: List[TypeParam],
+    cases: Map[Symbol.CaseSym, Case],
+    loc: SourceLocation
+  )
 
-  case class Struct(doc: Doc, ann: Annotations, mod: Modifiers, sym: Symbol.StructSym, tparams: List[TypeParam], fields: List[StructField], loc: SourceLocation)
+  case class Struct(
+    doc: Doc,
+    ann: Annotations,
+    mod: Modifiers,
+    sym: Symbol.StructSym,
+    tparams: List[TypeParam],
+    fields: List[StructField],
+    loc: SourceLocation
+  )
 
   sealed trait Expr extends Product {
     def tpe: Type
@@ -64,17 +91,36 @@ object MonoAst {
 
     case class ApplyClo(exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class ApplyDef(sym: Symbol.DefnSym, exps: List[Expr], itpe: Type, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class ApplyDef(sym: Symbol.DefnSym, exps: List[Expr], itpe: Type, tpe: Type, eff: Type, loc: SourceLocation)
+        extends Expr
 
-    case class ApplyLocalDef(sym: Symbol.VarSym, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class ApplyLocalDef(sym: Symbol.VarSym, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation)
+        extends Expr
 
     case class ApplyOp(sym: Symbol.OpSym, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class Let(sym: Symbol.VarSym, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, occur: Occur, loc: SourceLocation) extends Expr
+    case class Let(sym: Symbol.VarSym, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, occur: Occur, loc: SourceLocation)
+        extends Expr
 
-    case class LocalDef(sym: Symbol.VarSym, fparams: Nel[FormalParam], exp1: Expr, exp2: Expr, tpe: Type, eff: Type, occur: Occur, loc: SourceLocation) extends Expr
+    case class LocalDef(
+      sym: Symbol.VarSym,
+      fparams: Nel[FormalParam],
+      exp1: Expr,
+      exp2: Expr,
+      tpe: Type,
+      eff: Type,
+      occur: Occur,
+      loc: SourceLocation
+    ) extends Expr
 
-    case class Region(sym: Symbol.VarSym, regSym: Symbol.RegionSym, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class Region(
+      sym: Symbol.VarSym,
+      regSym: Symbol.RegionSym,
+      exp: Expr,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends Expr
 
     case class IfThenElse(exp1: Expr, exp2: Expr, exp3: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
@@ -92,9 +138,24 @@ object MonoAst {
 
     case class TryCatch(exp: Expr, rules: List[CatchRule], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class RunWith(exp: Expr, effUse: EffSymUse, rules: List[HandlerRule], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class RunWith(
+      exp: Expr,
+      effUse: EffSymUse,
+      rules: List[HandlerRule],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends Expr
 
-    case class NewObject(sym: Symbol.AnonClassSym, clazz: JClass, tpe: Type, eff: Type, constructors: List[JvmConstructor], methods: List[JvmMethod], loc: SourceLocation) extends Expr
+    case class NewObject(
+      sym: Symbol.AnonClassSym,
+      clazz: JClass,
+      tpe: Type,
+      eff: Type,
+      constructors: List[JvmConstructor],
+      methods: List[JvmMethod],
+      loc: SourceLocation
+    ) extends Expr
 
   }
 
@@ -116,7 +177,8 @@ object MonoAst {
 
     case class Tuple(pats: Nel[Pattern], tpe: Type, loc: SourceLocation) extends Pattern
 
-    case class Record(pats: List[Pattern.Record.RecordLabelPattern], pat: Pattern, tpe: Type, loc: SourceLocation) extends Pattern
+    case class Record(pats: List[Pattern.Record.RecordLabelPattern], pat: Pattern, tpe: Type, loc: SourceLocation)
+        extends Pattern
 
     object Record {
       case class RecordLabelPattern(label: Name.Label, pat: Pattern, tpe: Type, loc: SourceLocation)
@@ -159,7 +221,16 @@ object MonoAst {
 
   case class JvmConstructor(exp: Expr, retTpe: Type, eff: Type, loc: SourceLocation)
 
-  case class JvmMethod(ann: List[JvmAnnotation], ident: Name.Ident, fparams: Nel[FormalParam], exp: Expr, retTpe: Type, eff: Type, javaSig: Option[JMethod], loc: SourceLocation)
+  case class JvmMethod(
+    ann: List[JvmAnnotation],
+    ident: Name.Ident,
+    fparams: Nel[FormalParam],
+    exp: Expr,
+    retTpe: Type,
+    eff: Type,
+    javaSig: Option[JMethod],
+    loc: SourceLocation
+  )
 
   case class CatchRule(sym: Symbol.VarSym, clazz: ClassDesc, exp: Expr)
 

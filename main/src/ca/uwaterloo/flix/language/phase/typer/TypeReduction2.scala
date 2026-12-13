@@ -26,7 +26,13 @@ object TypeReduction2 {
   /**
     * Performs various reduction rules on the given type.
     */
-  def reduce(tpe0: Type)(implicit scope: RegionScope, renv: RigidityEnv, progress: Progress, eqenv: EqualityEnv, flix: Flix): (Type, List[TypeConstraint]) = tpe0 match {
+  def reduce(tpe0: Type)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    progress: Progress,
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): (Type, List[TypeConstraint]) = tpe0 match {
     case t: Type.Var => (t, Nil)
 
     case t: Type.Cst => (t, Nil)
@@ -53,12 +59,10 @@ object TypeReduction2 {
       val matches = assocOpt.flatMap {
         case AssocTypeDef(tparams, assocTpe0, ret0) =>
 
-
           // We fully rigidify `tpe`, because we need the substitution to go from instance type to constraint type.
           // For example, if our constraint is ToString[Map[Int32, a]] and our instance is ToString[Map[k, v]],
           // then we want the substitution to include "v -> a" but NOT "a -> v".
           val assocRenv = t.typeVars.map(_.sym).foldLeft(renv)(_.markRigid(_))
-
 
           // Refresh the flexible variables in the instance
           // (variables may be rigid if the instance comes from a constraint on the definition)
@@ -106,12 +110,12 @@ object TypeReduction2 {
           (JavaTypes.instantiateWithFreshVars(field.ref.descriptor, scope, loc), cs)
 
         case t1 => t1.typeConstructor match {
-          case Some(TypeConstructor.JvmMethod(method, classTypeParameters)) =>
-            progress.markProgress()
-            (resolveMethodReturnType(method, classTypeParameters, t1.typeArguments, scope, loc), cs)
+            case Some(TypeConstructor.JvmMethod(method, classTypeParameters)) =>
+              progress.markProgress()
+              (resolveMethodReturnType(method, classTypeParameters, t1.typeArguments, scope, loc), cs)
 
-          case _ => (Type.JvmToType(t1, loc), cs)
-        }
+            case _ => (Type.JvmToType(t1, loc), cs)
+          }
       }
 
     case Type.JvmToEff(tpe, loc) =>
@@ -122,12 +126,12 @@ object TypeReduction2 {
           (PrimitiveEffects.getConstructorEffs(constructor, loc), cs)
 
         case t1 => t1.typeConstructor match {
-          case Some(TypeConstructor.JvmMethod(method, _)) =>
-            progress.markProgress()
-            (PrimitiveEffects.getMethodEffs(method, loc), cs)
+            case Some(TypeConstructor.JvmMethod(method, _)) =>
+              progress.markProgress()
+              (PrimitiveEffects.getMethodEffs(method, loc), cs)
 
-          case _ => (Type.JvmToEff(t1, loc), cs)
-        }
+            case _ => (Type.JvmToEff(t1, loc), cs)
+          }
       }
 
     case Type.UnresolvedJvmType(member, loc) =>
@@ -184,7 +188,11 @@ object TypeReduction2 {
   }
 
   /** Tries to find a constructor of `owner` that takes arguments of type `ts`. */
-  private def lookupConstructor(owner: ClassDesc, ts: List[Type], loc: SourceLocation)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): JavaResolution[JavaMethod] = {
+  private def lookupConstructor(owner: ClassDesc, ts: List[Type], loc: SourceLocation)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): JavaResolution[JavaMethod] = {
     val typesAreKnown = ts.forall(isKnown)
     if (!typesAreKnown) return JavaResolution.UnresolvedTypes
 
@@ -201,7 +209,11 @@ object TypeReduction2 {
   }
 
   /** Tries to find a method of `thisObj` that takes arguments of type `ts`. */
-  private def lookupMethod(thisObj: Type, methodName: String, ts: List[Type], loc: SourceLocation)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): JavaResolution[JavaMethod] = {
+  private def lookupMethod(thisObj: Type, methodName: String, ts: List[Type], loc: SourceLocation)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): JavaResolution[JavaMethod] = {
     val typesAreKnown = isKnown(thisObj) && ts.forall(isKnown)
     if (!typesAreKnown) return JavaResolution.UnresolvedTypes
 
@@ -217,7 +229,11 @@ object TypeReduction2 {
   }
 
   /** Tries to find a static method of `owner` that takes arguments of type `ts`. */
-  private def lookupStaticMethod(owner: ClassDesc, methodName: String, ts: List[Type], loc: SourceLocation)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): JavaResolution[JavaMethod] = {
+  private def lookupStaticMethod(owner: ClassDesc, methodName: String, ts: List[Type], loc: SourceLocation)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): JavaResolution[JavaMethod] = {
     val typesAreKnown = ts.forall(isKnown)
     if (!typesAreKnown) return JavaResolution.UnresolvedTypes
 
@@ -225,7 +241,13 @@ object TypeReduction2 {
   }
 
   /** Tries to find a static/dynamic method of `owner` that takes arguments of type `ts`. */
-  private def retrieveMethod(owner: ClassDesc, methodName: String, ts: List[Type], static: Boolean, loc: SourceLocation)(implicit flix: Flix): JavaResolution[JavaMethod] = {
+  private def retrieveMethod(
+    owner: ClassDesc,
+    methodName: String,
+    ts: List[Type],
+    static: Boolean,
+    loc: SourceLocation
+  )(implicit flix: Flix): JavaResolution[JavaMethod] = {
     val arguments = ts.map(getJavaArgument)
     JavaMemberResolver.methods(owner, methodName, arguments, static) match {
       // The resolver returns every method tied for the best match in a deterministic order.
@@ -246,7 +268,11 @@ object TypeReduction2 {
   }
 
   /** Tries to find a field of `thisObj` with the name `fieldName`. */
-  private def lookupField(thisObj: Type, fieldName: String, loc: SourceLocation)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): JavaResolution[JavaField] = {
+  private def lookupField(thisObj: Type, fieldName: String, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): JavaResolution[JavaField] = {
     val typeIsKnown = isKnown(thisObj)
     if (!typeIsKnown) return JavaResolution.UnresolvedTypes
 
@@ -328,8 +354,13 @@ object TypeReduction2 {
     * Example 4: `String.length()` -- the return type is `int` (not a type variable).
     * Falls back to `JavaTypes.instantiateWithFreshVars(int)` which yields `Int32`.
     */
-  private def resolveMethodReturnType(method: JavaMethod, classTypeParameters: List[JavaTypeParameter], typeArgs: List[Type],
-    scope: RegionScope, loc: SourceLocation)(implicit flix: Flix): Type = {
+  private def resolveMethodReturnType(
+    method: JavaMethod,
+    classTypeParameters: List[JavaTypeParameter],
+    typeArgs: List[Type],
+    scope: RegionScope,
+    loc: SourceLocation
+  )(implicit flix: Flix): Type = {
     val substMap = buildTypeVarSubstitution(method, classTypeParameters, typeArgs)
     method.returnType match {
       case JavaType.Variable(variable, erasure) =>
@@ -357,7 +388,11 @@ object TypeReduction2 {
     * type parameters `K` and `V`, the typeArgs are `[String, Int32]` and the result is
     * `{K -> String, V -> Int32}`.
     */
-  private def buildTypeVarSubstitution(method: JavaMethod, classTypeParameters: List[JavaTypeParameter], typeArgs: List[Type]): Map[JavaTypeVariable, Type] = {
+  private def buildTypeVarSubstitution(
+    method: JavaMethod,
+    classTypeParameters: List[JavaTypeParameter],
+    typeArgs: List[Type]
+  ): Map[JavaTypeVariable, Type] = {
     val allParams = (classTypeParameters ::: method.typeParameters).map(_.variable)
     if (allParams.length == typeArgs.length)
       allParams.zip(typeArgs).toMap
@@ -372,7 +407,9 @@ object TypeReduction2 {
     * The parameter and return types of a method found through the virtual method graph of `owner`
     * refer to the type parameters of `owner`, even if the method is declared by a supertype.
     */
-  private def classTypeParametersOf(method: JavaMethod, owner: ClassDesc, loc: SourceLocation)(implicit flix: Flix): List[JavaTypeParameter] =
+  private def classTypeParametersOf(method: JavaMethod, owner: ClassDesc, loc: SourceLocation)(implicit
+    flix: Flix
+  ): List[JavaTypeParameter] =
     if (method.isStatic || !owner.isClassOrInterface) Nil
     else JavaMetadata.lookupClass(owner, loc).typeParameters
 
@@ -388,7 +425,14 @@ object TypeReduction2 {
     *   - methodTypeArgs = [?t] (fresh var for `T`)
     *   - emits Equality(?t, String) for the `T` parameter
     */
-  private def instantiateMethod(method: JavaMethod, classTypeParameters: List[JavaTypeParameter], classTypeArgs: List[Type], argTypes: List[Type], scope: RegionScope, loc: SourceLocation)(implicit flix: Flix): (Type, List[TypeConstraint]) = {
+  private def instantiateMethod(
+    method: JavaMethod,
+    classTypeParameters: List[JavaTypeParameter],
+    classTypeArgs: List[Type],
+    argTypes: List[Type],
+    scope: RegionScope,
+    loc: SourceLocation
+  )(implicit flix: Flix): (Type, List[TypeConstraint]) = {
     val methodTypeArgs = method.typeParameters.map(_ => Type.freshVar(Kind.Star, loc)(scope, flix))
     val allTypeArgs = classTypeArgs ++ methodTypeArgs
     val base = Type.Cst(TypeConstructor.JvmMethod(method, classTypeParameters), loc)
@@ -408,8 +452,13 @@ object TypeReduction2 {
     * and emits an equality constraint between the expected type and the actual
     * argument type.
     */
-  private def mkArgConstraints(method: JavaMethod, classTypeParameters: List[JavaTypeParameter], typeArgs: List[Type],
-    argTypes: List[Type], loc: SourceLocation)(implicit flix: Flix): List[TypeConstraint] = {
+  private def mkArgConstraints(
+    method: JavaMethod,
+    classTypeParameters: List[JavaTypeParameter],
+    typeArgs: List[Type],
+    argTypes: List[Type],
+    loc: SourceLocation
+  )(implicit flix: Flix): List[TypeConstraint] = {
     val substMap = buildTypeVarSubstitution(method, classTypeParameters, typeArgs)
     argTypes.zip(method.parameterTypes).flatMap { case (argType, paramType) =>
       argType match {
@@ -418,33 +467,39 @@ object TypeReduction2 {
         // or surrounding context determine the type variable.
         case Type.Cst(TypeConstructor.Null, _) => None
         case _ => paramType match {
-          case JavaType.Variable(variable, _) =>
-            substMap.get(variable).map { expectedType =>
-              TypeConstraint.Equality(expectedType, argType,
-                TypeConstraint.Provenance.Match(expectedType, argType, loc))
-            }
-          case pt: JavaType.Parameterized =>
-            mkParamTypeConstraints(pt, argType, substMap, loc)
-          case JavaType.GenericArray(component, erasure) =>
-            // A generic array parameter such as `T[]` in `Stream.of(T...)`. The argument instantiates `T`
-            // with its element type if it is passed as the array, and with its own type if it is a single
-            // element that is expanded into the array (see `JavaTypes.isVarArgsArray`). Further expanded
-            // arguments are not zipped with a parameter and leave `T` unconstrained.
-            component match {
-              case JavaType.Variable(variable, _) =>
-                substMap.get(variable).toList.flatMap { expectedType =>
-                  val actualType =
-                    if (JavaTypes.isVarArgsArray(argType, erasure, loc)) argType.typeArguments.headOption
-                    else Some(argType)
-                  actualType.map { tpe =>
-                    TypeConstraint.Equality(expectedType, tpe,
-                      TypeConstraint.Provenance.Match(expectedType, tpe, loc))
+            case JavaType.Variable(variable, _) =>
+              substMap.get(variable).map { expectedType =>
+                TypeConstraint.Equality(
+                  expectedType,
+                  argType,
+                  TypeConstraint.Provenance.Match(expectedType, argType, loc)
+                )
+              }
+            case pt: JavaType.Parameterized =>
+              mkParamTypeConstraints(pt, argType, substMap, loc)
+            case JavaType.GenericArray(component, erasure) =>
+              // A generic array parameter such as `T[]` in `Stream.of(T...)`. The argument instantiates `T`
+              // with its element type if it is passed as the array, and with its own type if it is a single
+              // element that is expanded into the array (see `JavaTypes.isVarArgsArray`). Further expanded
+              // arguments are not zipped with a parameter and leave `T` unconstrained.
+              component match {
+                case JavaType.Variable(variable, _) =>
+                  substMap.get(variable).toList.flatMap { expectedType =>
+                    val actualType =
+                      if (JavaTypes.isVarArgsArray(argType, erasure, loc)) argType.typeArguments.headOption
+                      else Some(argType)
+                    actualType.map { tpe =>
+                      TypeConstraint.Equality(
+                        expectedType,
+                        tpe,
+                        TypeConstraint.Provenance.Match(expectedType, tpe, loc)
+                      )
+                    }
                   }
-                }
-              case _ => Nil
-            }
-          case _ => None
-        }
+                case _ => Nil
+              }
+            case _ => None
+          }
       }
     }
   }
@@ -458,8 +513,12 @@ object TypeReduction2 {
     *
     * Falls back to fresh type variables if the receiver does not carry one type argument per parameter.
     */
-  private def extractClassTypeArgs(classTypeParameters: List[JavaTypeParameter], receiverType: Type,
-    scope: RegionScope, loc: SourceLocation)(implicit flix: Flix): List[Type] = {
+  private def extractClassTypeArgs(
+    classTypeParameters: List[JavaTypeParameter],
+    receiverType: Type,
+    scope: RegionScope,
+    loc: SourceLocation
+  )(implicit flix: Flix): List[Type] = {
     val receiverArgs = receiverType.typeArguments
     if (receiverArgs.length == classTypeParameters.length) receiverArgs
     else classTypeParameters.map(_ => Type.freshVar(Kind.Star, loc)(scope, flix))
@@ -485,15 +544,19 @@ object TypeReduction2 {
     * 2. **Native types** (Java objects like `BodyHandler[byte[]]`, `Class[A]`):
     *    Zips the Java type arguments with the Flix type arguments directly.
     */
-  private def mkParamTypeConstraints(pt: JavaType.Parameterized, argType: Type,
-    substMap: Map[JavaTypeVariable, Type], loc: SourceLocation)(implicit flix: Flix): List[TypeConstraint] = {
+  private def mkParamTypeConstraints(
+    pt: JavaType.Parameterized,
+    argType: Type,
+    substMap: Map[JavaTypeVariable, Type],
+    loc: SourceLocation
+  )(implicit flix: Flix): List[TypeConstraint] = {
     argType match {
       case Type.Apply(Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Arrow(2), _), _, _), flixArg, _), flixRet, _) =>
         JavaTypes.lookupFunIF(flixArg, flixRet) match {
           case Some(mapping) =>
             val fiTypeArgs: Map[String, Type] =
               mapping.argParam.map(_ -> flixArg).toMap ++
-              mapping.retParam.map(_ -> flixRet).toMap
+                mapping.retParam.map(_ -> flixRet).toMap
             val interfaceParamNames = JavaMetadata.lookupClass(pt.erasure, loc).typeParameters.map(_.variable.name)
             interfaceParamNames.zip(pt.arguments).flatMap {
               case (ifParamName, javaTypeArg) =>
@@ -501,8 +564,11 @@ object TypeReduction2 {
                   for {
                     expectedType <- substMap.get(methodTv)
                     flixType <- fiTypeArgs.get(ifParamName)
-                  } yield TypeConstraint.Equality(expectedType, flixType,
-                    TypeConstraint.Provenance.Match(expectedType, flixType, loc))
+                  } yield TypeConstraint.Equality(
+                    expectedType,
+                    flixType,
+                    TypeConstraint.Provenance.Match(expectedType, flixType, loc)
+                  )
                 }
             }
           case None => Nil
@@ -511,8 +577,11 @@ object TypeReduction2 {
         pt.arguments.zip(argType.typeArguments).flatMap {
           case (JavaType.Variable(variable, _), flixArg) =>
             substMap.get(variable).map { expectedType =>
-              TypeConstraint.Equality(expectedType, flixArg,
-                TypeConstraint.Provenance.Match(expectedType, flixArg, loc))
+              TypeConstraint.Equality(
+                expectedType,
+                flixArg,
+                TypeConstraint.Provenance.Match(expectedType, flixArg, loc)
+              )
             }
           case _ => None
         }

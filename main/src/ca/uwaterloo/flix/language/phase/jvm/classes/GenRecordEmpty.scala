@@ -11,7 +11,9 @@ import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Final.IsFinal
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Visibility.IsPublic
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Volatility.NotVolatile
-import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{ConstructorMethod, InstanceMethod, StaticConstructorMethod, StaticField}
+import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{
+  ConstructorMethod, InstanceMethod, StaticConstructorMethod, StaticField
+}
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
 import ca.uwaterloo.flix.language.phase.jvm.Mangle.{RootPackage, mkDesc}
 import ca.uwaterloo.flix.language.phase.jvm.{ClassConstants, ClassMaker, JvmClass, Mangle}
@@ -28,7 +30,10 @@ object GenRecordEmpty {
   def gen()(implicit flix: Flix): JvmClass = {
     val cm = ClassMaker.mkClass(this.Desc, IsFinal, interfaces = List(GenRecord.Desc))
 
-    cm.mkStaticConstructor(StaticConstructorMethod(this.Desc), singletonStaticConstructor(Constructor, SingletonField)(_))
+    cm.mkStaticConstructor(
+      StaticConstructorMethod(this.Desc),
+      singletonStaticConstructor(Constructor, SingletonField)(_)
+    )
     cm.mkConstructor(Constructor, IsPublic, nullarySuperConstructor(ClassConstants.Object.Constructor)(_))
     cm.mkField(SingletonField, IsPublic, IsFinal, NotVolatile)
     cm.mkMethod(Nil, LookupFieldMethod, IsPublic, IsFinal, throwUnsupportedExc(_))
@@ -47,7 +52,8 @@ object GenRecordEmpty {
 
   private def throwUnsupportedExc(implicit mv: MethodVisitor): Unit = {
     throwUnsupportedOperationException(
-      s"${GenRecord.LookupFieldMethod.name} method shouldn't be called")
+      s"${GenRecord.LookupFieldMethod.name} method shouldn't be called"
+    )
   }
 
 }

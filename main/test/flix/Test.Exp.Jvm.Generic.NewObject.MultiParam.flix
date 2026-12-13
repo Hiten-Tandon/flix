@@ -48,7 +48,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
     // Tests
 
     @Test
-    def testGenericInterface2StringString01(): Unit \ {Assert, IO} =
+    def testGenericInterface2StringString01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[String, String] {
             def apply(_this: TestGenericInterface2[String, String], a: String): String =
                 a + "!"
@@ -57,7 +57,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = "hello!", r)
 
     @Test
-    def testGenericInterface2StringInteger01(): Unit \ {Assert, IO} =
+    def testGenericInterface2StringInteger01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[String, JInteger] {
             def apply(_this: TestGenericInterface2[String, JInteger], a: String): JInteger =
                 JInteger.valueOf(a.length())
@@ -66,7 +66,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = 5, r.intValue())
 
     @Test
-    def testGenericInterface2IntegerString01(): Unit \ {Assert, IO} =
+    def testGenericInterface2IntegerString01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[JInteger, String] {
             def apply(_this: TestGenericInterface2[JInteger, String], a: JInteger): String =
                 a.toString()
@@ -75,7 +75,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = "42", r)
 
     @Test
-    def testGenericInterface2IntegerInteger01(): Unit \ {Assert, IO} =
+    def testGenericInterface2IntegerInteger01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[JInteger, JInteger] {
             def apply(_this: TestGenericInterface2[JInteger, JInteger], a: JInteger): JInteger =
                 JInteger.valueOf(a.intValue() * 2)
@@ -84,7 +84,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = 42, r.intValue())
 
     @Test
-    def testGenericInterface3StringStringString01(): Unit \ {Assert, IO} =
+    def testGenericInterface3StringStringString01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface3[String, String, String] {
             def combine(_this: TestGenericInterface3[String, String, String], a: String, b: String): String =
                 a + " " + b
@@ -93,7 +93,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = "hello world", r)
 
     @Test
-    def testGenericInterface3StringIntegerLong01(): Unit \ {Assert, IO} =
+    def testGenericInterface3StringIntegerLong01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface3[String, JInteger, JLong] {
             def combine(_this: TestGenericInterface3[String, JInteger, JLong], _a: String, b: JInteger): JLong =
                 JLong.valueOf(Int32.toInt64(b.intValue()))
@@ -102,7 +102,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = 10i64, r.longValue())
 
     @Test
-    def testGenericInterface2WithCapture01(): Unit \ {Assert, IO} =
+    def testGenericInterface2WithCapture01(): Unit \ { Assert, IO } =
         let prefix = "prefix_";
         let f = new TestGenericInterface2[String, String] {
             def apply(_this: TestGenericInterface2[String, String], a: String): String =
@@ -112,7 +112,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = "prefix_test", r)
 
     @Test
-    def testGenericInterface3WithCapture01(): Unit \ {Assert, IO} =
+    def testGenericInterface3WithCapture01(): Unit \ { Assert, IO } =
         let separator = "-";
         let f = new TestGenericInterface3[String, String, String] {
             def combine(_this: TestGenericInterface3[String, String, String], a: String, b: String): String =
@@ -122,7 +122,7 @@ mod Test.Exp.Jvm.Generic.NewObject.MultiParam {
         assertEq(expected = "hello-world", r)
 
     @Test
-    def testGenericInterface2SameType01(): Unit \ {Assert, IO} =
+    def testGenericInterface2SameType01(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[JDouble, JDouble] {
             def apply(_this: TestGenericInterface2[JDouble, JDouble], a: JDouble): JDouble =
                 JDouble.valueOf(a.doubleValue() * 2.0f64)

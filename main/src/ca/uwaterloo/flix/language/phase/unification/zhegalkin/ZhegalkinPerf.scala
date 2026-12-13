@@ -30,15 +30,15 @@ object ZhegalkinPerf {
   private val DefaultOpts: Options = Options.Default
 
   private case class Config(
-                             rewriteRules: Boolean = false,
-                             cacheInterCst: Boolean = false,
-                             cacheUnion: Boolean = false,
-                             cacheInter: Boolean = false,
-                             cacheXor: Boolean = false,
-                             cacheSVE: Boolean = false,
-                             smartSubeffecting: Boolean = false,
-                             opts: Options
-                           )
+    rewriteRules: Boolean = false,
+    cacheInterCst: Boolean = false,
+    cacheUnion: Boolean = false,
+    cacheInter: Boolean = false,
+    cacheXor: Boolean = false,
+    cacheSVE: Boolean = false,
+    smartSubeffecting: Boolean = false,
+    opts: Options
+  )
 
   def run(n: Option[Int]): Unit = {
     val r = n.getOrElse(DefaultN)
@@ -48,7 +48,6 @@ object ZhegalkinPerf {
     rq4(r)
     rq3(r)
   }
-
 
   private def rq1(n: Int): Unit = {
     println(RQ1)
@@ -139,10 +138,10 @@ object ZhegalkinPerf {
         (numberOfConstraints, numberOfFlexVariables, numberOfRigidVariables, numberOfElements)
     }
 
-    val data = "Constraints,FlexVars,RigidVars,Effects" + "\n" + table.map(t => s"${t._1},${t._2},${t._3},${t._4}").mkString("\n")
+    val data = "Constraints,FlexVars,RigidVars,Effects" + "\n" +
+      table.map(t => s"${t._1},${t._2},${t._3},${t._4}").mkString("\n")
     FileOps.writeString(Paths.get("./data.txt"), data)
     FileOps.writeString(Paths.get("./plots.py"), py1)
-
 
     println("-" * 80)
     // Runs and Systems
@@ -212,7 +211,16 @@ object ZhegalkinPerf {
   private def rq3(n: Int): Unit = {
     println(RQ3)
 
-    val DefaultNoCaches = Config(rewriteRules = true, cacheInterCst = false, cacheUnion = false, cacheInter = false, cacheXor = false, cacheSVE = false, smartSubeffecting = false, opts = Options.Default)
+    val DefaultNoCaches = Config(
+      rewriteRules = true,
+      cacheInterCst = false,
+      cacheUnion = false,
+      cacheInter = false,
+      cacheXor = false,
+      cacheSVE = false,
+      smartSubeffecting = false,
+      opts = Options.Default
+    )
 
     val m1 = runConfig(DefaultNoCaches, n).mdn
     val m2 = runConfig(DefaultNoCaches.copy(cacheInterCst = true), n).mdn
@@ -220,7 +228,16 @@ object ZhegalkinPerf {
     val m4 = runConfig(DefaultNoCaches.copy(cacheInter = true), n).mdn
     val m5 = runConfig(DefaultNoCaches.copy(cacheXor = true), n).mdn
     val m6 = runConfig(DefaultNoCaches.copy(cacheSVE = true), n).mdn
-    val m7 = runConfig(DefaultNoCaches.copy(cacheInterCst = true, cacheUnion = true, cacheInter = true, cacheXor = true, cacheSVE = true), n).mdn
+    val m7 = runConfig(
+      DefaultNoCaches.copy(
+        cacheInterCst = true,
+        cacheUnion = true,
+        cacheInter = true,
+        cacheXor = true,
+        cacheSVE = true
+      ),
+      n
+    ).mdn
 
     println("-" * 80)
     println("  Baseline |  c1 ∩ z2 |  z1 ∪ z2 |  z1 ∩ z2 |  z1 ⨁ z2 |  SVE(z1, z2) |     All")
@@ -234,7 +251,15 @@ object ZhegalkinPerf {
   private def rq4(n: Int): Unit = {
     println(RQ4)
 
-    val Default = Config(rewriteRules = true, cacheInterCst = false, cacheUnion = false, cacheInter = true, cacheXor = false, cacheSVE = false, opts = Options.Default)
+    val Default = Config(
+      rewriteRules = true,
+      cacheInterCst = false,
+      cacheUnion = false,
+      cacheInter = true,
+      cacheXor = false,
+      cacheSVE = false,
+      opts = Options.Default
+    )
 
     val baseline = runConfig(Default.copy(smartSubeffecting = false), n).mdn
     val solveAndRetry = runConfig(Default.copy(smartSubeffecting = true), n).mdn

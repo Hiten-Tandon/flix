@@ -226,7 +226,8 @@ class VSCodeLspServer(port: Int, o: Options) extends WebSocketServer(new InetSoc
           project.addWorkspace(path)
           ("id" -> id) ~ ("status" -> ResponseStatus.Success)
         case None =>
-          ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~ ("message" -> s"The uri '$uri' does not denote a directory.")
+          ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~
+            ("message" -> s"The uri '$uri' does not denote a directory.")
       }
 
     case Request.AddUri(id, name, src) =>
@@ -250,7 +251,8 @@ class VSCodeLspServer(port: Int, o: Options) extends WebSocketServer(new InetSoc
     case Request.Check(id) => processCheck(id)
 
     case Request.Codelens(id, name) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> JArray(CodeLensProvider.processCodeLens(name)(root).map(_.toJSON)))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> JArray(CodeLensProvider.processCodeLens(name)(root).map(_.toJSON)))
 
     case Request.Complete(id, name, pos) =>
       // Find the source of the given URI (which should always exist).
@@ -270,57 +272,72 @@ class VSCodeLspServer(port: Int, o: Options) extends WebSocketServer(new InetSoc
     case Request.Hover(id, name, pos) =>
       HoverProvider.processHover(name, pos)(root) match {
         case Some(hover) => ("id" -> id) ~ hover.toJSON
-        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~ ("result" -> "Nothing found for this hover.")
+        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~
+            ("result" -> "Nothing found for this hover.")
       }
 
     case Request.Goto(id, name, pos) =>
       GotoProvider.processGoto(name, pos)(root) match {
         case Some(location) => ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> location.toJSON)
-        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~ ("message" -> s"Nothing found in '$name' at '$pos'.")
+        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~
+            ("message" -> s"Nothing found in '$name' at '$pos'.")
       }
 
     case Request.Implementation(id, name, pos) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> ImplementationProvider.processImplementation(name, pos)(root).map(_.toJSON))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> ImplementationProvider.processImplementation(name, pos)(root).map(_.toJSON))
 
     case Request.Rename(id, newName, name, pos) =>
       RenameProvider.processRename(newName, name, pos)(root) match {
         case Some(rename) => ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> rename.toJSON)
-        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~ ("result" -> "Nothing found for this rename.")
+        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~
+            ("result" -> "Nothing found for this rename.")
       }
 
     case Request.DocumentSymbols(id, name) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> SymbolProvider.processDocumentSymbols(name)(root).map(_.toJSON))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> SymbolProvider.processDocumentSymbols(name)(root).map(_.toJSON))
 
     case Request.WorkspaceSymbols(id, query) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> SymbolProvider.processWorkspaceSymbols(query)(root).map(_.toJSON))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> SymbolProvider.processWorkspaceSymbols(query)(root).map(_.toJSON))
 
     case Request.Uses(id, name, pos) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> FindReferencesProvider.findRefs(name, pos)(root).map(_.toJSON))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> FindReferencesProvider.findRefs(name, pos)(root).map(_.toJSON))
 
     case Request.SemanticTokens(id, name) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> ("data" -> SemanticTokensProvider.provideSemanticTokens(name)(root)))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> ("data" -> SemanticTokensProvider.provideSemanticTokens(name)(root)))
 
     case Request.Signature(id, name, pos) =>
       SignatureHelpProvider.provideSignatureHelp(name, pos)(root) match {
         case Some(signature) => ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> signature.toJSON)
-        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~ ("result" -> "Nothing found for this signature.")
+        case None => ("id" -> id) ~ ("status" -> ResponseStatus.InvalidRequest) ~
+            ("result" -> "Nothing found for this signature.")
       }
 
     case Request.InlayHint(id, name, range) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> InlayHintProvider.getInlayHints(name, range, currentErrors).map(_.toJSON))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> InlayHintProvider.getInlayHints(name, range, currentErrors).map(_.toJSON))
 
     case Request.ShowAst(id) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> ("path" -> ShowAstProvider.showAst()(project.compiler).toAbsolutePath.toString))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> ("path" -> ShowAstProvider.showAst()(project.compiler).toAbsolutePath.toString))
 
     case Request.CodeAction(id, name, range, _) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> CodeActionProvider.getCodeActions(name, range, currentErrors)(root, project.compiler).map(_.toJSON))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" ->
+          CodeActionProvider.getCodeActions(name, range, currentErrors)(root, project.compiler).map(_.toJSON))
 
     case Request.Formatting(id, name, options) =>
       val edits = FormattingProvider.formatDocument(name, options)(project.compiler).map(_.toJSON)
-      ("id" -> id) ~ ("uri" -> ClientUri.fromSourceName(name)) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> JArray(edits))
+      ("id" -> id) ~ ("uri" -> ClientUri.fromSourceName(name)) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> JArray(edits))
 
     case Request.FoldingRange(id, name) =>
-      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~ ("result" -> JArray(FoldingRangeProvider.getFoldingRanges(name)(root).map(_.toJSON)))
+      ("id" -> id) ~ ("status" -> ResponseStatus.Success) ~
+        ("result" -> JArray(FoldingRangeProvider.getFoldingRanges(name)(root).map(_.toJSON)))
 
   }
 
@@ -374,7 +391,12 @@ class VSCodeLspServer(port: Int, o: Options) extends WebSocketServer(new InetSoc
   /**
     * Helper function for [[processCheck]] which handles successful and soft failure compilations.
     */
-  private def processSuccessfulCheck(requestId: String, root: Root, errors: List[CompilationMessage], t0: Long): JValue = {
+  private def processSuccessfulCheck(
+    requestId: String,
+    root: Root,
+    errors: List[CompilationMessage],
+    t0: Long
+  ): JValue = {
     // Update the root and the errors.
     this.root = root
     this.currentErrors = errors
@@ -393,7 +415,7 @@ class VSCodeLspServer(port: Int, o: Options) extends WebSocketServer(new InetSoc
     // published separately (each entry replaces previous diagnostics for that URI in the LSP protocol).
     val results = PublishDiagnosticsParams.merge(
       PublishDiagnosticsParams.fromMessages(currentErrors, Some(root)) :::
-      PublishDiagnosticsParams.fromCodeHints(codeHints)
+        PublishDiagnosticsParams.fromCodeHints(codeHints)
     )
     ("id" -> requestId) ~ ("status" -> ResponseStatus.Success) ~ ("time" -> e) ~ ("result" -> results.map(_.toJSON))
   }

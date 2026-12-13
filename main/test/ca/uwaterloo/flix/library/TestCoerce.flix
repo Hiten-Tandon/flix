@@ -1,6 +1,6 @@
 mod TestCoerce {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     @Test
     pub def testCoerceBox01(): Unit \ Assert =

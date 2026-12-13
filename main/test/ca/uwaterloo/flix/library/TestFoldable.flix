@@ -1,11 +1,10 @@
 mod TestFoldable {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse}
     use Applicative.{point, *>}
 
     /// To test foldLeftM, foldRightM, foreachM we want a monad with
     /// "side-effects" so we can log direction of travel.
-
     enum Logger[i, a](Chain[i], a)
 
     def tell(x: i): Logger[i, Unit] = Logger.Logger(Chain.singleton(x), ())
@@ -13,7 +12,6 @@ mod TestFoldable {
     def runLogger(ma: Logger[i, a]): (List[i], a) =
         let Logger.Logger(w, a) = ma;
         (Chain.toList(w), a)
-
 
     instance Functor[Logger[i]] {
         pub def map(f: a -> b \ ef, ma: Logger[i, a]): Logger[i, b] \ ef =
@@ -28,8 +26,7 @@ mod TestFoldable {
             let Logger.Logger(w1, f) = mf;
             let Logger.Logger(w2, a) = ma;
             Logger.Logger(Chain.append(w1, w2), f(a))
-        }
-
+    }
 
     instance Monad[Logger[i]] {
         pub def flatMap(f: a -> Logger[i, b] \ ef, ma: Logger[i, a]): Logger[i, b] \ ef =
@@ -37,7 +34,6 @@ mod TestFoldable {
             let Logger.Logger(w2, b) = f(a);
             Logger.Logger(Chain.append(w1, w2), b)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // head                                                                    //
@@ -95,7 +91,7 @@ mod TestFoldable {
     def foldMap03(): Unit \ Assert = assertEq(expected = "b", Foldable.foldMap(x -> if (x == "a") "b" else x, "a" :: Nil))
 
     @Test
-    def foldMap04(): Unit \ Assert = assertEq(expected = "abb", Foldable.foldMap(x -> if (x == "c") "b" else x, "a" :: "b" :: "c":: Nil))
+    def foldMap04(): Unit \ Assert = assertEq(expected = "abb", Foldable.foldMap(x -> if (x == "c") "b" else x, "a" :: "b" :: "c" :: Nil))
 
     @Test
     def foldMap05(): Unit \ Assert = assertEq(expected = "123", Foldable.foldMap(Int32.toString, 1 :: 2 :: 3 :: Nil))
@@ -118,7 +114,7 @@ mod TestFoldable {
     /////////////////////////////////////////////////////////////////////////////
 
     def foldLeftStep(acc: Int32, a: Int32): Logger[Int32, Int32] =
-        tell(a) *> point(acc+a)
+        tell(a) *> point(acc + a)
 
     @Test
     def foldLeftM01(): Unit \ Assert =
@@ -140,7 +136,7 @@ mod TestFoldable {
     /////////////////////////////////////////////////////////////////////////////
 
     def foldRightStep(a: Int32, acc: Int32): Logger[Int32, Int32] =
-        tell(a) *> point(acc+a)
+        tell(a) *> point(acc + a)
 
     @Test
     def foldRightM01(): Unit \ Assert =
@@ -480,12 +476,13 @@ mod TestFoldable {
     def filter05(): Unit \ Assert = region rc {
         let xs = Vector#{1, 2, 3, 4};
         let effects = MutList.empty(rc);
-        def f(x) = if (x > 2) {
-            discard Capture.capture(x);
-            false
-        } else {
-            true
-        };
+        def f(x) =
+            if (x > 2) {
+                discard Capture.capture(x);
+                false
+            } else {
+                true
+            };
         let filtered = run {
             Foldable.filter(f, xs)
         } with handler Capture {

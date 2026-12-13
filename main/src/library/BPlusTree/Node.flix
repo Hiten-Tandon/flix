@@ -229,7 +229,7 @@ mod BPlusTree.Node {
     ///
     def unwrapNode(opt: Option[Node[k, v, r]]): Node[k, v, r] = match opt {
         case Some(value) => value
-        case None      => bug!("")
+        case None        => bug!("")
     }
 
     ///

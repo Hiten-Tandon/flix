@@ -1,7 +1,6 @@
 mod TestApplicative {
 
-    use Assert.{assertEq};
-
+    use Assert.{assertEq}
     use Applicative.{product, productLeft, productRight, product3, product4, product5}
     use Applicative.{<*>, <**>, *>, <*}
 
@@ -159,11 +158,11 @@ mod TestApplicative {
 
     @Test
     def symAp02(): Unit \ Assert =
-        assertEq(expected = None, Some(x -> x+1) <*> None)
+        assertEq(expected = None, Some(x -> x + 1) <*> None)
 
     @Test
     def symAp03(): Unit \ Assert =
-        assertEq(expected = Some(2), Some(x -> x+1) <*> Some(1))
+        assertEq(expected = Some(2), Some(x -> x + 1) <*> Some(1))
 
     /////////////////////////////////////////////////////////////////////////////
     // symReversedAp (<**>)                                                    //
@@ -175,11 +174,11 @@ mod TestApplicative {
 
     @Test
     def symReversedAp02(): Unit \ Assert =
-        assertEq(expected = None, None <**> Some(x -> x+1))
+        assertEq(expected = None, None <**> Some(x -> x + 1))
 
     @Test
     def symReversedAp03(): Unit \ Assert =
-        assertEq(expected = Some(2), Some(1) <**> Some(x -> x+1))
+        assertEq(expected = Some(2), Some(1) <**> Some(x -> x + 1))
 
     /////////////////////////////////////////////////////////////////////////////
     // symProductLeft (<*)                                                     //

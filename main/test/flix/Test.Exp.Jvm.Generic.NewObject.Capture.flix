@@ -12,7 +12,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Capture {
     // Tests for capturing generic-typed variables in NewObject closures
 
     @Test
-    def testCaptureArrayList01(): Unit \ {Assert, IO} =
+    def testCaptureArrayList01(): Unit \ { Assert, IO } =
         let list: ArrayList[String] = new ArrayList();
         list.add("a");
         list.add("b");
@@ -24,7 +24,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Capture {
         assertEq(expected = 2, r.intValue())
 
     @Test
-    def testCaptureArrayListModify01(): Unit \ {Assert, IO} =
+    def testCaptureArrayListModify01(): Unit \ { Assert, IO } =
         let list: ArrayList[String] = new ArrayList();
         let c: Callable[JInteger] = new Callable[JInteger] {
             def call(_this: Callable[JInteger]): JInteger \ IO =
@@ -36,7 +36,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Capture {
         assertEq(expected = 1, list.size())
 
     @Test
-    def testCaptureMultipleGenericValues01(): Unit \ {Assert, IO} =
+    def testCaptureMultipleGenericValues01(): Unit \ { Assert, IO } =
         let l1: ArrayList[String] = new ArrayList();
         let l2: ArrayList[JInteger] = new ArrayList();
         l1.add("hello");
@@ -51,7 +51,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Capture {
         assertEq(expected = "hello=42", r)
 
     @Test
-    def testCaptureInComparator01(): Unit \ {Assert, IO} =
+    def testCaptureInComparator01(): Unit \ { Assert, IO } =
         let offset = 10;
         let c = new Comparator[JInteger] {
             def compare(_this: Comparator[JInteger], t: JInteger, u: JInteger): Int32 =
@@ -60,7 +60,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Capture {
         assertTrue(c.compare(JInteger.valueOf(1i32), JInteger.valueOf(2i32)) < 0)
 
     @Test
-    def testCaptureInGenericInterface01(): Unit \ {Assert, IO} =
+    def testCaptureInGenericInterface01(): Unit \ { Assert, IO } =
         let suffix = "!";
         let obj = new TestGenericInterface[String] {
             def testMethod(_this: TestGenericInterface[String], x: String): String =
@@ -70,7 +70,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Capture {
         assertEq(expected = "hello!", r)
 
     @Test
-    def testCaptureInGenericInterface201(): Unit \ {Assert, IO} =
+    def testCaptureInGenericInterface201(): Unit \ { Assert, IO } =
         let multiplier = 3;
         let f = new TestGenericInterface2[JInteger, JInteger] {
             def apply(_this: TestGenericInterface2[JInteger, JInteger], a: JInteger): JInteger =

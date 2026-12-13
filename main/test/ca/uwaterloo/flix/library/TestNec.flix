@@ -1,12 +1,10 @@
 mod TestNec {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertNone, fail};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertNone, fail}
     use Hash.hash
     use Math.Shuffle
-
     use Nec.ViewLeft.{OneLeft, SomeLeft}
     use Nec.ViewRight.{OneRight, SomeRight}
-
     use Nec.{cons, singleton, snoc}
 
     def necOf2(x: a, y: a): Nec[a] = cons(x, singleton(y))
@@ -81,7 +79,7 @@ mod TestNec {
     def testCompare05(): Unit \ Assert = assertEq(expected = Comparison.GreaterThan, Order.compare(necOf2(1, 2), singleton(1)))
 
     @Test
-    def testCompare06(): Unit \ Assert = assertEq(expected = Comparison.GreaterThan, Order.compare(singleton(1), necOf2(0,0)))
+    def testCompare06(): Unit \ Assert = assertEq(expected = Comparison.GreaterThan, Order.compare(singleton(1), necOf2(0, 0)))
 
     @Test
     def testCompare07(): Unit \ Assert = assertEq(expected = Comparison.LessThan, Order.compare(necOf2(0, 0), singleton(1)))
@@ -120,7 +118,6 @@ mod TestNec {
 
     @Test
     def isSingleton03(): Unit \ Assert = assertFalse(Nec.isSingleton(necOf3(1, 2, 3)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // cons                                                                    //
@@ -261,7 +258,7 @@ mod TestNec {
     def append03(): Unit \ Assert = assertEq(expected = necOf3(1, 2, 3), Nec.append(singleton(1), necOf2(2, 3)))
 
     @Test
-    def append04(): Unit \ Assert = assertEq(expected =  necOf4(1, 2, 3, 4), Nec.append(necOf2(1, 2), necOf2(3, 4)))
+    def append04(): Unit \ Assert = assertEq(expected = necOf4(1, 2, 3, 4), Nec.append(necOf2(1, 2), necOf2(3, 4)))
 
     @Test
     def append05(): Unit \ Assert = assertEq(expected = necOf6(1, 2, 3, 4, 5, 6), Nec.append(necOf3(1, 2, 3), necOf3(4, 5, 6)))
@@ -548,19 +545,19 @@ mod TestNec {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def ap01(): Unit \ Assert = assertEq(expected = singleton(6), Nec.ap(singleton(x -> x+1), singleton(5)))
+    def ap01(): Unit \ Assert = assertEq(expected = singleton(6), Nec.ap(singleton(x -> x + 1), singleton(5)))
 
     @Test
-    def ap02(): Unit \ Assert = assertEq(expected = necOf2(1, 6), Nec.ap(singleton(x -> x+1), necOf2(0, 5)))
+    def ap02(): Unit \ Assert = assertEq(expected = necOf2(1, 6), Nec.ap(singleton(x -> x + 1), necOf2(0, 5)))
 
     @Test
-    def ap03(): Unit \ Assert = assertEq(expected = necOf4(1, 5, 0, 8), Nec.ap(necOf2((x -> x+1), (x -> x*2)), necOf2(0, 4)))
+    def ap03(): Unit \ Assert = assertEq(expected = necOf4(1, 5, 0, 8), Nec.ap(necOf2((x -> x + 1), (x -> x * 2)), necOf2(0, 4)))
 
     @Test
-    def ap04(): Unit \ Assert = assertEq(expected = necOf6(1, 5, 9, 0, 8, 16), Nec.ap(necOf2((x -> x+1), (x -> x*2)), necOf3(0, 4, 8)))
+    def ap04(): Unit \ Assert = assertEq(expected = necOf6(1, 5, 9, 0, 8, 16), Nec.ap(necOf2((x -> x + 1), (x -> x * 2)), necOf3(0, 4, 8)))
 
     @Test
-    def ap05(): Unit \ Assert = assertEq(expected = necOf8(1, 5, 9, 17, 0, 8, 16, 32), Nec.ap(necOf2((x -> x+1), (x -> x*2)), necOf4(0, 4, 8, 16)))
+    def ap05(): Unit \ Assert = assertEq(expected = necOf8(1, 5, 9, 17, 0, 8, 16, 32), Nec.ap(necOf2((x -> x + 1), (x -> x * 2)), necOf4(0, 4, 8, 16)))
 
     /////////////////////////////////////////////////////////////////////////////
     // flatMap                                                                 //
@@ -576,13 +573,13 @@ mod TestNec {
     def flatMap03(): Unit \ Assert = assertEq(expected = necOf3(2, 3, 4), Nec.flatMap(x -> singleton(x + 1), necOf3(1, 2, 3)))
 
     @Test
-    def flatMap04(): Unit \ Assert = assertEq(expected = necOf2(1, 2), Nec.flatMap(x -> necOf2(x, (x+1)), singleton(1)))
+    def flatMap04(): Unit \ Assert = assertEq(expected = necOf2(1, 2), Nec.flatMap(x -> necOf2(x, (x + 1)), singleton(1)))
 
     @Test
-    def flatMap05(): Unit \ Assert = assertEq(expected = necOf4(1, 2, 4, 5), Nec.flatMap(x -> necOf2(x, (x+1)), necOf2(1, 4)))
+    def flatMap05(): Unit \ Assert = assertEq(expected = necOf4(1, 2, 4, 5), Nec.flatMap(x -> necOf2(x, (x + 1)), necOf2(1, 4)))
 
     @Test
-    def flatMap06(): Unit \ Assert = assertEq(expected = necOf6(1, 2, 3, 4, 5, 6), Nec.flatMap(x -> necOf2(x, (x+1)), necOf3(1, 3, 5)))
+    def flatMap06(): Unit \ Assert = assertEq(expected = necOf6(1, 2, 3, 4, 5, 6), Nec.flatMap(x -> necOf2(x, (x + 1)), necOf3(1, 3, 5)))
 
     /////////////////////////////////////////////////////////////////////////////
     // reverse                                                                 //
@@ -605,16 +602,16 @@ mod TestNec {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def replace01(): Unit \ Assert = assertEq(expected = singleton(42), Nec.replace(src =  1, dst =  42, singleton(1)))
+    def replace01(): Unit \ Assert = assertEq(expected = singleton(42), Nec.replace(src = 1, dst = 42, singleton(1)))
 
     @Test
-    def replace02(): Unit \ Assert = assertEq(expected = singleton(1), Nec.replace(src =  7, dst =  42, singleton(1)))
+    def replace02(): Unit \ Assert = assertEq(expected = singleton(1), Nec.replace(src = 7, dst = 42, singleton(1)))
 
     @Test
-    def replace03(): Unit \ Assert = assertEq(expected = necOf2(1, 42), Nec.replace(src =  2, dst =  42, necOf2(1, 2)))
+    def replace03(): Unit \ Assert = assertEq(expected = necOf2(1, 42), Nec.replace(src = 2, dst = 42, necOf2(1, 2)))
 
     @Test
-    def replace04(): Unit \ Assert = assertEq(expected = necOf2(1, 2), Nec.replace(src =  7, dst =  42, necOf2(1, 2)))
+    def replace04(): Unit \ Assert = assertEq(expected = necOf2(1, 2), Nec.replace(src = 7, dst = 42, necOf2(1, 2)))
 
     /////////////////////////////////////////////////////////////////////////////
     // permutations                                                            //
@@ -627,12 +624,17 @@ mod TestNec {
     def permutations02(): Unit \ Assert = assertEq(expected = necOf2((1 :: 2 :: Nil), (2 :: 1 :: Nil)), Nec.permutations(necOf2(1, 2)))
 
     @Test
-    def permutations03(): Unit \ Assert = assertEq(expected = necOf6((1 :: 2 :: 3 :: Nil),
-                                                                                (1 :: 3 :: 2 :: Nil),
-                                                                                (2 :: 1 :: 3 :: Nil),
-                                                                                (2 :: 3 :: 1 :: Nil),
-                                                                                (3 :: 1 :: 2 :: Nil),
-                                                                                (3 :: 2 :: 1 :: Nil)), Nec.permutations(necOf3(1, 2, 3)))
+    def permutations03(): Unit \ Assert = assertEq(
+        expected = necOf6(
+            (1 :: 2 :: 3 :: Nil),
+            (1 :: 3 :: 2 :: Nil),
+            (2 :: 1 :: 3 :: Nil),
+            (2 :: 3 :: 1 :: Nil),
+            (3 :: 1 :: 2 :: Nil),
+            (3 :: 2 :: 1 :: Nil)
+        ),
+        Nec.permutations(necOf3(1, 2, 3))
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // subsequences                                                            //
@@ -642,20 +644,30 @@ mod TestNec {
     def subsequences01(): Unit \ Assert = assertEq(expected = necOf2(1 :: Nil, (Nil)), Nec.subsequences(singleton(1)))
 
     @Test
-    def subsequences02(): Unit \ Assert = assertEq(expected = necOf4((1 :: 2 :: Nil),
-                                                                            (1 :: Nil),
-                                                                            (2 :: Nil),
-                                                                            (Nil)), Nec.subsequences(necOf2(1, 2)))
+    def subsequences02(): Unit \ Assert = assertEq(
+        expected = necOf4(
+            (1 :: 2 :: Nil),
+            (1 :: Nil),
+            (2 :: Nil),
+            (Nil)
+        ),
+        Nec.subsequences(necOf2(1, 2))
+    )
 
     @Test
-    def subsequences03(): Unit \ Assert = assertEq(expected = necOf8((1 :: 2 :: 3 :: Nil),
-                                                                            (1 :: 2 :: Nil),
-                                                                            (1 :: 3 :: Nil),
-                                                                            (1 :: Nil),
-                                                                            (2 :: 3 :: Nil),
-                                                                            (2 :: Nil),
-                                                                            (3 :: Nil),
-                                                                            (Nil)), Nec.subsequences(necOf3(1, 2, 3)))
+    def subsequences03(): Unit \ Assert = assertEq(
+        expected = necOf8(
+            (1 :: 2 :: 3 :: Nil),
+            (1 :: 2 :: Nil),
+            (1 :: 3 :: Nil),
+            (1 :: Nil),
+            (2 :: 3 :: Nil),
+            (2 :: Nil),
+            (3 :: Nil),
+            (Nil)
+        ),
+        Nec.subsequences(necOf3(1, 2, 3))
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // intersperse                                                             //
@@ -730,7 +742,6 @@ mod TestNec {
     @Test
     def sumWith05(): Unit \ Assert = assertEq(expected = 2, Nec.sumWith(x -> x + 1, necOf2(10, -10)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -748,7 +759,7 @@ mod TestNec {
     def flatten04(): Unit \ Assert = assertEq(expected = necOf5(1, 2, 3, 4, 5), Nec.flatten(necOf3(singleton(1), necOf2(2, 3), necOf2(4, 5))))
 
     @Test
-    def flatten05(): Unit \ Assert = assertEq(expected = necOf7(1, 2, 3, 4, 5, 6, 7), Nec.flatten(necOf3(necOf3(1, 2, 3), necOf2(4, 5),  necOf2(6, 7))))
+    def flatten05(): Unit \ Assert = assertEq(expected = necOf7(1, 2, 3, 4, 5, 6, 7), Nec.flatten(necOf3(necOf3(1, 2, 3), necOf2(4, 5), necOf2(6, 7))))
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -858,56 +869,55 @@ mod TestNec {
     @Test
     def foldMap04(): Unit \ Assert = assertEq(expected = "123", Nec.foldMap(Int32.toString, necOf3(1, 2, 3)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterMap                                                               //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def filterMap01(): Unit \ Assert = assertEq(expected = Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, singleton(1)))
+    def filterMap01(): Unit \ Assert = assertEq(expected = Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, singleton(1)))
 
     @Test
-    def filterMap02(): Unit \ Assert = assertEq(expected = 1 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, singleton(2)))
+    def filterMap02(): Unit \ Assert = assertEq(expected = 1 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, singleton(2)))
 
     @Test
-    def filterMap03(): Unit \ Assert = assertEq(expected = Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(1, 3)))
+    def filterMap03(): Unit \ Assert = assertEq(expected = Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(1, 3)))
 
     @Test
-    def filterMap04(): Unit \ Assert = assertEq(expected = 2 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(1, 4)))
+    def filterMap04(): Unit \ Assert = assertEq(expected = 2 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(1, 4)))
 
     @Test
-    def filterMap05(): Unit \ Assert = assertEq(expected = 3 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(6, -1)))
+    def filterMap05(): Unit \ Assert = assertEq(expected = 3 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(6, -1)))
 
     @Test
-    def filterMap07(): Unit \ Assert = assertEq(expected = 4 :: 3 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(8, 6)))
+    def filterMap07(): Unit \ Assert = assertEq(expected = 4 :: 3 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(8, 6)))
 
     @Test
-    def filterMap08(): Unit \ Assert = assertEq(expected = 0 :: 1 :: 2 :: 5 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf7(0, 1, 2, 3, 4, 5, 10)))
+    def filterMap08(): Unit \ Assert = assertEq(expected = 0 :: 1 :: 2 :: 5 :: Nil, Nec.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf7(0, 1, 2, 3, 4, 5, 10)))
 
     /////////////////////////////////////////////////////////////////////////////
     // findMap                                                                 //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def findMap01(): Unit \ Assert = assertEq(expected = None, Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, singleton(1)))
+    def findMap01(): Unit \ Assert = assertEq(expected = None, Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, singleton(1)))
 
     @Test
-    def findMap02(): Unit \ Assert = assertEq(expected = Some(1), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, singleton(2)))
+    def findMap02(): Unit \ Assert = assertEq(expected = Some(1), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, singleton(2)))
 
     @Test
-    def findMap03(): Unit \ Assert = assertEq(expected = None, Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(1, 3)))
+    def findMap03(): Unit \ Assert = assertEq(expected = None, Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(1, 3)))
 
     @Test
-    def findMap04(): Unit \ Assert = assertEq(expected = Some(2), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(1, 4)))
+    def findMap04(): Unit \ Assert = assertEq(expected = Some(2), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(1, 4)))
 
     @Test
-    def findMap05(): Unit \ Assert = assertEq(expected = Some(3), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(6, -1)))
+    def findMap05(): Unit \ Assert = assertEq(expected = Some(3), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(6, -1)))
 
     @Test
-    def findMap06(): Unit \ Assert = assertEq(expected = Some(4), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf2(8, 6)))
+    def findMap06(): Unit \ Assert = assertEq(expected = Some(4), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf2(8, 6)))
 
     @Test
-    def findMap07(): Unit \ Assert = assertEq(expected = Some(0), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, necOf7(0, 1, 2, 3, 4, 5, 10)))
+    def findMap07(): Unit \ Assert = assertEq(expected = Some(0), Nec.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, necOf7(0, 1, 2, 3, 4, 5, 10)))
 
     /////////////////////////////////////////////////////////////////////////////
     // zip                                                                     //
@@ -997,26 +1007,26 @@ mod TestNec {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def mapAccumLeft01(): Unit \ Assert = assertEq(expected = (11, singleton(11)), Nec.mapAccumLeft((acc, x) -> (acc+1, x+acc), 10, singleton(1)))
+    def mapAccumLeft01(): Unit \ Assert = assertEq(expected = (11, singleton(11)), Nec.mapAccumLeft((acc, x) -> (acc + 1, x + acc), 10, singleton(1)))
 
     @Test
-    def mapAccumLeft02(): Unit \ Assert = assertEq(expected = (12, necOf2(11, 13)), Nec.mapAccumLeft((acc, x) -> (acc+1, x+acc), 10, necOf2(1,2)))
+    def mapAccumLeft02(): Unit \ Assert = assertEq(expected = (12, necOf2(11, 13)), Nec.mapAccumLeft((acc, x) -> (acc + 1, x + acc), 10, necOf2(1, 2)))
 
     @Test
-    def mapAccumLeft03(): Unit \ Assert = assertEq(expected = (13, necOf3(11, 13, 15)), Nec.mapAccumLeft((acc, x) -> (acc+1, x+acc), 10, necOf3(1, 2, 3)))
+    def mapAccumLeft03(): Unit \ Assert = assertEq(expected = (13, necOf3(11, 13, 15)), Nec.mapAccumLeft((acc, x) -> (acc + 1, x + acc), 10, necOf3(1, 2, 3)))
 
     /////////////////////////////////////////////////////////////////////////////
     // mapAccumRight                                                           //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def mapAccumRight01(): Unit \ Assert = assertEq(expected = (11, singleton(11)), Nec.mapAccumRight((acc, x) -> (acc+1, x+acc), 10, singleton(1)))
+    def mapAccumRight01(): Unit \ Assert = assertEq(expected = (11, singleton(11)), Nec.mapAccumRight((acc, x) -> (acc + 1, x + acc), 10, singleton(1)))
 
     @Test
-    def mapAccumRight02(): Unit \ Assert = assertEq(expected = (12, necOf2(12, 12)), Nec.mapAccumRight((acc, x) -> (acc+1, x+acc), 10, necOf2(1, 2)))
+    def mapAccumRight02(): Unit \ Assert = assertEq(expected = (12, necOf2(12, 12)), Nec.mapAccumRight((acc, x) -> (acc + 1, x + acc), 10, necOf2(1, 2)))
 
     @Test
-    def mapAccumRight03(): Unit \ Assert = assertEq(expected = (13, necOf3(13, 13, 13)), Nec.mapAccumRight((acc, x) -> (acc+1, x+acc), 10, necOf3(1, 2, 3)))
+    def mapAccumRight03(): Unit \ Assert = assertEq(expected = (13, necOf3(13, 13, 13)), Nec.mapAccumRight((acc, x) -> (acc + 1, x + acc), 10, necOf3(1, 2, 3)))
 
     /////////////////////////////////////////////////////////////////////////////
     // forEach                                                                 //
@@ -1066,7 +1076,6 @@ mod TestNec {
 
     @Test
     def toList03(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 3 :: Nil, Nec.toList(necOf3(1, 2, 3)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toMutDeque                                                              //
@@ -1199,9 +1208,12 @@ mod TestNec {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith02(): Unit \ Assert = assertEq(expected = singleton(0), Nec.sortWith(cmp, singleton(0)))
@@ -1243,7 +1255,7 @@ mod TestNec {
     // sort                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortVsSortWith(xs: Nec[Int32]) : Bool =
+    def testSortVsSortWith(xs: Nec[Int32]): Bool =
         Nec.sort(xs) == Nec.sortWith(cmp, xs)
 
     @Test
@@ -1274,10 +1286,10 @@ mod TestNec {
     // sortBy                                                                  //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortByVsSort(a: Nec[Int32]) : Bool =
-        (Nec.sortBy(identity, a) == Nec.sort(a)) and
-        (Nec.sortBy(x -> 4*x+7, a) == Nec.sort(a)) and
-        (Nec.sortBy(x -> -x, a) == Nec.sortWith(flip(cmp),a))
+    def testSortByVsSort(a: Nec[Int32]): Bool =
+        (Nec.sortBy(identity, a) == Nec.sort(a))
+            and (Nec.sortBy(x -> 4 * x + 7, a) == Nec.sort(a))
+            and (Nec.sortBy(x -> -x, a) == Nec.sortWith(flip(cmp), a))
 
     @Test
     def sortBy02(): Unit \ Assert = assertTrue(testSortByVsSort(singleton(0)))
@@ -1341,10 +1353,10 @@ mod TestNec {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def traverse01(): Unit \ Assert = assertEq(expected = Some(singleton(2)), Nec.traverse(x -> Some(x+1), singleton(1)))
+    def traverse01(): Unit \ Assert = assertEq(expected = Some(singleton(2)), Nec.traverse(x -> Some(x + 1), singleton(1)))
 
     @Test
-    def traverse02(): Unit \ Assert = assertEq(expected = Some(necOf2(2, 3)), Nec.traverse(x -> Some(x+1), necOf2(1, 2)))
+    def traverse02(): Unit \ Assert = assertEq(expected = Some(necOf2(2, 3)), Nec.traverse(x -> Some(x + 1), necOf2(1, 2)))
 
     @Test
     def traverse03(): Unit \ Assert = assertEq(expected = None, Nec.traverse(_ -> (None: Option[Int32]), singleton(1)))
@@ -1356,7 +1368,7 @@ mod TestNec {
     def traverse05(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = Nec.singleton(1);
-        let ans = Nec.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = Nec.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(Nec.singleton(1)), ans);
         assertEq(expected = 1, Ref.get(st))
     }
@@ -1365,7 +1377,7 @@ mod TestNec {
     def traverse06(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = necOf2(1, 2);
-        let ans = Nec.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = Nec.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(necOf2(1, 2)), ans);
         assertEq(expected = 2, Ref.get(st))
     }
@@ -1374,7 +1386,7 @@ mod TestNec {
     def traverse07(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = necOf3(1, 2, 3);
-        let ans = Nec.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = Nec.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(necOf3(1, 2, 3)), ans);
         assertEq(expected = 3, Ref.get(st))
     }
@@ -1599,7 +1611,7 @@ mod TestNec {
             let c = Nec.singleton(1) |> Nec.shuffle;
             match c {
                 case Some(cc) => assertEq(expected = 1, Nec.length(cc)); assertEq(expected = Set#{1}, Nec.toSet(cc))
-                case _       => fail("shuffle returned None")
+                case _        => fail("shuffle returned None")
             }
         } with Shuffle.runWithIO
 
@@ -1609,7 +1621,7 @@ mod TestNec {
             let c = necOf3(1, 2, 3) |> Nec.shuffle;
             match c {
                 case Some(cc) => assertEq(expected = 3, Nec.length(cc)); assertEq(expected = Set#{1, 2, 3}, Nec.toSet(cc))
-                case _       => fail("shuffle returned None")
+                case _        => fail("shuffle returned None")
             }
         } with Shuffle.runWithIO
 
@@ -1619,7 +1631,7 @@ mod TestNec {
             let c = necOf8(1, 2, 3, 4, 5, 6, 7, 8) |> Nec.shuffle;
             match c {
                 case Some(cc) => assertEq(expected = 8, Nec.length(cc)); assertEq(expected = Set#{1, 2, 3, 4, 5, 6, 7, 8}, Nec.toSet(cc))
-                case _       => fail("shuffle returned None")
+                case _        => fail("shuffle returned None")
             }
         } with Shuffle.runWithIO
 

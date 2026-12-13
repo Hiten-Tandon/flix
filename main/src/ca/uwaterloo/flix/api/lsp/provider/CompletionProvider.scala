@@ -33,13 +33,19 @@ object CompletionProvider {
   /**
     * Returns all completions in the given `name` at the given position `pos`.
     */
-  def getCompletions(name: SourceName, pos: Position, currentErrors: List[CompilationMessage])(implicit root: Root, flix: Flix): List[Completion] =
+  def getCompletions(name: SourceName, pos: Position, currentErrors: List[CompilationMessage])(implicit
+    root: Root,
+    flix: Flix
+  ): List[Completion] =
     getAllCompletions(name, pos, currentErrors).filter(_.isReachable)
 
   /**
     * Returns all completions, including those for symbols of packages the project does not mount.
     */
-  private def getAllCompletions(name: SourceName, pos: Position, currentErrors: List[CompilationMessage])(implicit root: Root, flix: Flix): List[Completion] = {
+  private def getAllCompletions(name: SourceName, pos: Position, currentErrors: List[CompilationMessage])(implicit
+    root: Root,
+    flix: Flix
+  ): List[Completion] = {
     if (currentErrors.isEmpty)
       HoleCompleter.getHoleCompletion(name, pos).toList
     else
@@ -50,7 +56,8 @@ object CompletionProvider {
 
         case err: WeederError.UnqualifiedUse =>
           val range = Range.from(err.loc)
-          UseCompleter.getCompletions(err.qn, range) ++ UseCompleter.getMountCompletions(err.qn.ident.name, range, separator = true)
+          UseCompleter.getCompletions(err.qn, range) ++
+            UseCompleter.getMountCompletions(err.qn.ident.name, range, separator = true)
 
         case err: ResolutionError.UndefinedTag =>
           val ap = err.ap
@@ -94,21 +101,27 @@ object CompletionProvider {
             TypeAliasCompleter.getCompletions(qn, range, ap, scp) ++
             ModuleCompleter.getCompletions(qn, range, ap, scp)
 
-        case err: ResolutionError.UndefinedEffect => EffectCompleter.getCompletions(err.qn, Range.from(err.loc), err.ap, err.scp, inHandler = true)
+        case err: ResolutionError.UndefinedEffect =>
+          EffectCompleter.getCompletions(err.qn, Range.from(err.loc), err.ap, err.scp, inHandler = true)
         case err: ResolutionError.UndefinedJvmImport => ImportCompleter.getCompletions(err.name, Range.from(err.loc))
-        case err: ResolutionError.UndefinedJvmStaticField => GetStaticFieldCompleter.getCompletions(err.clazz, err.field) ++ InvokeStaticMethodCompleter.getCompletions(err.clazz, err.field)
+        case err: ResolutionError.UndefinedJvmStaticField =>
+          GetStaticFieldCompleter.getCompletions(err.clazz, err.field) ++
+            InvokeStaticMethodCompleter.getCompletions(err.clazz, err.field)
         case err: ResolutionError.UndefinedKind => KindCompleter.getCompletions(err.qn.ident.name, Range.from(err.loc))
         case err: ResolutionError.UndefinedOp => HandlerCompleter.getCompletions(err.op, Range.from(err.loc))
         case err: ResolutionError.UndefinedStructField => StructFieldCompleter.getCompletions(err, root)
-        case err: ResolutionError.UndefinedTrait => TraitCompleter.getCompletions(err.qn, err.traitUseKind, Range.from(err.loc), err.ap, err.scp)
+        case err: ResolutionError.UndefinedTrait =>
+          TraitCompleter.getCompletions(err.qn, err.traitUseKind, Range.from(err.loc), err.ap, err.scp)
         case err: ResolutionError.UndefinedPackage =>
           UseCompleter.getMountCompletions(err.pkg.name, Range.from(err.pkg.loc), separator = false)
 
         case err: ResolutionError.UndefinedUse => err.pkg match {
-          case None => UseCompleter.getCompletions(err.qn, Range.from(err.loc))
-          case Some(pkg) =>
-            flix.rootMounts.get(Mountpoint(pkg.name)).toList.flatMap(id => UseCompleter.getPackageCompletions(pkg, id, err.qn, err.loc))
-        }
+            case None => UseCompleter.getCompletions(err.qn, Range.from(err.loc))
+            case Some(pkg) =>
+              flix.rootMounts.get(Mountpoint(pkg.name)).toList.flatMap(id =>
+                UseCompleter.getPackageCompletions(pkg, id, err.qn, err.loc)
+              )
+          }
 
         case err: TypeError.FieldNotFound =>
           MagicMatchCompleter.getCompletions(err.tpe, Range.from(err.loc), err.base) ++
@@ -132,14 +145,16 @@ object CompletionProvider {
       Nil
     else e.sctx match {
       // Expressions.
-      case SyntacticContext.Expr.Constraint => (PredicateCompleter.getCompletions(name, range) ++ KeywordCompleter.getConstraintKeywords(range)).toList
+      case SyntacticContext.Expr.Constraint =>
+        (PredicateCompleter.getCompletions(name, range) ++ KeywordCompleter.getConstraintKeywords(range)).toList
       case SyntacticContext.Expr.OtherExpr => KeywordCompleter.getExprKeywords(None, range)
 
       // Declarations.
       case SyntacticContext.Decl.Enum => KeywordCompleter.getEnumKeywords(range)
       case SyntacticContext.Decl.Effect => KeywordCompleter.getEffectKeywords(range)
       case SyntacticContext.Decl.Instance => KeywordCompleter.getInstanceKeywords(range)
-      case SyntacticContext.Decl.Module => KeywordCompleter.getModKeywords(range) ++ ExprSnippetCompleter.getCompletions(range)
+      case SyntacticContext.Decl.Module => KeywordCompleter.getModKeywords(range) ++
+          ExprSnippetCompleter.getCompletions(range)
       case SyntacticContext.Decl.Struct => KeywordCompleter.getStructKeywords(range)
       case SyntacticContext.Decl.Trait => KeywordCompleter.getTraitKeywords(range)
       case SyntacticContext.Decl.Type => KeywordCompleter.getTypeKeywords(range)

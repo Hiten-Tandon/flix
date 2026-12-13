@@ -8,14 +8,21 @@
 package ca.uwaterloo.flix.language.ast
 
 import ca.uwaterloo.flix.language.CompilationMessage
-import ca.uwaterloo.flix.language.ast.shared.{Annotations, CheckedCastType, Constant, Denotation, Doc, Fixity, Modifiers, Polarity, PredicateAndArity, SolveMode, Source}
+import ca.uwaterloo.flix.language.ast.shared.{
+  Annotations, CheckedCastType, Constant, Denotation, Doc, Fixity, Modifiers, Polarity, PredicateAndArity, SolveMode,
+  Source
+}
 import ca.uwaterloo.flix.util.collection.Nel
 
 object DesugaredAst {
 
   val empty: Root = Root(Map.empty, None, Map.empty)
 
-  case class Root(units: Map[Source, CompilationUnit], mainEntryPoint: Option[Symbol.DefnSym], tokens: Map[Source, Array[Token]])
+  case class Root(
+    units: Map[Source, CompilationUnit],
+    mainEntryPoint: Option[Symbol.DefnSym],
+    tokens: Map[Source, Array[Token]]
+  )
 
   case class CompilationUnit(usesAndImports: List[UseOrImport], decls: List[Declaration], loc: SourceLocation)
 
@@ -23,33 +30,156 @@ object DesugaredAst {
 
   object Declaration {
 
-    case class Mod(doc: Doc, ann: Annotations, mod: Modifiers, qname: Name.QName, usesAndImports: List[UseOrImport], decls: List[Declaration], loc: SourceLocation) extends Declaration
+    case class Mod(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      qname: Name.QName,
+      usesAndImports: List[UseOrImport],
+      decls: List[Declaration],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Trait(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparam: TypeParam, superTraits: List[TraitConstraint], assocs: List[Declaration.AssocTypeSig], sigs: List[Declaration.Sig], loc: SourceLocation) extends Declaration
+    case class Trait(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparam: TypeParam,
+      superTraits: List[TraitConstraint],
+      assocs: List[Declaration.AssocTypeSig],
+      sigs: List[Declaration.Sig],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Instance(doc: Doc, ann: Annotations, mod: Modifiers, trt: Name.QName, tpe: Type, tconstrs: List[TraitConstraint], econstrs: List[EqualityConstraint], assocs: List[Declaration.AssocTypeDef], defs: List[Declaration.Def], loc: SourceLocation) extends Declaration
+    case class Instance(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      trt: Name.QName,
+      tpe: Type,
+      tconstrs: List[TraitConstraint],
+      econstrs: List[EqualityConstraint],
+      assocs: List[Declaration.AssocTypeDef],
+      defs: List[Declaration.Def],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Sig(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparams: List[TypeParam], fparams: Nel[FormalParam], exp: Option[Expr], tpe: Type, eff: Option[Type], tconstrs: List[TraitConstraint], econstrs: List[EqualityConstraint], loc: SourceLocation)
+    case class Sig(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparams: List[TypeParam],
+      fparams: Nel[FormalParam],
+      exp: Option[Expr],
+      tpe: Type,
+      eff: Option[Type],
+      tconstrs: List[TraitConstraint],
+      econstrs: List[EqualityConstraint],
+      loc: SourceLocation
+    )
 
-    case class Def(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparams: List[TypeParam], fparams: Nel[FormalParam], exp: Expr, tpe: Type, eff: Option[Type], tconstrs: List[TraitConstraint], constrs: List[EqualityConstraint], loc: SourceLocation) extends Declaration
+    case class Def(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparams: List[TypeParam],
+      fparams: Nel[FormalParam],
+      exp: Expr,
+      tpe: Type,
+      eff: Option[Type],
+      tconstrs: List[TraitConstraint],
+      constrs: List[EqualityConstraint],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Val(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tpe: Type, exp: Expr, loc: SourceLocation) extends Declaration
+    case class Val(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tpe: Type,
+      exp: Expr,
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Enum(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparams: List[TypeParam], derives: Derivations, cases: List[Case], loc: SourceLocation) extends Declaration
+    case class Enum(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparams: List[TypeParam],
+      derives: Derivations,
+      cases: List[Case],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Struct(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparams: List[TypeParam], fields: List[StructField], loc: SourceLocation) extends Declaration
+    case class Struct(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparams: List[TypeParam],
+      fields: List[StructField],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class RestrictableEnum(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, index: TypeParam, tparams: List[TypeParam], derives: Derivations, cases: List[RestrictableCase], loc: SourceLocation) extends Declaration
+    case class RestrictableEnum(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      index: TypeParam,
+      tparams: List[TypeParam],
+      derives: Derivations,
+      cases: List[RestrictableCase],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class TypeAlias(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparams: List[TypeParam], tpe: Type, loc: SourceLocation) extends Declaration
+    case class TypeAlias(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparams: List[TypeParam],
+      tpe: Type,
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class AssocTypeSig(doc: Doc, mod: Modifiers, ident: Name.Ident, tparam: TypeParam, kind: Kind, tpe: Option[Type], loc: SourceLocation)
+    case class AssocTypeSig(
+      doc: Doc,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparam: TypeParam,
+      kind: Kind,
+      tpe: Option[Type],
+      loc: SourceLocation
+    )
 
     case class AssocTypeDef(doc: Doc, mod: Modifiers, ident: Name.Ident, arg: Type, tpe: Type, loc: SourceLocation)
 
-    case class Effect(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, tparams: List[TypeParam], ops: List[Declaration.Op], loc: SourceLocation) extends Declaration
+    case class Effect(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      tparams: List[TypeParam],
+      ops: List[Declaration.Op],
+      loc: SourceLocation
+    ) extends Declaration
 
-    case class Op(doc: Doc, ann: Annotations, mod: Modifiers, ident: Name.Ident, fparams: Nel[FormalParam], tpe: Type, tconstrs: List[TraitConstraint], loc: SourceLocation)
+    case class Op(
+      doc: Doc,
+      ann: Annotations,
+      mod: Modifiers,
+      ident: Name.Ident,
+      fparams: Nel[FormalParam],
+      tpe: Type,
+      tconstrs: List[TraitConstraint],
+      loc: SourceLocation
+    )
 
   }
 
@@ -57,11 +187,11 @@ object DesugaredAst {
 
   object UseOrImport {
 
-    case class Use(pkg: Option[Name.Ident], qname: Name.QName, alias: Name.Ident, loc: SourceLocation) extends UseOrImport
+    case class Use(pkg: Option[Name.Ident], qname: Name.QName, alias: Name.Ident, loc: SourceLocation)
+        extends UseOrImport
 
     case class Import(name: Name.JavaName, alias: Name.Ident, loc: SourceLocation) extends UseOrImport
   }
-
 
   sealed trait Expr {
     def loc: SourceLocation
@@ -111,13 +241,21 @@ object DesugaredAst {
 
     case class Let(ident: Name.Ident, exp1: Expr, exp2: Expr, loc: SourceLocation) extends Expr
 
-    case class LocalDef(ann: Annotations, ident: Name.Ident, fparams: Nel[FormalParam], exp1: Expr, exp2: Expr, loc: SourceLocation) extends Expr
+    case class LocalDef(
+      ann: Annotations,
+      ident: Name.Ident,
+      fparams: Nel[FormalParam],
+      exp1: Expr,
+      exp2: Expr,
+      loc: SourceLocation
+    ) extends Expr
 
     case class Region(ident: Name.Ident, exp: Expr, loc: SourceLocation) extends Expr
 
     case class Match(exp: Expr, rules: List[MatchRule], loc: SourceLocation) extends Expr
 
-    case class RestrictableChoose(star: Boolean, exp: Expr, rules: List[RestrictableChooseRule], loc: SourceLocation) extends Expr
+    case class RestrictableChoose(star: Boolean, exp: Expr, rules: List[RestrictableChooseRule], loc: SourceLocation)
+        extends Expr
 
     case class ExtMatch(exp: Expr, rules: List[ExtMatchRule], loc: SourceLocation) extends Expr
 
@@ -157,16 +295,17 @@ object DesugaredAst {
 
     case class Force(exp: Expr, loc: SourceLocation) extends DataExpr
 
-    case class Ascribe(exp: Expr, expectedType: Option[Type], expectedEff: Option[Type], loc: SourceLocation) extends Expr
+    case class Ascribe(exp: Expr, expectedType: Option[Type], expectedEff: Option[Type], loc: SourceLocation)
+        extends Expr
 
     case class InstanceOf(exp: Expr, className: Name.Ident, loc: SourceLocation) extends Expr
 
     case class CheckedCast(cast: CheckedCastType, exp: Expr, loc: SourceLocation) extends Expr
 
-    case class UncheckedCast(exp: Expr, declaredType: Option[Type], declaredEff: Option[Type], loc: SourceLocation) extends Expr
+    case class UncheckedCast(exp: Expr, declaredType: Option[Type], declaredEff: Option[Type], loc: SourceLocation)
+        extends Expr
 
     case class Unsafe(exp: Expr, eff: Type, asEff: Option[Type], loc: SourceLocation) extends Expr
-
 
     case class TryCatch(exp: Expr, rules: List[CatchRule], loc: SourceLocation) extends Expr
 
@@ -186,7 +325,14 @@ object DesugaredAst {
 
     case class GetField(exp: Expr, fieldName: Name.Ident, loc: SourceLocation) extends JvmExpr
 
-    case class AmbiguousNew(tpe: Type, region: Option[Expr], fields: List[(Name.Label, Expr)], constructors: List[JvmConstructor], methods: List[JvmMethod], loc: SourceLocation) extends Expr
+    case class AmbiguousNew(
+      tpe: Type,
+      region: Option[Expr],
+      fields: List[(Name.Label, Expr)],
+      constructors: List[JvmConstructor],
+      methods: List[JvmMethod],
+      loc: SourceLocation
+    ) extends Expr
 
     case class NewChannel(exp: Expr, loc: SourceLocation) extends ChannelExpr
 
@@ -206,13 +352,32 @@ object DesugaredAst {
 
     case class FixpointMerge(exp1: Expr, exp2: Expr, loc: SourceLocation) extends FixpointExpr
 
-    case class FixpointQueryWithProvenance(exps: List[Expr], select: Predicate.Head, withh: List[Name.Pred], loc: SourceLocation) extends FixpointExpr
+    case class FixpointQueryWithProvenance(
+      exps: List[Expr],
+      select: Predicate.Head,
+      withh: List[Name.Pred],
+      loc: SourceLocation
+    ) extends FixpointExpr
 
-    case class FixpointQueryWithSelect(exps: List[Expr], queryExp: Expr, selects: List[Expr], from: List[Predicate.Body], where: List[Expr], pred: Name.Pred, loc: SourceLocation) extends FixpointExpr
+    case class FixpointQueryWithSelect(
+      exps: List[Expr],
+      queryExp: Expr,
+      selects: List[Expr],
+      from: List[Predicate.Body],
+      where: List[Expr],
+      pred: Name.Pred,
+      loc: SourceLocation
+    ) extends FixpointExpr
 
-    case class FixpointSolveWithProject(exps: List[Expr], optPreds: Option[List[Name.Pred]], mode: SolveMode, loc: SourceLocation) extends FixpointExpr
+    case class FixpointSolveWithProject(
+      exps: List[Expr],
+      optPreds: Option[List[Name.Pred]],
+      mode: SolveMode,
+      loc: SourceLocation
+    ) extends FixpointExpr
 
-    case class FixpointInjectInto(exps: List[Expr], predsAndArities: List[PredicateAndArity], loc: SourceLocation) extends FixpointExpr
+    case class FixpointInjectInto(exps: List[Expr], predsAndArities: List[PredicateAndArity], loc: SourceLocation)
+        extends FixpointExpr
 
     case class Error(m: CompilationMessage) extends Expr {
       override def loc: SourceLocation = m.loc
@@ -310,7 +475,14 @@ object DesugaredAst {
 
     object Body {
 
-      case class Atom(pred: Name.Pred, den: Denotation, polarity: Polarity, fixity: Fixity, terms: List[Pattern], loc: SourceLocation) extends Predicate.Body
+      case class Atom(
+        pred: Name.Pred,
+        den: Denotation,
+        polarity: Polarity,
+        fixity: Fixity,
+        terms: List[Pattern],
+        loc: SourceLocation
+      ) extends Predicate.Body
 
       case class Functional(idents: List[Name.Ident], exp: Expr, loc: SourceLocation) extends Predicate.Body
 
@@ -340,9 +512,16 @@ object DesugaredAst {
 
     case class SchemaRowEmpty(loc: SourceLocation) extends Type
 
-    case class SchemaRowExtendByAlias(qname: Name.QName, targs: List[Type], rest: Type, loc: SourceLocation) extends Type
+    case class SchemaRowExtendByAlias(qname: Name.QName, targs: List[Type], rest: Type, loc: SourceLocation)
+        extends Type
 
-    case class SchemaRowExtendByTypes(name: Name.Ident, den: Denotation, tpes: List[Type], rest: Type, loc: SourceLocation) extends Type
+    case class SchemaRowExtendByTypes(
+      name: Name.Ident,
+      den: Denotation,
+      tpes: List[Type],
+      rest: Type,
+      loc: SourceLocation
+    ) extends Type
 
     case class Schema(row: Type, loc: SourceLocation) extends Type
 
@@ -408,7 +587,8 @@ object DesugaredAst {
 
     case class PredicateParamUntyped(pred: Name.Pred, loc: SourceLocation) extends PredicateParam
 
-    case class PredicateParamWithType(pred: Name.Pred, den: Denotation, tpes: List[Type], loc: SourceLocation) extends PredicateParam
+    case class PredicateParamWithType(pred: Name.Pred, den: Denotation, tpes: List[Type], loc: SourceLocation)
+        extends PredicateParam
 
   }
 
@@ -416,7 +596,15 @@ object DesugaredAst {
 
   case class JvmAnnotation(name: Name.Ident, loc: SourceLocation)
 
-  case class JvmMethod(ann: List[JvmAnnotation], ident: Name.Ident, fparams: Nel[FormalParam], exp: Expr, tpe: Type, eff: Option[Type], loc: SourceLocation)
+  case class JvmMethod(
+    ann: List[JvmAnnotation],
+    ident: Name.Ident,
+    fparams: Nel[FormalParam],
+    exp: Expr,
+    tpe: Type,
+    eff: Option[Type],
+    loc: SourceLocation
+  )
 
   case class CatchRule(ident: Name.Ident, className: Name.Ident, exp: Expr, loc: SourceLocation)
 

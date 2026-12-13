@@ -35,7 +35,7 @@ Flix test files under `main/test` are the exception: they do not need a header (
   - Only in extreme cases are type casts OK.
 - Indentation is 4 spaces.
 - Pattern matches should align `=>`.
-- Avoid unnecessary lambdas. 
+- Avoid unnecessary lambdas.
   - e.g. prefer `List.map(String.toLowerCase)` over `List.map(s -> String.toLowerCase(s))`.
 - Prefer string interpolation to constructing strings with concatenation.
 - Keep the simplest cases in a pattern matches first.
@@ -50,14 +50,14 @@ trait, or effect should not repeat its name, and should use one of the templates
 Most modules are companion modules, e.g. `mod List { enum List { ... } }`. The module summary is the summary of the
 inner declaration followed by `, and its functions`.
 
-| Kind              | Module                                                   | Inner declaration                     |
+| Kind | Module | Inner declaration |
 |-------------------|----------------------------------------------------------|---------------------------------------|
-| `enum` / `struct` | `Type of <plural noun phrase>, and its functions.`       | `Type of <plural noun phrase>.`       |
-| `trait`           | `Trait for types that <verb phrase>, and its functions.` | `Trait for types that <verb phrase>.` |
-| `eff`             | `Effect for <gerund phrase>, and its functions.`         | `Effect for <gerund phrase>.`         |
-| built-in type     | `Type of <plural noun phrase>, and its functions.`       | —                                     |
-| function module   | `Functions for <gerund phrase>.`                         | —                                     |
-| namespace         | `Modules for <topic>.`                                   | —                                     |
+| `enum` / `struct` | `Type of <plural noun phrase>, and its functions.` | `Type of <plural noun phrase>.` |
+| `trait` | `Trait for types that <verb phrase>, and its functions.` | `Trait for types that <verb phrase>.` |
+| `eff` | `Effect for <gerund phrase>, and its functions.` | `Effect for <gerund phrase>.` |
+| built-in type | `Type of <plural noun phrase>, and its functions.` | — |
+| function module | `Functions for <gerund phrase>.` | — |
+| namespace | `Modules for <topic>.` | — |
 
 A function module has public functions but no companion type, trait, or effect. A namespace has only submodules.
 
@@ -65,6 +65,7 @@ The module summary is a single sentence. Further details (constructors, represen
 later paragraphs of the inner declaration's doc comment.
 
 ### Naming
+
 - Variable names are typical one letter; `o` for Option, `l` for `List`.
 - Type variable names are typically `a`, `b`, `c`.
 - Effect variables are called `ef` or `ef1`, `ef2`...
@@ -87,6 +88,7 @@ later paragraphs of the inner declaration's doc comment.
   - only be used when the parameter does not change (or very rarely changes) in recursive calls
 
 ### Naming
+
 - Common methods are `visitExp`, `visitExps`, `visitPat`, etc.
 - Long variable names should be abbreviated (`eff`, `tparam`)
 - Constructor names should generally not be abbreviated (`Effect`)

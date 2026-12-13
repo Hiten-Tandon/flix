@@ -1379,7 +1379,8 @@ class TestWeeder extends AnyFunSuite with TestUtils {
   }
 
   test("MalformedFloat.Float32.01") {
-    val input = "def f(): Float32 = 1e9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999f32"
+    val input =
+      "def f(): Float32 = 1e9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999f32"
     val result = check(input, Options.TestWithLibNix)
     expectError[WeederError.MalformedFloat](result)
   }
@@ -2167,7 +2168,6 @@ class TestWeeder extends AnyFunSuite with TestUtils {
     val result = check(input, Options.TestWithLibNix)
     expectError[WeederError.EmptyTypeParamList](result)
   }
-
 
   test("EmptyEnumCaseType.01") {
     val input =

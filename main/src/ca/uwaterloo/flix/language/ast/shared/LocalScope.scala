@@ -15,6 +15,7 @@ import java.lang.constant.ClassDesc
   * Companion object for the [[LocalScope]] class.
   */
 object LocalScope {
+
   /**
     * Returns the empty local scope.
     */
@@ -33,7 +34,12 @@ object LocalScope {
   * @param superClass `None` means super calls are illegal here; `Some(clazz)` means super calls resolve to `clazz`.
   * @param superTargs the type arguments of the enclosing NewObject expression, if any.
   */
-case class LocalScope(scp: ListMap[String, Resolution], superClass: Option[ClassDesc] = None, superTargs: List[UnkindedType] = Nil) {
+case class LocalScope(
+  scp: ListMap[String, Resolution],
+  superClass: Option[ClassDesc] = None,
+  superTargs: List[UnkindedType] = Nil
+) {
+
   /**
     * Returns the map of variable names to their resolutions.
     */

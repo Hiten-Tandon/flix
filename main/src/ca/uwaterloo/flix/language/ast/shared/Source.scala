@@ -12,8 +12,10 @@ import java.nio.file.Path
 import scala.annotation.tailrec
 
 object Source {
+
   /** An unknown source. */
-  val Unknown: Source = Source.empty(SourceName.PathName(Path.of("unknown")), Origin.Unknown, SecurityContext.Unrestricted)
+  val Unknown: Source =
+    Source.empty(SourceName.PathName(Path.of("unknown")), Origin.Unknown, SecurityContext.Unrestricted)
 
   /** Returns an empty source with the given name, origin, and security context. */
   def empty(sourceName: SourceName, origin: Origin, sctx: SecurityContext): Source =
@@ -47,7 +49,6 @@ case class Source(sourceName: SourceName, origin: Origin, sctx: SecurityContext,
   override def hashCode(): Int = sourceName.hashCode()
 
   override def toString: String = name
-
 
   /**
    * Gets a line of text from the source as a string.

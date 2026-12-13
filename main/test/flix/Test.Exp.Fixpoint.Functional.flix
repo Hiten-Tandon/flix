@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.Functional {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // Tests with functional predicates                                        //
@@ -8,11 +8,16 @@ mod Test.Exp.Fixpoint.Functional {
 
     def isPrime(x: Int32): Bool =
         def loop(i) =
-            if (i > x / 2) true
-            else if (Int32.modulo(x, i) == 0) false
-            else loop(i+1);
-        if (x < 2) false
-        else loop(2)
+            if (i > x / 2)
+                true
+            else if (Int32.modulo(x, i) == 0)
+                false
+            else
+                loop(i + 1);
+        if (x < 2)
+            false
+        else
+            loop(2)
 
     def primesInRange(b: Int32, e: Int32): Vector[Int32] =
         Vector.range(b, e) |> Vector.filter(isPrime)
@@ -24,8 +29,31 @@ mod Test.Exp.Fixpoint.Functional {
             Primes(x) :- P(y), let x = primesInRange(0, y).
         };
         let res = Vector#{
-            2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
-            43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+            2,
+            3,
+            5,
+            7,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59,
+            61,
+            67,
+            71,
+            73,
+            79,
+            83,
+            89,
+            97
         };
         assertEq(expected = res, query p select (x) from Primes(x))
     }
@@ -34,24 +62,164 @@ mod Test.Exp.Fixpoint.Functional {
     def testFunctional02(): Unit \ Assert = {
         let startinPrimes = inject Vector#{2, 3, 5, 7, 11} into PrimesUntil/1;
         let p = #{
-            PrimesPlus20(x + 20):- PrimesUntil(x).
+            PrimesPlus20(x + 20) :- PrimesUntil(x).
             PrimesUntil(x) :- PrimesPlus20(y), let x = primesInRange(0, y).
         };
         let res = Vector#{
-            2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43,
-            47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103,
-            107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163,
-            167, 173, 179, 181, 191, 193, 197, 199, 211, 223, 227,
-            229, 233, 239, 241, 251, 257, 263, 269, 271, 277, 281,
-            283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353,
-            359, 367, 373, 379, 383, 389, 397, 401, 409, 419, 421,
-            431, 433, 439, 443, 449, 457, 461, 463, 467, 479, 487,
-            491, 499, 503, 509, 521, 523, 541, 547, 557, 563, 569,
-            571, 577, 587, 593, 599, 601, 607, 613, 617, 619, 631,
-            641, 643, 647, 653, 659, 661, 673, 677, 683, 691, 701,
-            709, 719, 727, 733, 739, 743, 751, 757, 761, 769, 773,
-            787, 797, 809, 811, 821, 823, 827, 829, 839, 853, 857,
-            859, 863, 877, 881, 883, 887
+            2,
+            3,
+            5,
+            7,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59,
+            61,
+            67,
+            71,
+            73,
+            79,
+            83,
+            89,
+            97,
+            101,
+            103,
+            107,
+            109,
+            113,
+            127,
+            131,
+            137,
+            139,
+            149,
+            151,
+            157,
+            163,
+            167,
+            173,
+            179,
+            181,
+            191,
+            193,
+            197,
+            199,
+            211,
+            223,
+            227,
+            229,
+            233,
+            239,
+            241,
+            251,
+            257,
+            263,
+            269,
+            271,
+            277,
+            281,
+            283,
+            293,
+            307,
+            311,
+            313,
+            317,
+            331,
+            337,
+            347,
+            349,
+            353,
+            359,
+            367,
+            373,
+            379,
+            383,
+            389,
+            397,
+            401,
+            409,
+            419,
+            421,
+            431,
+            433,
+            439,
+            443,
+            449,
+            457,
+            461,
+            463,
+            467,
+            479,
+            487,
+            491,
+            499,
+            503,
+            509,
+            521,
+            523,
+            541,
+            547,
+            557,
+            563,
+            569,
+            571,
+            577,
+            587,
+            593,
+            599,
+            601,
+            607,
+            613,
+            617,
+            619,
+            631,
+            641,
+            643,
+            647,
+            653,
+            659,
+            661,
+            673,
+            677,
+            683,
+            691,
+            701,
+            709,
+            719,
+            727,
+            733,
+            739,
+            743,
+            751,
+            757,
+            761,
+            769,
+            773,
+            787,
+            797,
+            809,
+            811,
+            821,
+            823,
+            827,
+            829,
+            839,
+            853,
+            857,
+            859,
+            863,
+            877,
+            881,
+            883,
+            887
         };
         assertEq(expected = res, query startinPrimes, p select (x) from PrimesUntil(x))
     }
@@ -126,8 +294,31 @@ mod Test.Exp.Fixpoint.Functional {
             Primes(x) :- let x = primesInRange(0, 100).
         };
         let res = Vector#{
-            2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
-            43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+            2,
+            3,
+            5,
+            7,
+            11,
+            13,
+            17,
+            19,
+            23,
+            29,
+            31,
+            37,
+            41,
+            43,
+            47,
+            53,
+            59,
+            61,
+            67,
+            71,
+            73,
+            79,
+            83,
+            89,
+            97
         };
         assertEq(expected = res, query p select (x) from Primes(x))
     }
@@ -167,7 +358,9 @@ mod Test.Exp.Fixpoint.Functional {
     @Test
     def testFunctionalUnusedVar01(): Unit \ Assert = {
         let db = #{
-            A(1). A(3). A(5).
+            A(1).
+            A(3).
+            A(5).
         };
         let pr = #{
             R(x) :- A(x), let y = Vector#{3}, if (y + x > 5 and x + y < 7).
@@ -178,7 +371,9 @@ mod Test.Exp.Fixpoint.Functional {
     @Test
     def testFunctionalUnusedVar02(): Unit \ Assert = {
         let db = #{
-            A(1). A(3). A(5).
+            A(1).
+            A(3).
+            A(5).
         };
         let pr = #{
             R(x) :- A(x), let y = Vector#{3}.
@@ -189,7 +384,9 @@ mod Test.Exp.Fixpoint.Functional {
     @Test
     def testFunctionalUnusedVar03(): Unit \ Assert = {
         let db = #{
-            A(1). A(3). A(5).
+            A(1).
+            A(3).
+            A(5).
         };
         let pr = #{
             R(10) :- A(x), let y = Vector#{x}.
@@ -204,9 +401,9 @@ mod Test.Exp.Fixpoint.Functional {
     @Test
     def testFunctional06(): Unit \ Assert = {
         let p = #{
-            Start(;0).
-            End(;10).
-            InRange(p) :- let p = Vector.range(x, y), Start(;x), End(;y).
+            Start(; 0).
+            End(; 10).
+            InRange(p) :- let p = Vector.range(x, y), Start(; x), End(; y).
         };
         assertEq(expected = Vector.range(0, 10), query p select x from InRange(x))
     }
@@ -220,10 +417,10 @@ mod Test.Exp.Fixpoint.Functional {
     @Test
     def testFunctional07(): Unit \ Assert = {
         let p = #{
-            Start(;Down.Down(0)).
-            Mid(;Down.Down(3)).
-            End(;Down.Down(10)).
-            InRange(p) :- let p = vectorRangeFromDown(x, y), Start(;x), Mid(;x), End(;y).
+            Start(; Down.Down(0)).
+            Mid(; Down.Down(3)).
+            End(; Down.Down(10)).
+            InRange(p) :- let p = vectorRangeFromDown(x, y), Start(; x), Mid(; x), End(; y).
         };
         assertEq(expected = Vector.range(3, 10), query p select x from InRange(x))
     }
@@ -231,10 +428,10 @@ mod Test.Exp.Fixpoint.Functional {
     @Test
     def testFunctional08(): Unit \ Assert = {
         let p = #{
-            Start(;Down.Down(0)).
-            Mid(;Down.Down(3)).
-            End(;Down.Down(10)).
-            InRange(p) :- let p = vectorRangeFromDown(x, y), Mid(;x), Start(;x), End(;y).
+            Start(; Down.Down(0)).
+            Mid(; Down.Down(3)).
+            End(; Down.Down(10)).
+            InRange(p) :- let p = vectorRangeFromDown(x, y), Mid(; x), Start(; x), End(; y).
         };
         assertEq(expected = Vector.range(3, 10), query p select x from InRange(x))
     }

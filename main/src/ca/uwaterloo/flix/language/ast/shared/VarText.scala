@@ -29,6 +29,7 @@ sealed trait VarText {
 }
 
 object VarText {
+
   /**
     * The variable has no associated text.
     */

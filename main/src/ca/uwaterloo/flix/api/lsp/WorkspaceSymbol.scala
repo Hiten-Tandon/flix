@@ -27,18 +27,18 @@ import scala.jdk.CollectionConverters.SeqHasAsJava
   *                       return a location without a range depends on the client
   *                       capability `workspace.symbol.resolveSupport`.
   */
-case class WorkspaceSymbol(name: String,
-                           kind: SymbolKind,
-                           tags: List[SymbolTag] = Nil,
-                           containerName: Option[String],
-                           location: Location,
-                           ) {
-  def toJSON: JValue =
-    ("name" -> name) ~
-      ("kind" -> JInt(kind.toInt)) ~
-      ("tags" -> tags.map(_.toJSON)) ~
-      ("containerName" -> containerName.orNull) ~
-      ("location" -> location.toJSON)
+case class WorkspaceSymbol(
+  name: String,
+  kind: SymbolKind,
+  tags: List[SymbolTag] = Nil,
+  containerName: Option[String],
+  location: Location
+) {
+  def toJSON: JValue = ("name" -> name) ~
+    ("kind" -> JInt(kind.toInt)) ~
+    ("tags" -> tags.map(_.toJSON)) ~
+    ("containerName" -> containerName.orNull) ~
+    ("location" -> location.toJSON)
 
   def toLsp4j: lsp4j.WorkspaceSymbol = {
     val ws = new lsp4j.WorkspaceSymbol()

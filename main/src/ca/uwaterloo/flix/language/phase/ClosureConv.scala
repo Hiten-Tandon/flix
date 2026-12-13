@@ -151,7 +151,8 @@ object ClosureConv {
       }
       Expr.NewObject(sym, clazz, tpe, purity, constructors, methods, loc)
 
-    case Expr.LambdaClosure(_, _, _, _, _, loc) => throw InternalCompilerException(s"Unexpected expression: '$exp0'.", loc)
+    case Expr.LambdaClosure(_, _, _, _, _, loc) =>
+      throw InternalCompilerException(s"Unexpected expression: '$exp0'.", loc)
 
   }
 
@@ -160,7 +161,9 @@ object ClosureConv {
     *
     * `exp` is visited inside this function and should not be visited before.
     */
-  private def mkLambdaClosure(fparams: List[FormalParam], exp: Expr, tpe: SimpleType, loc: SourceLocation)(implicit flix: Flix): Expr.LambdaClosure = {
+  private def mkLambdaClosure(fparams: List[FormalParam], exp: Expr, tpe: SimpleType, loc: SourceLocation)(implicit
+    flix: Flix
+  ): Expr.LambdaClosure = {
     // Step 1: Compute the free variables in the lambda expression.
     //         (Remove the variables bound by the lambda itself).
     val fvs = filterBoundParams(freeVars(exp), fparams).toList
@@ -178,7 +181,9 @@ object ClosureConv {
   /**
     * Returns a pair of a formal parameter list and a substitution
     */
-  private def getFormalParamsAndSubst(fvs: List[FreeVar], loc: SourceLocation)(implicit flix: Flix): (List[FormalParam], Map[Symbol.VarSym, Symbol.VarSym]) = {
+  private def getFormalParamsAndSubst(fvs: List[FreeVar], loc: SourceLocation)(implicit
+    flix: Flix
+  ): (List[FormalParam], Map[Symbol.VarSym, Symbol.VarSym]) = {
     val subst = mutable.Map.empty[Symbol.VarSym, Symbol.VarSym]
     val fparams = fvs.map {
       case FreeVar(oldSym, ptpe) =>
@@ -226,9 +231,10 @@ object ClosureConv {
       exps.foldRight(freeVars(exp))((e, acc) => freeVars(e) ++ acc)
 
     case Expr.Branch(exp, branches, _, _, _) =>
-      freeVars(exp) ++ (branches flatMap {
-        case (_, br) => freeVars(br)
-      })
+      freeVars(exp) ++
+        (branches flatMap {
+          case (_, br) => freeVars(br)
+        })
 
     case Expr.JumpTo(_, _, _, _) => SortedSet.empty
 
@@ -248,14 +254,14 @@ object ClosureConv {
     case Expr.Region(sym, exp, _, _, _) => filterBoundVar(freeVars(exp), sym)
 
     case Expr.TryCatch(exp, rules, _, _, _) => rules.foldLeft(freeVars(exp)) {
-      case (acc, CatchRule(sym, _, body)) =>
-        acc ++ filterBoundVar(freeVars(body), sym)
-    }
+        case (acc, CatchRule(sym, _, body)) =>
+          acc ++ filterBoundVar(freeVars(body), sym)
+      }
 
     case Expr.RunWith(exp, _, rules, _, _, _) => rules.foldLeft(freeVars(exp)) {
-      case (acc, HandlerRule(_, fparams, body)) =>
-        acc ++ filterBoundParams(freeVars(body), fparams)
-    }
+        case (acc, HandlerRule(_, fparams, body)) =>
+          acc ++ filterBoundParams(freeVars(body), fparams)
+      }
 
     case Expr.NewObject(_, _, _, _, constructors, methods, _) =>
       val constructorFvs = constructors.foldLeft(SortedSet.empty[FreeVar]) {
@@ -267,7 +273,8 @@ object ClosureConv {
           acc ++ filterBoundParams(freeVars(exp), fparams)
       }
 
-    case Expr.LambdaClosure(_, _, _, _, _, loc) => throw InternalCompilerException(s"Unexpected expression: '$exp0'.", loc)
+    case Expr.LambdaClosure(_, _, _, _, _, loc) =>
+      throw InternalCompilerException(s"Unexpected expression: '$exp0'.", loc)
 
   }
 
@@ -310,9 +317,9 @@ object ClosureConv {
       case Expr.Cst(_, _, _) => e
 
       case Expr.Var(sym, tpe, loc) => subst.get(sym) match {
-        case None => Expr.Var(sym, tpe, loc)
-        case Some(newSym) => Expr.Var(newSym, tpe, loc)
-      }
+          case None => Expr.Var(sym, tpe, loc)
+          case Some(newSym) => Expr.Var(newSym, tpe, loc)
+        }
 
       case Expr.Lambda(fparams, exp, tpe, loc) =>
         val fs = fparams.map(visitFormalParam)

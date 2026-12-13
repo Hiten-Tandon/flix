@@ -106,21 +106,27 @@ object JavaMemberResolver {
   }
 
   /** Returns `Ok` with every tied best public constructor, or `Err` if class metadata cannot be read. */
-  def constructors(owner: ClassDesc, arguments: List[JavaArgument])(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
+  def constructors(owner: ClassDesc, arguments: List[JavaArgument])(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] =
     flix.javaTypeProvider.lookupClass(owner).flatMap { clazz =>
       val candidates = clazz.declaredConstructors.filter(_.isPublic)
       best(candidates, arguments).map(_.filterNot(usesUnsupportedUnboxing(arguments, _)))
     }
 
   /** Returns `Ok` with every tied best public method, including the existing `Object` fallback. */
-  def methods(owner: ClassDesc, name: String, arguments: List[JavaArgument], static: Boolean)(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
+  def methods(owner: ClassDesc, name: String, arguments: List[JavaArgument], static: Boolean)(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] =
     resolveMethods(owner, name, arguments, static).flatMap {
       case result if result.nonEmpty || owner == CD_Object => Ok(result)
       case _ => resolveMethods(CD_Object, name, arguments, static)
     }
 
   /** Returns `Ok` with the selected public field, or `Err` if class metadata cannot be read. */
-  def field(owner: ClassDesc, name: String, static: Boolean)(implicit flix: Flix): Result[Option[JavaField], JavaLookupError] = {
+  def field(owner: ClassDesc, name: String, static: Boolean)(implicit
+    flix: Flix
+  ): Result[Option[JavaField], JavaLookupError] = {
     if (owner.isClassOrInterface) {
       findField(owner, name, Set.empty).map(_.filter(f => f.isStatic == static))
     } else {
@@ -170,7 +176,9 @@ object JavaMemberResolver {
     */
   def staticMethods(owner: ClassDesc)(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
     if (!owner.isClassOrInterface) Ok(Nil)
-    else staticMethodsWhere(owner, _ => true, Set.empty).map(_.sortBy(method => (method.ref.name, method.ref.descriptor.descriptorString())))
+    else staticMethodsWhere(owner, _ => true, Set.empty).map(_.sortBy(method =>
+      (method.ref.name, method.ref.descriptor.descriptorString())
+    ))
   }
 
   /**
@@ -188,7 +196,9 @@ object JavaMemberResolver {
     * Since an interface does not inherit from `Object`, the public methods of `Object` that satisfy `keep` are added
     * for an interface unless it declares a method with the same erased signature.
     */
-  private def virtualMethodsWhere(owner: ClassDesc, keep: JavaMethod => Boolean)(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
+  private def virtualMethodsWhere(owner: ClassDesc, keep: JavaMethod => Boolean)(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] =
     flix.javaTypeProvider.lookupClass(owner).flatMap { clazz =>
       flix.javaTypeProvider.virtualMethods(owner).flatMap { virtualMethods =>
         val declared = virtualMethods.filter(keep)
@@ -208,24 +218,31 @@ object JavaMemberResolver {
     }
 
   /** Returns the public fields declared by `owner` and its supertypes, in declaration order. */
-  private def collectFields(owner: ClassDesc, visited: Set[ClassDesc])(implicit flix: Flix): Result[List[JavaField], JavaLookupError] = {
+  private def collectFields(owner: ClassDesc, visited: Set[ClassDesc])(implicit
+    flix: Flix
+  ): Result[List[JavaField], JavaLookupError] = {
     if (visited.contains(owner)) {
       Ok(Nil)
     } else {
       flix.javaTypeProvider.lookupClass(owner).flatMap { clazz =>
         val declared = clazz.declaredFields.filter(field => field.isPublic && !field.isSynthetic)
         val parents = clazz.interfaces.map(_.erasure) ::: clazz.superClass.map(_.erasure).toList
-        Result.traverse(parents)(parent => collectFields(parent, visited + owner)).map(inherited => declared ::: inherited.flatten)
+        Result.traverse(parents)(parent => collectFields(parent, visited + owner)).map(inherited =>
+          declared ::: inherited.flatten
+        )
       }
     }
   }
 
   /** Selects the best supported methods from `owner`, then retains the requested kind. */
-  private def resolveMethods(owner: ClassDesc, name: String, arguments: List[JavaArgument], static: Boolean)(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
+  private def resolveMethods(owner: ClassDesc, name: String, arguments: List[JavaArgument], static: Boolean)(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] =
     rawMethodCandidates(owner, name).flatMap { candidates =>
       // Commons Lang returns an exact Class.getMethod result before declaring-owner normalization.
       val exact = exactMatches(candidates, arguments)
-      val selected = if (exact.nonEmpty) Ok(exact) else normalizeAccessibleMethods(candidates).flatMap(best(_, arguments))
+      val selected =
+        if (exact.nonEmpty) Ok(exact) else normalizeAccessibleMethods(candidates).flatMap(best(_, arguments))
       selected.map { methods =>
         // The existing TypeReduction path checks the static flag only after overload selection.
         methods.filter(method => method.isStatic == static)
@@ -234,37 +251,46 @@ object JavaMemberResolver {
     }
 
   /** Returns public candidates before declaring-owner accessibility normalization. */
-  private def rawMethodCandidates(owner: ClassDesc, name: String)(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
+  private def rawMethodCandidates(owner: ClassDesc, name: String)(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] = {
     if (owner.isArray) {
       rawMethodCandidates(CD_Object, name)
     } else if (owner.isPrimitive) {
       Ok(Nil)
     } else {
       virtualMethodCandidates(owner, name).flatMap { virtualMethods =>
-        staticMethodCandidates(owner, name, Set.empty).map(staticMethods => (virtualMethods ::: staticMethods).distinctBy(_.ref))
+        staticMethodCandidates(owner, name, Set.empty).map(staticMethods =>
+          (virtualMethods ::: staticMethods).distinctBy(_.ref)
+        )
       }
     }
   }
 
   /** Returns public virtual graph representatives together with visible synthetic bridges. */
-  private def virtualMethodCandidates(owner: ClassDesc, name: String)(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
+  private def virtualMethodCandidates(owner: ClassDesc, name: String)(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] = {
     flix.javaTypeProvider.virtualMethods(owner).flatMap { virtualMethods =>
       bridgeMethods(owner, name, Set.empty, Set.empty).map { bridges =>
         val methods = virtualMethods.filter { method =>
           method.ref.name == name && method.isPublic && !method.isStatic
         }
         val bridgeDescriptors = bridges.map(method => method.ref.name -> method.ref.descriptor).toSet
-        val visibleMethods = methods.filterNot(method => bridgeDescriptors.contains(method.ref.name -> method.ref.descriptor))
+        val visibleMethods =
+          methods.filterNot(method => bridgeDescriptors.contains(method.ref.name -> method.ref.descriptor))
         (visibleMethods ::: bridges).distinctBy(_.ref)
       }
     }
   }
 
   /** Returns visible public bridge methods from the class and interface hierarchy. */
-  private def bridgeMethods(owner: ClassDesc,
-                            name: String,
-                            hidden: Set[(String, List[ClassDesc])],
-                            visited: Set[ClassDesc])(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
+  private def bridgeMethods(
+    owner: ClassDesc,
+    name: String,
+    hidden: Set[(String, List[ClassDesc])],
+    visited: Set[ClassDesc]
+  )(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
     if (visited.contains(owner)) {
       Ok(Nil)
     } else {
@@ -284,15 +310,19 @@ object JavaMemberResolver {
   }
 
   /** Returns public static methods named `name`, applying Java superclass inheritance and hiding. */
-  private def staticMethodCandidates(owner: ClassDesc,
-                                     name: String,
-                                     visited: Set[ClassDesc])(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
+  private def staticMethodCandidates(
+    owner: ClassDesc,
+    name: String,
+    visited: Set[ClassDesc]
+  )(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
     staticMethodsWhere(owner, _.ref.name == name, visited)
 
   /** Returns public static methods satisfying `keep`, applying Java superclass inheritance and hiding. */
-  private def staticMethodsWhere(owner: ClassDesc,
-                                 keep: JavaMethod => Boolean,
-                                 visited: Set[ClassDesc])(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
+  private def staticMethodsWhere(
+    owner: ClassDesc,
+    keep: JavaMethod => Boolean,
+    visited: Set[ClassDesc]
+  )(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = {
     if (visited.contains(owner)) {
       Ok(Nil)
     } else {
@@ -317,7 +347,9 @@ object JavaMemberResolver {
   }
 
   /** Replaces methods on non-public declaring classes with accessible interface or superclass declarations. */
-  private def normalizeAccessibleMethods(methods: List[JavaMethod])(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] =
+  private def normalizeAccessibleMethods(methods: List[JavaMethod])(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] =
     Result.traverse(methods)(accessibleMethod).map(_.flatten.distinctBy(_.ref))
 
   /** Returns the accessible declaration corresponding to `method`, if one exists. */
@@ -329,35 +361,39 @@ object JavaMemberResolver {
         Ok(Some(method))
       } else {
         findAccessibleInterfaceMethod(method.ref.owner, method, Set.empty).flatMap {
-          case result@Some(_) => Ok(result)
+          case result @ Some(_) => Ok(result)
           case None => findAccessibleSuperclassMethod(method.ref.owner, method, Set.empty)
         }
       }
     }
 
   /** Finds the first matching declaration in the public interface nest of `owner`. */
-  private def findAccessibleInterfaceMethod(owner: ClassDesc,
-                                            method: JavaMethod,
-                                            visited: Set[ClassDesc])(implicit flix: Flix): Result[Option[JavaMethod], JavaLookupError] = {
+  private def findAccessibleInterfaceMethod(
+    owner: ClassDesc,
+    method: JavaMethod,
+    visited: Set[ClassDesc]
+  )(implicit flix: Flix): Result[Option[JavaMethod], JavaLookupError] = {
     if (visited.contains(owner)) {
       Ok(None)
     } else {
       flix.javaTypeProvider.lookupClass(owner).flatMap { clazz =>
         findAccessibleInterfaceMethodIn(clazz.interfaces.map(_.erasure), method, visited + owner).flatMap {
-          case result@Some(_) => Ok(result)
+          case result @ Some(_) => Ok(result)
           case None => clazz.superClass match {
-            case None => Ok(None)
-            case Some(parent) => findAccessibleInterfaceMethod(parent.erasure, method, visited + owner)
-          }
+              case None => Ok(None)
+              case Some(parent) => findAccessibleInterfaceMethod(parent.erasure, method, visited + owner)
+            }
         }
       }
     }
   }
 
   /** Finds the first exact method in the public interfaces in declaration order. */
-  private def findAccessibleInterfaceMethodIn(owners: List[ClassDesc],
-                                              method: JavaMethod,
-                                              visited: Set[ClassDesc])(implicit flix: Flix): Result[Option[JavaMethod], JavaLookupError] = owners match {
+  private def findAccessibleInterfaceMethodIn(
+    owners: List[ClassDesc],
+    method: JavaMethod,
+    visited: Set[ClassDesc]
+  )(implicit flix: Flix): Result[Option[JavaMethod], JavaLookupError] = owners match {
     case Nil => Ok(None)
     case owner :: rest if visited.contains(owner) => findAccessibleInterfaceMethodIn(rest, method, visited)
     case owner :: rest =>
@@ -366,10 +402,10 @@ object JavaMemberResolver {
           findAccessibleInterfaceMethodIn(rest, method, visited)
         } else {
           clazz.declaredMethods.find(candidate => candidate.isPublic && sameErasedSignature(candidate, method)) match {
-            case result@Some(_) => Ok(result)
+            case result @ Some(_) => Ok(result)
             case None =>
               findAccessibleInterfaceMethodIn(clazz.interfaces.map(_.erasure), method, visited + owner).flatMap {
-                case result@Some(_) => Ok(result)
+                case result @ Some(_) => Ok(result)
                 case None => findAccessibleInterfaceMethodIn(rest, method, visited + owner)
               }
           }
@@ -378,9 +414,11 @@ object JavaMemberResolver {
   }
 
   /** Finds the matching method exposed by the first public superclass of `owner`. */
-  private def findAccessibleSuperclassMethod(owner: ClassDesc,
-                                             method: JavaMethod,
-                                             visited: Set[ClassDesc])(implicit flix: Flix): Result[Option[JavaMethod], JavaLookupError] = {
+  private def findAccessibleSuperclassMethod(
+    owner: ClassDesc,
+    method: JavaMethod,
+    visited: Set[ClassDesc]
+  )(implicit flix: Flix): Result[Option[JavaMethod], JavaLookupError] = {
     if (visited.contains(owner)) {
       Ok(None)
     } else {
@@ -411,18 +449,22 @@ object JavaMemberResolver {
     *   - `Ok(methods)` contains the exact matches or every tied lowest-cost candidate.
     *   - `Err(error)` means that metadata required for applicability or scoring could not be read.
     */
-  private def best(candidates: List[JavaMethod], arguments: List[JavaArgument])(implicit flix: Flix): Result[List[JavaMethod], JavaLookupError] = exactMatches(candidates, arguments) match {
+  private def best(candidates: List[JavaMethod], arguments: List[JavaArgument])(implicit
+    flix: Flix
+  ): Result[List[JavaMethod], JavaLookupError] = exactMatches(candidates, arguments) match {
     case exact if exact.nonEmpty => Ok(exact)
     case _ =>
-      Result.traverse(candidates)(method => isMatching(method, arguments).map(matches => method -> matches)).flatMap { tested =>
-        val matching = tested.collect { case (method, true) => method }
-        val scoredCandidates = Result.traverse(matching)(method => transformationCost(arguments, method).map(cost => method -> cost))
-        scoredCandidates.map { scored =>
-          scored.map(_._2).minOption match {
-            case None => Nil
-            case Some(minimum) => scored.collect { case (method, cost) if cost == minimum => method }
+      Result.traverse(candidates)(method => isMatching(method, arguments).map(matches => method -> matches)).flatMap {
+        tested =>
+          val matching = tested.collect { case (method, true) => method }
+          val scoredCandidates =
+            Result.traverse(matching)(method => transformationCost(arguments, method).map(cost => method -> cost))
+          scoredCandidates.map { scored =>
+            scored.map(_._2).minOption match {
+              case None => Nil
+              case Some(minimum) => scored.collect { case (method, cost) if cost == minimum => method }
+            }
           }
-        }
       }
   }
 
@@ -431,7 +473,9 @@ object JavaMemberResolver {
     sequenceArguments(arguments).map(args => candidates.filter(erasedParameters(_) == args)).getOrElse(Nil)
 
   /** Returns `Ok(true)` for an applicable candidate, `Ok(false)` otherwise, or `Err` if metadata cannot be read. */
-  private def isMatching(method: JavaMethod, arguments: List[JavaArgument])(implicit flix: Flix): Result[Boolean, JavaLookupError] = {
+  private def isMatching(method: JavaMethod, arguments: List[JavaArgument])(implicit
+    flix: Flix
+  ): Result[Boolean, JavaLookupError] = {
     val parameters = erasedParameters(method)
     if (arguments.length == parameters.length) {
       allAssignable(arguments, parameters).flatMap { fixedArityMatch =>
@@ -446,7 +490,9 @@ object JavaMemberResolver {
   }
 
   /** Returns `Ok(true)` when `arguments` match expanded varargs, `Ok(false)` otherwise, or `Err` on lookup failure. */
-  private def matchesExpandedVarArgs(arguments: List[JavaArgument], parameters: List[ClassDesc])(implicit flix: Flix): Result[Boolean, JavaLookupError] = {
+  private def matchesExpandedVarArgs(arguments: List[JavaArgument], parameters: List[ClassDesc])(implicit
+    flix: Flix
+  ): Result[Boolean, JavaLookupError] = {
     if (parameters.isEmpty || arguments.length < parameters.length - 1) {
       // A varargs call cannot omit a fixed parameter, and a valid varargs method must have an array parameter.
       Ok(false)
@@ -475,7 +521,9 @@ object JavaMemberResolver {
   }
 
   /** Returns `Ok(true)` when every argument is assignable, `Ok(false)` otherwise, or `Err` on lookup failure. */
-  private def allAssignable(arguments: List[JavaArgument], parameters: List[ClassDesc])(implicit flix: Flix): Result[Boolean, JavaLookupError] = {
+  private def allAssignable(arguments: List[JavaArgument], parameters: List[ClassDesc])(implicit
+    flix: Flix
+  ): Result[Boolean, JavaLookupError] = {
     if (arguments.length != parameters.length) {
       Ok(false)
     } else {
@@ -498,7 +546,9 @@ object JavaMemberResolver {
     *
     * Returns `Ok(true)` for an allowed conversion, `Ok(false)` otherwise, or `Err` if hierarchy metadata is missing.
     */
-  private def isAssignable(argument: JavaArgument, parameter: ClassDesc)(implicit flix: Flix): Result[Boolean, JavaLookupError] = argument match {
+  private def isAssignable(argument: JavaArgument, parameter: ClassDesc)(implicit
+    flix: Flix
+  ): Result[Boolean, JavaLookupError] = argument match {
     case Null => Ok(!parameter.isPrimitive)
     case Typed(source) if source == parameter => Ok(true)
     case Typed(source) if source.isPrimitive =>
@@ -527,7 +577,9 @@ object JavaMemberResolver {
     *
     * Returns `Ok(cost)` when all required hierarchy metadata is available, or `Err` when it cannot be read.
     */
-  private def transformationCost(arguments: List[JavaArgument], method: JavaMethod)(implicit flix: Flix): Result[Float, JavaLookupError] = {
+  private def transformationCost(arguments: List[JavaArgument], method: JavaMethod)(implicit
+    flix: Flix
+  ): Result[Float, JavaLookupError] = {
     val parameters = erasedParameters(method)
     val fixedCount = if (method.isVarArgs) parameters.length - 1 else parameters.length
     Result.traverse(arguments.take(fixedCount).zip(parameters.take(fixedCount))) {
@@ -546,7 +598,8 @@ object JavaMemberResolver {
               case Some(Typed(source)) if source.isArray =>
                 componentType(source) match {
                   case None => Ok(fixedCost)
-                  case Some(sourceComponent) => objectTransformationCost(Typed(sourceComponent), component).map(fixedCost + _ + VarArgsCost)
+                  case Some(sourceComponent) =>
+                    objectTransformationCost(Typed(sourceComponent), component).map(fixedCost + _ + VarArgsCost)
                 }
               case _ =>
                 Result.traverse(arguments.drop(fixedCount)) { argument =>
@@ -574,7 +627,9 @@ object JavaMemberResolver {
     *
     * Returns `Ok(cost)` when hierarchy metadata is available, or `Err` when it cannot be read.
     */
-  private def objectTransformationCost(argument: JavaArgument, target: ClassDesc)(implicit flix: Flix): Result[Float, JavaLookupError] = {
+  private def objectTransformationCost(argument: JavaArgument, target: ClassDesc)(implicit
+    flix: Flix
+  ): Result[Float, JavaLookupError] = {
     if (target.isPrimitive) {
       Ok(primitivePromotionCost(argument, target))
     } else argument match {
@@ -595,14 +650,17 @@ object JavaMemberResolver {
     *
     * Returns `Ok(cost)` when hierarchy metadata is available, or `Err` when it cannot be read.
     */
-  private def objectHierarchyCost(source: ClassDesc, target: ClassDesc, cost: Float)(implicit flix: Flix): Result[Float, JavaLookupError] = {
+  private def objectHierarchyCost(source: ClassDesc, target: ClassDesc, cost: Float)(implicit
+    flix: Flix
+  ): Result[Float, JavaLookupError] = {
     if (source == target) {
       Ok(cost)
     } else {
       isInterfaceType(target).flatMap { targetIsInterface =>
         if (targetIsInterface) {
           isAssignable(Typed(source), target).flatMap { assignable =>
-            if (assignable) Ok(cost + 0.25f) else superclass(source).flatMap {
+            if (assignable) Ok(cost + 0.25f)
+            else superclass(source).flatMap {
               case None => Ok(cost + 2.5f)
               case Some(parent) => objectHierarchyCost(parent, target, cost + 1.0f)
             }
@@ -662,7 +720,9 @@ object JavaMemberResolver {
     }
 
   /** Returns `Ok` with the first public field selected from `owner`, or `Err` if class metadata cannot be read. */
-  private def findField(owner: ClassDesc, name: String, visited: Set[ClassDesc])(implicit flix: Flix): Result[Option[JavaField], JavaLookupError] = {
+  private def findField(owner: ClassDesc, name: String, visited: Set[ClassDesc])(implicit
+    flix: Flix
+  ): Result[Option[JavaField], JavaLookupError] = {
     if (visited.contains(owner)) {
       Ok(None)
     } else {
@@ -673,9 +733,9 @@ object JavaMemberResolver {
             findFieldIn(clazz.interfaces.map(_.erasure), name, visited + owner).flatMap {
               case Some(field) => Ok(Some(field))
               case None => clazz.superClass match {
-                case None => Ok(None)
-                case Some(parent) => findField(parent.erasure, name, visited + owner)
-              }
+                  case None => Ok(None)
+                  case Some(parent) => findField(parent.erasure, name, visited + owner)
+                }
             }
         }
       }
@@ -683,26 +743,30 @@ object JavaMemberResolver {
   }
 
   /** Returns `Ok` with the first public field selected from `owners`, or `Err` if class metadata cannot be read. */
-  private def findFieldIn(owners: List[ClassDesc], name: String, visited: Set[ClassDesc])(implicit flix: Flix): Result[Option[JavaField], JavaLookupError] = owners match {
+  private def findFieldIn(owners: List[ClassDesc], name: String, visited: Set[ClassDesc])(implicit
+    flix: Flix
+  ): Result[Option[JavaField], JavaLookupError] = owners match {
     case Nil => Ok(None)
     case owner :: rest => findField(owner, name, visited).flatMap {
-      case Some(field) => Ok(Some(field))
-      case None => findFieldIn(rest, name, visited)
-    }
+        case Some(field) => Ok(Some(field))
+        case None => findFieldIn(rest, name, visited)
+      }
   }
 
   /** Returns the erased parameter descriptors that participate in overload resolution. */
-  private def erasedParameters(method: JavaMethod): List[ClassDesc] = method.ref.descriptor.parameterList().asScala.toList
+  private def erasedParameters(method: JavaMethod): List[ClassDesc] =
+    method.ref.descriptor.parameterList().asScala.toList
 
   /** Returns the erased signature used by Java method overriding and hiding. */
   private def methodKey(method: JavaMethod): (String, List[ClassDesc]) = method.ref.name -> erasedParameters(method)
 
   /** Returns whether the two methods have the same erased name and parameter types. */
-  private def sameErasedSignature(method1: JavaMethod, method2: JavaMethod): Boolean = methodKey(method1) == methodKey(method2)
+  private def sameErasedSignature(method1: JavaMethod, method2: JavaMethod): Boolean = methodKey(method1) ==
+    methodKey(method2)
 
   /** Returns whether an anonymous subclass in another package may override the instance method `method`. */
-  private def isOverridable(method: JavaMethod): Boolean =
-    (method.isPublic || method.isProtected) && !method.isStatic && !method.isFinal && !method.isBridge && !method.isSynthetic
+  private def isOverridable(method: JavaMethod): Boolean = (method.isPublic || method.isProtected) &&
+    !method.isStatic && !method.isFinal && !method.isBridge && !method.isSynthetic
 
   /** Returns whether `method` is a public instance method that is not compiler-generated. */
   private def isPublicInstance(method: JavaMethod): Boolean =

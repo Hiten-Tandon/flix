@@ -183,7 +183,7 @@ mod Test.Dec.AssocType {
         type T[List[a]] = Option[a]
 
         pub def f(x: List[a]): Option[a] = match x {
-            case Nil => None
+            case Nil     => None
             case hd :: _ => Some(hd)
         }
     }
@@ -199,7 +199,7 @@ mod Test.Dec.AssocType {
 
         pub def f(x: Option[a]): Option[C.T[a]] = match x {
             case Some(y) => Some(C.f(y))
-            case None => None
+            case None    => None
         }
     }
 
@@ -222,7 +222,7 @@ mod Test.Dec.AssocType {
 
         pub def f(x: Option2[a]): C.T[a] = match x {
             case Option2.Some2(y) => C.f(y)
-            case Option2.None2 => bug!("unexpected empty option")
+            case Option2.None2    => bug!("unexpected empty option")
         }
     }
 

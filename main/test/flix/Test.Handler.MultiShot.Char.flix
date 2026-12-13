@@ -1,6 +1,6 @@
 mod Test.Handler.MultiShot.Char {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Char): Char

@@ -11,13 +11,14 @@ import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.ast.TypedAst.{Binder, Expr, Instance, StructField}
 import ca.uwaterloo.flix.language.ast.shared.SymUse.{CaseSymUse, DefSymUse, LocalDefSymUse}
 import ca.uwaterloo.flix.language.ast.shared.RegionScope
-import ca.uwaterloo.flix.language.ast.{Kind, MonoAst, Name, RigidityEnv, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor, TypedAst}
+import ca.uwaterloo.flix.language.ast.{
+  Kind, MonoAst, Name, RigidityEnv, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor, TypedAst
+}
 import ca.uwaterloo.flix.language.dbg.AstPrinter.*
 import ca.uwaterloo.flix.language.phase.typer.{ConstraintSolver2, Progress, TypeReduction2}
 import ca.uwaterloo.flix.language.phase.unification.Substitution
 import ca.uwaterloo.flix.util.collection.{CofiniteSet, ListMap, ListOps, MapOps, Nel}
 import ca.uwaterloo.flix.util.{InternalCompilerException, ParOps}
-
 
 import scala.collection.immutable.SortedSet
 import scala.collection.mutable
@@ -134,23 +135,23 @@ object Specialization {
       * Performance Note: We are on a hot path. We take extra care to avoid redundant type objects.
       */
     def apply(tpe0: Type)(implicit root: TypedAst.Root, flix: Flix): Type = tpe0 match {
-      case v@Type.Var(sym, _) => s.m.get(sym) match {
-        case None =>
-          // Variable unbound. Use the default type.
-          default(v)
-        case Some(t) =>
-          // Variable in subst. Note: All types in the *StrictSubstitution* are already normalized.
-          t
-      }
+      case v @ Type.Var(sym, _) => s.m.get(sym) match {
+          case None =>
+            // Variable unbound. Use the default type.
+            default(v)
+          case Some(t) =>
+            // Variable in subst. Note: All types in the *StrictSubstitution* are already normalized.
+            t
+        }
 
       case Type.Cst(TypeConstructor.Region(_), loc) =>
         Type.Cst(RegionInstantiation, loc)
 
-      case cst@Type.Cst(_, _) =>
+      case cst @ Type.Cst(_, _) =>
         // Maintain and exploit reference equality for performance.
         cst
 
-      case app@Type.Apply(_, _, _) =>
+      case app @ Type.Apply(_, _, _) =>
         normalizeApply(apply, app, isGround = true)
 
       case Type.Alias(_, _, t, _) =>
@@ -276,7 +277,8 @@ object Specialization {
     * N.B: `rest` must not contain [[Type.AssocType]] or [[Type.Alias]].
     */
   private def mkRecordExtendSorted(label: Name.Label, tpe: Type, rest: Type, loc: SourceLocation): Type = rest match {
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(l), loc1), t, loc2), r, loc3) if l.name < label.name =>
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(l), loc1), t, loc2), r, loc3)
+        if l.name < label.name =>
       // Push extend further.
       val newRest = mkRecordExtendSorted(label, tpe, r, loc)
       Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(l), loc1), t, loc2), newRest, loc3)
@@ -298,7 +300,8 @@ object Specialization {
     * Assumes that rest does not contain variables, aliases, or associated types.
     */
   private def mkSchemaExtendSorted(label: Name.Pred, tpe: Type, rest: Type, loc: SourceLocation): Type = rest match {
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(l), loc1), t, loc2), r, loc3) if l.name < label.name =>
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(l), loc1), t, loc2), r, loc3)
+        if l.name < label.name =>
       // Push extend further.
       val newRest = mkSchemaExtendSorted(label, tpe, r, loc)
       Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(l), loc1), t, loc2), newRest, loc3)
@@ -329,13 +332,13 @@ object Specialization {
     // This will enqueue additional functions for specialization.
     ParOps.parMap(nonParametricDefns) {
       case (sym, defn) => flix.profile(defn.sym, defn.loc) {
-        // We use an empty substitution because the defs are non-parametric.
-        // It's important that non-parametric functions keep their symbol to not
-        // invalidate the set of entryPoints functions.
-        val specializedDefn = specializeDef(sym, defn, StrictSubstitution.empty)
-        val loweredDefn = Lowering.lowerDef(specializedDefn)
-        ctx.addSpecializedDef(sym, loweredDefn)
-      }
+          // We use an empty substitution because the defs are non-parametric.
+          // It's important that non-parametric functions keep their symbol to not
+          // invalidate the set of entryPoints functions.
+          val specializedDefn = specializeDef(sym, defn, StrictSubstitution.empty)
+          val loweredDefn = Lowering.lowerDef(specializedDefn)
+          ctx.addSpecializedDef(sym, loweredDefn)
+        }
     }
 
     // Perform function specialization until the queue is empty.
@@ -345,10 +348,10 @@ object Specialization {
       val queue = ctx.dequeueAllSpecializations
       ParOps.parMap(queue) {
         case (freshSym, defn, subst) => flix.profile(defn.sym, defn.loc) {
-          val specializedDefn = specializeDef(freshSym, defn, subst)
-          val loweredDefn = Lowering.lowerDef(specializedDefn)
-          ctx.addSpecializedDef(freshSym, loweredDefn)
-        }
+            val specializedDefn = specializeDef(freshSym, defn, subst)
+            val loweredDefn = Lowering.lowerDef(specializedDefn)
+            ctx.addSpecializedDef(freshSym, loweredDefn)
+          }
       }
     }
 
@@ -399,7 +402,8 @@ object Specialization {
   }
 
   /** Creates a table for fast lookup of instances. */
-  private def mkInstanceMap(instances: ListMap[Symbol.TraitSym, Instance]): Map[(Symbol.TraitSym, TypeConstructor), Instance] = {
+  private def mkInstanceMap(instances: ListMap[Symbol.TraitSym, Instance])
+    : Map[(Symbol.TraitSym, TypeConstructor), Instance] = {
     instances.map {
       case (sym, inst) => ((sym, inst.tpe.typeConstructor.get), inst)
     }.toMap
@@ -422,7 +426,10 @@ object Specialization {
   }
 
   /** Converts `caze`, simplifying its polymorphic type. */
-  def visitRestrictableEnumCase(caze: TypedAst.RestrictableCase)(implicit root: TypedAst.Root, flix: Flix): TypedAst.RestrictableCase = {
+  def visitRestrictableEnumCase(caze: TypedAst.RestrictableCase)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.RestrictableCase = {
     caze match {
       case TypedAst.RestrictableCase(caseSym0, tpes, sc, loc) =>
         TypedAst.RestrictableCase(caseSym0, tpes.map(simplify(_, isGround = false)), sc, loc)
@@ -437,7 +444,11 @@ object Specialization {
   /** Converts `op`, simplifying its type. */
   private def visitEffectOp(op: TypedAst.Op)(implicit root: TypedAst.Root, flix: Flix): TypedAst.Op =
     op match {
-      case TypedAst.Op(sym, TypedAst.Spec(doc, ann, mod, tparams, fparams0, declaredScheme, retTpe, eff, tconstrs, econstrs), loc) =>
+      case TypedAst.Op(
+            sym,
+            TypedAst.Spec(doc, ann, mod, tparams, fparams0, declaredScheme, retTpe, eff, tconstrs, econstrs),
+            loc
+          ) =>
         // Effect declaration parameters are erased at this boundary.
         // The empty strict substitution grounds them to their default types.
         val fparams = fparams0.map {
@@ -447,12 +458,28 @@ object Specialization {
         // `tparams` and `tconstrs` are ignored by `monomorph.Lowering`.
         // They are solely passed to adhere to the `TypedAst.spec`.
         // For `declaredScheme` we are only interested in the `base` attribute.
-        val spec = TypedAst.Spec(doc, ann, mod, tparams, fparams, declaredScheme, StrictSubstitution.empty(retTpe), StrictSubstitution.empty(eff), tconstrs, econstrs)
+        val spec = TypedAst.Spec(
+          doc,
+          ann,
+          mod,
+          tparams,
+          fparams,
+          declaredScheme,
+          StrictSubstitution.empty(retTpe),
+          StrictSubstitution.empty(eff),
+          tconstrs,
+          econstrs
+        )
         TypedAst.Op(sym, spec, loc)
     }
 
   /** Returns a specialization of `defn` with the name `freshSym` according to `subst`. */
-  private def specializeDef(freshSym: Symbol.DefnSym, defn: TypedAst.Def, subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Def = {
+  private def specializeDef(freshSym: Symbol.DefnSym, defn: TypedAst.Def, subst: StrictSubstitution)(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Def = {
     val (specializedFparams, env0) = specializeFormalParams(defn.spec.fparams, subst)
 
     val specializedExp = specializeExp(defn.exp, env0, subst)
@@ -486,7 +513,13 @@ object Specialization {
     *
     * Replaces every local variable symbol with a fresh local variable symbol.
     */
-  private def specializeExp(exp0: TypedAst.Expr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = exp0 match {
+  private def specializeExp(exp0: TypedAst.Expr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(
+    implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case Expr.Var(sym, tpe, loc) =>
       Expr.Var(env0(sym), subst(tpe), loc)
 
@@ -549,7 +582,14 @@ object Specialization {
     case Expr.Region(bnd, regionVar, exp, tpe, eff, loc) =>
       val freshSym = Symbol.freshVarSym(bnd.sym)
       val env1 = env0 + (bnd.sym -> freshSym)
-      Expr.Region(Binder(freshSym, subst(bnd.tpe)), regionVar, specializeExp(exp, env1, subst), subst(tpe), subst(eff), loc)
+      Expr.Region(
+        Binder(freshSym, subst(bnd.tpe)),
+        regionVar,
+        specializeExp(exp, env1, subst),
+        subst(tpe),
+        subst(eff),
+        loc
+      )
 
     case Expr.IfThenElse(exp1, exp2, exp3, tpe, eff, loc) =>
       val e1 = specializeExp(exp1, env0, subst)
@@ -672,7 +712,16 @@ object Specialization {
   }
 
   /** Specializes the application `exp0`. */
-  private def specializeApplyExpr(exp0: Expr.ApplyExpr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = exp0 match {
+  private def specializeApplyExpr(
+    exp0: Expr.ApplyExpr,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case Expr.ApplyClo(exp1, exp2, tpe, eff, pos, loc) =>
       val e1 = specializeExp(exp1, env0, subst)
       val e2 = specializeExp(exp2, env0, subst)
@@ -726,13 +775,23 @@ object Specialization {
     * @param eff  the specialized effect of the call.
     * @param loc  the source location of the call.
     */
-  private def applyPrimitive(defn: TypedAst.Def, exps: List[TypedAst.Expr], tpe: Type, eff: Type, loc: SourceLocation): Option[TypedAst.Expr] = (defn.exp, defn.spec.fparams, exps) match {
+  private def applyPrimitive(
+    defn: TypedAst.Def,
+    exps: List[TypedAst.Expr],
+    tpe: Type,
+    eff: Type,
+    loc: SourceLocation
+  ): Option[TypedAst.Expr] = (defn.exp, defn.spec.fparams, exps) match {
     case (Expr.Unary(sop, Expr.Var(sym, _, _), _, _, _), Nel(fparam, Nil), e :: Nil)
-      if fparam.bnd.sym == sym && canApplyDirectly(sop, defn) =>
+        if fparam.bnd.sym == sym && canApplyDirectly(sop, defn) =>
       Some(Expr.Unary(sop, e, tpe, eff, loc))
 
-    case (Expr.Binary(sop, Expr.Var(sym1, _, _), Expr.Var(sym2, _, _), _, _, _), Nel(fparam1, fparam2 :: Nil), e1 :: e2 :: Nil)
-      if fparam1.bnd.sym == sym1 && fparam2.bnd.sym == sym2 && canApplyDirectly(sop, defn) =>
+    case (
+          Expr.Binary(sop, Expr.Var(sym1, _, _), Expr.Var(sym2, _, _), _, _, _),
+          Nel(fparam1, fparam2 :: Nil),
+          e1 :: e2 :: Nil
+        )
+        if fparam1.bnd.sym == sym1 && fparam2.bnd.sym == sym2 && canApplyDirectly(sop, defn) =>
       Some(Expr.Binary(sop, e1, e2, tpe, eff, loc))
 
     case _ => None
@@ -757,7 +816,20 @@ object Specialization {
   }
 
   /** Specializes the unary operation `sop` applied to `exp`. */
-  private def specializeUnary(sop: SemanticOp.UnaryOp, exp: TypedAst.Expr, tpe: Type, eff: Type, loc: SourceLocation, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = sop match {
+  private def specializeUnary(
+    sop: SemanticOp.UnaryOp,
+    exp: TypedAst.Expr,
+    tpe: Type,
+    eff: Type,
+    loc: SourceLocation,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = sop match {
     case SemanticOp.ReflectOp.ReflectEff =>
       val expTpe = subst(exp.tpe)
       val typeArg = expTpe.typeArguments.headOption.getOrElse(
@@ -766,7 +838,7 @@ object Specialization {
       val purityEnumSym = Symbols.Enums.Purity
       val caseName = typeArg match {
         case Type.Cst(TypeConstructor.Pure, _) => "Pure"
-        case _                                 => "Impure"
+        case _ => "Impure"
       }
       val caseSym = root.enums(purityEnumSym).cases.values.find(_.sym.name == caseName).get.sym
       val symUse = CaseSymUse(caseSym, loc)
@@ -780,15 +852,15 @@ object Specialization {
       )
       val jvmTypeEnumSym = Symbols.Enums.JvmType
       val caseName = typeArg.baseType match {
-        case Type.Cst(TypeConstructor.Bool, _)    => "JvmBool"
-        case Type.Cst(TypeConstructor.Char, _)    => "JvmChar"
-        case Type.Cst(TypeConstructor.Int8, _)    => "JvmInt8"
-        case Type.Cst(TypeConstructor.Int16, _)   => "JvmInt16"
-        case Type.Cst(TypeConstructor.Int32, _)   => "JvmInt32"
-        case Type.Cst(TypeConstructor.Int64, _)   => "JvmInt64"
+        case Type.Cst(TypeConstructor.Bool, _) => "JvmBool"
+        case Type.Cst(TypeConstructor.Char, _) => "JvmChar"
+        case Type.Cst(TypeConstructor.Int8, _) => "JvmInt8"
+        case Type.Cst(TypeConstructor.Int16, _) => "JvmInt16"
+        case Type.Cst(TypeConstructor.Int32, _) => "JvmInt32"
+        case Type.Cst(TypeConstructor.Int64, _) => "JvmInt64"
         case Type.Cst(TypeConstructor.Float32, _) => "JvmFloat32"
         case Type.Cst(TypeConstructor.Float64, _) => "JvmFloat64"
-        case _                                    => "JvmObject"
+        case _ => "JvmObject"
       }
       val caseSym = root.enums(jvmTypeEnumSym).cases.values.find(_.sym.name == caseName).get.sym
       val symUse = CaseSymUse(caseSym, loc)
@@ -801,15 +873,15 @@ object Specialization {
       val jvmValueEnumSym = Symbols.Enums.JvmValue
       val resultType = Type.mkEnum(jvmValueEnumSym, Nil, loc)
       val caseName = expTpe.baseType match {
-        case Type.Cst(TypeConstructor.Bool, _)    => "JvmBool"
-        case Type.Cst(TypeConstructor.Char, _)    => "JvmChar"
-        case Type.Cst(TypeConstructor.Int8, _)    => "JvmInt8"
-        case Type.Cst(TypeConstructor.Int16, _)   => "JvmInt16"
-        case Type.Cst(TypeConstructor.Int32, _)   => "JvmInt32"
-        case Type.Cst(TypeConstructor.Int64, _)   => "JvmInt64"
+        case Type.Cst(TypeConstructor.Bool, _) => "JvmBool"
+        case Type.Cst(TypeConstructor.Char, _) => "JvmChar"
+        case Type.Cst(TypeConstructor.Int8, _) => "JvmInt8"
+        case Type.Cst(TypeConstructor.Int16, _) => "JvmInt16"
+        case Type.Cst(TypeConstructor.Int32, _) => "JvmInt32"
+        case Type.Cst(TypeConstructor.Int64, _) => "JvmInt64"
         case Type.Cst(TypeConstructor.Float32, _) => "JvmFloat32"
         case Type.Cst(TypeConstructor.Float64, _) => "JvmFloat64"
-        case _                                    => "JvmObject"
+        case _ => "JvmObject"
       }
       val caseSym = root.enums(jvmValueEnumSym).cases.values.find(_.sym.name == caseName).get.sym
       val symUse = CaseSymUse(caseSym, loc)
@@ -828,7 +900,16 @@ object Specialization {
   }
 
   /** Specializes the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def specializeDataExpr(exp0: Expr.DataExpr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = exp0 match {
+  private def specializeDataExpr(
+    exp0: Expr.DataExpr,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case Expr.Tag(symUse, exps, tpe, eff, loc) =>
       val es = exps.map(specializeExp(_, env0, subst))
       val t = subst(tpe)
@@ -944,7 +1025,13 @@ object Specialization {
   }
 
   /** Specializes the Java interop expression `exp0`. */
-  private def specializeJvmExpr(exp0: Expr.JvmExpr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = exp0 match {
+  private def specializeJvmExpr(exp0: Expr.JvmExpr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(
+    implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case Expr.InvokeConstructor(constructor, exps, tpe, eff, loc) =>
       val es = exps.map(specializeExp(_, env0, subst))
       val t = subst(tpe)
@@ -1003,7 +1090,16 @@ object Specialization {
   }
 
   /** Specializes the channel or concurrency expression `exp0`. */
-  private def specializeChannelExpr(exp0: Expr.ChannelExpr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = exp0 match {
+  private def specializeChannelExpr(
+    exp0: Expr.ChannelExpr,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case Expr.NewChannel(innerExp, tpe, eff, loc) =>
       val e = specializeExp(innerExp, env0, subst)
       Expr.NewChannel(e, subst(tpe), subst(eff), loc)
@@ -1048,7 +1144,16 @@ object Specialization {
   }
 
   /** Specializes the Datalog expression `exp0`. */
-  private def specializeFixpointExpr(exp0: Expr.FixpointExpr, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Expr = exp0 match {
+  private def specializeFixpointExpr(
+    exp0: Expr.FixpointExpr,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case Expr.FixpointConstraintSet(cs0, tpe, loc) =>
       val cs = cs0.map(specializeConstraint(_, env0, subst))
       val t = subst(tpe)
@@ -1096,7 +1201,16 @@ object Specialization {
   /**
     * Specializes `p`.
     */
-  private def specializeHeadPred(p: TypedAst.Predicate.Head, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Predicate.Head = p match {
+  private def specializeHeadPred(
+    p: TypedAst.Predicate.Head,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Predicate.Head = p match {
     case TypedAst.Predicate.Head.Atom(pred, den, terms, tpe, loc) =>
       val t = subst(tpe)
       val visitedTerms = terms.map(specializeExp(_, env0, subst))
@@ -1106,7 +1220,16 @@ object Specialization {
   /**
     * Specializes the given body predicate `p0`.
     */
-  private def specializeBodyPred(b0: TypedAst.Predicate.Body, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): (TypedAst.Predicate.Body, Map[Symbol.VarSym, Symbol.VarSym]) = b0 match {
+  private def specializeBodyPred(
+    b0: TypedAst.Predicate.Body,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): (TypedAst.Predicate.Body, Map[Symbol.VarSym, Symbol.VarSym]) = b0 match {
     case TypedAst.Predicate.Body.Atom(pred0, den, polarity, fixity, terms0, tpe, loc) =>
       val (terms, env) = specializePats(terms0, env0, subst)
       val t = subst(tpe)
@@ -1120,7 +1243,11 @@ object Specialization {
 
   }
 
-  private def specializePats(ps: List[TypedAst.Pattern], env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit root: TypedAst.Root, flix: Flix): (List[TypedAst.Pattern], Map[Symbol.VarSym, Symbol.VarSym]) = {
+  private def specializePats(
+    ps: List[TypedAst.Pattern],
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit root: TypedAst.Root, flix: Flix): (List[TypedAst.Pattern], Map[Symbol.VarSym, Symbol.VarSym]) = {
     ps.foldRight((Nil: List[TypedAst.Pattern], env0)) {
       case (pat0, (res, env1)) =>
         val (pat, env) = specializePat(pat0, env1, subst)
@@ -1128,7 +1255,16 @@ object Specialization {
     }
   }
 
-  private def specializeBodies(bodies: List[TypedAst.Predicate.Body], env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): (List[TypedAst.Predicate.Body], Map[Symbol.VarSym, Symbol.VarSym]) = {
+  private def specializeBodies(
+    bodies: List[TypedAst.Predicate.Body],
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): (List[TypedAst.Predicate.Body], Map[Symbol.VarSym, Symbol.VarSym]) = {
     bodies.foldRight((Nil: List[TypedAst.Predicate.Body], env0)) {
       case (body, (res, env1)) =>
         val (pat, env) = specializeBodyPred(body, env1, subst)
@@ -1139,7 +1275,16 @@ object Specialization {
   /**
     * Specializes the given constraint `c0`.
     */
-  private def specializeConstraint(c0: TypedAst.Constraint, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Constraint = c0 match {
+  private def specializeConstraint(
+    c0: TypedAst.Constraint,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Constraint = c0 match {
     case TypedAst.Constraint(cparams0, head0, body0, loc0) =>
       // For every parameter of the constraint add it to `env0` with a new mapping if it has not been encountered before.
       val env = cparams0.foldLeft(env0) {
@@ -1163,7 +1308,16 @@ object Specialization {
   /**
     * Specializes the given restrictable choice rule `rule0` to a match rule.
     */
-  private def specializeRestrictableChooseRule(rule0: TypedAst.RestrictableChooseRule, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.RestrictableChooseRule = rule0 match {
+  private def specializeRestrictableChooseRule(
+    rule0: TypedAst.RestrictableChooseRule,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.RestrictableChooseRule = rule0 match {
     case TypedAst.RestrictableChooseRule(pat, exp) =>
       pat match {
         case TypedAst.RestrictableChoosePattern.Tag(symUse, pat0, tpe, loc) =>
@@ -1174,19 +1328,22 @@ object Specialization {
               env
             case (env1, TypedAst.RestrictableChoosePattern.Wild(_, _)) =>
               env1
-            case (_, TypedAst.RestrictableChoosePattern.Error(_, errLoc)) => throw InternalCompilerException("unexpected restrictable choose variable", errLoc)
+            case (_, TypedAst.RestrictableChoosePattern.Error(_, errLoc)) =>
+              throw InternalCompilerException("unexpected restrictable choose variable", errLoc)
           }
           val pats = pat0.map {
             case TypedAst.RestrictableChoosePattern.Var(bnd, varTpe, varLoc) =>
               TypedAst.RestrictableChoosePattern.Var(Binder(env(bnd.sym), subst(bnd.tpe)), subst(varTpe), varLoc)
             case TypedAst.RestrictableChoosePattern.Wild(wildTpe, wildLoc) =>
               TypedAst.RestrictableChoosePattern.Wild(subst(wildTpe), wildLoc)
-            case TypedAst.RestrictableChoosePattern.Error(_, errLoc) => throw InternalCompilerException("unexpected restrictable choose variable", errLoc)
+            case TypedAst.RestrictableChoosePattern.Error(_, errLoc) =>
+              throw InternalCompilerException("unexpected restrictable choose variable", errLoc)
           }
           val e = specializeExp(exp, env, subst)
           val p = TypedAst.RestrictableChoosePattern.Tag(symUse, pats, subst(tpe), loc)
           TypedAst.RestrictableChooseRule(p, e)
-        case TypedAst.RestrictableChoosePattern.Error(_, loc) => throw InternalCompilerException("unexpected error restrictable choose pattern", loc)
+        case TypedAst.RestrictableChoosePattern.Error(_, loc) =>
+          throw InternalCompilerException("unexpected error restrictable choose pattern", loc)
       }
   }
 
@@ -1194,7 +1351,11 @@ object Specialization {
     * Specializes `p0` w.r.t. `subst` and returns a mapping from variable symbols to fresh variable
     * symbols.
     */
-  private def specializePat(p0: TypedAst.Pattern, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit root: TypedAst.Root, flix: Flix): (TypedAst.Pattern, Map[Symbol.VarSym, Symbol.VarSym]) = p0 match {
+  private def specializePat(
+    p0: TypedAst.Pattern,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit root: TypedAst.Root, flix: Flix): (TypedAst.Pattern, Map[Symbol.VarSym, Symbol.VarSym]) = p0 match {
     case TypedAst.Pattern.Wild(tpe, loc) =>
       (TypedAst.Pattern.Wild(subst(tpe), loc), env0)
 
@@ -1234,7 +1395,10 @@ object Specialization {
     * Specializes `pat0` w.r.t. `subst` and returns a mapping from variable symbols to fresh variable
     * symbols.
     */
-  private def specializeExtPat(pat0: TypedAst.ExtPattern, subst: StrictSubstitution)(implicit root: TypedAst.Root, flix: Flix): (TypedAst.ExtPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
+  private def specializeExtPat(pat0: TypedAst.ExtPattern, subst: StrictSubstitution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): (TypedAst.ExtPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
     case TypedAst.ExtPattern.Default(loc) =>
       (TypedAst.ExtPattern.Default(loc), Map.empty)
 
@@ -1250,7 +1414,10 @@ object Specialization {
     * Specializes `pat0` w.r.t. `subst` and returns a mapping from variable symbols to fresh variable
     * symbols.
     */
-  private def specializeExtTagPat(pat0: TypedAst.ExtTagPattern, subst: StrictSubstitution)(implicit root: TypedAst.Root, flix: Flix): (TypedAst.ExtTagPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
+  private def specializeExtTagPat(pat0: TypedAst.ExtTagPattern, subst: StrictSubstitution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): (TypedAst.ExtTagPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
     case TypedAst.ExtTagPattern.Wild(tpe, loc) =>
       (TypedAst.ExtTagPattern.Wild(subst(tpe), loc), Map.empty)
 
@@ -1266,14 +1433,32 @@ object Specialization {
   }
 
   /** Specializes `constructor` w.r.t. `subst`. */
-  private def specializeJvmConstructor(constructor: TypedAst.JvmConstructor, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.JvmConstructor = constructor match {
+  private def specializeJvmConstructor(
+    constructor: TypedAst.JvmConstructor,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.JvmConstructor = constructor match {
     case TypedAst.JvmConstructor(exp0, tpe, eff, loc) =>
       val exp = specializeExp(exp0, env0, subst)
       TypedAst.JvmConstructor(exp, subst(tpe), subst(eff), loc)
   }
 
   /** Specializes `method` w.r.t. `subst`. */
-  private def specializeJvmMethod(method: TypedAst.JvmMethod, env0: Map[Symbol.VarSym, Symbol.VarSym], subst: StrictSubstitution)(implicit ctx: Context, instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.JvmMethod = method match {
+  private def specializeJvmMethod(
+    method: TypedAst.JvmMethod,
+    env0: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: StrictSubstitution
+  )(implicit
+    ctx: Context,
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.JvmMethod = method match {
     case TypedAst.JvmMethod(ann, ident, fparams0, exp0, tpe, eff, loc) =>
       val (fparams, env1) = specializeFormalParams(fparams0, subst)
       val exp = specializeExp(exp0, env0 ++ env1, subst)
@@ -1285,7 +1470,11 @@ object Specialization {
     *
     * N.B.: `tpe` must be normalized.
     */
-  protected[monomorph] def specializeDefnSym(sym: Symbol.DefnSym, tpe: Type)(implicit ctx: Context, root: TypedAst.Root, flix: Flix): Symbol.DefnSym = {
+  protected[monomorph] def specializeDefnSym(sym: Symbol.DefnSym, tpe: Type)(implicit
+    ctx: Context,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Symbol.DefnSym = {
     val defn = root.defs(sym)
 
     if (defn.spec.tparams.isEmpty) {
@@ -1300,12 +1489,21 @@ object Specialization {
     *
     * N.B.: `tpe` must be normalized.
     */
-  private def resolveSigSym(sym: Symbol.SigSym, tpe: Type)(implicit instances: Map[(Symbol.TraitSym, TypeConstructor), Instance], root: TypedAst.Root, flix: Flix): TypedAst.Def = {
+  private def resolveSigSym(sym: Symbol.SigSym, tpe: Type)(implicit
+    instances: Map[(Symbol.TraitSym, TypeConstructor), Instance],
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Def = {
     val sig = root.sigs(sym)
     val trt = root.traits(sym.trt)
 
     // Find out what instance to use by unifying with the sig type.
-    val subst = ConstraintSolver2.fullyUnify(Type.eraseHeapEffects(sig.spec.declaredScheme.base), tpe, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix).get
+    val subst = ConstraintSolver2.fullyUnify(
+      Type.eraseHeapEffects(sig.spec.declaredScheme.base),
+      tpe,
+      RegionScope.Top,
+      RigidityEnv.empty
+    )(root.eqEnv, flix).get
     val traitType = subst.m(trt.tparam.sym)
     val tyCon = traitType.typeConstructor.get
 
@@ -1321,9 +1519,13 @@ object Specialization {
         val defnSym = new Symbol.DefnSym(None, ns, sig.sym.name, sig.sym.loc)
         TypedAst.Def(defnSym, sig.spec, impl, sig.loc)
       // Multiple matching defs. Should have been caught previously.
-      case (_, _ :: _ :: _) => throw InternalCompilerException(s"Expected at most one matching definition for '$sym', but found ${defns.size} signatures.", sym.loc)
+      case (_, _ :: _ :: _) => throw InternalCompilerException(
+          s"Expected at most one matching definition for '$sym', but found ${defns.size} signatures.",
+          sym.loc
+        )
       // No matching defs and no default. Should have been caught previously.
-      case (None, Nil) => throw InternalCompilerException(s"No default or matching definition found for '$sym'.", sym.loc)
+      case (None, Nil) =>
+        throw InternalCompilerException(s"No default or matching definition found for '$sym'.", sym.loc)
     }
   }
 
@@ -1332,7 +1534,11 @@ object Specialization {
     *
     * N.B.: `tpe` must be normalized.
     */
-  private def specializeDefCallsite(defn: TypedAst.Def, tpe: Type)(implicit ctx: Context, root: TypedAst.Root, flix: Flix): Symbol.DefnSym = {
+  private def specializeDefCallsite(defn: TypedAst.Def, tpe: Type)(implicit
+    ctx: Context,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Symbol.DefnSym = {
     // Unify the declared and actual type to obtain the substitution map.
     val subst = infallibleUnify(defn.spec.declaredScheme.base, tpe, defn.sym)
 
@@ -1373,7 +1579,10 @@ object Specialization {
     * Specializes `fparams0` w.r.t. `subst0` and returns a mapping from variable symbols to fresh
     * variable symbols.
     */
-  private def specializeFormalParams(fparams0: Nel[TypedAst.FormalParam], subst0: StrictSubstitution)(implicit root: TypedAst.Root, flix: Flix): (Nel[TypedAst.FormalParam], Map[Symbol.VarSym, Symbol.VarSym]) = {
+  private def specializeFormalParams(fparams0: Nel[TypedAst.FormalParam], subst0: StrictSubstitution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): (Nel[TypedAst.FormalParam], Map[Symbol.VarSym, Symbol.VarSym]) = {
     // Specialize each formal parameter and recombine the results.
     val (params, envs) = fparams0.map(p => specializeFormalParam(p, subst0)).unzip
     (params, combineEnvs(envs))
@@ -1383,10 +1592,16 @@ object Specialization {
     * Specializes `fparam0` w.r.t. `subst0` and returns an environment mapping the variable symbol
     * to a fresh variable symbol.
     */
-  private def specializeFormalParam(fparam0: TypedAst.FormalParam, subst0: StrictSubstitution)(implicit root: TypedAst.Root, flix: Flix): (TypedAst.FormalParam, Map[Symbol.VarSym, Symbol.VarSym]) = {
+  private def specializeFormalParam(fparam0: TypedAst.FormalParam, subst0: StrictSubstitution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): (TypedAst.FormalParam, Map[Symbol.VarSym, Symbol.VarSym]) = {
     val TypedAst.FormalParam(bnd, tpe, src, decreasing, loc) = fparam0
     val freshSym = Symbol.freshVarSym(bnd.sym)
-    (TypedAst.FormalParam(Binder(freshSym, subst0(bnd.tpe)), subst0(tpe), src, decreasing, loc), Map(bnd.sym -> freshSym))
+    (
+      TypedAst.FormalParam(Binder(freshSym, subst0(bnd.tpe)), subst0(tpe), src, decreasing, loc),
+      Map(bnd.sym -> freshSym)
+    )
   }
 
   /**
@@ -1394,8 +1609,14 @@ object Specialization {
     *
     * The heap effects of the declared type `tpe1` are erased to match the normalized type `tpe2`.
     */
-  private def infallibleUnify(tpe1: Type, tpe2: Type, sym: Symbol.DefnSym)(implicit root: TypedAst.Root, flix: Flix): StrictSubstitution = {
-    ConstraintSolver2.fullyUnify(Type.eraseHeapEffects(tpe1), tpe2, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix) match {
+  private def infallibleUnify(tpe1: Type, tpe2: Type, sym: Symbol.DefnSym)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): StrictSubstitution = {
+    ConstraintSolver2.fullyUnify(Type.eraseHeapEffects(tpe1), tpe2, RegionScope.Top, RigidityEnv.empty)(
+      root.eqEnv,
+      flix
+    ) match {
       case Some(subst) =>
         StrictSubstitution.mk(subst)
       case None =>
@@ -1425,9 +1646,9 @@ object Specialization {
     * @param isGround If true, then `tpe` will be normalized.
     */
   private def simplify(tpe: Type, isGround: Boolean)(implicit root: TypedAst.Root, flix: Flix): Type = tpe match {
-    case v@Type.Var(_, _) => v
-    case c@Type.Cst(_, _) => c
-    case app@Type.Apply(_, _, _) => normalizeApply(simplify(_, isGround), app, isGround)
+    case v @ Type.Var(_, _) => v
+    case c @ Type.Cst(_, _) => c
+    case app @ Type.Apply(_, _, _) => normalizeApply(simplify(_, isGround), app, isGround)
     case Type.Alias(_, _, t, _) => simplify(t, isGround)
     case Type.AssocType(symUse, arg0, kind, loc) =>
       val arg = simplify(arg0, isGround)
@@ -1467,7 +1688,8 @@ object Specialization {
 
       // Simplify case equations.
       case (Type.Cst(TypeConstructor.CaseComplement(sym), _), y) => Type.mkCaseComplement(y, sym, loc)
-      case (Type.Apply(Type.Cst(TypeConstructor.CaseIntersection(sym), _), x, _), y) => Type.mkCaseIntersection(x, y, sym, loc)
+      case (Type.Apply(Type.Cst(TypeConstructor.CaseIntersection(sym), _), x, _), y) =>
+        Type.mkCaseIntersection(x, y, sym, loc)
       case (Type.Apply(Type.Cst(TypeConstructor.CaseUnion(sym), _), x, _), y) => Type.mkCaseUnion(x, y, sym, loc)
 
       // Put records in alphabetical order.
@@ -1517,8 +1739,12 @@ object Specialization {
 
   /** Returns the [[Type]] representation of `set` with `loc`. */
   private def coSetToType(set: CofiniteSet[Symbol.EffSym], loc: SourceLocation): Type = set match {
-    case CofiniteSet.Set(s) => Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc)
-    case CofiniteSet.Compl(s) => Type.mkComplement(Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc), loc)
+    case CofiniteSet.Set(s) =>
+      Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc)
+    case CofiniteSet.Compl(s) => Type.mkComplement(
+        Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc),
+        loc
+      )
   }
 
   /**

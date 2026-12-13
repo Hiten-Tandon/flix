@@ -1,6 +1,6 @@
 mod Test.Handler.MultiShot.Unit {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Unit): Unit

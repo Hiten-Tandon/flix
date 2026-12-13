@@ -67,11 +67,13 @@ object TypePrinter {
       case (Type.Cst(TypeConstructor.SymmetricDiff, _), List(arg0, arg1)) =>
         DocAst.Type.SymmetricDiff(print(arg0), print(arg1))
       case (Type.Cst(tc, _), _) => mkApp(TypeConstructorPrinter.print(tc), args.map(print))
-      case (Type.Alias(cst, aliasArgs, _, _), _) => mkApp(DocAst.Type.Alias(cst.sym, aliasArgs.map(print)), args.map(print))
+      case (Type.Alias(cst, aliasArgs, _, _), _) =>
+        mkApp(DocAst.Type.Alias(cst.sym, aliasArgs.map(print)), args.map(print))
       case (Type.AssocType(cst, arg, _, _), _) => mkApp(DocAst.Type.AssocType(cst.sym, print(arg)), args.map(print))
       case (Type.JvmToType(arg, _), _) => mkApp(mkApp(DocAst.Type.AsIs("JvmToType"), List(print(arg))), args.map(print))
       case (Type.JvmToEff(arg, _), _) => mkApp(mkApp(DocAst.Type.AsIs("JvmToEff"), List(print(arg))), args.map(print))
-      case (Type.UnresolvedJvmType(member, _), _) => mkApp(mkApp(printJvmMember(member), List(print(tpe))), args.map(print))
+      case (Type.UnresolvedJvmType(member, _), _) =>
+        mkApp(mkApp(printJvmMember(member), List(print(tpe))), args.map(print))
       case (Type.Apply(_, _, _), _) =>
         // `collectApp` does not return Apply as base.
         DocAst.Type.Meta("bug in TypePrinter")

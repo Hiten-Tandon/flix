@@ -19,10 +19,10 @@ object MethodTypeDescs {
 
   /** Returns the [[MethodTypeDesc]] of a method that takes `argument`s and returns `result`. */
   def mkDescriptor(argument: ClassDesc*)(result: ClassDesc): MethodTypeDesc =
-    MethodTypeDesc.of(result, argument *)
+    MethodTypeDesc.of(result, argument*)
 
   /** Returns the [[MethodTypeDesc]] of a method that takes `argument`s and returns void. */
   def mkVoidDescriptor(argument: ClassDesc*): MethodTypeDesc =
-    MethodTypeDesc.of(ConstantDescs.CD_void, argument *)
+    MethodTypeDesc.of(ConstantDescs.CD_void, argument*)
 
 }

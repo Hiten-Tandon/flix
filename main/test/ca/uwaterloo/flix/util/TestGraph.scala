@@ -27,7 +27,7 @@ class TestGraph extends AnyFunSuite {
     val graph = Map(
       1 -> List(2),
       2 -> List(3),
-      3 -> List(1),
+      3 -> List(1)
     )
     val result = Graph.topologicalSort(graph.keys, graph.apply)
     val expected = Graph.TopologicalSort.Cycle(List(1, 2, 3))

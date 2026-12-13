@@ -34,18 +34,23 @@ private[monomorph2] object Canonicalization {
     * N.B. Throws [[InternalCompilerException]] if `eff` is not simplified and ground.
     */
   private[monomorph2] def evalEff(eff: Type): CofiniteSet[Symbol.EffSym] = eff match {
-    case Type.Univ                                                                      => CofiniteSet.universe
-    case Type.Pure                                                                      => CofiniteSet.empty
-    case Type.Cst(TypeConstructor.Effect(sym, _), _)                                    => if (Symbol.isHeapEff(sym)) CofiniteSet.mkSet(Symbol.IO) else CofiniteSet.mkSet(sym)
-    case Type.Cst(TypeConstructor.Region(_), _)                                         => CofiniteSet.mkSet(Symbol.IO)
-    case Type.Alias(_, _, inner, _)                                                     => evalEff(inner)
-    case Type.Apply(Type.Cst(TypeConstructor.Complement, _), y, _)                      => CofiniteSet.complement(evalEff(y))
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), x, _), y, _)         => CofiniteSet.union(evalEff(x), evalEff(y))
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Intersection, _), x, _), y, _)  => CofiniteSet.intersection(evalEff(x), evalEff(y))
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Difference, _), x, _), y, _)    => CofiniteSet.difference(evalEff(x), evalEff(y))
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), x, _), y, _) => CofiniteSet.xor(evalEff(x), evalEff(y))
+    case Type.Univ => CofiniteSet.universe
+    case Type.Pure => CofiniteSet.empty
+    case Type.Cst(TypeConstructor.Effect(sym, _), _) =>
+      if (Symbol.isHeapEff(sym)) CofiniteSet.mkSet(Symbol.IO) else CofiniteSet.mkSet(sym)
+    case Type.Cst(TypeConstructor.Region(_), _) => CofiniteSet.mkSet(Symbol.IO)
+    case Type.Alias(_, _, inner, _) => evalEff(inner)
+    case Type.Apply(Type.Cst(TypeConstructor.Complement, _), y, _) => CofiniteSet.complement(evalEff(y))
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), x, _), y, _) =>
+      CofiniteSet.union(evalEff(x), evalEff(y))
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Intersection, _), x, _), y, _) =>
+      CofiniteSet.intersection(evalEff(x), evalEff(y))
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Difference, _), x, _), y, _) =>
+      CofiniteSet.difference(evalEff(x), evalEff(y))
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), x, _), y, _) =>
+      CofiniteSet.xor(evalEff(x), evalEff(y))
     // Effect arguments are erased at the monomorphic boundary.
-    case Type.Apply(tpe, _, _)                                                          => evalEff(tpe)
+    case Type.Apply(tpe, _, _) => evalEff(tpe)
     case other => throw InternalCompilerException(s"Unexpected effect $other", other.loc)
   }
 
@@ -55,8 +60,12 @@ private[monomorph2] object Canonicalization {
     * - A [[CofiniteSet.Compl]] becomes the complement of one.
     */
   private def coSetToType(set: CofiniteSet[Symbol.EffSym], loc: SourceLocation): Type = set match {
-    case CofiniteSet.Set(s)   => Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc)
-    case CofiniteSet.Compl(s) => Type.mkComplement(Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc), loc)
+    case CofiniteSet.Set(s) =>
+      Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc)
+    case CofiniteSet.Compl(s) => Type.mkComplement(
+        Type.mkUnion(s.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc)), loc),
+        loc
+      )
   }
 
   /**
@@ -86,7 +95,8 @@ private[monomorph2] object Canonicalization {
     // Check nt1's kind, not the original app's: substitution may change a higher-kinded var's kind,
     // and the applied kind is computed from nt1.kind alone, so this avoids a throwaway Type.Apply.
     (nt1, nt2) match {
-      case _ if isGround && (nt1.kind match { case Kind.Arrow(_, k) => k == Kind.Eff; case _ => false }) => canonicalEffect(Type.Apply(nt1, nt2, loc))
+      case _ if isGround && (nt1.kind match { case Kind.Arrow(_, k) => k == Kind.Eff; case _ => false }) =>
+        canonicalEffect(Type.Apply(nt1, nt2, loc))
       case (Type.Cst(TypeConstructor.Complement, _), y) => Type.mkComplement(y, loc)
       case (Type.Apply(Type.Cst(TypeConstructor.Union, _), x, _), y) => Type.mkUnion(x, y, loc)
       case (Type.Apply(Type.Cst(TypeConstructor.Intersection, _), x, _), y) => Type.mkIntersection(x, y, loc)
@@ -99,7 +109,8 @@ private[monomorph2] object Canonicalization {
       case (Type.Apply(Type.Cst(TypeConstructor.And, _), x, _), y) => Type.mkAnd(x, y, loc)
       case (Type.Apply(Type.Cst(TypeConstructor.Or, _), x, _), y) => Type.mkOr(x, y, loc)
       case (Type.Cst(TypeConstructor.CaseComplement(sym), _), y) => Type.mkCaseComplement(y, sym, loc)
-      case (Type.Apply(Type.Cst(TypeConstructor.CaseIntersection(sym), _), x, _), y) => Type.mkCaseIntersection(x, y, sym, loc)
+      case (Type.Apply(Type.Cst(TypeConstructor.CaseIntersection(sym), _), x, _), y) =>
+        Type.mkCaseIntersection(x, y, sym, loc)
       case (Type.Apply(Type.Cst(TypeConstructor.CaseUnion(sym), _), x, _), y) => Type.mkCaseUnion(x, y, sym, loc)
 
       case (Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), _), tpe, _), rest) =>
@@ -121,20 +132,21 @@ private[monomorph2] object Canonicalization {
     * N.B. If `isGround`, `tpe` is also put into canonical form. Only pass `true` once `tpe` has no
     * free type variables left.
     */
-  private[monomorph2] def simplify(tpe: Type, isGround: Boolean)(implicit root: TypedAst.Root, flix: Flix): Type = tpe match {
-    case Type.Var(_, _)            => tpe
-    case Type.Cst(_, _)            => tpe
-    case app@Type.Apply(_, _, _)   => normalizeApply(simplify(_, isGround), app, isGround)
-    case Type.Alias(_, _, t, _)    => simplify(t, isGround)
+  private[monomorph2] def simplify(tpe: Type, isGround: Boolean)(implicit root: TypedAst.Root, flix: Flix): Type =
+    tpe match {
+      case Type.Var(_, _) => tpe
+      case Type.Cst(_, _) => tpe
+      case app @ Type.Apply(_, _, _) => normalizeApply(simplify(_, isGround), app, isGround)
+      case Type.Alias(_, _, t, _) => simplify(t, isGround)
 
-    case Type.AssocType(symUse, arg0, kind, loc) =>
-      val arg = simplify(arg0, isGround)
-      simplify(reduceAssocType(Type.AssocType(symUse, arg, kind, loc)), isGround)
+      case Type.AssocType(symUse, arg0, kind, loc) =>
+        val arg = simplify(arg0, isGround)
+        simplify(reduceAssocType(Type.AssocType(symUse, arg, kind, loc)), isGround)
 
-    case Type.JvmToType(_, loc)         => throw InternalCompilerException("unexpected JVM type", loc)
-    case Type.JvmToEff(_, loc)          => throw InternalCompilerException("unexpected JVM eff", loc)
-    case Type.UnresolvedJvmType(_, loc) => throw InternalCompilerException("unexpected JVM type", loc)
-  }
+      case Type.JvmToType(_, loc) => throw InternalCompilerException("unexpected JVM type", loc)
+      case Type.JvmToEff(_, loc) => throw InternalCompilerException("unexpected JVM eff", loc)
+      case Type.UnresolvedJvmType(_, loc) => throw InternalCompilerException("unexpected JVM type", loc)
+    }
 
   /**
     * Default type used for an unconstrained type variable with kind:
@@ -152,19 +164,19 @@ private[monomorph2] object Canonicalization {
     * }}}
     */
   private[monomorph2] def default(tpe0: Type): Type = tpe0.kind match {
-    case Kind.Wild          => Type.mkAnyType(tpe0.loc)
-    case Kind.WildCaseSet   => Type.mkAnyType(tpe0.loc)
-    case Kind.Star          => Type.mkAnyType(tpe0.loc)
-    case Kind.Bool          => Type.mkAnyType(tpe0.loc)
-    case Kind.Predicate     => Type.mkAnyType(tpe0.loc)
-    case Kind.Arrow(_, _)   => Type.mkAnyType(tpe0.loc)
-    case Kind.Eff           => Type.Pure
-    case Kind.Region        => Type.Global
-    case Kind.RecordRow     => Type.RecordRowEmpty
-    case Kind.SchemaRow     => Type.SchemaRowEmpty
-    case Kind.CaseSet(sym)  => Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, sym), tpe0.loc)
-    case Kind.Jvm           => throw InternalCompilerException(s"Unexpected type: '$tpe0'.", tpe0.loc)
-    case Kind.Error         => throw InternalCompilerException(s"Unexpected type '$tpe0'.", tpe0.loc)
+    case Kind.Wild => Type.mkAnyType(tpe0.loc)
+    case Kind.WildCaseSet => Type.mkAnyType(tpe0.loc)
+    case Kind.Star => Type.mkAnyType(tpe0.loc)
+    case Kind.Bool => Type.mkAnyType(tpe0.loc)
+    case Kind.Predicate => Type.mkAnyType(tpe0.loc)
+    case Kind.Arrow(_, _) => Type.mkAnyType(tpe0.loc)
+    case Kind.Eff => Type.Pure
+    case Kind.Region => Type.Global
+    case Kind.RecordRow => Type.RecordRowEmpty
+    case Kind.SchemaRow => Type.SchemaRowEmpty
+    case Kind.CaseSet(sym) => Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, sym), tpe0.loc)
+    case Kind.Jvm => throw InternalCompilerException(s"Unexpected type: '$tpe0'.", tpe0.loc)
+    case Kind.Error => throw InternalCompilerException(s"Unexpected type '$tpe0'.", tpe0.loc)
   }
 
   /**
@@ -173,18 +185,19 @@ private[monomorph2] object Canonicalization {
     * N.B. `rest` must not contain [[Type.AssocType]] or [[Type.Alias]].
     */
   private def mkRecordExtendSorted(label: Name.Label, tpe: Type, rest: Type, loc: SourceLocation): Type = rest match {
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(l), loc1), t, loc2), r, loc3) if l.name < label.name =>
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(l), loc1), t, loc2), r, loc3)
+        if l.name < label.name =>
       val newRest = mkRecordExtendSorted(label, tpe, r, loc)
       Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(l), loc1), t, loc2), newRest, loc3)
 
-    case Type.Cst(_, _)                => Type.mkRecordRowExtend(label, tpe, rest, loc)
-    case Type.Apply(_, _, _)           => Type.mkRecordRowExtend(label, tpe, rest, loc)
-    case Type.Var(_, _)                => Type.mkRecordRowExtend(label, tpe, rest, loc)
-    case Type.Alias(_, _, _, _)        => throw InternalCompilerException(s"Unexpected alias '$rest'", rest.loc)
-    case Type.AssocType(_, _, _, _)    => throw InternalCompilerException(s"Unexpected associated type '$rest'", rest.loc)
-    case Type.JvmToType(_, _)          => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
-    case Type.JvmToEff(_, _)           => throw InternalCompilerException(s"Unexpected JVM eff '$rest'", rest.loc)
-    case Type.UnresolvedJvmType(_, _)  => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
+    case Type.Cst(_, _) => Type.mkRecordRowExtend(label, tpe, rest, loc)
+    case Type.Apply(_, _, _) => Type.mkRecordRowExtend(label, tpe, rest, loc)
+    case Type.Var(_, _) => Type.mkRecordRowExtend(label, tpe, rest, loc)
+    case Type.Alias(_, _, _, _) => throw InternalCompilerException(s"Unexpected alias '$rest'", rest.loc)
+    case Type.AssocType(_, _, _, _) => throw InternalCompilerException(s"Unexpected associated type '$rest'", rest.loc)
+    case Type.JvmToType(_, _) => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
+    case Type.JvmToEff(_, _) => throw InternalCompilerException(s"Unexpected JVM eff '$rest'", rest.loc)
+    case Type.UnresolvedJvmType(_, _) => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
   }
 
   /**
@@ -195,17 +208,18 @@ private[monomorph2] object Canonicalization {
     * N.B. `rest` must not contain variables, aliases, or associated types.
     */
   private def mkSchemaExtendSorted(label: Name.Pred, tpe: Type, rest: Type, loc: SourceLocation): Type = rest match {
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(l), loc1), t, loc2), r, loc3) if l.name < label.name =>
+    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(l), loc1), t, loc2), r, loc3)
+        if l.name < label.name =>
       val newRest = mkSchemaExtendSorted(label, tpe, r, loc)
       Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(l), loc1), t, loc2), newRest, loc3)
 
-    case Type.Cst(_, _)                => Type.mkSchemaRowExtend(label, tpe, rest, loc)
-    case Type.Apply(_, _, _)           => Type.mkSchemaRowExtend(label, tpe, rest, loc)
-    case Type.Var(_, _)                => Type.mkSchemaRowExtend(label, tpe, rest, loc)
-    case Type.Alias(_, _, _, _)        => throw InternalCompilerException(s"Unexpected alias '$rest'", rest.loc)
-    case Type.AssocType(_, _, _, _)    => throw InternalCompilerException(s"Unexpected associated type '$rest'", rest.loc)
-    case Type.JvmToType(_, _)          => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
-    case Type.JvmToEff(_, _)           => throw InternalCompilerException(s"Unexpected JVM eff '$rest'", rest.loc)
-    case Type.UnresolvedJvmType(_, _)  => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
+    case Type.Cst(_, _) => Type.mkSchemaRowExtend(label, tpe, rest, loc)
+    case Type.Apply(_, _, _) => Type.mkSchemaRowExtend(label, tpe, rest, loc)
+    case Type.Var(_, _) => Type.mkSchemaRowExtend(label, tpe, rest, loc)
+    case Type.Alias(_, _, _, _) => throw InternalCompilerException(s"Unexpected alias '$rest'", rest.loc)
+    case Type.AssocType(_, _, _, _) => throw InternalCompilerException(s"Unexpected associated type '$rest'", rest.loc)
+    case Type.JvmToType(_, _) => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
+    case Type.JvmToEff(_, _) => throw InternalCompilerException(s"Unexpected JVM eff '$rest'", rest.loc)
+    case Type.UnresolvedJvmType(_, _) => throw InternalCompilerException(s"Unexpected JVM type '$rest'", rest.loc)
   }
 }

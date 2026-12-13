@@ -50,21 +50,23 @@ import scala.collection.mutable
   *                        trimmed. Empty unless [[activeView]] is
   *                        [[Model.View.Phases]].
   */
-final case class FrameState(parallelism: Int,
-                            isDone: Boolean,
-                            elapsed: Long,
-                            activeThreads: Int,
-                            heap: (Long, Long),
-                            currentPhase: String,
-                            phaseTimersSize: Int,
-                            activeFilter: PhaseFilter,
-                            activeSort: Sort,
-                            activeView: View,
-                            layout: Layout,
-                            visible: Vector[DefnStats],
-                            modules: Vector[ModuleStats],
-                            phases: Vector[PhaseStats],
-                            coverage: Coverage)
+final case class FrameState(
+  parallelism: Int,
+  isDone: Boolean,
+  elapsed: Long,
+  activeThreads: Int,
+  heap: (Long, Long),
+  currentPhase: String,
+  phaseTimersSize: Int,
+  activeFilter: PhaseFilter,
+  activeSort: Sort,
+  activeView: View,
+  layout: Layout,
+  visible: Vector[DefnStats],
+  modules: Vector[ModuleStats],
+  phases: Vector[PhaseStats],
+  coverage: Coverage
+)
 
 object Renderer {
 
@@ -78,7 +80,15 @@ object Renderer {
   private val PhaseBarWidth: Int = 18
 
   /** Fixed width of the phase-table numeric tail: `profile(18) + time(9) + blind(9) + %obs(6) + alloc(5) + par(5) + %cpu(6) + %wall(6)`, each with a leading separator. */
-  private val PhaseTailWidth: Int = (1 + PhaseBarWidth) + (1 + 9) + (1 + 5) + (1 + 5) + (1 + 6) + (1 + 6) + (1 + 9) + (1 + 6)
+  private val PhaseTailWidth: Int =
+    (1 + PhaseBarWidth) +
+      (1 + 9) +
+      (1 + 5) +
+      (1 + 5) +
+      (1 + 6) +
+      (1 + 6) +
+      (1 + 9) +
+      (1 + 6)
 
   /** Floor on the phase-table name column when the terminal is narrow. */
   private val MinPhaseNameWidth: Int = 12
@@ -106,19 +116,21 @@ object Renderer {
     *                  warning colors, since aggregating across defs almost
     *                  always trips the thresholds. False for def rows.
     */
-  private final case class RowCells(lines: Int,
-                                    byPhaseCount: Map[String, Long],
-                                    inlined: Long,
-                                    classBytes: Long,
-                                    cns: Long,
-                                    tvars: Long,
-                                    evars: Long,
-                                    dominantPhase: String,
-                                    allocBytes: Long,
-                                    nanos: Long,
-                                    pctCpu: Double,
-                                    pctWall: Double,
-                                    aggregate: Boolean)
+  private final case class RowCells(
+    lines: Int,
+    byPhaseCount: Map[String, Long],
+    inlined: Long,
+    classBytes: Long,
+    cns: Long,
+    tvars: Long,
+    evars: Long,
+    dominantPhase: String,
+    allocBytes: Long,
+    nanos: Long,
+    pctCpu: Double,
+    pctWall: Double,
+    aggregate: Boolean
+  )
 
   /**
     * A renderable table row. The numeric trailing columns are uniform
@@ -129,8 +141,10 @@ object Renderer {
     * module name.
     */
   private sealed trait Row {
+
     /** The trailing numeric columns for this row, ready for [[Renderer.appendNumericFields]]. */
     def cells: RowCells
+
     /** Appends this row's leading (type-specific) cell to `sb`. */
     def appendFirstCell(sb: StringBuilder, layout: Layout): Unit
   }
@@ -143,19 +157,19 @@ object Renderer {
     val cells: RowCells = {
       val pctWall = 100.0 * s.totalNanos / safeElapsed
       RowCells(
-        lines         = lines,
-        byPhaseCount  = s.byPhaseCount,
-        inlined       = s.inlined,
-        classBytes    = s.classBytes,
-        cns           = s.cns,
-        tvars         = s.tvars,
-        evars         = s.evars,
+        lines = lines,
+        byPhaseCount = s.byPhaseCount,
+        inlined = s.inlined,
+        classBytes = s.classBytes,
+        cns = s.cns,
+        tvars = s.tvars,
+        evars = s.evars,
         dominantPhase = s.dominantPhase.getOrElse("?"),
-        allocBytes    = s.allocBytes,
-        nanos         = s.totalNanos,
-        pctCpu        = pctWall / parallelism,
-        pctWall       = pctWall,
-        aggregate     = false,
+        allocBytes = s.allocBytes,
+        nanos = s.totalNanos,
+        pctCpu = pctWall / parallelism,
+        pctWall = pctWall,
+        aggregate = false
       )
     }
 
@@ -179,16 +193,16 @@ object Renderer {
       * the location is shorter than the minimum-tail budget.
       */
     def appendFirstCell(sb: StringBuilder, layout: Layout): Unit = {
-      val width     = layout.nameWidth
-      val name      = s.sym.name
-      val ChromeLen = 3  // " (" + ")"
-      val MinLocLen = 5  // minimum useful tail of a location, e.g. "…:128"
+      val width = layout.nameWidth
+      val name = s.sym.name
+      val ChromeLen = 3 // " (" + ")"
+      val MinLocLen = 5 // minimum useful tail of a location, e.g. "…:128"
 
       val (nameVisible, locVisible) =
         if (!s.loc.isReal) (truncate(name, width), "")
         else {
           val locStr = formatLocation(s.loc)
-          val ideal  = name.length + ChromeLen + locStr.length
+          val ideal = name.length + ChromeLen + locStr.length
           if (ideal <= width) (name, locStr)
           else if (name.length + ChromeLen + MinLocLen <= width)
             (name, truncateFront(locStr, width - name.length - ChromeLen))
@@ -206,23 +220,24 @@ object Renderer {
 
   /** Module-table row: one wide name field spanning sym + location widths. */
   private final case class ModuleRow(m: ModuleStats, safeElapsed: Double, parallelism: Int) extends Row {
+
     /** Numeric cells for this module, with `aggregate = true` so per-def warning colors are skipped. */
     val cells: RowCells = {
       val pctWall = 100.0 * m.totalNanos / safeElapsed
       RowCells(
-        lines         = m.totalLines,
-        byPhaseCount  = m.byPhaseCount,
-        inlined       = m.totalInlined,
-        classBytes    = m.totalClassBytes,
-        cns           = m.totalCns,
-        tvars         = m.totalTvars,
-        evars         = m.totalEvars,
+        lines = m.totalLines,
+        byPhaseCount = m.byPhaseCount,
+        inlined = m.totalInlined,
+        classBytes = m.totalClassBytes,
+        cns = m.totalCns,
+        tvars = m.totalTvars,
+        evars = m.totalEvars,
         dominantPhase = m.dominantPhase.getOrElse("?"),
-        allocBytes    = m.totalAllocBytes,
-        nanos         = m.totalNanos,
-        pctCpu        = pctWall / parallelism,
-        pctWall       = pctWall,
-        aggregate     = true,
+        allocBytes = m.totalAllocBytes,
+        nanos = m.totalNanos,
+        pctCpu = pctWall / parallelism,
+        pctWall = pctWall,
+        aggregate = true
       )
     }
 
@@ -273,10 +288,10 @@ final class Renderer {
     sb.append('\n')
 
     state.activeView match {
-      case View.Defs    => renderDefTable(sb, state)
+      case View.Defs => renderDefTable(sb, state)
       case View.Modules => renderModuleTable(sb, state)
-      case View.Phases  => renderPhaseTable(sb, state)
-      case View.Help    => renderHelp(sb)
+      case View.Phases => renderPhaseTable(sb, state)
+      case View.Help => renderHelp(sb)
     }
 
     sb.append(EndSync)
@@ -337,12 +352,12 @@ final class Renderer {
     sb.append(' ')
     sb.append(plainHeader(rpad("phase", nameWidth)))
     sb.append(' '); sb.append(plainHeader(rpad("profile", PhaseBarWidth)))
-    sb.append(' '); sb.append(plainHeader(lpad("time",  9)))
+    sb.append(' '); sb.append(plainHeader(lpad("time", 9)))
     sb.append(' '); sb.append(plainHeader(lpad("blind", 9)))
-    sb.append(' '); sb.append(plainHeader(lpad("%obs",  6)))
+    sb.append(' '); sb.append(plainHeader(lpad("%obs", 6)))
     sb.append(' '); sb.append(plainHeader(lpad("alloc", 5)))
-    sb.append(' '); sb.append(plainHeader(lpad("par",   5)))
-    sb.append(' '); sb.append(plainHeader(lpad("%cpu",  6)))
+    sb.append(' '); sb.append(plainHeader(lpad("par", 5)))
+    sb.append(' '); sb.append(plainHeader(lpad("%cpu", 6)))
     sb.append(' '); sb.append(plainHeader(lpad("%wall", 6)))
     sb.append(' '); sb.append('\n')
     sb.append(' ')
@@ -362,12 +377,18 @@ final class Renderer {
 
     for (p <- state.phases) {
       val pctWall = 100.0 * p.wallNanos / safeElapsed
-      val pctCpu  = 100.0 * p.threadSummedNanos / (safeElapsed * state.parallelism)
+      val pctCpu = 100.0 * p.threadSummedNanos / (safeElapsed * state.parallelism)
       // Two-tone wall-time bar, total length relative to the largest phase: the
       // observed (attributed) slice in the %wall heat, the blind slice the same
       // hue one shade darker, so a fully-blind phase (e.g. Parser2) renders as
       // an all-dark bar in that phase's color.
-      val barField = stackedBar(p.attributedWallNanos.toDouble / maxWall, p.wallNanos.toDouble / maxWall, PhaseBarWidth, s => stylePctWall(s, pctWall), s => stylePctWallDim(s, pctWall))
+      val barField = stackedBar(
+        p.attributedWallNanos.toDouble / maxWall,
+        p.wallNanos.toDouble / maxWall,
+        PhaseBarWidth,
+        s => stylePctWall(s, pctWall),
+        s => stylePctWallDim(s, pctWall)
+      )
       // Observed effective parallelism. Meaningless when no per-def work landed
       // in the phase (non-attributable phases), so show `-` rather than 0.0x.
       val parField =
@@ -378,7 +399,7 @@ final class Renderer {
       // both happen for phases that do no per-def work, and the dash keeps that
       // visually distinct from a phase that did tracked work near zero.
       val allocField = if (p.allocBytes == 0L) lpad("-", 5) else lpad(formatBytes(p.allocBytes), 5)
-      val cpuField   = if (p.threadSummedNanos == 0L) lpad("-", 6) else f"$pctCpu%5.1f%%"
+      val cpuField = if (p.threadSummedNanos == 0L) lpad("-", 6) else f"$pctCpu%5.1f%%"
       sb.append(' ')
       sb.append(rpad(truncate(p.phase, nameWidth), nameWidth))
       sb.append(' '); sb.append(barField)
@@ -401,7 +422,8 @@ final class Renderer {
     // Once compilation has finished, force the bar to 100% rather than relying
     // on `phaseTimers.size + 1` (which is +1 ahead of reality during execution
     // and would still under-fill if any phase is uninstrumented).
-    val done = if (state.isDone) CompilerConstants.TotalPhases else (state.phaseTimersSize + 1).min(CompilerConstants.TotalPhases)
+    val done = if (state.isDone) CompilerConstants.TotalPhases
+    else (state.phaseTimersSize + 1).min(CompilerConstants.TotalPhases)
     val filled = (BarWidth.toLong * done / CompilerConstants.TotalPhases).toInt
 
     sb.append("  ")
@@ -458,7 +480,7 @@ final class Renderer {
     val key = f.key.toString
     val rest = f.label.tail
     if (active) s"$BoldCode$Yellow$UnderlineCode$key$NoUnderlineCode$rest$Reset"
-    else        s"$DimCode$UnderlineCode$key$NoUnderlineCode$rest$Reset"
+    else s"$DimCode$UnderlineCode$key$NoUnderlineCode$rest$Reset"
   }
 
   /** Plain-text width of the observed field, fixed so the stats line never reflows. */
@@ -563,14 +585,14 @@ final class Renderer {
     }
     if (layout.showCounts) {
       sb.append(' '); sb.append(sortableColumn(lpad("mono", 4), Sort.Mono, activeSort))
-      sb.append(' '); sb.append(sortableColumn(lpad("inl",  4), Sort.Inl,  activeSort))
-      sb.append(' '); sb.append(sortableColumn(lpad("cls",  4), Sort.Cls,  activeSort))
+      sb.append(' '); sb.append(sortableColumn(lpad("inl", 4), Sort.Inl, activeSort))
+      sb.append(' '); sb.append(sortableColumn(lpad("cls", 4), Sort.Cls, activeSort))
       sb.append(' '); sb.append(sortableColumn(lpad("size", 5), Sort.Size, activeSort))
     }
     if (layout.showCns) {
-      sb.append(' '); sb.append(sortableColumn(lpad("cns", 5), Sort.Cns,   activeSort))
-      sb.append(' '); sb.append(sortableColumn(lpad("tv",  4), Sort.Tvars, activeSort))
-      sb.append(' '); sb.append(sortableColumn(lpad("ev",  4), Sort.Evars, activeSort))
+      sb.append(' '); sb.append(sortableColumn(lpad("cns", 5), Sort.Cns, activeSort))
+      sb.append(' '); sb.append(sortableColumn(lpad("tv", 4), Sort.Tvars, activeSort))
+      sb.append(' '); sb.append(sortableColumn(lpad("ev", 4), Sort.Evars, activeSort))
     }
     if (layout.showPhase) {
       sb.append(' '); sb.append(plainHeader(rpad("phase", 10)))
@@ -632,34 +654,34 @@ final class Renderer {
     // common columns are always shown; frontend columns only appear under
     // the `frontend` filter; backend columns only under the `backend` filter.
     sb.append("  "); sb.append(bold(cyan("Common columns"))); sb.append('\n')
-    appendHelpCol(sb, "def",      "the fully qualified name of the def, with its source location (file:line) in parens")
-    appendHelpCol(sb, "lines",    "the number of source-code lines spanned by the def's signature and body")
-    appendHelpCol(sb, "phase",    "the compiler phase that consumed the most wall-clock time for the def")
-    appendHelpCol(sb, "alloc",    "the amount of memory the compiler allocated while processing the def")
-    appendHelpCol(sb, "time",     "the cumulative wall-clock time spent compiling the def")
-    appendHelpCol(sb, "%cpu",     "the def's share of total CPU time, computed as time / (elapsed × threads)")
-    appendHelpCol(sb, "%wall",    "the def's share of wall-clock time (time / elapsed); max savings if removed")
+    appendHelpCol(sb, "def", "the fully qualified name of the def, with its source location (file:line) in parens")
+    appendHelpCol(sb, "lines", "the number of source-code lines spanned by the def's signature and body")
+    appendHelpCol(sb, "phase", "the compiler phase that consumed the most wall-clock time for the def")
+    appendHelpCol(sb, "alloc", "the amount of memory the compiler allocated while processing the def")
+    appendHelpCol(sb, "time", "the cumulative wall-clock time spent compiling the def")
+    appendHelpCol(sb, "%cpu", "the def's share of total CPU time, computed as time / (elapsed × threads)")
+    appendHelpCol(sb, "%wall", "the def's share of wall-clock time (time / elapsed); max savings if removed")
     sb.append('\n')
 
     sb.append("  "); sb.append(bold(cyan("Frontend columns"))); sb.append('\n')
-    appendHelpCol(sb, "cns",      "the number of type constraints generated during type inference")
-    appendHelpCol(sb, "tv",       "the number of type variables in the def's constraint system")
-    appendHelpCol(sb, "ev",       "the number of effect variables in the def's constraint system")
+    appendHelpCol(sb, "cns", "the number of type constraints generated during type inference")
+    appendHelpCol(sb, "tv", "the number of type variables in the def's constraint system")
+    appendHelpCol(sb, "ev", "the number of effect variables in the def's constraint system")
     sb.append('\n')
 
     sb.append("  "); sb.append(bold(cyan("Backend columns"))); sb.append('\n')
-    appendHelpCol(sb, "mono",     "the number of monomorphic copies created during monomorphization")
-    appendHelpCol(sb, "inl",      "the number of times the def was inlined at a call site")
-    appendHelpCol(sb, "cls",      "the number of .class files emitted for the def")
-    appendHelpCol(sb, "size",     "the total bytecode size of all .class files emitted for the def")
+    appendHelpCol(sb, "mono", "the number of monomorphic copies created during monomorphization")
+    appendHelpCol(sb, "inl", "the number of times the def was inlined at a call site")
+    appendHelpCol(sb, "cls", "the number of .class files emitted for the def")
+    appendHelpCol(sb, "size", "the total bytecode size of all .class files emitted for the def")
     sb.append('\n')
 
     sb.append("  "); sb.append(bold(cyan("Phase columns"))); sb.append('\n')
-    appendHelpCol(sb, "profile",  "wall-time bar vs the largest phase; solid = observed, darker = blind")
-    appendHelpCol(sb, "time",     "the phase's real wall-clock time")
-    appendHelpCol(sb, "blind",    "the phase's wall time not attributed to any def (wall − observed)")
-    appendHelpCol(sb, "%obs",     "the share of the phase's wall time attributed to per-def tracking")
-    appendHelpCol(sb, "par",      "effective parallelism (thread-time / wall); ~1 sequential, ~threads parallel")
+    appendHelpCol(sb, "profile", "wall-time bar vs the largest phase; solid = observed, darker = blind")
+    appendHelpCol(sb, "time", "the phase's real wall-clock time")
+    appendHelpCol(sb, "blind", "the phase's wall time not attributed to any def (wall − observed)")
+    appendHelpCol(sb, "%obs", "the share of the phase's wall time attributed to per-def tracking")
+    appendHelpCol(sb, "par", "effective parallelism (thread-time / wall); ~1 sequential, ~threads parallel")
   }
 
   /** Appends one column-description row. */
@@ -691,7 +713,7 @@ final class Renderer {
     }
     if (layout.showCounts) {
       val mono = sumPhaseCounts(cells.byPhaseCount, MonoCountPhases)
-      val cls  = sumPhaseCounts(cells.byPhaseCount, ClsCountPhases)
+      val cls = sumPhaseCounts(cells.byPhaseCount, ClsCountPhases)
       sb.append(' '); sb.append(lpad(mono.toString, 4))
       sb.append(' '); sb.append(lpad(cells.inlined.toString, 4))
       sb.append(' '); sb.append(lpad(cls.toString, 4))
@@ -708,7 +730,7 @@ final class Renderer {
     }
     val allocField = lpad(formatBytes(cells.allocBytes), 5)
     val timeField = lpad(formatMillis(cells.nanos), 9)
-    val cpuField  = f"${cells.pctCpu}%5.1f%%"
+    val cpuField = f"${cells.pctCpu}%5.1f%%"
     val wallField = f"${cells.pctWall}%5.1f%%"
     sb.append(' '); sb.append(allocField)
     sb.append(' '); sb.append(if (cells.aggregate) timeField else styleTime(timeField, cells.nanos))
@@ -729,11 +751,17 @@ final class Renderer {
     * ran at all keeps at least one filled cell so it never disappears entirely.
     * The color codes are zero-width, so the visible width is exactly `width`.
     */
-  private def stackedBar(observedFrac: Double, totalFrac: Double, width: Int, fill: String => String, blindFill: String => String): String = {
+  private def stackedBar(
+    observedFrac: Double,
+    totalFrac: Double,
+    width: Int,
+    fill: String => String,
+    blindFill: String => String
+  ): String = {
     val total = totalFrac.max(0.0).min(1.0)
-    val obs   = observedFrac.max(0.0).min(total)
-    val wallCells  = if (total <= 0.0) 0 else math.round(total * width).toInt.max(1).min(width)
-    val obsCells   = math.round(obs * width).toInt.min(wallCells)
+    val obs = observedFrac.max(0.0).min(total)
+    val wallCells = if (total <= 0.0) 0 else math.round(total * width).toInt.max(1).min(width)
+    val obsCells = math.round(obs * width).toInt.min(wallCells)
     val blindCells = wallCells - obsCells
     val trackCells = width - wallCells
     fill("█" * obsCells) + blindFill("▒" * blindCells) + dim("░" * trackCells)

@@ -28,6 +28,7 @@ object EffectLock {
   private case class Declarations(defs: Map[QualifiedSym, TypedAst.Spec], sigs: Map[QualifiedSym, TypedAst.Spec])
 
   private object Declarations {
+
     /** The declarations of a package that declares nothing publicly. */
     val Empty: Declarations = Declarations(Map.empty, Map.empty)
   }
@@ -70,7 +71,9 @@ object EffectLock {
     */
   def check(lockfile: EffectLockfile, root: TypedAst.Root, targets: Set[PackageId]): CheckResult = {
     val declared = declarationsOf(root, targets)
-    val results = lockfile.packages.toList.filter { case (id, _) => targets.contains(id) }.sortBy { case (id, _) => id }.map {
+    val results = lockfile.packages.toList.filter { case (id, _) => targets.contains(id) }.sortBy { case (id, _) =>
+      id
+    }.map {
       case (id, locked) =>
         val decls = declared.get(id) match {
           case None => Declarations.Empty
@@ -110,12 +113,15 @@ object EffectLock {
     * hashes to something other than what was locked, each with the spec it is declared with now,
     * in order of name.
     */
-  private def compare(locked: Map[String, Sha256], current: Map[QualifiedSym, TypedAst.Spec]): (Int, List[(QualifiedSym, TypedAst.Spec)]) = {
+  private def compare(
+    locked: Map[String, Sha256],
+    current: Map[QualifiedSym, TypedAst.Spec]
+  ): (Int, List[(QualifiedSym, TypedAst.Spec)]) = {
     val declared = current.toList.flatMap {
       case (sym, spec) => locked.get(nameOf(sym)) match {
-        case None => Nil
-        case Some(hash) => List((sym, hash, spec))
-      }
+          case None => Nil
+          case Some(hash) => List((sym, hash, spec))
+        }
     }
     val changed = declared.collect {
       case (sym, hash, spec) if HashType.hashScheme(spec.declaredScheme) != hash => (sym, spec)
@@ -139,13 +145,16 @@ object EffectLock {
     * Returns the public declarations of `decls` that belong to one of `targets`, grouped by the
     * package each belongs to and keyed by symbol.
     */
-  private def groupByPackage(decls: List[(Source, QualifiedSym, TypedAst.Spec)], targets: Set[PackageId]): Map[PackageId, Map[QualifiedSym, TypedAst.Spec]] = {
+  private def groupByPackage(
+    decls: List[(Source, QualifiedSym, TypedAst.Spec)],
+    targets: Set[PackageId]
+  ): Map[PackageId, Map[QualifiedSym, TypedAst.Spec]] = {
     decls.flatMap {
       case (src, sym, spec) => packageOf(src) match {
-        case Some(id) if spec.mod.isPublic && targets.contains(id) => List(id -> (sym -> spec))
-        case Some(_) => Nil
-        case None => Nil
-      }
+          case Some(id) if spec.mod.isPublic && targets.contains(id) => List(id -> (sym -> spec))
+          case Some(_) => Nil
+          case None => Nil
+        }
     }.groupMap {
       case (id, _) => id
     } {

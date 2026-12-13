@@ -134,11 +134,11 @@ object PrimitiveEffects {
 
     val m = json \\ "packages" match {
       case JObject(l) => l.map {
-        case (packageName, JString(s)) =>
-          val effSet = parseEffSet(s)
-          (packageName, effSet)
-        case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
-      }
+          case (packageName, JString(s)) =>
+            val effSet = parseEffSet(s)
+            (packageName, effSet)
+          case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
+        }
       case _ => throw InternalCompilerException("Unexpected JSON format.", SourceLocation.Unknown)
     }
 
@@ -163,12 +163,12 @@ object PrimitiveEffects {
 
     val m = json \\ "classes" match {
       case JObject(l) => l.map {
-        case (className, JString(s)) =>
-          val desc = ClassDesc.of(className)
-          val effSet = parseEffSet(s)
-          (desc, effSet)
-        case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
-      }
+          case (className, JString(s)) =>
+            val desc = ClassDesc.of(className)
+            val effSet = parseEffSet(s)
+            (desc, effSet)
+          case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
+        }
       case _ => throw InternalCompilerException("Unexpected JSON format.", SourceLocation.Unknown)
     }
 
@@ -195,12 +195,12 @@ object PrimitiveEffects {
 
     val m = json \\ "constructors" match {
       case JObject(l) => l.map {
-        case (className, JString(s)) =>
-          val desc = ClassDesc.of(className)
-          val effSet = parseEffSet(s)
-          (desc, effSet)
-        case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
-      }
+          case (className, JString(s)) =>
+            val desc = ClassDesc.of(className)
+            val effSet = parseEffSet(s)
+            (desc, effSet)
+          case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
+        }
       case _ => throw InternalCompilerException("Unexpected JSON format.", SourceLocation.Unknown)
     }
 
@@ -229,15 +229,15 @@ object PrimitiveEffects {
 
     val m = json \\ "methods" match {
       case JObject(l) => l.map {
-        case (classNameAndMethod, JString(s)) =>
-          val cc = classNameAndMethod.indexOf("::")
-          val className = classNameAndMethod.substring(0, cc)
-          val methodName = classNameAndMethod.substring(cc + 2)
-          val desc = ClassDesc.of(className)
-          val effSet = parseEffSet(s)
-          ((desc, methodName), effSet)
-        case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
-      }
+          case (classNameAndMethod, JString(s)) =>
+            val cc = classNameAndMethod.indexOf("::")
+            val className = classNameAndMethod.substring(0, cc)
+            val methodName = classNameAndMethod.substring(cc + 2)
+            val desc = ClassDesc.of(className)
+            val effSet = parseEffSet(s)
+            ((desc, methodName), effSet)
+          case _ => throw InternalCompilerException("Unexpected field value.", SourceLocation.Unknown)
+        }
       case _ => throw InternalCompilerException("Unexpected JSON format.", SourceLocation.Unknown)
     }
 

@@ -53,7 +53,8 @@ object Tester {
   /**
     * A class that reports the results of test events as they come in.
     */
-  private class TestReporter(queue: ConcurrentLinkedQueue[TestEvent], tests: Vector[TestCase])(implicit flix: Flix) extends Thread {
+  private class TestReporter(queue: ConcurrentLinkedQueue[TestEvent], tests: Vector[TestCase])(implicit flix: Flix)
+      extends Thread {
 
     private val success = new java.util.concurrent.atomic.AtomicBoolean(true)
 
@@ -149,7 +150,9 @@ object Tester {
   /**
     * A class that runs all the given tests emitting test events.
     */
-  private class TestRunner(queue: ConcurrentLinkedQueue[TestEvent], tests: Vector[TestCase])(implicit flix: Flix) extends Thread {
+  private class TestRunner(queue: ConcurrentLinkedQueue[TestEvent], tests: Vector[TestCase])(implicit flix: Flix)
+      extends Thread {
+
     /**
       * Runs all the given tests.
       */
@@ -207,7 +210,11 @@ object Tester {
 
             // Compute elapsed time.
             val elapsed = System.nanoTime() - start
-            queue.add(TestEvent.Failure(sym, redirect.stdOut ++ redirect.stdErr ++ fmtStackTrace(ex), Duration(elapsed)))
+            queue.add(TestEvent.Failure(
+              sym,
+              redirect.stdOut ++ redirect.stdErr ++ fmtStackTrace(ex),
+              Duration(elapsed)
+            ))
         }
     }
   }
@@ -301,6 +308,7 @@ object Tester {
     * Returns all test cases from the given loaded `program` which satisfy at least one filter.
     */
   private def getTestCases(filters: List[Regex], program: LoadedProgram): Vector[TestCase] = {
+
     /**
       * Returns `true` if at least one filter matches the given symbol _OR_ if there are no filters.
       */

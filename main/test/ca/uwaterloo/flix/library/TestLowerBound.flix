@@ -1,7 +1,7 @@
 mod TestLowerBound {
 
-    use Assert.{assertEq};
-    use LowerBound.minValue;
+    use Assert.{assertEq}
+    use LowerBound.minValue
 
     @Test
     def minValue_Unit01(): Unit \ Assert =
@@ -76,4 +76,3 @@ mod TestLowerBound {
         assertEq(expected = ('\u0000', '\u0000', '\u0000', '\u0000', '\u0000', '\u0000', '\u0000', '\u0000', '\u0000', '\u0000'), minValue())
 
 }
-

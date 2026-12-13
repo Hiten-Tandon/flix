@@ -1,6 +1,6 @@
 mod TestChain {
 
-    use Assert.{assertEq, assertTrue, assertFalse, assertNone, fail};
+    use Assert.{assertEq, assertTrue, assertFalse, assertNone, fail}
     use Math.Shuffle
 
     /////////////////////////////////////////////////////////////////////////////
@@ -50,22 +50,22 @@ mod TestChain {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def ap01(): Unit \ Assert = assertEq(expected = (Chain.empty() : Chain[Int32]), Chain.ap(Chain.empty(), Chain.empty()))
+    def ap01(): Unit \ Assert = assertEq(expected = (Chain.empty(): Chain[Int32]), Chain.ap(Chain.empty(), Chain.empty()))
 
     @Test
-    def ap02(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.ap(Chain.singleton(x -> x+1), Chain.empty()))
+    def ap02(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.ap(Chain.singleton(x -> x + 1), Chain.empty()))
 
     @Test
-    def ap03(): Unit \ Assert = assertEq(expected = (Chain.empty() : Chain[Int32]), Chain.ap(Chain.empty(), Chain.singleton(5)))
+    def ap03(): Unit \ Assert = assertEq(expected = (Chain.empty(): Chain[Int32]), Chain.ap(Chain.empty(), Chain.singleton(5)))
 
     @Test
-    def ap04(): Unit \ Assert = assertEq(expected = Chain.singleton(6), Chain.ap(Chain.singleton(x -> x+1), Chain.singleton(5)))
+    def ap04(): Unit \ Assert = assertEq(expected = Chain.singleton(6), Chain.ap(Chain.singleton(x -> x + 1), Chain.singleton(5)))
 
     @Test
-    def ap05(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 6 :: Nil), Chain.ap(Chain.singleton(x -> x+1), List.toChain(0 :: 5 :: Nil)))
+    def ap05(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 6 :: Nil), Chain.ap(Chain.singleton(x -> x + 1), List.toChain(0 :: 5 :: Nil)))
 
     @Test
-    def ap06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 5 :: 0 :: 8 :: Nil), Chain.ap(List.toChain((x -> x+1) :: (x -> x*2) :: Nil), List.toChain(0 :: 4 :: Nil)))
+    def ap06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 5 :: 0 :: 8 :: Nil), Chain.ap(List.toChain((x -> x + 1) :: (x -> x * 2) :: Nil), List.toChain(0 :: 4 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // isEmpty                                                                 //
@@ -259,7 +259,7 @@ mod TestChain {
     def viewLeft01(): Unit \ Assert = {
         match Chain.viewLeft((Chain.empty(): Chain[Int32])) {
             case Chain.ViewLeft.NoneLeft => ()
-            case _ => fail("Expected NoneLeft")
+            case _                       => fail("Expected NoneLeft")
         }
     }
 
@@ -267,7 +267,7 @@ mod TestChain {
     def viewLeft02(): Unit \ Assert = {
         match Chain.viewLeft(Chain.singleton(1)) {
             case Chain.ViewLeft.SomeLeft(x, xs) => assertEq(expected = (1, Chain.empty()), (x, xs))
-            case _ => fail("Expected SomeLeft")
+            case _                              => fail("Expected SomeLeft")
         }
     }
 
@@ -275,7 +275,7 @@ mod TestChain {
     def viewLeft03(): Unit \ Assert = {
         match Chain.viewLeft(List.toChain(1 :: 2 :: Nil)) {
             case Chain.ViewLeft.SomeLeft(x, xs) => assertEq(expected = (1, Chain.singleton(2)), (x, xs))
-            case _ => fail("Expected SomeLeft")
+            case _                              => fail("Expected SomeLeft")
         }
     }
 
@@ -283,7 +283,7 @@ mod TestChain {
     def viewLeft04(): Unit \ Assert = {
         match Chain.viewLeft(List.toChain(1 :: 2 :: 3 :: Nil)) {
             case Chain.ViewLeft.SomeLeft(x, xs) => assertEq(expected = (1, List.toChain(2 :: 3 :: Nil)), (x, xs))
-            case _ => fail("Expected SomeLeft")
+            case _                              => fail("Expected SomeLeft")
         }
     }
 
@@ -295,7 +295,7 @@ mod TestChain {
     def viewRight01(): Unit \ Assert = {
         match Chain.viewRight((Chain.empty(): Chain[Int32])) {
             case Chain.ViewRight.NoneRight => ()
-            case _ => fail("Expected NoneRight")
+            case _                         => fail("Expected NoneRight")
         }
     }
 
@@ -303,7 +303,7 @@ mod TestChain {
     def viewRight02(): Unit \ Assert = {
         match Chain.viewRight(Chain.singleton(1)) {
             case Chain.ViewRight.SomeRight(xs, x) => assertEq(expected = (Chain.empty(), 1), (xs, x))
-            case _ => fail("Expected SomeRight")
+            case _                                => fail("Expected SomeRight")
         }
     }
 
@@ -311,7 +311,7 @@ mod TestChain {
     def viewRight03(): Unit \ Assert = {
         match Chain.viewRight(List.toChain(1 :: 2 :: Nil)) {
             case Chain.ViewRight.SomeRight(xs, x) => assertEq(expected = (Chain.singleton(1), 2), (xs, x))
-            case _ => fail("Expected SomeRight")
+            case _                                => fail("Expected SomeRight")
         }
     }
 
@@ -319,7 +319,7 @@ mod TestChain {
     def viewRight04(): Unit \ Assert = {
         match Chain.viewRight(List.toChain(1 :: 2 :: 3 :: Nil)) {
             case Chain.ViewRight.SomeRight(xs, x) => assertEq(expected = (List.toChain(1 :: 2 :: Nil), 3), (xs, x))
-            case _ => fail("Expected SomeRight")
+            case _                                => fail("Expected SomeRight")
         }
     }
 
@@ -522,75 +522,75 @@ mod TestChain {
     // scan                                                                    //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def scan01(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, Chain.empty()))
+    def scan01(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, Chain.empty()))
 
     @Test
-    def scan02(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: Nil), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, Chain.singleton(false)))
+    def scan02(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: Nil), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, Chain.singleton(false)))
 
     @Test
-    def scan03(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: Nil), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, Chain.singleton(true)))
+    def scan03(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: Nil), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, Chain.singleton(true)))
 
     @Test
-    def scan04(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 5 :: Nil), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, List.toChain(false :: false :: Nil)))
+    def scan04(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 5 :: Nil), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(false :: false :: Nil)))
 
     @Test
-    def scan05(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 4 :: Nil), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, List.toChain(false :: true :: Nil)))
+    def scan05(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 4 :: Nil), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(false :: true :: Nil)))
 
     @Test
-    def scan06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 4 :: Nil), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, List.toChain(true :: false :: Nil)))
+    def scan06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 4 :: Nil), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(true :: false :: Nil)))
 
     @Test
-    def scan07(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), Chain.scan((i, b) -> if (b) i+1 else i+2, 1, List.toChain(true :: true :: Nil)))
+    def scan07(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), Chain.scan((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(true :: true :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // scanLeft                                                                //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def scanLeft01(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, Chain.empty()))
+    def scanLeft01(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, Chain.empty()))
 
     @Test
-    def scanLeft02(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: Nil), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, Chain.singleton(false)))
+    def scanLeft02(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: Nil), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, Chain.singleton(false)))
 
     @Test
-    def scanLeft03(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: Nil), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, Chain.singleton(true)))
+    def scanLeft03(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: Nil), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, Chain.singleton(true)))
 
     @Test
-    def scanLeft04(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 5 :: Nil), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, List.toChain(false :: false :: Nil)))
+    def scanLeft04(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 5 :: Nil), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(false :: false :: Nil)))
 
     @Test
-    def scanLeft05(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 4 :: Nil), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, List.toChain(false :: true :: Nil)))
+    def scanLeft05(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 4 :: Nil), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(false :: true :: Nil)))
 
     @Test
-    def scanLeft06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 4 :: Nil), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, List.toChain(true :: false :: Nil)))
+    def scanLeft06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 4 :: Nil), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(true :: false :: Nil)))
 
     @Test
-    def scanLeft07(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), Chain.scanLeft((i, b) -> if (b) i+1 else i+2, 1, List.toChain(true :: true :: Nil)))
+    def scanLeft07(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), Chain.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, List.toChain(true :: true :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // scanRight                                                               //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def scanRight01(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, Chain.empty()))
+    def scanRight01(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, Chain.empty()))
 
     @Test
-    def scanRight02(): Unit \ Assert = assertEq(expected = List.toChain(3 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, Chain.singleton(false)))
+    def scanRight02(): Unit \ Assert = assertEq(expected = List.toChain(3 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, Chain.singleton(false)))
 
     @Test
-    def scanRight03(): Unit \ Assert = assertEq(expected = List.toChain(2 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, Chain.singleton(true)))
+    def scanRight03(): Unit \ Assert = assertEq(expected = List.toChain(2 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, Chain.singleton(true)))
 
     @Test
-    def scanRight04(): Unit \ Assert = assertEq(expected = List.toChain(5 :: 3 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, List.toChain(false :: false :: Nil)))
+    def scanRight04(): Unit \ Assert = assertEq(expected = List.toChain(5 :: 3 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, List.toChain(false :: false :: Nil)))
 
     @Test
-    def scanRight05(): Unit \ Assert = assertEq(expected = List.toChain(4 :: 2 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, List.toChain(false :: true :: Nil)))
+    def scanRight05(): Unit \ Assert = assertEq(expected = List.toChain(4 :: 2 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, List.toChain(false :: true :: Nil)))
 
     @Test
-    def scanRight06(): Unit \ Assert = assertEq(expected = List.toChain(4 :: 3 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, List.toChain(true :: false :: Nil)))
+    def scanRight06(): Unit \ Assert = assertEq(expected = List.toChain(4 :: 3 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, List.toChain(true :: false :: Nil)))
 
     @Test
-    def scanRight07(): Unit \ Assert = assertEq(expected = List.toChain(3 :: 2 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i+1 else i+2, 1, List.toChain(true :: true :: Nil)))
+    def scanRight07(): Unit \ Assert = assertEq(expected = List.toChain(3 :: 2 :: 1 :: Nil), Chain.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, List.toChain(true :: true :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // map                                                                     //
@@ -730,7 +730,6 @@ mod TestChain {
     @Test
     def count07(): Unit \ Assert = assertEq(expected = 2, Chain.count(i -> i > 3, List.toChain(6 :: 7 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -763,7 +762,6 @@ mod TestChain {
     def sum07(): Unit \ Assert =
         assertEq(expected = 5050, List.range(1, 101) |> List.toChain |> Chain.sum)
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -791,7 +789,6 @@ mod TestChain {
     @Test
     def sumWith06(): Unit \ Assert =
         assertEq(expected = 2, List.toChain(10 :: -10 :: Nil) |> Chain.sumWith(x -> x + 1))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                                 //
@@ -925,16 +922,16 @@ mod TestChain {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def foldLeft01(): Unit \ Assert = assertEq(expected = 100, Chain.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Chain.empty()))
+    def foldLeft01(): Unit \ Assert = assertEq(expected = 100, Chain.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Chain.empty()))
 
     @Test
-    def foldLeft02(): Unit \ Assert = assertEq(expected = 198, Chain.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Chain.singleton(1)))
+    def foldLeft02(): Unit \ Assert = assertEq(expected = 198, Chain.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Chain.singleton(1)))
 
     @Test
-    def foldLeft03(): Unit \ Assert = assertEq(expected = 196, Chain.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, List.toChain(1 :: 2 :: Nil)))
+    def foldLeft03(): Unit \ Assert = assertEq(expected = 196, Chain.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, List.toChain(1 :: 2 :: Nil)))
 
     @Test
-    def foldLeft04(): Unit \ Assert = assertEq(expected = 386, Chain.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, List.toChain(1 :: 2 :: 3 :: Nil)))
+    def foldLeft04(): Unit \ Assert = assertEq(expected = 386, Chain.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, List.toChain(1 :: 2 :: 3 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -1152,7 +1149,6 @@ mod TestChain {
     @Test
     def takeLeft12(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 2 :: 3 :: 4 :: Nil), Chain.takeLeft(4, List.toChain(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // takeRight                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -1254,56 +1250,56 @@ mod TestChain {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def filterMap01(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Chain.empty()))
+    def filterMap01(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Chain.empty()))
 
     @Test
-    def filterMap02(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Chain.singleton(1)))
+    def filterMap02(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Chain.singleton(1)))
 
     @Test
-    def filterMap03(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Chain.singleton(2)))
+    def filterMap03(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Chain.singleton(2)))
 
     @Test
-    def filterMap04(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(1 :: 3 :: Nil)))
+    def filterMap04(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(1 :: 3 :: Nil)))
 
     @Test
-    def filterMap05(): Unit \ Assert = assertEq(expected = Chain.singleton(2), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(1 :: 4 :: Nil)))
+    def filterMap05(): Unit \ Assert = assertEq(expected = Chain.singleton(2), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(1 :: 4 :: Nil)))
 
     @Test
-    def filterMap06(): Unit \ Assert = assertEq(expected = Chain.singleton(3), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(6 :: -1 :: Nil)))
+    def filterMap06(): Unit \ Assert = assertEq(expected = Chain.singleton(3), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(6 :: -1 :: Nil)))
 
     @Test
-    def filterMap07(): Unit \ Assert = assertEq(expected = List.toChain(4 :: 3 :: Nil), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(8 :: 6 :: Nil)))
+    def filterMap07(): Unit \ Assert = assertEq(expected = List.toChain(4 :: 3 :: Nil), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(8 :: 6 :: Nil)))
 
     @Test
-    def filterMap08(): Unit \ Assert = assertEq(expected = List.toChain(0 :: 1 :: 2 :: 5 :: Nil), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil)))
+    def filterMap08(): Unit \ Assert = assertEq(expected = List.toChain(0 :: 1 :: 2 :: 5 :: Nil), Chain.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // findMap                                                                 //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def findMap01(): Unit \ Assert = assertEq(expected = None, Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Chain.empty()))
+    def findMap01(): Unit \ Assert = assertEq(expected = None, Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Chain.empty()))
 
     @Test
-    def findMap02(): Unit \ Assert = assertEq(expected = None, Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Chain.singleton(1)))
+    def findMap02(): Unit \ Assert = assertEq(expected = None, Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Chain.singleton(1)))
 
     @Test
-    def findMap03(): Unit \ Assert = assertEq(expected = Some(1), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Chain.singleton(2)))
+    def findMap03(): Unit \ Assert = assertEq(expected = Some(1), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Chain.singleton(2)))
 
     @Test
-    def findMap04(): Unit \ Assert = assertEq(expected = None, Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(1 :: 3 :: Nil)))
+    def findMap04(): Unit \ Assert = assertEq(expected = None, Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(1 :: 3 :: Nil)))
 
     @Test
-    def findMap05(): Unit \ Assert = assertEq(expected = Some(2), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(1 :: 4 :: Nil)))
+    def findMap05(): Unit \ Assert = assertEq(expected = Some(2), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(1 :: 4 :: Nil)))
 
     @Test
-    def findMap06(): Unit \ Assert = assertEq(expected = Some(3), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(6 :: -1 :: Nil)))
+    def findMap06(): Unit \ Assert = assertEq(expected = Some(3), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(6 :: -1 :: Nil)))
 
     @Test
-    def findMap07(): Unit \ Assert = assertEq(expected = Some(4), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(8 :: 6 :: Nil)))
+    def findMap07(): Unit \ Assert = assertEq(expected = Some(4), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(8 :: 6 :: Nil)))
 
     @Test
-    def findMap08(): Unit \ Assert = assertEq(expected = Some(0), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, List.toChain(0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil)))
+    def findMap08(): Unit \ Assert = assertEq(expected = Some(0), Chain.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, List.toChain(0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // zip                                                                     //
@@ -1335,44 +1331,44 @@ mod TestChain {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def zipWith01(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.zipWith((a, b) -> if (b) a+1 else a, Chain.empty(), Chain.empty()))
+    def zipWith01(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.zipWith((a, b) -> if (b) a + 1 else a, Chain.empty(), Chain.empty()))
 
     @Test
-    def zipWith02(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.zipWith((a, b) -> if (b) a+1 else a, Chain.singleton(1), Chain.empty()))
+    def zipWith02(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.zipWith((a, b) -> if (b) a + 1 else a, Chain.singleton(1), Chain.empty()))
 
     @Test
-    def zipWith03(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.zipWith((a, b) -> if (b) a+1 else a, Chain.empty(), Chain.singleton(true)))
+    def zipWith03(): Unit \ Assert = assertEq(expected = Chain.empty(), Chain.zipWith((a, b) -> if (b) a + 1 else a, Chain.empty(), Chain.singleton(true)))
 
     @Test
-    def zipWith04(): Unit \ Assert = assertEq(expected = Chain.singleton(2), Chain.zipWith((a, b) -> if (b) a+1 else a, Chain.singleton(1), Chain.singleton(true)))
+    def zipWith04(): Unit \ Assert = assertEq(expected = Chain.singleton(2), Chain.zipWith((a, b) -> if (b) a + 1 else a, Chain.singleton(1), Chain.singleton(true)))
 
     @Test
-    def zipWith05(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.zipWith((a, b) -> if (b) a+1 else a, Chain.singleton(1), Chain.singleton(false)))
+    def zipWith05(): Unit \ Assert = assertEq(expected = Chain.singleton(1), Chain.zipWith((a, b) -> if (b) a + 1 else a, Chain.singleton(1), Chain.singleton(false)))
 
     @Test
-    def zipWith06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil), Chain.zipWith((a, b) -> if (b) a+1 else a, List.toChain(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil), List.toChain(false :: true :: true :: false :: false :: true :: true :: true :: Nil)))
+    def zipWith06(): Unit \ Assert = assertEq(expected = List.toChain(1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil), Chain.zipWith((a, b) -> if (b) a + 1 else a, List.toChain(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil), List.toChain(false :: true :: true :: false :: false :: true :: true :: true :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // zipWithA                                                                //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def zipWithA01(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.empty()), Chain.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Chain.empty(), Chain.empty()))
+    def zipWithA01(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.empty()), Chain.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Chain.empty(), Chain.empty()))
 
     @Test
-    def zipWithA02(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.empty()), Chain.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Chain.singleton(1), Chain.empty()))
+    def zipWithA02(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.empty()), Chain.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Chain.singleton(1), Chain.empty()))
 
     @Test
-    def zipWithA03(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.empty()), Chain.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Chain.empty(), Chain.singleton(true)))
+    def zipWithA03(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.empty()), Chain.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Chain.empty(), Chain.singleton(true)))
 
     @Test
-    def zipWithA04(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.singleton(2)), Chain.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Chain.singleton(1), Chain.singleton(true)))
+    def zipWithA04(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.singleton(2)), Chain.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Chain.singleton(1), Chain.singleton(true)))
 
     @Test
-    def zipWithA05(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.singleton(1)), Chain.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Chain.singleton(1), Chain.singleton(false)))
+    def zipWithA05(): Unit \ Assert = assertEq(expected = Identity.Identity(Chain.singleton(1)), Chain.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Chain.singleton(1), Chain.singleton(false)))
 
     @Test
-    def zipWith06A(): Unit \ Assert = assertEq(expected = Identity.Identity(List.toChain(1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil)), Chain.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, List.toChain(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil), List.toChain(false :: true :: true :: false :: false :: true :: true :: true :: Nil)))
+    def zipWith06A(): Unit \ Assert = assertEq(expected = Identity.Identity(List.toChain(1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil)), Chain.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, List.toChain(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil), List.toChain(false :: true :: true :: false :: false :: true :: true :: true :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // unzip                                                                   //
@@ -1395,32 +1391,32 @@ mod TestChain {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def mapAccumLeft01(): Unit \ Assert = assertEq(expected = (0, Chain.empty()), Chain.mapAccumLeft((s, x) -> (s+1, x+s), 0, Chain.empty()))
+    def mapAccumLeft01(): Unit \ Assert = assertEq(expected = (0, Chain.empty()), Chain.mapAccumLeft((s, x) -> (s + 1, x + s), 0, Chain.empty()))
 
     @Test
-    def mapAccumLeft02(): Unit \ Assert = assertEq(expected = (1, Chain.singleton(1)), Chain.mapAccumLeft((s, x) -> (s+1, x+s), 0, Chain.singleton(1)))
+    def mapAccumLeft02(): Unit \ Assert = assertEq(expected = (1, Chain.singleton(1)), Chain.mapAccumLeft((s, x) -> (s + 1, x + s), 0, Chain.singleton(1)))
 
     @Test
-    def mapAccumLeft03(): Unit \ Assert = assertEq(expected = (2, List.toChain(1 :: 2 :: Nil)), Chain.mapAccumLeft((s, x) -> (s+1, x+s), 0, List.toChain(1 :: 1 :: Nil)))
+    def mapAccumLeft03(): Unit \ Assert = assertEq(expected = (2, List.toChain(1 :: 2 :: Nil)), Chain.mapAccumLeft((s, x) -> (s + 1, x + s), 0, List.toChain(1 :: 1 :: Nil)))
 
     @Test
-    def mapAccumLeft04(): Unit \ Assert = assertEq(expected = (3, List.toChain(1 :: 2 :: 3 :: Nil)), Chain.mapAccumLeft((s, x) -> (s+1, x+s), 0, List.toChain(1 :: 1 :: 1 :: Nil)))
+    def mapAccumLeft04(): Unit \ Assert = assertEq(expected = (3, List.toChain(1 :: 2 :: 3 :: Nil)), Chain.mapAccumLeft((s, x) -> (s + 1, x + s), 0, List.toChain(1 :: 1 :: 1 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // mapAccumRight                                                           //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def mapAccumRight01(): Unit \ Assert = assertEq(expected = (0, Chain.empty()), Chain.mapAccumRight((s, x) -> (s+1, x+s), 0, Chain.empty()))
+    def mapAccumRight01(): Unit \ Assert = assertEq(expected = (0, Chain.empty()), Chain.mapAccumRight((s, x) -> (s + 1, x + s), 0, Chain.empty()))
 
     @Test
-    def mapAccumRight02(): Unit \ Assert = assertEq(expected = (1, Chain.singleton(1)), Chain.mapAccumRight((s, x) -> (s+1, x+s), 0, Chain.singleton(1)))
+    def mapAccumRight02(): Unit \ Assert = assertEq(expected = (1, Chain.singleton(1)), Chain.mapAccumRight((s, x) -> (s + 1, x + s), 0, Chain.singleton(1)))
 
     @Test
-    def mapAccumRight03(): Unit \ Assert = assertEq(expected = (2, List.toChain(2 :: 1 :: Nil)), Chain.mapAccumRight((s, x) -> (s+1, x+s), 0, List.toChain(1 :: 1 :: Nil)))
+    def mapAccumRight03(): Unit \ Assert = assertEq(expected = (2, List.toChain(2 :: 1 :: Nil)), Chain.mapAccumRight((s, x) -> (s + 1, x + s), 0, List.toChain(1 :: 1 :: Nil)))
 
     @Test
-    def mapAccumRight04(): Unit \ Assert = assertEq(expected = (3, List.toChain(3 :: 2 :: 1 :: Nil)), Chain.mapAccumRight((s, x) -> (s+1, x+s), 0, List.toChain(1 :: 1 :: 1 :: Nil)))
+    def mapAccumRight04(): Unit \ Assert = assertEq(expected = (3, List.toChain(3 :: 2 :: 1 :: Nil)), Chain.mapAccumRight((s, x) -> (s + 1, x + s), 0, List.toChain(1 :: 1 :: 1 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // forEach                                                                 //
@@ -1593,7 +1589,6 @@ mod TestChain {
         assertEq(expected = List.range(-100, 100), Chain.range(-100, 100) |> Chain.iterator(rc) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toNel.Nel                                                                   //
     /////////////////////////////////////////////////////////////////////////////
@@ -1706,7 +1701,7 @@ mod TestChain {
     // sort                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortVsSortWith(c: Chain[Int32]) : Unit \ Assert =
+    def testSortVsSortWith(c: Chain[Int32]): Unit \ Assert =
         assertEq(expected = Chain.sortWith(cmp, c), Chain.sort(c))
 
     @Test
@@ -1740,9 +1735,9 @@ mod TestChain {
     // sortBy                                                                  //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortByVsSort(a: Chain[Int32]) : Unit \ Assert = {
+    def testSortByVsSort(a: Chain[Int32]): Unit \ Assert = {
         assertEq(expected = Chain.sort(a), Chain.sortBy(identity, a));
-        assertEq(expected = Chain.sort(a), Chain.sortBy(x -> 4*x+7, a));
+        assertEq(expected = Chain.sort(a), Chain.sortBy(x -> 4 * x + 7, a));
         assertEq(expected = Chain.sortWith(flip(cmp), a), Chain.sortBy(x -> -x, a))
     }
 
@@ -1778,9 +1773,12 @@ mod TestChain {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith01(): Unit \ Assert =
@@ -1866,7 +1864,7 @@ mod TestChain {
     def traverse01(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let c = Chain.empty();
-        let ans = Chain.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, c);
+        let ans = Chain.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, c);
         assertEq(expected = Identity.Identity(Chain.empty()), ans);
         assertEq(expected = 0, Ref.get(st))
     }
@@ -1875,7 +1873,7 @@ mod TestChain {
     def traverse02(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let c = Chain.singleton(1);
-        let ans = Chain.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, c);
+        let ans = Chain.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, c);
         assertEq(expected = Identity.Identity(Chain.singleton(1)), ans);
         assertEq(expected = 1, Ref.get(st))
     }
@@ -1884,7 +1882,7 @@ mod TestChain {
     def traverse03(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let c = List.toChain(1 :: 2 :: Nil);
-        let ans = Chain.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, c);
+        let ans = Chain.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, c);
         assertEq(expected = Identity.Identity(List.toChain(1 :: 2 :: Nil)), ans);
         assertEq(expected = 2, Ref.get(st))
     }
@@ -1893,7 +1891,7 @@ mod TestChain {
     def traverse04(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let c = List.toChain(1 :: 2 :: 3 :: Nil);
-        let ans = Chain.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, c);
+        let ans = Chain.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, c);
         assertEq(expected = Identity.Identity(List.toChain(1 :: 2 :: 3 :: Nil)), ans);
         assertEq(expected = 3, Ref.get(st))
     }
@@ -1917,7 +1915,6 @@ mod TestChain {
     @Test
     def join04(): Unit \ Assert =
         assertEq(expected = "1,2,3", ("1" :: "2" :: "3" :: Nil) |> List.toChain |> Chain.join(","))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -1999,4 +1996,3 @@ mod TestChain {
         } with Shuffle.runWithIO
 
 }
-

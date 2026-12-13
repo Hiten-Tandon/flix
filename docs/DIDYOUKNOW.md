@@ -207,7 +207,7 @@ Did you know that:
   the research literature, including its type and effect system and support for
   first-class Datalog constraints.
 
-- Flix is funded by the Independent Research Fund Denmark, Amazon Research,  
+- Flix is funded by the Independent Research Fund Denmark, Amazon Research,\
   DIREC, the Stibo Foundation, and the Concordium Foundation.
 
 - more than 50 people have contributed to the Flix compiler.

@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.Permutations {
 
-    use Assert.{assertEq};
+    use Assert.{assertEq}
 
     /////////////////////////////////////////////////////////////////////////////
     // Test permuting body atom order with Int32                               //
@@ -263,7 +263,7 @@ mod Test.Exp.Fixpoint.Permutations {
     ///
     /// Crashes if not possible.
     ///
-    def forceToChar(v: Int32): Char = match Char.forDigit(radix=16, v) {
+    def forceToChar(v: Int32): Char = match Char.forDigit(radix = 16, v) {
         case Some(c) => c
         case None    => unreachable!()
     }
@@ -272,8 +272,8 @@ mod Test.Exp.Fixpoint.Permutations {
     /// Returns the result for the first `Char` tests.
     ///
     def resultForFirstChar(n: Int32): Vector[(Char, Char, Char, Char)] = {
-        Vector.range(0, n - 2) |> Vector.map(x -> (x, x + 1, x + 2, x + 3)) |>
-            Vector.map(match (v1, v2, v3, v4) -> (forceToChar(v1), forceToChar(v2), forceToChar(v3), forceToChar(v4)))
+        Vector.range(0, n - 2) |> Vector.map(x -> (x, x + 1, x + 2, x + 3))
+            |> Vector.map(match (v1, v2, v3, v4) -> (forceToChar(v1), forceToChar(v2), forceToChar(v3), forceToChar(v4)))
     }
 
     @Test
@@ -625,8 +625,8 @@ mod Test.Exp.Fixpoint.Permutations {
     /// Returns the result for the first `String` tests.
     ///
     def resultForFirstString(n: Int32): Vector[(String, String, String, String)] = {
-        Vector.range(0, n - 2) |>
-            Vector.map(x -> (Int32.toString(x), Int32.toString(x + 1), Int32.toString(x + 2), Int32.toString(x + 3)))
+        Vector.range(0, n - 2)
+            |> Vector.map(x -> (Int32.toString(x), Int32.toString(x + 1), Int32.toString(x + 2), Int32.toString(x + 3)))
     }
 
     @Test

@@ -51,8 +51,10 @@ class TestFormatterCorrectness extends TestFormatterCommon {
       val once = formatOrFail(tree1)
       val tree2 = sample.reparse(once).tree
       val twice = formatOrFail(tree2)
-      assert(once == twice,
-        s"Formatter is not idempotent for ${sample.path}:\n${firstDivergence(once, twice)}")
+      assert(
+        once == twice,
+        s"Formatter is not idempotent for ${sample.path}:\n${firstDivergence(once, twice)}"
+      )
     }
   }
 
@@ -68,8 +70,10 @@ class TestFormatterCorrectness extends TestFormatterCommon {
       val before = sample.reparse(sample.content)
       val formatted = formatOrFail(before.tree)
       val after = sample.reparse(formatted)
-      assert(sameShape(before.weeded, after.weeded),
-        s"Formatter changed the AST shape for ${sample.path}")
+      assert(
+        sameShape(before.weeded, after.weeded),
+        s"Formatter changed the AST shape for ${sample.path}"
+      )
     }
   }
 
@@ -87,7 +91,7 @@ class TestFormatterCorrectness extends TestFormatterCommon {
     case (x: Product, y: Product) =>
       // Two case classes have the same shape if they have the same string prefix.
       x.productPrefix == y.productPrefix &&
-        x.productIterator.zip(y.productIterator).forall { case (p, q) => sameShape(p, q) }
+      x.productIterator.zip(y.productIterator).forall { case (p, q) => sameShape(p, q) }
     case _ => true
   }
 

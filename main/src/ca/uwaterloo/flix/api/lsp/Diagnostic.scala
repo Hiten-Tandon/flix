@@ -49,7 +49,16 @@ object Diagnostic {
   * @param fullMessage The full error message (non-standard).
   * @param tags        Additional metadata about the diagnostic.
   */
-case class Diagnostic(range: Range, severity: Option[DiagnosticSeverity], code: Option[String], source: Option[String], message: String, fullMessage: String, tags: List[DiagnosticTag], relatedInformation: List[DiagnosticRelatedInformation] = Nil) {
+case class Diagnostic(
+  range: Range,
+  severity: Option[DiagnosticSeverity],
+  code: Option[String],
+  source: Option[String],
+  message: String,
+  fullMessage: String,
+  tags: List[DiagnosticTag],
+  relatedInformation: List[DiagnosticRelatedInformation] = Nil
+) {
   def toJSON: JValue =
     ("range" -> range.toJSON) ~
       ("severity" -> severity.map(_.toInt)) ~

@@ -1,10 +1,10 @@
 mod Test.Handler.NewObject {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     import java.lang.Runnable
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: Int32): Unit
@@ -17,7 +17,7 @@ mod Test.Handler.NewObject {
     def newAskRunnable(r: Ref[Int32, rc]): Runnable \ IO = new Runnable {
         def $run(_this: Runnable): Unit \ Write[rc] =
             run {
-              Ask.ask(42)
+                Ask.ask(42)
             } with handler Ask {
                 def ask(x, _) = Ref.put(x, r)
             }
@@ -26,7 +26,7 @@ mod Test.Handler.NewObject {
     def newGenRunnable(r: Ref[Int32, rc]): Runnable \ IO = new Runnable {
         def $run(_this: Runnable): Unit \ Write[rc] =
             run {
-              Ref.put(Gen.gen(), r)
+                Ref.put(Gen.gen(), r)
             } with handler Gen {
                 def gen(k) = k(42)
             }

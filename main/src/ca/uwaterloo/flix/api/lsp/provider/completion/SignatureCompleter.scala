@@ -15,10 +15,18 @@ import ca.uwaterloo.flix.language.ast.shared.{AnchorPosition, LocalScope, Resolu
 import ca.uwaterloo.flix.language.ast.{Name, Symbol, TypedAst}
 
 object SignatureCompleter {
+
   /**
     * Returns a List of Completion for Sig for UndefinedName.
     */
-  def getCompletions(name: SourceName, pos: Position, qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getCompletions(
+    name: SourceName,
+    pos: Position,
+    qn: Name.QName,
+    range: Range,
+    ap: AnchorPosition,
+    scp: LocalScope
+  )(implicit root: TypedAst.Root): Iterable[Completion] = {
     val ectx = ExprContext.getExprContext(name, pos)
 
     if (qn.namespace.nonEmpty) {
@@ -39,7 +47,9 @@ object SignatureCompleter {
     *
     * We assume the user is trying to type a fully qualified name and will only match against fully qualified names.
     */
-  private def fullyQualifiedCompletion(qn: Name.QName, range: Range, ap: AnchorPosition, ectx: ExprContext)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  private def fullyQualifiedCompletion(qn: Name.QName, range: Range, ap: AnchorPosition, ectx: ExprContext)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     root.traits.values.flatMap(trt =>
       trt.sigs.collect {
         case sig if CompletionUtils.isAvailable(trt) && CompletionUtils.matchesName(sig.sym, qn, qualified = true) =>
@@ -56,7 +66,13 @@ object SignatureCompleter {
     *
     * We assume the user is trying to type a partially qualified name and will only match against partially qualified names.
     */
-  private def partiallyQualifiedCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope, ectx: ExprContext)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  private def partiallyQualifiedCompletions(
+    qn: Name.QName,
+    range: Range,
+    ap: AnchorPosition,
+    scp: LocalScope,
+    ectx: ExprContext
+  )(implicit root: TypedAst.Root): Iterable[Completion] = {
     // The namespace is taken from the symbol and not from how it prints: a symbol of a package
     // prints under the identifier of the package, which is not the namespace it is named under.
     val namespaceHead = scp.resolve(qn.namespace.idents.head.name) match {
@@ -69,7 +85,16 @@ object SignatureCompleter {
       trt <- root.traits.get(Symbol.mkTraitSym(fullyQualifiedTrait)).toList
       sig <- trt.sigs
       if CompletionUtils.isAvailable(trt) && CompletionUtils.matchesName(sig.sym, qn, qualified = false)
-    } yield SigCompletion(sig, qn.namespace.toString, range, Priority.High(0), ap, qualified = true, inScope = true, ectx)
+    } yield SigCompletion(
+      sig,
+      qn.namespace.toString,
+      range,
+      Priority.High(0),
+      ap,
+      qualified = true,
+      inScope = true,
+      ectx
+    )
   }
 
   private def inScope(sig: TypedAst.Sig, scope: LocalScope): Boolean = {

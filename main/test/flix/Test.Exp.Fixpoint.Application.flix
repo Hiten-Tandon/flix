@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.Application {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // Tests with application of 1 argument                                    //
@@ -47,12 +47,29 @@ mod Test.Exp.Fixpoint.Application {
             FizzBuzz(x, g(x)) :- Nat(x).
         };
         let expected = Vector#{
-            "1", "2", "Fizz", "4", "Buzz", "Fizz", "7", "8", "Fizz", "Buzz",
-            "11", "Fizz", "13", "14", "FizzBuzz", "16", "17", "Fizz", "19", "Buzz"
+            "1",
+            "2",
+            "Fizz",
+            "4",
+            "Buzz",
+            "Fizz",
+            "7",
+            "8",
+            "Fizz",
+            "Buzz",
+            "11",
+            "Fizz",
+            "13",
+            "14",
+            "FizzBuzz",
+            "16",
+            "17",
+            "Fizz",
+            "19",
+            "Buzz"
         };
         let actual = query f, r select (x, y) from FizzBuzz(x, y) |> Vector.unzip |> snd;
         assertEq(expected = expected, actual)
-
     }
 
     @Test
@@ -347,65 +364,65 @@ mod Test.Exp.Fixpoint.Application {
     @Test
     def testApplicationLattice01(): Unit \ Assert = {
         let r = #{
-            P(;1).
-            R(;x + 1) :- P(;x).
+            P(; 1).
+            R(; x + 1) :- P(; x).
         };
         let expected = Vector#{1 + 1};
-        let actual = query r select (x) from R(;x);
+        let actual = query r select (x) from R(; x);
         assertEq(expected = expected, actual)
     }
 
     @Test
     def testApplicationLattice02(): Unit \ Assert = {
         let r = #{
-            Q(;2).
-            P(;1).
-            R(;x + y) :- P(;x), Q(;y).
+            Q(; 2).
+            P(; 1).
+            R(; x + y) :- P(; x), Q(; y).
         };
         let expected = Vector#{1 + 2};
-        let actual = query r select x from R(;x);
+        let actual = query r select x from R(; x);
         assertEq(expected = expected, actual)
     }
 
     @Test
     def testApplicationLattice03(): Unit \ Assert = {
         let r = #{
-            S(;3).
-            Q(;2).
-            P(;1).
-            R(;x + y + z) :- P(;x), Q(;y), S(;z).
+            S(; 3).
+            Q(; 2).
+            P(; 1).
+            R(; x + y + z) :- P(; x), Q(; y), S(; z).
         };
         let expected = Vector#{1 + 2 + 3};
-        let actual = query r select x from R(;x);
+        let actual = query r select x from R(; x);
         assertEq(expected = expected, actual)
     }
 
     @Test
     def testApplicationLattice04(): Unit \ Assert = {
         let r = #{
-            T(;4).
-            S(;3).
-            Q(;2).
-            P(;1).
-            R(;x1 + x2 + x3 + x4) :- P(;x1), Q(;x2), S(;x3), T(;x4).
+            T(; 4).
+            S(; 3).
+            Q(; 2).
+            P(; 1).
+            R(; x1 + x2 + x3 + x4) :- P(; x1), Q(; x2), S(; x3), T(; x4).
         };
         let expected = Vector#{1 + 2 + 3 + 4};
-        let actual = query r select x from R(;x);
+        let actual = query r select x from R(; x);
         assertEq(expected = expected, actual)
     }
 
     @Test
     def testApplicationLattice05(): Unit \ Assert = {
         let r = #{
-            U(;5).
-            T(;4).
-            S(;3).
-            Q(;2).
-            P(;1).
-            R(;x1 + x2 + x3 + x4 + x5) :- P(;x1), Q(;x2), S(;x3), T(;x4), U(;x5).
+            U(; 5).
+            T(; 4).
+            S(; 3).
+            Q(; 2).
+            P(; 1).
+            R(; x1 + x2 + x3 + x4 + x5) :- P(; x1), Q(; x2), S(; x3), T(; x4), U(; x5).
         };
         let expected = Vector#{1 + 2 + 3 + 4 + 5};
-        let actual = query r select x from R(;x);
+        let actual = query r select x from R(; x);
         assertEq(expected = expected, actual)
     }
 

@@ -4,9 +4,9 @@ mod Test.Derives.Hash {
     use Hash.hash
 
     pub enum Enum with Hash, ToString {
-      case EmptyCase
-      case SingletonCase(Int32)
-      case TupleCase(Int32, Bool)
+        case EmptyCase
+        case SingletonCase(Int32)
+        case TupleCase(Int32, Bool)
     }
 
     pub enum PolyEnum[a] with Hash, ToString {

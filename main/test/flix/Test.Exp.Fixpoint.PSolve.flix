@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.PSolve {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     ///////////////////////////////////////////////////////////////////////////
     // `psolve` should support computation of provenance with `pquery`.
@@ -9,49 +9,70 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolve01(): Unit \ Assert =
         let db = #{
-            A(1). A(2). A(3).
-            B(1). B(2). B(3).
+            A(1).
+            A(2).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
             R(x) :- A(x), B(x), B(x), A(x).
         };
         let pm = psolve db;
         let expect = Vector#{"A(1)", "B(1)", "B(1)", "A(1)"};
         let result = pquery pm select R(1) with {A, B};
-        let actual = result |> Vector.map(v -> ematch v {
-            case A(x) => "A(${x})"
-            case B(x) => "B(${x})"
-        });
+        let actual = result
+            |> Vector.map(
+                v -> ematch v {
+                    case A(x) => "A(${x})"
+                    case B(x) => "B(${x})"
+                }
+            );
         assertEq(expected = expect, actual)
 
     @Test
     def testPSolve02(): Unit \ Assert =
         let db = #{
-            A(1). A(2). A(3).
-            B(1). B(2). B(3).
+            A(1).
+            A(2).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
             R(x) :- A(x), B(x), B(x), A(x).
         };
         let pm = psolve db;
         let expect = Vector#{"A(2)", "B(2)", "B(2)", "A(2)"};
         let result = pquery pm select R(2) with {A, B};
-        let actual = result |> Vector.map(v -> ematch v {
-            case A(x) => "A(${x})"
-            case B(x) => "B(${x})"
-        });
+        let actual = result
+            |> Vector.map(
+                v -> ematch v {
+                    case A(x) => "A(${x})"
+                    case B(x) => "B(${x})"
+                }
+            );
         assertEq(expected = expect, actual)
 
     @Test
     def testPSolve03(): Unit \ Assert =
         let db = #{
-            A(1). A(2). A(3).
-            B(1). B(2). B(3).
+            A(1).
+            A(2).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
             R(x) :- A(x), B(x), B(x), A(x).
         };
         let pm = psolve db;
         let expect = Vector#{"A(3)", "B(3)", "B(3)", "A(3)"};
         let result = pquery pm select R(3) with {A, B};
-        let actual = result |> Vector.map(v -> ematch v {
-            case A(x) => "A(${x})"
-            case B(x) => "B(${x})"
-        });
+        let actual = result
+            |> Vector.map(
+                v -> ematch v {
+                    case A(x) => "A(${x})"
+                    case B(x) => "B(${x})"
+                }
+            );
         assertEq(expected = expect, actual)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -61,17 +82,19 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveMultiple01(): Unit \ Assert = {
         let db = #{
-            Edge(0, 0). Edge(1, 1). Edge(2, 2).
+            Edge(0, 0).
+            Edge(1, 1).
+            Edge(2, 2).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve db, pr;
         def qry(at) = {
             let result = pquery pm select Cycle(at) with {Edge};
-            result |> Vector.map(v -> ematch v { case Edge(x, _) => x })
+            result |> Vector.map(v -> ematch v {case Edge(x, _) => x})
         };
         assertEq(expected = Vector#{0}, qry(0));
         assertEq(expected = Vector#{1}, qry(1));
@@ -81,17 +104,24 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveMultiple02(): Unit \ Assert = {
         let db = #{
-            Edge(0, 1). Edge(1, 2). Edge(2, 3). Edge(3, 0). Edge(1, 4). Edge(4, 5). Edge(5, 6). Edge(6, 4).
+            Edge(0, 1).
+            Edge(1, 2).
+            Edge(2, 3).
+            Edge(3, 0).
+            Edge(1, 4).
+            Edge(4, 5).
+            Edge(5, 6).
+            Edge(6, 4).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve db, pr;
         def qry(at) = {
             let result = pquery pm select Cycle(at) with {Edge};
-            result |> Vector.map(v -> ematch v { case Edge(x, _) => x })
+            result |> Vector.map(v -> ematch v {case Edge(x, _) => x})
         };
         assertEq(expected = Vector#{0, 1, 2, 3}, qry(0));
         assertEq(expected = Vector#{1, 2, 3, 0}, qry(1));
@@ -102,17 +132,20 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveMultiple03(): Unit \ Assert = {
         let db = #{
-            Edge(0, 1). Edge(1, 0). Edge(2, 3). Edge(3, 2).
+            Edge(0, 1).
+            Edge(1, 0).
+            Edge(2, 3).
+            Edge(3, 2).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve db, pr;
         def qry(at) = {
             let result = pquery pm select Cycle(at) with {Edge};
-            result |> Vector.map(v -> ematch v { case Edge(x, _) => x })
+            result |> Vector.map(v -> ematch v {case Edge(x, _) => x})
         };
         assertEq(expected = Vector#{0, 1}, qry(0));
         assertEq(expected = Vector#{1, 0}, qry(1));
@@ -123,17 +156,22 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveMultiple04(): Unit \ Assert = {
         let db = #{
-            Edge(0, 1). Edge(1, 2). Edge(2, 0). Edge(3, 4). Edge(4, 5). Edge(5, 3).
+            Edge(0, 1).
+            Edge(1, 2).
+            Edge(2, 0).
+            Edge(3, 4).
+            Edge(4, 5).
+            Edge(5, 3).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve db, pr;
         def qry(at) = {
             let result = pquery pm select Cycle(at) with {Edge};
-            result |> Vector.map(v -> ematch v { case Edge(x, _) => x })
+            result |> Vector.map(v -> ematch v {case Edge(x, _) => x})
         };
         assertEq(expected = Vector#{0, 1, 2}, qry(0));
         assertEq(expected = Vector#{1, 2, 0}, qry(1));
@@ -146,17 +184,24 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveMultiple05(): Unit \ Assert = {
         let db = #{
-            Edge(0, 1). Edge(1, 2). Edge(2, 3). Edge(3, 0). Edge(4, 5). Edge(5, 6). Edge(6, 7). Edge(7, 4).
+            Edge(0, 1).
+            Edge(1, 2).
+            Edge(2, 3).
+            Edge(3, 0).
+            Edge(4, 5).
+            Edge(5, 6).
+            Edge(6, 7).
+            Edge(7, 4).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve db, pr;
         def qry(at) = {
             let result = pquery pm select Cycle(at) with {Edge};
-            result |> Vector.map(v -> ematch v { case Edge(x, _) => x })
+            result |> Vector.map(v -> ematch v {case Edge(x, _) => x})
         };
         assertEq(expected = Vector#{0, 1, 2, 3}, qry(0));
         assertEq(expected = Vector#{1, 2, 3, 0}, qry(1));
@@ -168,7 +213,6 @@ mod Test.Exp.Fixpoint.PSolve {
         assertEq(expected = Vector#{7, 4, 5, 6}, qry(7))
     }
 
-
     ///////////////////////////////////////////////////////////////////////////
     // `psolve` should be idempotent.
     ///////////////////////////////////////////////////////////////////////////
@@ -176,31 +220,36 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveIdempotent01(): Unit \ Assert =
         let db = #{
-            Edge(1, 2). Edge(2, 3). Edge(3, 1). Edge(1, 4).
+            Edge(1, 2).
+            Edge(2, 3).
+            Edge(3, 1).
+            Edge(1, 4).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve (psolve db, pr);
         let pp = pquery pm select Cycle(2) with {Edge};
-        assertEq(expected = Vector#{(2, 3), (3, 1), (1, 2)}, Vector.map(v -> ematch v { case Edge(x, y) => (x, y) }, pp))
+        assertEq(expected = Vector#{(2, 3), (3, 1), (1, 2)}, Vector.map(v -> ematch v {case Edge(x, y) => (x, y)}, pp))
 
     @Test
     def testPSolveIdempotent02(): Unit \ Assert =
         let db = #{
-            Edge(1, 2). Edge(2, 3). Edge(3, 1). Edge(1, 4).
+            Edge(1, 2).
+            Edge(2, 3).
+            Edge(3, 1).
+            Edge(1, 4).
         };
         let pr = #{
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
-            Cycle(x)   :- Path(x, x).
+            Cycle(x) :- Path(x, x).
         };
         let pm = psolve (psolve (psolve db, pr));
         let pp = pquery pm select Cycle(2) with {Edge};
-        assertEq(expected = Vector#{(2, 3), (3, 1), (1, 2)}, Vector.map(v -> ematch v { case Edge(x, y) => (x, y) }, pp))
-
+        assertEq(expected = Vector#{(2, 3), (3, 1), (1, 2)}, Vector.map(v -> ematch v {case Edge(x, y) => (x, y)}, pp))
 
     ///////////////////////////////////////////////////////////////////////////
     // `psolve` should return an immutable value.
@@ -209,7 +258,10 @@ mod Test.Exp.Fixpoint.PSolve {
     @Test
     def testPSolveImmutable01(): Unit \ Assert =
         let db1 = #{
-            Edge(1, 2). Edge(2, 3). Edge(3, 1). Edge(1, 4).
+            Edge(1, 2).
+            Edge(2, 3).
+            Edge(3, 1).
+            Edge(1, 4).
         };
         let db2 = #{ Edge(5, 5). };
         let db3 = #{ Edge(7, 7). };

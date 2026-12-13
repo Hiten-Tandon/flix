@@ -1,7 +1,7 @@
 mod TestFromString {
 
-    use Assert.{assertEq};
-    use FromString.fromString;
+    use Assert.{assertEq}
+    use FromString.fromString
 
     @Test
     def fromStringUnit01(): Unit \ Assert =

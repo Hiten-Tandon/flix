@@ -10,6 +10,7 @@ package ca.uwaterloo.flix.language.ast.shared
   * Companion object of [[Modifiers]].
   */
 object Modifiers {
+
   /**
     * The empty sequence of modifiers.
     */

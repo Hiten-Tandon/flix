@@ -9,7 +9,9 @@ package ca.uwaterloo.flix.api.lsp.provider
 
 import ca.uwaterloo.flix.api.lsp.acceptors.{FileAcceptor, InsideAcceptor}
 import ca.uwaterloo.flix.api.lsp.consumers.StackConsumer
-import ca.uwaterloo.flix.api.lsp.{Acceptor, Consumer, DocumentHighlight, DocumentHighlightKind, Position, Range, ResponseStatus, Visitor}
+import ca.uwaterloo.flix.api.lsp.{
+  Acceptor, Consumer, DocumentHighlight, DocumentHighlightKind, Position, Range, ResponseStatus, Visitor
+}
 import ca.uwaterloo.flix.language.ast.TypedAst.{Binder, Expr, Root}
 import ca.uwaterloo.flix.language.ast.shared.SourceName
 import ca.uwaterloo.flix.language.ast.shared.SymUse.{CaseSymUse, TypeAliasSymUse}
@@ -301,7 +303,6 @@ object HighlightProvider {
     }
   }
 
-
   private def getAssocTypeSymOccurs(sym: Symbol.AssocTypeSym)(implicit root: Root, acceptor: Acceptor): Occurs = {
     var writes: Set[SourceLocation] = Set.empty
     var reads: Set[SourceLocation] = Set.empty
@@ -589,7 +590,8 @@ object HighlightProvider {
     object StructFieldSymConsumer extends Consumer {
       override def consumeStructField(field: TypedAst.StructField): Unit = considerWrite(field.sym, field.sym.loc)
 
-      override def consumeStructFieldSymUse(symUse: SymUse.StructFieldSymUse): Unit = considerRead(symUse.sym, symUse.loc)
+      override def consumeStructFieldSymUse(symUse: SymUse.StructFieldSymUse): Unit =
+        considerRead(symUse.sym, symUse.loc)
     }
 
     Visitor.visitRoot(root, StructFieldSymConsumer, acceptor)

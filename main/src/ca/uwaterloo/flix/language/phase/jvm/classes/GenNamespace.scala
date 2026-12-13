@@ -14,7 +14,9 @@ import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Visibility.IsPublic
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{ConstructorMethod, StaticMethod}
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
 import ca.uwaterloo.flix.language.phase.jvm.Mangle.mkDesc
-import ca.uwaterloo.flix.language.phase.jvm.{ClassConstants, ClassMaker, GenFunAndClosureClasses, JvmClass, Mangle, MethodTypeDescs}
+import ca.uwaterloo.flix.language.phase.jvm.{
+  ClassConstants, ClassMaker, GenFunAndClosureClasses, JvmClass, Mangle, MethodTypeDescs
+}
 import org.objectweb.asm.MethodVisitor
 
 import java.lang.constant.ClassDesc

@@ -92,7 +92,8 @@ object RenameProvider {
     * @param root The root AST node of the Flix project.
     * @return Returns the most precise AST node under the space immediately right of the thin cursor.
     */
-  private def searchRightOfCursor(name: SourceName, pos: Position)(implicit root: Root): Option[AnyRef] = search(name, pos)
+  private def searchRightOfCursor(name: SourceName, pos: Position)(implicit root: Root): Option[AnyRef] =
+    search(name, pos)
 
   /**
     * Returns the most precise AST node under a given [[Position]] `pos`.

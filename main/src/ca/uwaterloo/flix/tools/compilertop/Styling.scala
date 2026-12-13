@@ -22,20 +22,20 @@ object Styling {
   // entries in order. Adjusting a number here is a UX call; please don't
   // bury it inside one of the styling functions.
 
-  private val HeapRedThresholdRatio:           Double = 0.9
-  private val HeapYellowThresholdRatio:        Double = 0.7
-  private val HotnessRedThresholdMsPerLine:    Double = 25.0
+  private val HeapRedThresholdRatio: Double = 0.9
+  private val HeapYellowThresholdRatio: Double = 0.7
+  private val HotnessRedThresholdMsPerLine: Double = 25.0
   private val HotnessYellowThresholdMsPerLine: Double = 15.0
-  private val ModuleHotnessRedThresholdMsPerLine:    Double = 4.0
+  private val ModuleHotnessRedThresholdMsPerLine: Double = 4.0
   private val ModuleHotnessYellowThresholdMsPerLine: Double = 2.0
-  private val ObservedRedThresholdPct:         Double = 25.0
-  private val ObservedYellowThresholdPct:      Double = 50.0
-  private val PctCpuRedThreshold:              Double = 5.0
-  private val PctCpuYellowThreshold:           Double = 1.0
-  private val PctWallRedThreshold:             Double = 15.0
-  private val PctWallYellowThreshold:          Double = 5.0
-  private val TimeRedThresholdMs:              Long   = 1000L
-  private val TimeYellowThresholdMs:           Long   = 50L
+  private val ObservedRedThresholdPct: Double = 25.0
+  private val ObservedYellowThresholdPct: Double = 50.0
+  private val PctCpuRedThreshold: Double = 5.0
+  private val PctCpuYellowThreshold: Double = 1.0
+  private val PctWallRedThreshold: Double = 15.0
+  private val PctWallYellowThreshold: Double = 5.0
+  private val TimeRedThresholdMs: Long = 1000L
+  private val TimeYellowThresholdMs: Long = 50L
 
   // -- Conditional styling -------------------------------------------------
 

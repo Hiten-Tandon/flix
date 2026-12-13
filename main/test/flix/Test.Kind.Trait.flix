@@ -3,9 +3,9 @@ mod Test.Kind.Trait {
     mod Implicit {
 
         mod TypeConstraint {
-            trait CStar[a: Type]
+            trait CStar [a: Type]
 
-            trait CStar1[a] with CStar[a]
+            trait CStar1 [a] with CStar[a]
         }
 
         mod Sig {
@@ -22,7 +22,7 @@ mod Test.Kind.Trait {
             }
 
             mod TypeConstraint {
-                trait CStar[a: Type]
+                trait CStar [a: Type]
 
                 trait CStar1[a] {
                     pub def star(x: a): Int32 with CStar[a] = ???
@@ -54,12 +54,12 @@ mod Test.Kind.Trait {
 
     mod Explicit {
         mod TypeConstraint {
-            trait CStar[a: Type]
-            trait CStarToStar[a: Type -> Type]
+            trait CStar [a: Type]
+            trait CStarToStar [a: Type -> Type]
 
-            trait CStar1[a: Type] with CStar[a]
+            trait CStar1 [a: Type] with CStar[a]
 
-            trait CStarToStar1[a: Type -> Type] with CStarToStar[a]
+            trait CStarToStar1 [a: Type -> Type] with CStarToStar[a]
         }
 
         mod Sig {
@@ -84,9 +84,9 @@ mod Test.Kind.Trait {
             }
 
             mod TypeConstraint {
-                trait CStar[a: Type]
-                trait CStarToStar[a: Type -> Type]
-                trait CBoolToStar[a: Eff -> Type]
+                trait CStar [a: Type]
+                trait CStarToStar [a: Type -> Type]
+                trait CBoolToStar [a: Eff -> Type]
 
                 trait CStar1[a: Type] {
                     pub def star(x: a): Int32 with CStar[a] = ???

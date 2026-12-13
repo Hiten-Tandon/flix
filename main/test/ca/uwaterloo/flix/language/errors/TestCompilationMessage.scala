@@ -25,7 +25,6 @@ class TestCompilationMessage extends AnyFunSuite with TestUtils {
     assert(actual.replace("\r\n", "\n") == expected.replace("\r\n", "\n"))
   }
 
-
   private case object TestCompilationMessage extends CompilationMessage {
     override def code: ErrorCode = ErrorCode.E9999
 

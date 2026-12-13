@@ -1,6 +1,6 @@
 mod Test.Handler.ZeroShot.AtomicInteger {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     import java.util.concurrent.atomic.AtomicInteger
 
@@ -50,7 +50,7 @@ mod Test.Handler.ZeroShot.AtomicInteger {
     @Test
     def testRecursiveLetRec01(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(0)
         } with handler Exc {
@@ -61,7 +61,7 @@ mod Test.Handler.ZeroShot.AtomicInteger {
     @Test
     def testRecursiveLetRec02(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(1)
         } with handler Exc {
@@ -72,7 +72,7 @@ mod Test.Handler.ZeroShot.AtomicInteger {
     @Test
     def testRecursiveLetRec03(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(10)
         } with handler Exc {
@@ -135,8 +135,8 @@ mod Test.Handler.ZeroShot.AtomicInteger {
         assertEq(expected = toInt(newAtomicInteger(40)), toInt(result))
 
     def f(): AtomicInteger \ Exc =
-         discard Exc.raise();
-         unreachable!()
+        discard Exc.raise();
+        unreachable!()
 
     def mutual1(x: Int32): AtomicInteger \ Exc =
         if (x == 0) f() else { discard mutual2(x - 1); unreachable!() }

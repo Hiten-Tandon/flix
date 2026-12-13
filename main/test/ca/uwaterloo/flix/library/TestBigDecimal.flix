@@ -1,6 +1,6 @@
 mod TestBigDecimal {
 
-    use Assert.{assertEq, assertTrue, assertNone};
+    use Assert.{assertEq, assertTrue, assertNone}
 
     /////////////////////////////////////////////////////////////////////////////
     // min                                                                     //
@@ -337,7 +337,6 @@ mod TestBigDecimal {
     @Test
     def tryToInt3207(): Unit \ Assert = assertEq(expected = None, BigDecimal.tryToInt32(-2147483649.0ff))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // tryToInt64                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -354,13 +353,13 @@ mod TestBigDecimal {
     def tryToInt6404(): Unit \ Assert = assertEq(expected = Some(9223372036854775807i64), BigDecimal.tryToInt64(9223372036854775807.0ff))
 
     @Test
-    def tryToInt6405(): Unit \ Assert = assertEq(expected = None, BigDecimal.tryToInt64(9223372036854780000.0ff))        // Out of range
+    def tryToInt6405(): Unit \ Assert = assertEq(expected = None, BigDecimal.tryToInt64(9223372036854780000.0ff)) // Out of range
 
     @Test
     def tryToInt6406(): Unit \ Assert = assertEq(expected = Some(-9223372036854775808i64), BigDecimal.tryToInt64(-9223372036854775808.0ff))
 
     @Test
-    def tryToInt6407(): Unit \ Assert = assertEq(expected = None, BigDecimal.tryToInt64(-9223372036854780000.0ff))       // Out of range
+    def tryToInt6407(): Unit \ Assert = assertEq(expected = None, BigDecimal.tryToInt64(-9223372036854780000.0ff)) // Out of range
 
     /////////////////////////////////////////////////////////////////////////////
     // toBigInt                                                                //
@@ -399,16 +398,20 @@ mod TestBigDecimal {
     def tryToFloat3203(): Unit \ Assert = assertEq(expected = Some(-1.0f32), BigDecimal.tryToFloat32(-1.0ff))
 
     @Test
-    def tryToFloat3204(): Unit \ Assert = assertTrue(match BigDecimal.tryToFloat32(123456789.10ff) {
-        case None => false
-        case Some(d) => d >= 123456700.0f32 and d <= 123456800.0f32       // Allow imprecision
-    })
+    def tryToFloat3204(): Unit \ Assert = assertTrue(
+        match BigDecimal.tryToFloat32(123456789.10ff) {
+            case None    => false
+            case Some(d) => d >= 123456700.0f32 and d <= 123456800.0f32 // Allow imprecision
+        }
+    )
 
     @Test
-    def tryToFloat3205(): Unit \ Assert = assertTrue(match BigDecimal.tryToFloat32(-123456789.10ff) {
-        case None => false
-        case Some(d) => d <= -123456700.0f32 and d >= -123456800.0f32     // Allow imprecision
-    })
+    def tryToFloat3205(): Unit \ Assert = assertTrue(
+        match BigDecimal.tryToFloat32(-123456789.10ff) {
+            case None    => false
+            case Some(d) => d <= -123456700.0f32 and d >= -123456800.0f32 // Allow imprecision
+        }
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // tryToFloat64                                                            //
@@ -423,15 +426,19 @@ mod TestBigDecimal {
     def tryToFloat6403(): Unit \ Assert = assertEq(expected = Some(-1.0f64), BigDecimal.tryToFloat64(-1.0ff))
 
     @Test
-    def tryToFloat6404(): Unit \ Assert = assertTrue(match BigDecimal.tryToFloat64(123456789.10ff) {
-        case None => false
-        case Some(d) => d >= 123456700.0f64 and d <= 123456800.0f64       // Allow imprecision
-    })
+    def tryToFloat6404(): Unit \ Assert = assertTrue(
+        match BigDecimal.tryToFloat64(123456789.10ff) {
+            case None    => false
+            case Some(d) => d >= 123456700.0f64 and d <= 123456800.0f64 // Allow imprecision
+        }
+    )
 
     @Test
-    def tryToFloat6405(): Unit \ Assert = assertTrue(match BigDecimal.tryToFloat64(-123456789.10ff) {
-        case None => false
-        case Some(d) => d <= -123456700.0f64 and d >= -123456800.0f64     // Allow imprecision
-    })
+    def tryToFloat6405(): Unit \ Assert = assertTrue(
+        match BigDecimal.tryToFloat64(-123456789.10ff) {
+            case None    => false
+            case Some(d) => d <= -123456700.0f64 and d >= -123456800.0f64 // Allow imprecision
+        }
+    )
 
 }

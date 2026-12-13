@@ -20,9 +20,9 @@ object Aggregation {
 
   /** True if `phase` should be accounted for under the current `f`. */
   def matchesFilter(phase: String, f: PhaseFilter): Boolean = f match {
-    case PhaseFilter.All      => true
+    case PhaseFilter.All => true
     case PhaseFilter.Frontend => FrontendPhases.contains(phase)
-    case PhaseFilter.Backend  => phase != "?" && !FrontendPhases.contains(phase)
+    case PhaseFilter.Backend => phase != "?" && !FrontendPhases.contains(phase)
   }
 
   /**
@@ -38,10 +38,16 @@ object Aggregation {
     snap.map { s =>
       val keptPhases = s.byPhase.filter { case (p, _) => matchesFilter(p, f) }
       val keptCounts = s.byPhaseCount.filter { case (p, _) => matchesFilter(p, f) }
-      val keptAlloc  = s.byPhaseAlloc.filter { case (p, _) => matchesFilter(p, f) }
+      val keptAlloc = s.byPhaseAlloc.filter { case (p, _) => matchesFilter(p, f) }
       val keptTotal = keptPhases.values.sum
       val keptAllocTotal = keptAlloc.values.sum
-      s.copy(totalNanos = keptTotal, byPhase = keptPhases, byPhaseCount = keptCounts, byPhaseAlloc = keptAlloc, allocBytes = keptAllocTotal)
+      s.copy(
+        totalNanos = keptTotal,
+        byPhase = keptPhases,
+        byPhaseCount = keptCounts,
+        byPhaseAlloc = keptAlloc,
+        allocBytes = keptAllocTotal
+      )
     }
   }
 
@@ -72,7 +78,12 @@ object Aggregation {
     * the def table uses — so the figure covers exactly the phases the visible
     * table covers (e.g. under `Frontend` only `FrontendPhases` count).
     */
-  def computeCoverage(snapshot: Vector[DefnStats], phaseTimers: Vector[PhaseTime], f: PhaseFilter, par: Int): Coverage = {
+  def computeCoverage(
+    snapshot: Vector[DefnStats],
+    phaseTimers: Vector[PhaseTime],
+    f: PhaseFilter,
+    par: Int
+  ): Coverage = {
     val threads = par.max(1)
 
     // Thread-summed per-def time attributed to each phase.
@@ -87,7 +98,7 @@ object Aggregation {
     var accountedNanos = 0L
     var unaccountedNanos = 0L
     wallByPhase.foreach {
-      case (phase, _) if !matchesFilter(phase, f)              => // outside the active filter's phases
+      case (phase, _) if !matchesFilter(phase, f) => // outside the active filter's phases
       case (phase, _) if NonAttributablePhases.contains(phase) => // excluded: no per-def unit
       case (phase, wall) =>
         // Optimistically assume full parallelism: thread-summed time / threads.
@@ -113,7 +124,12 @@ object Aggregation {
     * `%wall` and `0%` observed. Rows are filtered by `f` (so `a`/`f`/`b` narrow the
     * phase list like the other tables) and sorted by wall time descending.
     */
-  def aggregateByPhase(snapshot: Vector[DefnStats], phaseTimers: Vector[PhaseTime], f: PhaseFilter, par: Int): Vector[PhaseStats] = {
+  def aggregateByPhase(
+    snapshot: Vector[DefnStats],
+    phaseTimers: Vector[PhaseTime],
+    f: PhaseFilter,
+    par: Int
+  ): Vector[PhaseStats] = {
     val threads = par.max(1)
 
     val timeByPhase = snapshot.foldLeft(Map.empty[String, Long]) {
@@ -140,28 +156,28 @@ object Aggregation {
     * span (`locLines <= 0`) so they sink to the bottom rather than dominating.
     */
   def defSortKey(s: DefnStats, srt: Sort): Double = srt match {
-    case Sort.Time    => s.totalNanos.toDouble
+    case Sort.Time => s.totalNanos.toDouble
     case Sort.Hotness => Formatting.hotnessMsPerLine(s.totalNanos, lineCount(s.loc))
-    case Sort.Mono  => sumPhaseCounts(s.byPhaseCount, MonoCountPhases).toDouble
-    case Sort.Inl   => s.inlined.toDouble
-    case Sort.Cls   => sumPhaseCounts(s.byPhaseCount, ClsCountPhases).toDouble
-    case Sort.Size  => s.classBytes.toDouble
+    case Sort.Mono => sumPhaseCounts(s.byPhaseCount, MonoCountPhases).toDouble
+    case Sort.Inl => s.inlined.toDouble
+    case Sort.Cls => sumPhaseCounts(s.byPhaseCount, ClsCountPhases).toDouble
+    case Sort.Size => s.classBytes.toDouble
     case Sort.Alloc => s.allocBytes.toDouble
-    case Sort.Cns   => s.cns.toDouble
+    case Sort.Cns => s.cns.toDouble
     case Sort.Tvars => s.tvars.toDouble
     case Sort.Evars => s.evars.toDouble
   }
 
   /** Module-level analogue of [[defSortKey]], applied after summing across each module's defs. */
   def moduleSortKey(m: ModuleStats, srt: Sort): Double = srt match {
-    case Sort.Time    => m.totalNanos.toDouble
+    case Sort.Time => m.totalNanos.toDouble
     case Sort.Hotness => Formatting.hotnessMsPerLine(m.totalNanos, m.totalLines)
-    case Sort.Mono  => sumPhaseCounts(m.byPhaseCount, MonoCountPhases).toDouble
-    case Sort.Inl   => m.totalInlined.toDouble
-    case Sort.Cls   => sumPhaseCounts(m.byPhaseCount, ClsCountPhases).toDouble
-    case Sort.Size  => m.totalClassBytes.toDouble
+    case Sort.Mono => sumPhaseCounts(m.byPhaseCount, MonoCountPhases).toDouble
+    case Sort.Inl => m.totalInlined.toDouble
+    case Sort.Cls => sumPhaseCounts(m.byPhaseCount, ClsCountPhases).toDouble
+    case Sort.Size => m.totalClassBytes.toDouble
     case Sort.Alloc => m.totalAllocBytes.toDouble
-    case Sort.Cns   => m.totalCns.toDouble
+    case Sort.Cns => m.totalCns.toDouble
     case Sort.Tvars => m.totalTvars.toDouble
     case Sort.Evars => m.totalEvars.toDouble
   }
@@ -196,7 +212,20 @@ object Aggregation {
       val totalInlined = defs.iterator.map(_.inlined).sum
       val totalClassBytes = defs.iterator.map(_.classBytes).sum
       val totalAllocBytes = defs.iterator.map(_.allocBytes).sum
-      ModuleStats(mod, totalNanos, totalLines, byPhase, byPhaseCount, byPhaseAlloc, totalCns, totalTvars, totalEvars, totalInlined, totalClassBytes, totalAllocBytes)
+      ModuleStats(
+        mod,
+        totalNanos,
+        totalLines,
+        byPhase,
+        byPhaseCount,
+        byPhaseAlloc,
+        totalCns,
+        totalTvars,
+        totalEvars,
+        totalInlined,
+        totalClassBytes,
+        totalAllocBytes
+      )
     }.toVector.sortBy(m => -moduleSortKey(m, srt))
   }
 }

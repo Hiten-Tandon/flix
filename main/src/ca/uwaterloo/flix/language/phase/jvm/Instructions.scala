@@ -43,13 +43,35 @@ object Instructions {
     def visitInstruction(opcode: Int): Unit = visitor.visitInsn(opcode)
 
     /** Emits a method invocation instruction. */
-    def visitMethodInstruction(opcode: Int, owner: ClassDesc, methodName: String, descriptor: MethodTypeDesc, isInterface: Boolean): Unit =
-      visitor.visitMethodInsn(opcode, ClassDescs.internalNameOf(owner), methodName, descriptor.descriptorString(), isInterface)
+    def visitMethodInstruction(
+      opcode: Int,
+      owner: ClassDesc,
+      methodName: String,
+      descriptor: MethodTypeDesc,
+      isInterface: Boolean
+    ): Unit =
+      visitor.visitMethodInsn(
+        opcode,
+        ClassDescs.internalNameOf(owner),
+        methodName,
+        descriptor.descriptorString(),
+        isInterface
+      )
 
     // TODO: sanitize varags
     /** Emits an `invokedynamic` instruction. */
-    def visitInvokeDynamicInstruction(methodName: String, descriptor: MethodTypeDesc, bootstrapMethodHandle: Handle, bootstrapMethodArguments: Any*): Unit =
-      visitor.visitInvokeDynamicInsn(methodName, descriptor.descriptorString(), bootstrapMethodHandle.handle, bootstrapMethodArguments *)
+    def visitInvokeDynamicInstruction(
+      methodName: String,
+      descriptor: MethodTypeDesc,
+      bootstrapMethodHandle: Handle,
+      bootstrapMethodArguments: Any*
+    ): Unit =
+      visitor.visitInvokeDynamicInsn(
+        methodName,
+        descriptor.descriptorString(),
+        bootstrapMethodHandle.handle,
+        bootstrapMethodArguments*
+      )
 
     /** Emits a field access instruction. */
     def visitFieldInstruction(opcode: Int, owner: ClassDesc, fieldName: String, fieldType: ClassDesc): Unit =
@@ -95,7 +117,8 @@ object Instructions {
   def ALOAD(index: Int)(implicit mv: MethodVisitor): Unit = mv.visitVarInstruction(Opcodes.ALOAD, index)
 
   /** Emits the JVM `ANEWARRAY` instruction for `className`. */
-  def ANEWARRAY(className: ClassDesc)(implicit mv: MethodVisitor): Unit = mv.visitTypeInstruction(Opcodes.ANEWARRAY, className)
+  def ANEWARRAY(className: ClassDesc)(implicit mv: MethodVisitor): Unit =
+    mv.visitTypeInstruction(Opcodes.ANEWARRAY, className)
 
   /** Emits the JVM `ARETURN` instruction. */
   def ARETURN()(implicit mv: MethodVisitor): Unit = mv.visitInstruction(Opcodes.ARETURN)
@@ -192,7 +215,9 @@ object Instructions {
     mv.visitTypeInstruction(Opcodes.INSTANCEOF, tpe)
 
   /** Emits the JVM `INVOKEINTERFACE` instruction for the given method. */
-  def INVOKEINTERFACE(interfaceName: ClassDesc, methodName: String, descriptor: MethodTypeDesc)(implicit mv: MethodVisitor): Unit =
+  def INVOKEINTERFACE(interfaceName: ClassDesc, methodName: String, descriptor: MethodTypeDesc)(implicit
+    mv: MethodVisitor
+  ): Unit =
     mv.visitMethodInstruction(Opcodes.INVOKEINTERFACE, interfaceName, methodName, descriptor, isInterface = true)
 
   /** Emits the JVM `INVOKEINTERFACE` instruction for `m`. */
@@ -200,7 +225,9 @@ object Instructions {
     mv.visitMethodInstruction(Opcodes.INVOKEINTERFACE, m.clazz, m.name, m.d, isInterface = true)
 
   /** Emits the JVM `INVOKESPECIAL` instruction for the given method. */
-  def INVOKESPECIAL(className: ClassDesc, methodName: String, descriptor: MethodTypeDesc)(implicit mv: MethodVisitor): Unit = {
+  def INVOKESPECIAL(className: ClassDesc, methodName: String, descriptor: MethodTypeDesc)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     val isInterface = false // OBS this is not technically true if you use it to call private interface methods(?)
     mv.visitMethodInstruction(Opcodes.INVOKESPECIAL, className, methodName, descriptor, isInterface = isInterface)
   }
@@ -210,7 +237,12 @@ object Instructions {
     mv.visitMethodInstruction(Opcodes.INVOKESPECIAL, c.clazz, c.name, c.d, isInterface = false)
 
   /** Emits the JVM `INVOKESTATIC` instruction for the given method. */
-  def INVOKESTATIC(className: ClassDesc, methodName: String, descriptor: MethodTypeDesc, isInterface: Boolean = false)(implicit mv: MethodVisitor): Unit =
+  def INVOKESTATIC(
+    className: ClassDesc,
+    methodName: String,
+    descriptor: MethodTypeDesc,
+    isInterface: Boolean = false
+  )(implicit mv: MethodVisitor): Unit =
     mv.visitMethodInstruction(Opcodes.INVOKESTATIC, className, methodName, descriptor, isInterface)
 
   /** Emits the JVM `INVOKESTATIC` instruction for `m`. */
@@ -222,7 +254,12 @@ object Instructions {
     mv.visitMethodInstruction(Opcodes.INVOKESTATIC, m.clazz, m.name, m.d, isInterface = true)
 
   /** Emits the JVM `INVOKEVIRTUAL` instruction for the given method. */
-  def INVOKEVIRTUAL(className: ClassDesc, methodName: String, descriptor: MethodTypeDesc, isInterface: Boolean = false)(implicit mv: MethodVisitor): Unit =
+  def INVOKEVIRTUAL(
+    className: ClassDesc,
+    methodName: String,
+    descriptor: MethodTypeDesc,
+    isInterface: Boolean = false
+  )(implicit mv: MethodVisitor): Unit =
     mv.visitMethodInstruction(Opcodes.INVOKEVIRTUAL, className, methodName, descriptor, isInterface)
 
   /** Emits the JVM `INVOKEVIRTUAL` instruction for abstract method `m`. */
@@ -322,7 +359,10 @@ object Instructions {
       case (CD_long, CD_float) => mv.visitInsn(Opcodes.L2F)
       case (CD_long, CD_double) => mv.visitInsn(Opcodes.L2D)
       case (CD_float, CD_double) => mv.visitInsn(Opcodes.F2D)
-      case _ => throw InternalCompilerException(s"Unexpected primitive widening from '${from.displayName()}' to '${to.displayName()}'", SourceLocation.Unknown)
+      case _ => throw InternalCompilerException(
+          s"Unexpected primitive widening from '${from.displayName()}' to '${to.displayName()}'",
+          SourceLocation.Unknown
+        )
     }
   }
 
@@ -357,7 +397,8 @@ object Instructions {
   /** Emits the local-load instruction appropriate for `tpe`. */
   def xLoad(tpe: ClassDesc, index: Int)(implicit mv: MethodVisitor): Unit = {
     import java.lang.constant.ConstantDescs.*
-    if (tpe == CD_boolean || tpe == CD_char || tpe == CD_byte || tpe == CD_short || tpe == CD_int) mv.visitVarInsn(Opcodes.ILOAD, index)
+    if (tpe == CD_boolean || tpe == CD_char || tpe == CD_byte || tpe == CD_short || tpe == CD_int)
+      mv.visitVarInsn(Opcodes.ILOAD, index)
     else if (tpe == CD_long) mv.visitVarInsn(Opcodes.LLOAD, index)
     else if (tpe == CD_float) mv.visitVarInsn(Opcodes.FLOAD, index)
     else if (tpe == CD_double) mv.visitVarInsn(Opcodes.DLOAD, index)
@@ -379,7 +420,8 @@ object Instructions {
   /** Emits the return instruction appropriate for `tpe`. */
   def xReturn(tpe: ClassDesc)(implicit mv: MethodVisitor): Unit = {
     import java.lang.constant.ConstantDescs.*
-    if (tpe == CD_boolean || tpe == CD_char || tpe == CD_byte || tpe == CD_short || tpe == CD_int) mv.visitInsn(Opcodes.IRETURN)
+    if (tpe == CD_boolean || tpe == CD_char || tpe == CD_byte || tpe == CD_short || tpe == CD_int)
+      mv.visitInsn(Opcodes.IRETURN)
     else if (tpe == CD_long) mv.visitInsn(Opcodes.LRETURN)
     else if (tpe == CD_float) mv.visitInsn(Opcodes.FRETURN)
     else if (tpe == CD_double) mv.visitInsn(Opcodes.DRETURN)
@@ -389,7 +431,8 @@ object Instructions {
   /** Emits the local-store instruction appropriate for `tpe`. */
   def xStore(tpe: ClassDesc, index: Int)(implicit mv: MethodVisitor): Unit = {
     import java.lang.constant.ConstantDescs.*
-    if (tpe == CD_boolean || tpe == CD_char || tpe == CD_byte || tpe == CD_short || tpe == CD_int) mv.visitVarInsn(Opcodes.ISTORE, index)
+    if (tpe == CD_boolean || tpe == CD_char || tpe == CD_byte || tpe == CD_short || tpe == CD_int)
+      mv.visitVarInsn(Opcodes.ISTORE, index)
     else if (tpe == CD_long) mv.visitVarInsn(Opcodes.LSTORE, index)
     else if (tpe == CD_float) mv.visitVarInsn(Opcodes.FSTORE, index)
     else if (tpe == CD_double) mv.visitVarInsn(Opcodes.DSTORE, index)
@@ -397,19 +440,20 @@ object Instructions {
   }
 
   /** Swaps two stack values with the given category-2 widths. */
-  def xSwap(lowerLarge: Boolean, higherLarge: Boolean)(implicit mv: MethodVisitor): Unit = (lowerLarge, higherLarge) match {
-    case (true, true) =>
-      mv.visitInstruction(Opcodes.DUP2_X2)
-      POP2()
-    case (true, false) =>
-      DUP_X2()
-      POP()
-    case (false, true) =>
-      mv.visitInstruction(Opcodes.DUP2_X1)
-      POP2()
-    case (false, false) =>
-      SWAP()
-  }
+  def xSwap(lowerLarge: Boolean, higherLarge: Boolean)(implicit mv: MethodVisitor): Unit =
+    (lowerLarge, higherLarge) match {
+      case (true, true) =>
+        mv.visitInstruction(Opcodes.DUP2_X2)
+        POP2()
+      case (true, false) =>
+        DUP_X2()
+        POP()
+      case (false, true) =>
+        mv.visitInstruction(Opcodes.DUP2_X1)
+        POP2()
+      case (false, false) =>
+        SWAP()
+    }
 
   //
   // ~~~~~~~~~~~~~~~~~~~~~~~~~ Local-Variable Utilities ~~~~~~~~~~~~~~~~~~~~~~
@@ -506,20 +550,34 @@ object Instructions {
 
   /** Returns an invocation handle for static method `m`. */
   def mkStaticHandle(m: StaticMethod): Handle = {
-    Handle(new asm.Handle(Opcodes.H_INVOKESTATIC, ClassDescs.internalNameOf(m.clazz), m.name, m.d.descriptorString(), false))
+    Handle(new asm.Handle(
+      Opcodes.H_INVOKESTATIC,
+      ClassDescs.internalNameOf(m.clazz),
+      m.name,
+      m.d.descriptorString(),
+      false
+    ))
   }
 
   /** Returns an invocation handle for static interface method `m`. */
   def mkStaticHandle(m: StaticInterfaceMethod): Handle = {
-    Handle(new asm.Handle(Opcodes.H_INVOKESTATIC, ClassDescs.internalNameOf(m.clazz), m.name, m.d.descriptorString(), true))
+    Handle(new asm.Handle(
+      Opcodes.H_INVOKESTATIC,
+      ClassDescs.internalNameOf(m.clazz),
+      m.name,
+      m.d.descriptorString(),
+      true
+    ))
   }
 
   /** Emits a partially applied static lambda backed by `callHandle`. */
-  def mkStaticLambda(lambdaMethod: InterfaceMethod, callD: MethodTypeDesc, callHandle: Handle, drop: Int)(implicit mv: MethodVisitor): Unit = {
+  def mkStaticLambda(lambdaMethod: InterfaceMethod, callD: MethodTypeDesc, callHandle: Handle, drop: Int)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     val lambdaAsmType = asm.Type.getMethodType(lambdaMethod.d.descriptorString())
     mv.visitInvokeDynamicInstruction(
       lambdaMethod.name,
-      MethodTypeDesc.of(lambdaMethod.clazz, callD.parameterList().asScala.dropRight(drop).toSeq *),
+      MethodTypeDesc.of(lambdaMethod.clazz, callD.parameterList().asScala.dropRight(drop).toSeq*),
       mkStaticHandle(ClassConstants.LambdaMetafactory.MetafactoryMethod),
       lambdaAsmType,
       callHandle.handle,
@@ -532,7 +590,9 @@ object Instructions {
     mkStaticLambda(lambdaMethod, call.d, mkStaticHandle(call), drop)
 
   /** Emits a partially applied static lambda backed by interface method `call`. */
-  def mkStaticLambda(lambdaMethod: InterfaceMethod, call: StaticInterfaceMethod, drop: Int)(implicit mv: MethodVisitor): Unit =
+  def mkStaticLambda(lambdaMethod: InterfaceMethod, call: StaticInterfaceMethod, drop: Int)(implicit
+    mv: MethodVisitor
+  ): Unit =
     mkStaticLambda(lambdaMethod, call.d, mkStaticHandle(call), drop)
 
   /** Invokes the constructor with the given owner and descriptor. */
@@ -687,7 +747,9 @@ object Instructions {
   }
 
   /** Emits a static initializer that stores a fresh instance in `singleton`. */
-  def singletonStaticConstructor(thisConstructor: ConstructorMethod, singleton: StaticField)(implicit mv: MethodVisitor): Unit = {
+  def singletonStaticConstructor(thisConstructor: ConstructorMethod, singleton: StaticField)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     NEW(thisConstructor.clazz)
     DUP()
     INVOKESPECIAL(thisConstructor)
@@ -700,8 +762,11 @@ object Instructions {
     NEW(JavaClasses.UnsupportedOperationException)
     DUP()
     pushString(msg)
-    INVOKESPECIAL(JavaClasses.UnsupportedOperationException, ConstructorMethodName,
-      MethodTypeDesc.of(ConstantDescs.CD_void, JavaClasses.String))
+    INVOKESPECIAL(
+      JavaClasses.UnsupportedOperationException,
+      ConstructorMethodName,
+      MethodTypeDesc.of(ConstantDescs.CD_void, JavaClasses.String)
+    )
     ATHROW()
   }
 
@@ -762,7 +827,10 @@ object Instructions {
     else if (tpe == CD_long) Opcodes.T_LONG
     else if (tpe == CD_float) Opcodes.T_FLOAT
     else if (tpe == CD_double) Opcodes.T_DOUBLE
-    else throw InternalCompilerException(s"Unexpected primitive array element type '${tpe.descriptorString()}'", SourceLocation.Unknown)
+    else throw InternalCompilerException(
+      s"Unexpected primitive array element type '${tpe.descriptorString()}'",
+      SourceLocation.Unknown
+    )
   }
 
 }

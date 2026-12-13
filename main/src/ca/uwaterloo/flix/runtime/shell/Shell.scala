@@ -27,7 +27,7 @@ object Shell {
   /**
     * The name used for the main entry point created to :eval an expression
     */
-  val ShellEntryPointName : String = "shell1"
+  val ShellEntryPointName: String = "shell1"
 }
 
 class Shell(bootstrap: Bootstrap, options: Options) {
@@ -193,7 +193,9 @@ class Shell(bootstrap: Bootstrap, options: Options) {
     w.println()
     w.println("  :init                       Creates a new project in the current directory.")
     w.println("  :build :b                   Builds (i.e. compiles) the current project.")
-    w.println("  :build-classes              Builds the current project and writes the class files to the build directory.")
+    w.println(
+      "  :build-classes              Builds the current project and writes the class files to the build directory."
+    )
     w.println("  :build-jar                  Builds a jar-file from the current project.")
     w.println("  :build-fatjar               Builds a fatjar-file from the current project.")
     w.println("  :build-pkg                  Builds a fpkg-file from the current project.")
@@ -285,7 +287,10 @@ class Shell(bootstrap: Bootstrap, options: Options) {
   /**
     * Executes the given bootstrap function and prints any errors.
     */
-  private def execBootstrap[T](f: => Result[T, BootstrapError])(implicit formatter: Formatter, out: PrintStream): Unit = {
+  private def execBootstrap[T](f: => Result[T, BootstrapError])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Unit = {
     // Apply any pending file system changes (which may replace the Flix instance).
     refresh()
 
@@ -327,7 +332,9 @@ class Shell(bootstrap: Bootstrap, options: Options) {
     *
     * Pending file system changes must have been applied by the caller (see [[refresh]]).
     */
-  private def check(entryPoint: Option[Symbol.DefnSym] = None, progress: Boolean = true)(implicit terminal: Terminal): Result[TypedAst.Root, List[CompilationMessage]] = {
+  private def check(entryPoint: Option[Symbol.DefnSym] = None, progress: Boolean = true)(implicit
+    terminal: Terminal
+  ): Result[TypedAst.Root, List[CompilationMessage]] = {
     // Set the main entry point if there is one (i.e. if the programmer wrote an expression)
     flix.setOptions(options.copy(entryPoint = entryPoint, progress = progress))
 
@@ -343,7 +350,9 @@ class Shell(bootstrap: Bootstrap, options: Options) {
   /**
     * Prints the list of errors using the `flix` instance to the implicit terminal.
     */
-  private def printErrors(errors: List[CompilationMessage], root: Option[TypedAst.Root])(implicit terminal: Terminal): Unit = {
+  private def printErrors(errors: List[CompilationMessage], root: Option[TypedAst.Root])(implicit
+    terminal: Terminal
+  ): Unit = {
     terminal.writer().println(CompilationMessage.formatAll(errors)(flix.getFormatter, root))
     terminal.writer().println()
   }

@@ -12,7 +12,7 @@ def gameLoop(board: Board, symbol: Symbol): Unit \ Interface = {
                 match symbol {
                     case Symbol.X => Interface.display(newBoard, "Player One wins!!!")
                     case Symbol.O => Interface.display(newBoard, "Player Two wins!!!")
-                    case _ => ()
+                    case _        => ()
                 }
             } else if (Board.boardFilled(newBoard)) {
                 Interface.display(board, "Draw")
@@ -44,17 +44,17 @@ def main(): Unit \ IO = {
         println("");
         println("Instructions:");
         println("The cells are numbered as follows:\n");
-        println("   0   |   1   |   2   " );
+        println("   0   |   1   |   2   ");
         println(" - - - | - - - | - - - ");
-        println("   3   |   4   |   5   " );
+        println("   3   |   4   |   5   ");
         println(" - - - | - - - | - - - ");
-        println("   6   |   7   |   8   " );
+        println("   6   |   7   |   8   ");
         println("       |       |       ");
         println("Enter your move as one these numbers corresponding to a cell");
         println("");
         let board = Board.newBoard();
         gameLoop(board, Symbol.X)
     } with Interface.interfaceWithConsole
-    with Console.runWithIO
-    with Sys.Exit.runWithIO
+      with Console.runWithIO
+      with Sys.Exit.runWithIO
 }

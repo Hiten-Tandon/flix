@@ -1,4 +1,4 @@
- mod Test.Exp.CheckedEffectCast {
+mod Test.Exp.CheckedEffectCast {
 
     @CompileTest
     def testCheckedEffectCast01(): Unit \ IO = checked_ecast(())

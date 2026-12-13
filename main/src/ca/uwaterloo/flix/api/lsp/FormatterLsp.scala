@@ -120,7 +120,7 @@ object FormatterLsp {
     offsets
   }
 
-   /**
+  /**
     * Finds the syntax tree corresponding to the given URI.
     *
     * @param root the syntax tree root

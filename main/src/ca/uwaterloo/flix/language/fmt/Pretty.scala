@@ -9,7 +9,9 @@ package ca.uwaterloo.flix.language.fmt
 import ca.uwaterloo.flix.api.lsp.SemanticTokenType
 import ca.uwaterloo.flix.language.ast.shared.{Constant, EqualityConstraint, QualifiedSym, TraitConstraint}
 import ca.uwaterloo.flix.language.ast.{Kind, Scheme, Symbol, Type, TypeConstructor, TypedAst}
-import ca.uwaterloo.flix.language.fmt.RichText.{Builtin, SymDecl, SymUse, Token, ef, kw, op, parens, prop, sep, text, tparam, ty}
+import ca.uwaterloo.flix.language.fmt.RichText.{
+  Builtin, SymDecl, SymUse, Token, ef, kw, op, parens, prop, sep, text, tparam, ty
+}
 import ca.uwaterloo.flix.language.jvm.ClassDescs
 import ca.uwaterloo.flix.util.collection.Nel
 
@@ -112,7 +114,8 @@ object Pretty {
 
     // JVM types
     case TypeConstructor.Native(desc, _) => ty(ClassDescs.binaryNameOf(desc))
-    case TypeConstructor.JvmConstructor(constructor) => ty("Constructor") ++ parens(ty(ClassDescs.binaryNameOf(constructor.ref.owner)))
+    case TypeConstructor.JvmConstructor(constructor) => ty("Constructor") ++
+        parens(ty(ClassDescs.binaryNameOf(constructor.ref.owner)))
     case TypeConstructor.JvmMethod(method, _) => ty("Method") ++ parens(text(method.ref.name))
     case TypeConstructor.JvmField(field) => ty("Field") ++ parens(text(field.ref.name))
 
@@ -141,7 +144,8 @@ object Pretty {
     case TypeConstructor.SymmetricDiff => ty("SymmetricDiff")
 
     // Case set operations
-    case TypeConstructor.CaseSet(syms, _) => ty("CaseSet") ++ parens(sep(", ", syms.toList.map(sym => SymUse(sym, SemanticTokenType.EnumMember, sym.name))))
+    case TypeConstructor.CaseSet(syms, _) => ty("CaseSet") ++
+        parens(sep(", ", syms.toList.map(sym => SymUse(sym, SemanticTokenType.EnumMember, sym.name))))
     case TypeConstructor.CaseComplement(_) => ty("CaseComplement")
     case TypeConstructor.CaseIntersection(_) => ty("CaseIntersection")
     case TypeConstructor.CaseUnion(_) => ty("CaseUnion")
@@ -308,7 +312,8 @@ object Pretty {
     * `type alias Pair[a, b] = (a, b)`.
     */
   def typeAliasDecl(alias: TypedAst.TypeAlias)(implicit o: FormatOptions): RichText =
-    kw("type") ++ text(" ") ++ kw("alias") ++ text(" ") ++ SymDecl(alias.sym, SemanticTokenType.Type, alias.sym.name) ++ tparams(alias.tparams) ++ text(" = ") ++ tpe(alias.tpe)
+    kw("type") ++ text(" ") ++ kw("alias") ++ text(" ") ++ SymDecl(alias.sym, SemanticTokenType.Type, alias.sym.name) ++
+      tparams(alias.tparams) ++ text(" = ") ++ tpe(alias.tpe)
 
   /**
     * Returns the given kind `k` as a tree, e.g. `Type -> Eff`.
@@ -436,7 +441,8 @@ object Pretty {
     case DisplayType.PureArrow(arg, ret) =>
       delimitFunctionArg(arg) ++ text(" ") ++ op("->") ++ text(" ") ++ delimit(ret)
     case DisplayType.PolyArrow(arg, eff, ret) =>
-      delimitFunctionArg(arg) ++ text(" ") ++ op("->") ++ text(" ") ++ delimit(ret) ++ text(" ") ++ op("\\") ++ text(" ") ++ visit(eff)
+      delimitFunctionArg(arg) ++ text(" ") ++ op("->") ++ text(" ") ++ delimit(ret) ++ text(" ") ++ op("\\") ++
+        text(" ") ++ visit(eff)
     case DisplayType.ArrowWithoutEffect(arg, ret) =>
       delimitFunctionArg(arg) ++ text(" ") ++ op("-->") ++ text(" ") ++ delimit(ret)
     case DisplayType.Enum(sym) => SymUse(sym, SemanticTokenType.Enum, qualify(sym))
@@ -461,9 +467,11 @@ object Pretty {
     case DisplayType.JvmUnresolvedField(tpe, name) =>
       ty("JvmUnresolvedField") ++ parens(visit(tpe) ++ text(", ") ++ text(name))
     case DisplayType.JvmUnresolvedMethod(tpe, name, tpes) =>
-      ty("JvmUnresolvedMethod") ++ parens(visit(tpe) ++ text(", ") ++ text(name) ++ text(", ") ++ sep(", ", tpes.map(visit)))
+      ty("JvmUnresolvedMethod") ++
+        parens(visit(tpe) ++ text(", ") ++ text(name) ++ text(", ") ++ sep(", ", tpes.map(visit)))
     case DisplayType.JvmUnresolvedStaticMethod(clazz, name, tpes) =>
-      ty("JvmUnresolvedStaticMethod") ++ parens(ty(clazz) ++ text(", ") ++ text(name) ++ text(", ") ++ sep(", ", tpes.map(visit)))
+      ty("JvmUnresolvedStaticMethod") ++
+        parens(ty(clazz) ++ text(", ") ++ text(name) ++ text(", ") ++ sep(", ", tpes.map(visit)))
     case DisplayType.JvmConstructor(constructor) =>
       ty("JvmConstructor") ++ parens(text(constructor.toString))
     case DisplayType.JvmField(fld) =>

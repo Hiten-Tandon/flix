@@ -122,8 +122,7 @@ mod Test.Exp.Jvm.NewObject.Annotations {
     @Test
     def testMultipleAnnotationsOnMethod01(): Unit \ Assert + IO =
         let anon = new TestBoolInterface {
-            @TestJvmAnnotation
-            @TestJvmAnnotationClassRetention
+            @TestJvmAnnotation @TestJvmAnnotationClassRetention
             def testMethod(_this: TestBoolInterface, x: Bool): Bool = not x
         };
         let obj: Object = unchecked_cast(anon as Object);

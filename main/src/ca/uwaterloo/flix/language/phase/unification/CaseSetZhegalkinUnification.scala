@@ -11,7 +11,9 @@ import ca.uwaterloo.flix.language.ast.shared.RegionScope
 import ca.uwaterloo.flix.language.phase.unification.SetFormula.*
 import ca.uwaterloo.flix.language.phase.unification.shared.FiniteSet.{FiniteSet, LatticeOps}
 import ca.uwaterloo.flix.language.phase.unification.shared.{BoolLattice, SveAlgorithm}
-import ca.uwaterloo.flix.language.phase.unification.zhegalkin.{ZhegalkinAlgebra, ZhegalkinExpr, ZhegalkinTerm, ZhegalkinVar}
+import ca.uwaterloo.flix.language.phase.unification.zhegalkin.{
+  ZhegalkinAlgebra, ZhegalkinExpr, ZhegalkinTerm, ZhegalkinVar
+}
 
 import scala.collection.immutable.{IntMap, SortedSet}
 
@@ -20,16 +22,22 @@ object CaseSetZhegalkinUnification {
   /**
     * Returns the most general unifier of the two given set formulas `tpe1` and `tpe2`.
     */
-  def unify(tpe1: Type, tpe2: Type, renv0: RigidityEnv, cases: SortedSet[Symbol.RestrictableCaseSym], enumSym: Symbol.RestrictableEnumSym)(implicit scope: RegionScope): Option[Substitution] = {
+  def unify(
+    tpe1: Type,
+    tpe2: Type,
+    renv0: RigidityEnv,
+    cases: SortedSet[Symbol.RestrictableCaseSym],
+    enumSym: Symbol.RestrictableEnumSym
+  )(implicit scope: RegionScope): Option[Substitution] = {
     if (tpe1 eq tpe2) {
       return Some(Substitution.empty)
     }
 
     (tpe1, tpe2) match {
-      case (t1@Type.Var(x, _), t2) if renv0.isFlexible(x) && !t2.typeVars.contains(t1) =>
+      case (t1 @ Type.Var(x, _), t2) if renv0.isFlexible(x) && !t2.typeVars.contains(t1) =>
         return Some(Substitution.singleton(x, t2))
 
-      case (t1, t2@Type.Var(x, _)) if renv0.isFlexible(x) && !t1.typeVars.contains(t2) =>
+      case (t1, t2 @ Type.Var(x, _)) if renv0.isFlexible(x) && !t1.typeVars.contains(t2) =>
         return Some(Substitution.singleton(x, t1))
 
       case _ => // nop
@@ -46,9 +54,11 @@ object CaseSetZhegalkinUnification {
     val f1 = toZhegalkin(input1)(renv, alg, lat)
     val f2 = toZhegalkin(input2)(renv, alg, lat)
     val res = SveAlgorithm.unify(f1, f2, renv)(alg)
-    res.map(subst => subst.m.foldLeft(IntMap.empty[SetFormula]) {
-      case (acc, (x1, e)) => acc.updated(x1, toSetFormula(e)(univ))
-    }).map {
+    res.map(subst =>
+      subst.m.foldLeft(IntMap.empty[SetFormula]) {
+        case (acc, (x1, e)) => acc.updated(x1, toSetFormula(e)(univ))
+      }
+    ).map {
       CaseSetSubstitution(_).toTypeSubstitution(enumSym, env)
     }
   }
@@ -57,9 +67,14 @@ object CaseSetZhegalkinUnification {
     * Returns the given set formula as a Zhegalkin polynomial.
     * The universe of the Zhegalkin algebra must be a finite set of cases of restrictable enum.
     */
-  private def toZhegalkin(f: SetFormula)(implicit renv: Set[Int], alg: ZhegalkinAlgebra[FiniteSet[Int]], lat: BoolLattice[FiniteSet[Int]]): ZhegalkinExpr[FiniteSet[Int]] = f match {
+  private def toZhegalkin(f: SetFormula)(implicit
+    renv: Set[Int],
+    alg: ZhegalkinAlgebra[FiniteSet[Int]],
+    lat: BoolLattice[FiniteSet[Int]]
+  ): ZhegalkinExpr[FiniteSet[Int]] = f match {
     case SetFormula.Cst(s) => ZhegalkinExpr(FiniteSet(s), Nil)
-    case SetFormula.Var(x) => ZhegalkinExpr(lat.Bot, List(ZhegalkinTerm(lat.Top, SortedSet(ZhegalkinVar(x, flexible = !renv.contains(x))))))
+    case SetFormula.Var(x) =>
+      ZhegalkinExpr(lat.Bot, List(ZhegalkinTerm(lat.Top, SortedSet(ZhegalkinVar(x, flexible = !renv.contains(x))))))
     case SetFormula.Not(f1) => ZhegalkinExpr.mkCompl(toZhegalkin(f1))
     case SetFormula.And(x, y) => ZhegalkinExpr.mkInter(toZhegalkin(x), toZhegalkin(y))(alg, lat)
     case SetFormula.Or(x, y) => ZhegalkinExpr.mkUnion(toZhegalkin(x), toZhegalkin(y))(alg, lat)

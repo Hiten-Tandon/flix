@@ -12,6 +12,7 @@ import ca.uwaterloo.flix.util.collection.MultiMap
   * Companion object for [[DependencyGraph]].
   */
 object DependencyGraph {
+
   /**
     * The empty dependency graph.
     */

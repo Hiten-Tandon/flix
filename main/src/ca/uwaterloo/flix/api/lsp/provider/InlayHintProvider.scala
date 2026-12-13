@@ -37,7 +37,9 @@ object InlayHintProvider {
     * @param root  The root of the typed AST.
     * @return A list of inlay hints.
     */
-  def getInlayHints(name: SourceName, range: Range, errors: List[CompilationMessage])(implicit root: Root): List[InlayHint] = {
+  def getInlayHints(name: SourceName, range: Range, errors: List[CompilationMessage])(implicit
+    root: Root
+  ): List[InlayHint] = {
     if (EnableEffectHints) {
       val opSymUses: List[(SymUse.OpSymUse, SourceLocation)] = getOpSymUses(name)
       val opEffSyms: List[(Symbol.EffSym, SourceLocation)] = opSymUses.map {
@@ -56,14 +58,17 @@ object InlayHintProvider {
         * The position is the end of the effect expression, and the effects are all the effects that appear on that line.
         * For example, if there are two effects on the same line, they will be combined into a single hint.
         */
-      val positionToEffectsMap: Map[Position, Set[Symbol.EffSym]] = effSyms.foldLeft(Map.empty[Position, Set[Symbol.EffSym]]) {
-        case (acc, (eff, loc)) =>
-          val position = Position(loc.endLine, loc.source.getLine(loc.endLine).length + 2)
-          acc.updated(position, acc.getOrElse(position, Set.empty[Symbol.EffSym]) + eff)
-      }
-      mkHintsFromEffects(positionToEffectsMap) ::: getInlayHintsFromErrors(errors) ::: getDecreasingParamHints(name) ::: getTailRecursionHints(name)
+      val positionToEffectsMap: Map[Position, Set[Symbol.EffSym]] =
+        effSyms.foldLeft(Map.empty[Position, Set[Symbol.EffSym]]) {
+          case (acc, (eff, loc)) =>
+            val position = Position(loc.endLine, loc.source.getLine(loc.endLine).length + 2)
+            acc.updated(position, acc.getOrElse(position, Set.empty[Symbol.EffSym]) + eff)
+        }
+      mkHintsFromEffects(positionToEffectsMap) ::: getInlayHintsFromErrors(errors) ::: getDecreasingParamHints(name) :::
+        getTailRecursionHints(name)
     } else {
-      List.empty[InlayHint] ::: getInlayHintsFromErrors(errors) ::: getDecreasingParamHints(name) ::: getTailRecursionHints(name)
+      List.empty[InlayHint] ::: getInlayHintsFromErrors(errors) ::: getDecreasingParamHints(name) :::
+        getTailRecursionHints(name)
     }
   }
 
@@ -147,7 +152,7 @@ object InlayHintProvider {
       label = s"{ $effectString }",
       kind = Some(InlayHintKind.Type),
       textEdits = List.empty,
-      tooltip = s"{ $effectString }",
+      tooltip = s"{ $effectString }"
     )
   }
 
@@ -155,13 +160,13 @@ object InlayHintProvider {
     * Creates an inlay hint for explicitly and implicitly pure functions using IO.
     */
   private def mkIOHint(pos: Position, lbl: String, ttp: String, rng: Range): InlayHint = {
-      InlayHint(
-        position = pos,
-        label = lbl,
-        kind = Some(InlayHintKind.Type),
-        textEdits = List(TextEdit(rng, lbl)),
-        tooltip = ttp,
-      )
+    InlayHint(
+      position = pos,
+      label = lbl,
+      kind = Some(InlayHintKind.Type),
+      textEdits = List(TextEdit(rng, lbl)),
+      tooltip = ttp
+    )
   }
 
   /**

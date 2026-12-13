@@ -311,14 +311,24 @@ class TestHashType extends AnyFunSuite with TestUtils {
     val tpe = Type.mkTuple(List(tpe1, tpe2), loc)
     val eq = new Symbol.TraitSym(Nil, "Eq", loc)
     val order = new Symbol.TraitSym(Nil, "Order", loc)
-    val scheme1 = Scheme(List(sym1, sym2), List(
-      TraitConstraint(TraitSymUse(eq, loc), tpe1, loc),
-      TraitConstraint(TraitSymUse(order, loc), tpe2, loc)
-    ), Nil, tpe)
-    val scheme2 = Scheme(List(sym1, sym2), List(
-      TraitConstraint(TraitSymUse(eq, loc), tpe2, loc),
-      TraitConstraint(TraitSymUse(order, loc), tpe1, loc)
-    ), Nil, tpe)
+    val scheme1 = Scheme(
+      List(sym1, sym2),
+      List(
+        TraitConstraint(TraitSymUse(eq, loc), tpe1, loc),
+        TraitConstraint(TraitSymUse(order, loc), tpe2, loc)
+      ),
+      Nil,
+      tpe
+    )
+    val scheme2 = Scheme(
+      List(sym1, sym2),
+      List(
+        TraitConstraint(TraitSymUse(eq, loc), tpe2, loc),
+        TraitConstraint(TraitSymUse(order, loc), tpe1, loc)
+      ),
+      Nil,
+      tpe
+    )
     assert(HashType.hashScheme(scheme1) != HashType.hashScheme(scheme2))
   }
 

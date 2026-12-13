@@ -132,19 +132,19 @@ mod Test.Type.Bool {
 
     @CompileTest
     def testNestedFormula07(): Bool =
-      assertEqual(mkNot(mkAnd(mkTrue(), mkFalse())), mkNot(mkOr(mkFalse(), mkFalse())))
+        assertEqual(mkNot(mkAnd(mkTrue(), mkFalse())), mkNot(mkOr(mkFalse(), mkFalse())))
 
     @CompileTest
     def testNestedFormula08(): Bool =
-      assertTrue(mkAnd(mkAnd(mkTrue(), mkTrue()), mkOr(mkFalse(), mkNot(mkNot(mkTrue())))))
+        assertTrue(mkAnd(mkAnd(mkTrue(), mkTrue()), mkOr(mkFalse(), mkNot(mkNot(mkTrue())))))
 
     @CompileTest
     def testNestedFormula09(): Bool =
-      assertTrue(mkXor(mkXor(mkAnd(mkTrue(), mkTrue()), mkOr(mkFalse(), mkFalse())), mkFalse()))
+        assertTrue(mkXor(mkXor(mkAnd(mkTrue(), mkTrue()), mkOr(mkFalse(), mkFalse())), mkFalse()))
 
     @CompileTest
     def testNestedFormula10(): Bool =
-      assertTrue(mkNot(mkXor(mkNot(mkFalse()), mkXor(mkNot(mkTrue()), mkXor(mkTrue(), mkFalse())))))
+        assertTrue(mkNot(mkXor(mkNot(mkFalse()), mkXor(mkNot(mkTrue()), mkXor(mkTrue(), mkFalse())))))
 
     @CompileTest
     def testFuncComposition01(): Bool = let id = mkNot >> mkNot; assertTrue(id(mkTrue()))
@@ -159,7 +159,7 @@ mod Test.Type.Bool {
     /// A type-level representation for 2-bit integers.
     ///
     enum I2[_: Bool, _: Bool] with Eq {
-      case I2
+        case I2
     }
 
     @CompileTest
@@ -248,35 +248,35 @@ mod Test.Type.Bool {
 
     @CompileTest
     def test2NestedBitwiseNotAndOr01(): Bool =
-      isThree2(bitwiseOr2(bitwiseAnd2(mkThree2(), mkOne2()), bitwiseNot2(mkOne2())))
+        isThree2(bitwiseOr2(bitwiseAnd2(mkThree2(), mkOne2()), bitwiseNot2(mkOne2())))
 
     @CompileTest
     def test2NestedBitwiseNotAndOr02(): Bool =
-      isThree2(bitwiseOr2(bitwiseAnd2(mkThree2(), bitwiseNot2(mkThree2())), mkThree2()))
+        isThree2(bitwiseOr2(bitwiseAnd2(mkThree2(), bitwiseNot2(mkThree2())), mkThree2()))
 
     @CompileTest
     def test2NestedBitwiseNotAndOr03(): Bool =
-      isTwo2(bitwiseAnd2(bitwiseOr2(mkThree2(), mkOne2()), bitwiseNot2(bitwiseNot2(mkTwo2()))))
+        isTwo2(bitwiseAnd2(bitwiseOr2(mkThree2(), mkOne2()), bitwiseNot2(bitwiseNot2(mkTwo2()))))
 
     @CompileTest
     def test2NestedBitwiseNotAndOr04(): Bool =
-      isZero2(bitwiseNot2(bitwiseAnd2(bitwiseOr2(mkThree2(), mkZero2()), mkThree2())))
+        isZero2(bitwiseNot2(bitwiseAnd2(bitwiseOr2(mkThree2(), mkZero2()), mkThree2())))
 
     @CompileTest
     def test2NestedBitwiseNotAndOr05(): Bool =
-      isThree2(bitwiseNot2(bitwiseAnd2(bitwiseAnd2(mkThree2(), mkTwo2()), bitwiseAnd2(mkOne2(), mkTwo2()))))
+        isThree2(bitwiseNot2(bitwiseAnd2(bitwiseAnd2(mkThree2(), mkTwo2()), bitwiseAnd2(mkOne2(), mkTwo2()))))
 
     @CompileTest
     def test2NestedBitwiseNotAndOr06(): Bool =
-      isThree2(bitwiseOr2(bitwiseOr2(mkThree2(), mkZero2()), bitwiseOr2(bitwiseNot2(mkTwo2()), mkTwo2())))
+        isThree2(bitwiseOr2(bitwiseOr2(mkThree2(), mkZero2()), bitwiseOr2(bitwiseNot2(mkTwo2()), mkTwo2())))
 
     @CompileTest
     def test2NestedBitwiseNotAndOr07(): Bool = {
-      let three = bitwiseOr2(bitwiseAnd2(mkThree2(), mkOne2()), mkTwo2());
-      let two = bitwiseAnd2(bitwiseOr2(mkThree2(), mkOne2()), mkTwo2());
-      let one = bitwiseAnd2(bitwiseNot2(mkTwo2()), bitwiseNot2(bitwiseNot2(mkThree2())));
-      let zero = bitwiseAnd2(three, bitwiseAnd2(two, bitwiseAnd2(one, mkZero2())));
-      isThree2(bitwiseNot2(bitwiseAnd2(zero, bitwiseOr2(one, bitwiseOr2(two, three)))))
+        let three = bitwiseOr2(bitwiseAnd2(mkThree2(), mkOne2()), mkTwo2());
+        let two = bitwiseAnd2(bitwiseOr2(mkThree2(), mkOne2()), mkTwo2());
+        let one = bitwiseAnd2(bitwiseNot2(mkTwo2()), bitwiseNot2(bitwiseNot2(mkThree2())));
+        let zero = bitwiseAnd2(three, bitwiseAnd2(two, bitwiseAnd2(one, mkZero2())));
+        isThree2(bitwiseNot2(bitwiseAnd2(zero, bitwiseOr2(one, bitwiseOr2(two, three)))))
     }
 
     @CompileTest
@@ -421,7 +421,7 @@ mod Test.Type.Bool {
     def test2Mul20(): Bool = isTwo2(mul2(mul2(mkTwo2(), mul2(mkOne2(), mkThree2())), mul2(mkThree2(), mkOne2())))
 
     enum I4[_: Bool, _: Bool, _: Bool, _: Bool] with Eq {
-      case I4
+        case I4
     }
 
     @CompileTest
@@ -631,12 +631,16 @@ mod Test.Type.Bool {
     def bitwiseAnd2(_: I2[a1, b1], _: I2[a2, b2]): I2[a1 and a2, b1 and b2] = I2.I2
     def swap2(_: I2[a, b]): I2[b, a] = I2.I2
     def inc2(_: I2[a, b]): I2[((a and (not b)) or (b and (not a))), (not b)] = I2.I2
-    def add2(_: I2[a1, b1], _: I2[a2, b2]):
-      I2[((((a1 and (not a2)) or (a2 and (not a1))) and (not (b1 and b2))) or (((a1 and a2) or ((not a1) and (not a2))) and (b1 and b2))),
-      ((b1 and (not b2)) or (b2 and (not b1)))] = I2.I2
-    def mul2(_: I2[a1, b1], _: I2[a2, b2]):
-      I2[(((a1 and b2) and (not (b1 and a2))) or ((b1 and a2) and (not (a1 and b2)))),
-      (b1 and b2)] = I2.I2
+    def add2(_: I2[a1, b1], _: I2[a2, b2]): I2[
+        ((((a1 and (not a2)) or (a2 and (not a1))) and (not (b1 and b2))) or (((a1 and a2) or ((not a1) and (not a2))) and (b1 and b2))),
+        ((b1 and (not b2)) or (b2 and (not b1)))
+    ] =
+        I2.I2
+    def mul2(_: I2[a1, b1], _: I2[a2, b2]): I2[
+        (((a1 and b2) and (not (b1 and a2))) or ((b1 and a2) and (not (a1 and b2)))),
+        (b1 and b2)
+    ] =
+        I2.I2
 
     def mkZero4(): I4[false, false, false, false] = I4.I4
     def mkOne4(): I4[false, false, false, true] = I4.I4
@@ -673,14 +677,16 @@ mod Test.Type.Bool {
     def isFifteen4(_: I4[true, true, true, true]): Bool = true
 
     def _bitwiseNot4(_: I4[a, b, c, d]): I4[not a, not b, not c, not d] = I4.I4
-    def _bitwiseOr4(_: I4[a1, b1, c1, d1], _: I4[a2, b2, c2, d2]):
-      I4[a1 or a2, b1 or b2, c1 or c2, d1 or d2] = I4.I4
-    def _bitwiseAnd4(_: I4[a1, b1, c1, d1], _: I4[a2, b2, c2, d2]):
-      I4[a1 and a2, b1 and b2, c1 and c2, d1 and d2] = I4.I4
+    def _bitwiseOr4(_: I4[a1, b1, c1, d1], _: I4[a2, b2, c2, d2]): I4[a1 or a2, b1 or b2, c1 or c2, d1 or d2] =
+        I4.I4
+    def _bitwiseAnd4(_: I4[a1, b1, c1, d1], _: I4[a2, b2, c2, d2]): I4[a1 and a2, b1 and b2, c1 and c2, d1 and d2] =
+        I4.I4
     def inc4(_: I4[a, b, c, d]): I4[a xor (b and c and d), b xor (c and d), c xor d, not d] = I4.I4
-    def add4(_: I4[a1, b1, c1, d1], _: I4[a2, b2, c2, d2]):
-      I4[(a1 xor a2 xor ((b1 and b2) or ((b1 xor b2) and ((c1 and c2) or ((c1 xor c2) and (d1 and d2)))))),
-         (b1 xor b2 xor ((c1 and c2) or ((c1 xor c2) and (d1 and d2)))),
-         (d1 and d2) xor c1 xor c2,
-         (d1 xor d2)] = I4.I4
+    def add4(_: I4[a1, b1, c1, d1], _: I4[a2, b2, c2, d2]): I4[
+        (a1 xor a2 xor ((b1 and b2) or ((b1 xor b2) and ((c1 and c2) or ((c1 xor c2) and (d1 and d2)))))),
+        (b1 xor b2 xor ((c1 and c2) or ((c1 xor c2) and (d1 and d2)))),
+        (d1 and d2) xor c1 xor c2,
+        (d1 xor d2)
+    ] =
+        I4.I4
 }

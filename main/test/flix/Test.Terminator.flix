@@ -48,7 +48,7 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def treeHeight(t: MyTree[Int32]): Int32 = match t {
-        case MyTree.Leaf(_)    => 0
+        case MyTree.Leaf(_) => 0
         case MyTree.Node(l, r) =>
             let lh = treeHeight(l);
             let rh = treeHeight(r);
@@ -87,16 +87,16 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def dropTwo(l: MyList[Int32]): MyList[Int32] = match l {
-        case MyList.Nil                            => MyList.Nil
-        case MyList.Cons(_, MyList.Nil)            => MyList.Nil
-        case MyList.Cons(_, MyList.Cons(_, rest))  => rest
+        case MyList.Nil                           => MyList.Nil
+        case MyList.Cons(_, MyList.Nil)           => MyList.Nil
+        case MyList.Cons(_, MyList.Cons(_, rest)) => rest
     }
 
     // --- Let-bound alias ---
 
     @CompileTest @Terminates
     def lengthAlias(l: MyList[Int32]): Int32 = match l {
-        case MyList.Nil         => 0
+        case MyList.Nil => 0
         case MyList.Cons(_, xs) =>
             let tail = xs;
             1 + lengthAlias(tail)
@@ -106,17 +106,19 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def filterPositive(l: MyList[Int32]): MyList[Int32] = match l {
-        case MyList.Nil         => MyList.Nil
+        case MyList.Nil => MyList.Nil
         case MyList.Cons(x, xs) =>
-            if (x > 0) MyList.Cons(x, filterPositive(xs))
-            else filterPositive(xs)
+            if (x > 0)
+                MyList.Cons(x, filterPositive(xs))
+            else
+                filterPositive(xs)
     }
 
     // --- Multiple parameters, only one decreasing ---
 
     @CompileTest @Terminates
     def take(n: Nat, l: MyList[Int32]): MyList[Int32] = match n {
-        case Nat.Zero    => MyList.Nil
+        case Nat.Zero => MyList.Nil
         case Nat.Succ(m) => match l {
             case MyList.Nil         => MyList.Nil
             case MyList.Cons(x, xs) => MyList.Cons(x, take(m, xs))
@@ -135,16 +137,16 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def isPrefixOf(l1: MyList[Int32], l2: MyList[Int32]): Bool = match (l1, l2) {
-        case (MyList.Nil, _)                          => true
-        case (_, MyList.Nil)                           => false
+        case (MyList.Nil, _) => true
+        case (_, MyList.Nil) => false
         case (MyList.Cons(x, xs), MyList.Cons(y, ys)) =>
             if (x == y) isPrefixOf(xs, ys) else false
     }
 
     @CompileTest @Terminates
     def myZip(l1: MyList[Int32], l2: MyList[Int32]): MyList[(Int32, Int32)] = match (l1, l2) {
-        case (MyList.Nil, _)                          => MyList.Nil
-        case (_, MyList.Nil)                           => MyList.Nil
+        case (MyList.Nil, _) => MyList.Nil
+        case (_, MyList.Nil) => MyList.Nil
         case (MyList.Cons(x, xs), MyList.Cons(y, ys)) =>
             MyList.Cons((x, y), myZip(xs, ys))
     }
@@ -153,7 +155,7 @@ mod Test.Terminator {
     def natEq(n: Nat, m: Nat): Bool = match (n, m) {
         case (Nat.Zero, Nat.Zero)       => true
         case (Nat.Succ(a), Nat.Succ(b)) => natEq(a, b)
-        case _                           => false
+        case _                          => false
     }
 
     // --- Local defs ---
@@ -169,7 +171,7 @@ mod Test.Terminator {
     @CompileTest @Terminates
     def nestedLocalDef(l: MyList[Int32]): Int32 =
         def outer(ll: MyList[Int32]): Int32 = match ll {
-            case MyList.Nil         => 0
+            case MyList.Nil => 0
             case MyList.Cons(_, xs) =>
                 def inner(mm: MyList[Int32], acc: Int32): Int32 = match mm {
                     case MyList.Nil         => acc
@@ -191,7 +193,7 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def localDefCallsOuter(l: MyList[Int32]): Int32 = match l {
-        case MyList.Nil         => 0
+        case MyList.Nil => 0
         case MyList.Cons(_, xs) =>
             def helper(ll: MyList[Int32]): Int32 = match ll {
                 case MyList.Nil         => localDefCallsOuter(xs)
@@ -256,10 +258,12 @@ mod Test.Terminator {
 
     @CompileTest @Tailrec
     def tailRecIfBranch(n: Nat, acc: Int32): Int32 = match n {
-        case Nat.Zero    => acc
+        case Nat.Zero => acc
         case Nat.Succ(m) =>
-            if (acc > 100) acc
-            else tailRecIfBranch(m, acc + 1)
+            if (acc > 100)
+                acc
+            else
+                tailRecIfBranch(m, acc + 1)
     }
 
     // --- @Terminates calling another @Terminates def ---
@@ -290,7 +294,7 @@ mod Test.Terminator {
     @CompileTest @Terminates
     def takeWhilePositive(l: MyList[Int32]): MyList[Int32] = match l {
         case MyList.Cons(x, xs) if x > 0 => MyList.Cons(x, takeWhilePositive(xs))
-        case _                            => MyList.Nil
+        case _                           => MyList.Nil
     }
 
     // --- Closure application on formal parameters ---
@@ -314,8 +318,8 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def applyParamInMatch(g: Int32 -> Int32, x: MyList[Int32]): Int32 = match x {
-        case MyList.Nil         => 0
-        case MyList.Cons(h, _)  => g(h)
+        case MyList.Nil        => 0
+        case MyList.Cons(h, _) => g(h)
     }
 
     @CompileTest @Terminates
@@ -393,7 +397,7 @@ mod Test.Terminator {
     def tailRecLocalLetBound01(l: MyList[(Int32, Int32)]): (MyList[Int32], MyList[Int32]) =
         @Terminates @Tailrec
         def loop(ll: MyList[(Int32, Int32)], acc1: MyList[Int32], acc2: MyList[Int32]): (MyList[Int32], MyList[Int32]) = match ll {
-            case MyList.Nil              => (acc1, acc2)
+            case MyList.Nil                => (acc1, acc2)
             case MyList.Cons((x1, x2), xs) => loop(xs, MyList.Cons(x1, acc1), MyList.Cons(x2, acc2))
         };
         let (l1, l2) = loop(l, MyList.Nil, MyList.Nil);
@@ -421,9 +425,9 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def heteroTupleDecrease(n: Nat, l: MyList[Int32]): Int32 = match (n, l) {
-        case (Nat.Zero, _)                          => 0
-        case (_, MyList.Nil)                        => 0
-        case (Nat.Succ(m), MyList.Cons(x, xs))      => x + heteroTupleDecrease(m, xs)
+        case (Nat.Zero, _)                     => 0
+        case (_, MyList.Nil)                   => 0
+        case (Nat.Succ(m), MyList.Cons(x, xs)) => x + heteroTupleDecrease(m, xs)
     }
 
     // --- Multiple decreasing parameters ---
@@ -439,7 +443,7 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def recursionInLet(l: MyList[Int32]): Int32 = match l {
-        case MyList.Nil         => 0
+        case MyList.Nil => 0
         case MyList.Cons(x, xs) =>
             let rest = recursionInLet(xs);
             x + rest
@@ -449,7 +453,7 @@ mod Test.Terminator {
 
     @CompileTest @Terminates
     def letChainAlias(l: MyList[Int32]): Int32 = match l {
-        case MyList.Nil         => 0
+        case MyList.Nil => 0
         case MyList.Cons(_, xs) =>
             let ys = xs;
             let zs = ys;
@@ -466,16 +470,16 @@ mod Test.Terminator {
     @CompileTest @Terminates
     def nestedTupleDecrease(l1: MyList[Int32], l2: MyList[Int32], q: MyList[Int32]): Int32 =
         match ((l1, l2), q) {
-            case ((MyList.Nil, _), _)                  => 0
-            case ((MyList.Cons(_, xs), ys), _)         => 1 + nestedTupleDecrease(xs, ys, q)
+            case ((MyList.Nil, _), _)          => 0
+            case ((MyList.Cons(_, xs), ys), _) => 1 + nestedTupleDecrease(xs, ys, q)
         }
 
     // --- Type ascription inside @Terminates ---
 
     @CompileTest @Terminates
     def ascribeInTerminates(l: MyList[Int32]): Int32 = match l {
-        case MyList.Nil         => (0 : Int32)
-        case MyList.Cons(_, xs) => (1 + ascribeInTerminates(xs) : Int32)
+        case MyList.Nil         => (0: Int32)
+        case MyList.Cons(_, xs) => (1 + ascribeInTerminates(xs): Int32)
     }
 
     // --- Non-recursive @Terminates calling @Terminates ---

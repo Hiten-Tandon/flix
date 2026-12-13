@@ -609,7 +609,6 @@ pub mod Vector {
         };
         loop(0, identity) |> Functor.map(List.toVector)
 
-
     ///
     /// Generalize `zipWith` to an applicative functor `f`.
     ///

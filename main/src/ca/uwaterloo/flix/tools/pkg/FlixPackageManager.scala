@@ -37,11 +37,13 @@ object FlixPackageManager {
     *                            graph. [[origin]] does not appear: its manifest is the one in
     *                            the project directory, which is not downloaded.
     */
-  case class Resolution(origin: Manifest,
-                        manifests: List[Manifest],
-                        immediateDependents: Map[Manifest, List[Manifest]],
-                        manifestToFlixDeps: ListMap[Manifest, FlixDependency],
-                        tomlDigests: Map[(PackageId, SemVer), Sha256])
+  case class Resolution(
+    origin: Manifest,
+    manifests: List[Manifest],
+    immediateDependents: Map[Manifest, List[Manifest]],
+    manifestToFlixDeps: ListMap[Manifest, FlixDependency],
+    tomlDigests: Map[(PackageId, SemVer), Sha256]
+  )
 
   /**
     * Represents the dependency resolution of [[origin]] where the maximum security level has been computed
@@ -54,10 +56,13 @@ object FlixPackageManager {
     * @param tomlDigests        the digest of the `flix.toml` of every package at every version
     *                           that the dependency graph requires, see [[Resolution]].
     */
-  case class SecureResolution(origin: Manifest,
-                              security: Map[Manifest, SecurityContext],
-                              manifestToFlixDeps: ListMap[Manifest, FlixDependency],
-                              tomlDigests: Map[(PackageId, SemVer), Sha256]) {
+  case class SecureResolution(
+    origin: Manifest,
+    security: Map[Manifest, SecurityContext],
+    manifestToFlixDeps: ListMap[Manifest, FlixDependency],
+    tomlDigests: Map[(PackageId, SemVer), Sha256]
+  ) {
+
     /**
       * All manifests in the resolution.
       */
@@ -82,7 +87,13 @@ object FlixPackageManager {
     * @param target    the manifest of the package `dep` names, at the version `dep` declares.
     * @param digest    the digest of the `flix.toml` that `target` was parsed from.
     */
-  private case class Edge(source: Option[(PackageId, SemVer)], dependent: Manifest, dep: FlixDependency, target: Manifest, digest: Sha256)
+  private case class Edge(
+    source: Option[(PackageId, SemVer)],
+    dependent: Manifest,
+    dep: FlixDependency,
+    target: Manifest,
+    digest: Sha256
+  )
 
   /**
     * A file installed in the `lib/` directory.
@@ -139,7 +150,10 @@ object FlixPackageManager {
     * Returns an error if a package is required at versions that do not share a major, since
     * then there is no version to select for it.
     */
-  def resolve(manifest: Manifest, path: Path, token: Option[String], lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[Resolution, PackageError] = {
+  def resolve(manifest: Manifest, path: Path, token: Option[String], lockfile: Lockfile)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Resolution, PackageError] = {
     out.println("Resolving Flix dependencies...")
     reach(manifest, path, token, lockfile).flatMap { edges =>
       // Every node, in the order it was found, and the first edge that led to it.
@@ -153,7 +167,8 @@ object FlixPackageManager {
 
         case Ok(selected) =>
           val roots = edges.collect { case e if e.source.isEmpty => e.dep.id }
-          val requires = edges.collect { case Edge(Some(source), _, dep, _, _) => source -> dep.id }.groupMap(_._1)(_._2)
+          val requires =
+            edges.collect { case Edge(Some(source), _, dep, _, _) => source -> dep.id }.groupMap(_._1)(_._2)
           val livePackages = live(roots, selected, requires)
 
           // A node is built if its package is live and it is the selected version of it.
@@ -191,7 +206,10 @@ object FlixPackageManager {
     * followed. A package is visited once for every version it is required at, however many
     * dependents require it, which is also what ends the walk on a cycle.
     */
-  private def reach(origin: Manifest, path: Path, token: Option[String], lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[List[Edge], PackageError] = {
+  private def reach(origin: Manifest, path: Path, token: Option[String], lockfile: Lockfile)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[List[Edge], PackageError] = {
     val edges: mutable.ListBuffer[Edge] = mutable.ListBuffer.empty
 
     // Every package version that has been visited. A visit is identified by the package and the
@@ -226,7 +244,13 @@ object FlixPackageManager {
     *
     * Every `flix.toml` is installed before any of them is parsed.
     */
-  private def follow(source: Option[(PackageId, SemVer)], dependent: Manifest, path: Path, token: Option[String], lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[List[Edge], PackageError] = {
+  private def follow(
+    source: Option[(PackageId, SemVer)],
+    dependent: Manifest,
+    path: Path,
+    token: Option[String],
+    lockfile: Lockfile
+  )(implicit formatter: Formatter, out: PrintStream): Result[List[Edge], PackageError] = {
     for {
       // download toml files
       tomlFiles <- traverse(findFlixDependencies(dependent)) { dep =>
@@ -235,7 +259,8 @@ object FlixPackageManager {
 
       // parse manifests
       edges <- traverse(tomlFiles) {
-        case (toml, dep) => validateManifest(toml, dep.id, dep.version).map(target => Edge(source, dependent, dep, target, toml.digest))
+        case (toml, dep) =>
+          validateManifest(toml, dep.id, dep.version).map(target => Edge(source, dependent, dep, target, toml.digest))
       }
     } yield edges
   }
@@ -255,10 +280,10 @@ object FlixPackageManager {
     parseManifest(toml.path).flatMap {
       case m if m.version != version => Err(PackageError.MismatchedVersions(id, version, m.version))
       case m => m.packageId match {
-        case Some(declared) =>
-          if (declared == id) Ok(m) else Err(PackageError.MismatchedRepository(id, version, declared))
-        case None => Err(PackageError.MissingRepository(id, version))
-      }
+          case Some(declared) =>
+            if (declared == id) Ok(m) else Err(PackageError.MismatchedRepository(id, version, declared))
+          case None => Err(PackageError.MissingRepository(id, version))
+        }
     }
   }
 
@@ -284,9 +309,9 @@ object FlixPackageManager {
     val byPackage = nodes.groupMap(_._1)(_._2).toList.sortBy { case (id, _) => id }
     traverse(byPackage) {
       case (id, versions) => selectVersion(versions) match {
-        case Some(version) => Ok(id -> version)
-        case None => Err(id)
-      }
+          case Some(version) => Ok(id -> version)
+          case None => Err(id)
+        }
     }.map(_.toMap)
   }
 
@@ -317,7 +342,11 @@ object FlixPackageManager {
     * through what its selected version requires, and through nothing that another version of it
     * requires.
     */
-  def live(roots: List[PackageId], selected: Map[PackageId, SemVer], requires: Map[(PackageId, SemVer), List[PackageId]]): Set[PackageId] = {
+  def live(
+    roots: List[PackageId],
+    selected: Map[PackageId, SemVer],
+    requires: Map[(PackageId, SemVer), List[PackageId]]
+  ): Set[PackageId] = {
     val found: mutable.Set[PackageId] = mutable.Set.empty
     var worklist: List[PackageId] = roots
     while (worklist.nonEmpty) {
@@ -342,20 +371,27 @@ object FlixPackageManager {
     * A rise across a minor version of a package whose major version is 0 is printed in yellow,
     * since a minor version is allowed to break compatibility before 1.0.0.
     */
-  private def printRaised(edges: List[Edge], built: List[Edge], selected: Map[PackageId, SemVer])(implicit formatter: Formatter, out: PrintStream): Unit = {
+  private def printRaised(edges: List[Edge], built: List[Edge], selected: Map[PackageId, SemVer])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Unit = {
     for ((id, declarations) <- built.groupBy(_.dep.id).toList.sortBy { case (id, _) => id }) {
       val from = declarations.map(_.dep.version).min
       val to = selected(id)
       if (from < to) {
         val requiredBy = edges.collect {
-          case e if e.dep.id == id && e.dep.version == to => e.source match {
-            case Some((dependent, version)) => s"`${formatter.blue(s"${dependent.owner}/${dependent.name}")}` (${formatter.cyan(s"v$version")})"
-            case None => s"`${formatter.blue(e.dependent.displayName)}`"
-          }
+          case e if e.dep.id == id && e.dep.version == to =>
+            e.source match {
+              case Some((dependent, version)) =>
+                s"`${formatter.blue(s"${dependent.owner}/${dependent.name}")}` (${formatter.cyan(s"v$version")})"
+              case None => s"`${formatter.blue(e.dependent.displayName)}`"
+            }
         }.distinct.sorted
         val rise = s"v$from -> v$to"
         val breaking = to.major == 0 && from.minor != to.minor
-        out.println(s"  Raised `${formatter.blue(id.shortName)}` (${if (breaking) formatter.yellow(rise) else formatter.cyan(rise)}), required by ${requiredBy.mkString(", ")}.")
+        out.println(
+          s"  Raised `${formatter.blue(id.shortName)}` (${if (breaking) formatter.yellow(rise) else formatter.cyan(rise)}), required by ${requiredBy.mkString(", ")}."
+        )
       }
     }
   }
@@ -364,7 +400,12 @@ object FlixPackageManager {
     * Resolves the maximal allowed security level for all dependencies in `resolution`.
     */
   def resolveSecurityLevels(resolution: Resolution): SecureResolution = {
-    SecureResolution(resolution.origin, minSecurityLevels(resolution), resolution.manifestToFlixDeps, resolution.tomlDigests)
+    SecureResolution(
+      resolution.origin,
+      minSecurityLevels(resolution),
+      resolution.manifestToFlixDeps,
+      resolution.tomlDigests
+    )
   }
 
   /**
@@ -382,7 +423,10 @@ object FlixPackageManager {
     * where `requirements` is every declaration that requires it, paired with the manifest that
     * makes it.
     */
-  def mkIncompatibleVersions(id: PackageId, requirements: List[(Manifest, FlixDependency)]): PackageError.IncompatibleVersions = {
+  def mkIncompatibleVersions(
+    id: PackageId,
+    requirements: List[(Manifest, FlixDependency)]
+  ): PackageError.IncompatibleVersions = {
     // Order by version, and then by dependent, so the message is deterministic.
     val sorted = requirements.sortBy { case (dependent, dep) => (dep.version, dependent.displayName) }
     PackageError.IncompatibleVersions(id, sorted)
@@ -434,7 +478,11 @@ object FlixPackageManager {
     * it is built at, see [[builtVersions]], and not the version a dependent declares, which is
     * only the least version that dependent can be built with.
     */
-  def findAvailableUpdates(id: PackageId, version: SemVer, token: Option[String]): Result[AvailableUpdates, PackageError] = {
+  def findAvailableUpdates(
+    id: PackageId,
+    version: SemVer,
+    token: Option[String]
+  ): Result[AvailableUpdates, PackageError] = {
     for {
       availableVersions <- GitHub.getReleaseVersions(GitHub.Project.mkProject(id), token)
 
@@ -455,7 +503,10 @@ object FlixPackageManager {
     * It records the `flix.toml` of every package at every version that the graph requires, and
     * the `.fpkg` of the packages that are installed, which are those that are built.
     */
-  def installAll(resolution: SecureResolution, projectRoot: Path, token: Option[String], lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[Installation, PackageError] = {
+  def installAll(resolution: SecureResolution, projectRoot: Path, token: Option[String], lockfile: Lockfile)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Installation, PackageError] = {
     out.println("Downloading Flix dependencies...")
 
     // Every package, with one of the declarations that resolve to it. A package is installed
@@ -500,7 +551,14 @@ object FlixPackageManager {
     * `flix.toml` is parsed and an `.fpkg` becomes a source of code as soon as they are installed,
     * and checking afterwards would mean having already acted on bytes that were never verified.
     */
-  private def install(id: PackageId, version: SemVer, asset: ReleaseAsset, p: Path, token: Option[String], lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[InstalledFile, PackageError] = {
+  private def install(
+    id: PackageId,
+    version: SemVer,
+    asset: ReleaseAsset,
+    p: Path,
+    token: Option[String],
+    lockfile: Lockfile
+  )(implicit formatter: Formatter, out: PrintStream): Result[InstalledFile, PackageError] = {
     val proj = GitHub.Project.mkProject(id)
     val lib = Bootstrap.getLibraryDirectory(p)
     val assetName = s"${proj.repo}-$version.${asset.extension}"
@@ -510,10 +568,14 @@ object FlixPackageManager {
     val assetPath = dirPath.resolve(assetName)
 
     if (Files.exists(assetPath)) {
-      out.println(s"  Cached `${asset.name}` from `${formatter.blue(s"${proj.owner}/${proj.repo}")}` (${formatter.cyan(s"v$version")}).")
+      out.println(
+        s"  Cached `${asset.name}` from `${formatter.blue(s"${proj.owner}/${proj.repo}")}` (${formatter.cyan(s"v$version")})."
+      )
       verifyCached(assetPath, id, version, asset, lockfile)
     } else {
-      out.print(s"  Downloading `${asset.name}` from `${formatter.blue(s"${proj.owner}/${proj.repo}")}` (${formatter.cyan(s"v$version")})... ")
+      out.print(
+        s"  Downloading `${asset.name}` from `${formatter.blue(s"${proj.owner}/${proj.repo}")}` (${formatter.cyan(s"v$version")})... "
+      )
       out.flush()
       GitHub.downloadReleaseAsset(proj, version, asset.name, assetPath, token) match {
         case Ok(()) =>
@@ -547,7 +609,13 @@ object FlixPackageManager {
     * Returns the file at `path`, which was already in `lib/`, together with its digest, and an
     * error if `lockfile` records a different digest for it.
     */
-  private def verifyCached(path: Path, id: PackageId, version: SemVer, asset: ReleaseAsset, lockfile: Lockfile): Result[InstalledFile, PackageError] = {
+  private def verifyCached(
+    path: Path,
+    id: PackageId,
+    version: SemVer,
+    asset: ReleaseAsset,
+    lockfile: Lockfile
+  ): Result[InstalledFile, PackageError] = {
     digest(path).flatMap { file =>
       recordedDigest(id, version, asset, lockfile) match {
         case Some(expected) if expected != file.digest =>
@@ -562,7 +630,13 @@ object FlixPackageManager {
     * Returns the file at `path`, which was just downloaded, together with its digest, and an
     * error if `lockfile` records a different digest for it.
     */
-  private def verifyDownloaded(path: Path, id: PackageId, version: SemVer, asset: ReleaseAsset, lockfile: Lockfile): Result[InstalledFile, PackageError] = {
+  private def verifyDownloaded(
+    path: Path,
+    id: PackageId,
+    version: SemVer,
+    asset: ReleaseAsset,
+    lockfile: Lockfile
+  ): Result[InstalledFile, PackageError] = {
     digest(path).flatMap { file =>
       recordedDigest(id, version, asset, lockfile) match {
         case Some(expected) if expected != file.digest =>
@@ -582,7 +656,12 @@ object FlixPackageManager {
     * was not when the lock file was written, and there is nothing yet to compare it against. It
     * is recorded when the lock file is written again.
     */
-  private def recordedDigest(id: PackageId, version: SemVer, asset: ReleaseAsset, lockfile: Lockfile): Option[Sha256] = {
+  private def recordedDigest(
+    id: PackageId,
+    version: SemVer,
+    asset: ReleaseAsset,
+    lockfile: Lockfile
+  ): Option[Sha256] = {
     lockfile.packages.get((id, version)).flatMap { entry =>
       asset match {
         case ReleaseAsset.Fpkg => entry.fpkg
@@ -653,7 +732,10 @@ object FlixPackageManager {
   /**
     * Checks condition 2 of [[findSecurityViolations]] and returns all illegal dependencies.
     */
-  private def checkJavaDependencies(m: Manifest, sctx: SecurityContext): List[PackageError.IllegalJavaDependencyForSctx] = sctx match {
+  private def checkJavaDependencies(
+    m: Manifest,
+    sctx: SecurityContext
+  ): List[PackageError.IllegalJavaDependencyForSctx] = sctx match {
     case SecurityContext.Unrestricted =>
       List.empty
 

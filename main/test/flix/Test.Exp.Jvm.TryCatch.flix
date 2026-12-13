@@ -30,7 +30,7 @@ mod Test.Exp.Jvm.TryCatch {
             exception();
             fail("expected exception")
         } catch {
-            case _: ArithmeticException => success("caught ArithmeticException")
+            case _: ArithmeticException      => success("caught ArithmeticException")
             case _: IllegalArgumentException => fail("wrong exception type")
         }
 
@@ -41,7 +41,7 @@ mod Test.Exp.Jvm.TryCatch {
             fail("expected exception")
         } catch {
             case _: IllegalArgumentException => fail("wrong exception type")
-            case _: ArithmeticException => success("caught ArithmeticException")
+            case _: ArithmeticException      => success("caught ArithmeticException")
         }
 
     @Test
@@ -62,7 +62,7 @@ mod Test.Exp.Jvm.TryCatch {
             fail("expected exception")
         } catch {
             case e: ArithmeticException => if (e.toString().isEmpty()) fail("empty toString") else success("got exception message")
-            case _: Exception => fail("wrong exception type")
+            case _: Exception           => fail("wrong exception type")
         }
 
     @Test
@@ -72,7 +72,7 @@ mod Test.Exp.Jvm.TryCatch {
             fail("expected exception")
         } catch {
             case e: ArithmeticException => if (e.getMessage().isEmpty()) fail("empty getMessage") else success("got exception message")
-            case _: Exception => fail("wrong exception type")
+            case _: Exception           => fail("wrong exception type")
         }
 
     @Test
@@ -91,7 +91,7 @@ mod Test.Exp.Jvm.TryCatch {
             fail("expected exception")
         } catch {
             case _: ArithmeticException => success("caught ArithmeticException")
-            case _: Exception => fail("should not reach Exception handler")
+            case _: Exception           => fail("should not reach Exception handler")
         }
 
     @Test
@@ -151,7 +151,7 @@ mod Test.Exp.Jvm.TryCatch {
             }
         } catch {
             case _: ArithmeticException => success("caught in outer ArithmeticException handler")
-            case _: Exception => fail("should not reach outer Exception handler")
+            case _: Exception           => fail("should not reach outer Exception handler")
         }
     }
 
@@ -169,7 +169,7 @@ mod Test.Exp.Jvm.TryCatch {
             }
         } catch {
             case _: ArithmeticException => success("caught in outer ArithmeticException handler")
-            case _: Exception => fail("should not reach outer Exception handler")
+            case _: Exception           => fail("should not reach outer Exception handler")
         }
     }
 

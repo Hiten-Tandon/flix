@@ -55,6 +55,7 @@ object PatMatch2 {
   sealed trait WitnessPattern
 
   object WitnessPattern {
+
     /** Matches any value. Printed as `_`. */
     case object Wildcard extends WitnessPattern
 
@@ -84,7 +85,10 @@ object PatMatch2 {
     * }}}
     */
   private case class PatternMatrix(rows: List[List[Pattern]], width: Int) {
-    assert(rows.forall(_.length == width), s"PatternMatrix: expected all rows to have length $width, but got rows of lengths ${rows.map(_.length).distinct.mkString(", ")}")
+    assert(
+      rows.forall(_.length == width),
+      s"PatternMatrix: expected all rows to have length $width, but got rows of lengths ${rows.map(_.length).distinct.mkString(", ")}"
+    )
 
     /** Returns true if the matrix has no rows. */
     def isEmpty: Boolean = rows.isEmpty
@@ -98,6 +102,7 @@ object PatMatch2 {
 
   /** Companion object for [[SharedContext]]. */
   private object SharedContext {
+
     /** Returns a fresh shared context. */
     def mk(): SharedContext = new SharedContext(new ConcurrentLinkedQueue())
   }
@@ -281,10 +286,12 @@ object PatMatch2 {
       // Enum: all cases must be present
       case Pattern.Tag(CaseSymUse(sym, _), _, _, _) =>
         val allCases = root.enums(sym.enumSym).cases.keySet
-        allCases.forall(caseSym => sigma.exists {
-          case Pattern.Tag(CaseSymUse(s, _), _, _, _) => s == caseSym
-          case _ => false
-        })
+        allCases.forall(caseSym =>
+          sigma.exists {
+            case Pattern.Tag(CaseSymUse(s, _), _, _, _) => s == caseSym
+            case _ => false
+          }
+        )
 
       // Tuple: always complete (single constructor)
       case Pattern.Tuple(_, _, _) => true
@@ -295,7 +302,7 @@ object PatMatch2 {
       // Bool: need both true and false
       case Pattern.Cst(Constant.Bool(_), _, _) =>
         sigma.exists { case Pattern.Cst(Constant.Bool(true), _, _) => true; case _ => false } &&
-          sigma.exists { case Pattern.Cst(Constant.Bool(false), _, _) => true; case _ => false }
+        sigma.exists { case Pattern.Cst(Constant.Bool(false), _, _) => true; case _ => false }
 
       // Unit: just need Unit
       case Pattern.Cst(Constant.Unit, _, _) => true
@@ -556,7 +563,9 @@ object PatMatch2 {
     * Each fragment's pattern is checked individually (single-column matrix).
     * Redundancy is not checked for `ParYield` (each fragment is independent).
     */
-  private def checkFrags(frags: List[ParYieldFragment], root: Root, loc: SourceLocation)(implicit sctx: SharedContext): Unit = {
+  private def checkFrags(frags: List[ParYieldFragment], root: Root, loc: SourceLocation)(implicit
+    sctx: SharedContext
+  ): Unit = {
     // Skip checking if any pattern contains an error node from an earlier phase.
     // Errors have already been reported and the patterns are not well-formed.
     if (frags.exists(f => hasError(f.pat))) return
@@ -606,9 +615,13 @@ object PatMatch2 {
       implicit val r: Root = root
       implicit val sctx: SharedContext = SharedContext.mk()
 
-      val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn))))
+      val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn =>
+        flix.profile(defn.sym, defn.loc)(visitDef(defn))
+      ))
       val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
-      val instances = changeSet.updateStaleValueLists(root.instances, oldRoot.instances,
+      val instances = changeSet.updateStaleValueLists(
+        root.instances,
+        oldRoot.instances,
         (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor
       )(ParOps.parMapValueList(_)(visitInstance))
 
@@ -628,7 +641,11 @@ object PatMatch2 {
   }
 
   /** Visits an instance, checking match expressions in all of its definitions. */
-  private def visitInstance(inst: TypedAst.Instance)(implicit sctx: SharedContext, root: Root, flix: Flix): TypedAst.Instance = {
+  private def visitInstance(inst: TypedAst.Instance)(implicit
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): TypedAst.Instance = {
     inst.defs.foreach(visitDef)
     inst
   }
@@ -878,23 +895,26 @@ object PatMatch2 {
   }
 
   /** Visits a Datalog constraint, recursing into head and body predicates. */
-  private def visitConstraint(c0: TypedAst.Constraint)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit = c0 match {
-    case TypedAst.Constraint(_, head0, body0, _) =>
-      visitHeadPred(head0)
-      body0.foreach(visitBodyPred)
-  }
+  private def visitConstraint(c0: TypedAst.Constraint)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit =
+    c0 match {
+      case TypedAst.Constraint(_, head0, body0, _) =>
+        visitHeadPred(head0)
+        body0.foreach(visitBodyPred)
+    }
 
   /** Visits a head predicate, recursing into its term expressions. */
-  private def visitHeadPred(h0: TypedAst.Predicate.Head)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit = h0 match {
-    case TypedAst.Predicate.Head.Atom(_, _, terms, _, _) => terms.foreach(visitExp)
-  }
+  private def visitHeadPred(h0: TypedAst.Predicate.Head)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit =
+    h0 match {
+      case TypedAst.Predicate.Head.Atom(_, _, terms, _, _) => terms.foreach(visitExp)
+    }
 
   /** Visits a body predicate, recursing into guard/functional expressions. */
-  private def visitBodyPred(b0: TypedAst.Predicate.Body)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit = b0 match {
-    case TypedAst.Predicate.Body.Atom(_, _, _, _, _, _, _) => ()
-    case TypedAst.Predicate.Body.Guard(exp, _) => visitExp(exp)
-    case TypedAst.Predicate.Body.Functional(_, exp, _) => visitExp(exp)
-  }
+  private def visitBodyPred(b0: TypedAst.Predicate.Body)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit =
+    b0 match {
+      case TypedAst.Predicate.Body.Atom(_, _, _, _, _, _, _) => ()
+      case TypedAst.Predicate.Body.Guard(exp, _) => visitExp(exp)
+      case TypedAst.Predicate.Body.Functional(_, exp, _) => visitExp(exp)
+    }
 
   // ─────────────────────────────────────────────────────────────
   //  Section 4: Helpers
@@ -956,13 +976,13 @@ object PatMatch2 {
     * }}}
     */
   private def patternArity(pat: Pattern): Int = pat match {
-    case Pattern.Wild(_, _)             => 0
-    case Pattern.Var(_, _, _)           => 0
-    case Pattern.Cst(_, _, _)           => 0
-    case Pattern.Tag(_, pats, _, _)     => pats.length
-    case Pattern.Tuple(pats, _, _)      => pats.length
-    case Pattern.Record(pats, _, _, _)  => pats.length
-    case Pattern.Error(_, _)            => throw InternalCompilerException("unexpected Pattern.Error", pat.loc)
+    case Pattern.Wild(_, _) => 0
+    case Pattern.Var(_, _, _) => 0
+    case Pattern.Cst(_, _, _) => 0
+    case Pattern.Tag(_, pats, _, _) => pats.length
+    case Pattern.Tuple(pats, _, _) => pats.length
+    case Pattern.Record(pats, _, _, _) => pats.length
+    case Pattern.Error(_, _) => throw InternalCompilerException("unexpected Pattern.Error", pat.loc)
   }
 
   /**
@@ -988,9 +1008,12 @@ object PatMatch2 {
     case (Pattern.Tuple(pats1, _, _), Pattern.Tuple(pats2, _, _)) => pats1.length == pats2.length
     case (Pattern.Record(_, _, _, _), Pattern.Record(_, _, _, _)) => true
     case (Pattern.Cst(c1, _, _), Pattern.Cst(c2, _, _)) => c1 == c2
-    case (Pattern.Wild(_, _), _) | (_, Pattern.Wild(_, _)) => throw InternalCompilerException("unexpected wildcard-like pattern in sameConstructor", p1.loc)
-    case (Pattern.Var(_, _, _), _) | (_, Pattern.Var(_, _, _)) => throw InternalCompilerException("unexpected wildcard-like pattern in sameConstructor", p1.loc)
-    case (Pattern.Error(_, _), _) | (_, Pattern.Error(_, _)) => throw InternalCompilerException("unexpected wildcard-like pattern in sameConstructor", p1.loc)
+    case (Pattern.Wild(_, _), _) | (_, Pattern.Wild(_, _)) =>
+      throw InternalCompilerException("unexpected wildcard-like pattern in sameConstructor", p1.loc)
+    case (Pattern.Var(_, _, _), _) | (_, Pattern.Var(_, _, _)) =>
+      throw InternalCompilerException("unexpected wildcard-like pattern in sameConstructor", p1.loc)
+    case (Pattern.Error(_, _), _) | (_, Pattern.Error(_, _)) =>
+      throw InternalCompilerException("unexpected wildcard-like pattern in sameConstructor", p1.loc)
     case _ => false
   }
 
@@ -1048,6 +1071,11 @@ object PatMatch2 {
         representative.loc
       )
     }
-    Pattern.Record(syntheticPats, Pattern.Wild(representative.tpe, representative.loc), representative.tpe, representative.loc)
+    Pattern.Record(
+      syntheticPats,
+      Pattern.Wild(representative.tpe, representative.loc),
+      representative.tpe,
+      representative.loc
+    )
   }
 }

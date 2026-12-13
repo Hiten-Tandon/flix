@@ -272,7 +272,6 @@ mod TestInt32 {
     @Test
     def testBitwiseLeftShift08(): Unit \ Assert = assertEq(expected = 0i32, Int32.leftShift(8i32, 29))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // rightShift                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -1273,4 +1272,3 @@ mod TestInt32 {
         assertTrue(i.equals(Int32.valueOf(-1)))
 
 }
-

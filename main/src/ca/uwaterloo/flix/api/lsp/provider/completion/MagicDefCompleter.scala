@@ -49,7 +49,9 @@ object MagicDefCompleter {
     *
     * and so on.
     */
-  def getCompletions(ident: Name.Ident, tpe: Type, range: Range, loc: SourceLocation, root: TypedAst.Root)(implicit flix: Flix): Iterable[Completion] = {
+  def getCompletions(ident: Name.Ident, tpe: Type, range: Range, loc: SourceLocation, root: TypedAst.Root)(implicit
+    flix: Flix
+  ): Iterable[Completion] = {
     val prefix = ident.name // the incomplete def name, i.e. the "bar" part.
     val baseExp = loc.text.getOrElse("") // the expression, but as a string, i.e. the "foo" part.
 
@@ -62,7 +64,7 @@ object MagicDefCompleter {
       case Some(tc) =>
         primitiveCompanionModule(tc) match {
           case Some(ns) => getCompletionsForModule(ns, prefix, baseExp, tpe, range, root)
-          case None     => Nil
+          case None => Nil
         }
       case None => Nil
     }
@@ -71,13 +73,27 @@ object MagicDefCompleter {
   /**
     * Returns the relevant def completions for the given module namespace.
     */
-  private def getCompletionsForModule(moduleNamespace: List[String], prefix: String, baseExp: String, tpe: Type, range: Range, root: TypedAst.Root)(implicit flix: Flix): Iterable[Completion] = {
+  private def getCompletionsForModule(
+    moduleNamespace: List[String],
+    prefix: String,
+    baseExp: String,
+    tpe: Type,
+    range: Range,
+    root: TypedAst.Root
+  )(implicit flix: Flix): Iterable[Completion] = {
     val matchedDefs = root.defs.values.filter {
       case defn =>
-        defn.sym.namespace == moduleNamespace &&                // Include only defs in the companion module.
-          CompletionUtils.isAvailable(defn.spec) &&             // Include only defs that are public.
-          CompletionUtils.fuzzyMatch(prefix, defn.sym.text) &&  // Include only defs that fuzzy match what the user has written.
-          expMatchesLastArgType(tpe, defn.spec, root)           // Include only defs whose last parameter type unifies with the expression type.
+        defn.sym.namespace == moduleNamespace && // Include only defs in the companion module.
+        CompletionUtils.isAvailable(defn.spec) && // Include only defs that are public.
+        CompletionUtils.fuzzyMatch(
+          prefix,
+          defn.sym.text
+        ) && // Include only defs that fuzzy match what the user has written.
+        expMatchesLastArgType(
+          tpe,
+          defn.spec,
+          root
+        ) // Include only defs whose last parameter type unifies with the expression type.
     }
 
     matchedDefs.map {
@@ -92,25 +108,27 @@ object MagicDefCompleter {
     * Returns the companion module namespace for the given primitive type constructor, if any.
     */
   private def primitiveCompanionModule(tc: TypeConstructor): Option[List[String]] = tc match {
-    case TypeConstructor.Bool       => Some(List("Bool"))
-    case TypeConstructor.Char       => Some(List("Char"))
-    case TypeConstructor.Float32    => Some(List("Float32"))
-    case TypeConstructor.Float64    => Some(List("Float64"))
+    case TypeConstructor.Bool => Some(List("Bool"))
+    case TypeConstructor.Char => Some(List("Char"))
+    case TypeConstructor.Float32 => Some(List("Float32"))
+    case TypeConstructor.Float64 => Some(List("Float64"))
     case TypeConstructor.BigDecimal => Some(List("BigDecimal"))
-    case TypeConstructor.Int8       => Some(List("Int8"))
-    case TypeConstructor.Int16      => Some(List("Int16"))
-    case TypeConstructor.Int32      => Some(List("Int32"))
-    case TypeConstructor.Int64      => Some(List("Int64"))
-    case TypeConstructor.BigInt     => Some(List("BigInt"))
-    case TypeConstructor.Str        => Some(List("String"))
-    case TypeConstructor.Regex      => Some(List("Regex"))
-    case _                          => None
+    case TypeConstructor.Int8 => Some(List("Int8"))
+    case TypeConstructor.Int16 => Some(List("Int16"))
+    case TypeConstructor.Int32 => Some(List("Int32"))
+    case TypeConstructor.Int64 => Some(List("Int64"))
+    case TypeConstructor.BigInt => Some(List("BigInt"))
+    case TypeConstructor.Str => Some(List("String"))
+    case TypeConstructor.Regex => Some(List("Regex"))
+    case _ => None
   }
 
   /**
     * Returns `true` if the given expression type `tpe` unifies with the last parameter type of the given `spec`.
     */
-  private def expMatchesLastArgType(tpe: Type, spec: TypedAst.Spec, root: TypedAst.Root)(implicit flix: Flix): Boolean = {
+  private def expMatchesLastArgType(tpe: Type, spec: TypedAst.Spec, root: TypedAst.Root)(implicit
+    flix: Flix
+  ): Boolean = {
     val lastParam = spec.fparams.last
     ConstraintSolver2.fullyUnify(tpe, lastParam.tpe, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix).isDefined
   }

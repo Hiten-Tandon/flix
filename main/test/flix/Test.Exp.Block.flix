@@ -3,19 +3,19 @@ mod Test.Exp.Block {
     use Assert.assertEq
 
     @Test
-    def testBlock01(): Unit \ Assert = assertEq(expected = 42, {42})
+    def testBlock01(): Unit \ Assert = assertEq(expected = 42, { 42 })
 
     @Test
-    def testBlock02(): Unit \ Assert = assertEq(expected = 42, {{42}})
+    def testBlock02(): Unit \ Assert = assertEq(expected = 42, { { 42 } })
 
     @Test
-    def testBlock03(): Unit \ Assert = assertEq(expected = 42, {{{42}}})
+    def testBlock03(): Unit \ Assert = assertEq(expected = 42, { { { 42 } } })
 
     @Test
     def testBlock04(): Unit \ Assert = {
         let x = {
             let y = 42;
-                y
+            y
         };
         assertEq(expected = 43, x + 1)
     }
@@ -25,7 +25,7 @@ mod Test.Exp.Block {
         let x = {
             let y = 42;
             let z = 21;
-                y + z
+            y + z
         };
         assertEq(expected = 64, x + 1)
     }
@@ -35,7 +35,7 @@ mod Test.Exp.Block {
         let x = {
             let y = 42;
             let z = 21;
-                y + z
+            y + z
         };
         let w = {
             let y = 84;
@@ -47,33 +47,33 @@ mod Test.Exp.Block {
 
     @Test
     def testBlock07(): Unit \ Assert = {
-        let x = {42};
-        let y = {21};
+        let x = { 42 };
+        let y = { 21 };
         assertEq(expected = 63, x + y)
     }
 
     @Test
     def testBlock08(): Unit \ Assert = {
-        let x = {42};
+        let x = { 42 };
         let y = {
             let z = 21;
-            let w = {11};
-                z + w
+            let w = { 11 };
+            z + w
         };
         assertEq(expected = 74, x + y)
     }
 
     @Test
     def testBlock09(): Unit \ Assert = {
-        let x = {42};
+        let x = { 42 };
         let y = {
             let z = 21;
             let w = {
                 let q = 11;
                 let u = 5;
-                    q + u
+                q + u
             };
-                z + w
+            z + w
         };
         assertEq(expected = 79, x + y)
     }

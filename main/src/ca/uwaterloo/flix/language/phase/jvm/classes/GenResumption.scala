@@ -37,7 +37,8 @@ object GenResumption {
 
   def RewindMethod: InterfaceMethod = InterfaceMethod(this.Desc, "rewind", mkDescriptor(GenValue.Desc)(GenResult.Desc))
 
-  def StaticRewindMethod: StaticInterfaceMethod = StaticInterfaceMethod(this.Desc, "staticRewind", mkDescriptor(GenResumption.Desc, GenValue.Desc)(GenResult.Desc))
+  def StaticRewindMethod: StaticInterfaceMethod =
+    StaticInterfaceMethod(this.Desc, "staticRewind", mkDescriptor(GenResumption.Desc, GenValue.Desc)(GenResult.Desc))
 
   private def staticRewindIns(implicit mv: MethodVisitor): Unit = {
     withName(0, GenResumption.Desc) { resumption =>

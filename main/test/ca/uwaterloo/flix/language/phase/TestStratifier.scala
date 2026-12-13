@@ -115,7 +115,7 @@ class TestStratifier extends AnyFunSuite with TestUtils {
     // stratification error:
     // ... <- A <- B <-x A <- ...
     val input =
-    """
+      """
       |pub enum A(Int32)
       |
       |instance Eq[A] {

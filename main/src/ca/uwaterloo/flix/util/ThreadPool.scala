@@ -72,10 +72,12 @@ object ThreadPool {
   * forever.
   */
 class ThreadPool(threads: Int) extends ThreadPoolExecutor(
-  threads, threads,
-  CompilerConstants.ThreadKeepAliveSeconds, TimeUnit.SECONDS,
-  new LinkedBlockingQueue[Runnable](),
-  new ThreadPool.WorkerFactory
-) {
+      threads,
+      threads,
+      CompilerConstants.ThreadKeepAliveSeconds,
+      TimeUnit.SECONDS,
+      new LinkedBlockingQueue[Runnable](),
+      new ThreadPool.WorkerFactory
+    ) {
   allowCoreThreadTimeOut(true)
 }

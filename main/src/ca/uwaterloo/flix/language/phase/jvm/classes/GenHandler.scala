@@ -131,19 +131,20 @@ object GenHandler {
               // FramesCons
               frames.load()
               CHECKCAST(GenFramesCons.Desc)
-              storeWithName(7, GenFramesCons.Desc) { cons => {
-                effSym.load()
-                handler.load()
-                cons.load()
-                GETFIELD(GenFramesCons.TailField)
-                // thunk
-                cons.load()
-                GETFIELD(GenFramesCons.HeadField)
-                res.load()
-                mkStaticLambda(GenThunk.InvokeMethod, GenFrame.StaticApplyMethod, drop = 0)
-                INVOKESTATIC(InstallHandlerMethod)
-                xReturn(GenResult.Desc)
-              }
+              storeWithName(7, GenFramesCons.Desc) { cons =>
+                {
+                  effSym.load()
+                  handler.load()
+                  cons.load()
+                  GETFIELD(GenFramesCons.TailField)
+                  // thunk
+                  cons.load()
+                  GETFIELD(GenFramesCons.HeadField)
+                  res.load()
+                  mkStaticLambda(GenThunk.InvokeMethod, GenFrame.StaticApplyMethod, drop = 0)
+                  INVOKESTATIC(InstallHandlerMethod)
+                  xReturn(GenResult.Desc)
+                }
               }
             }
           }

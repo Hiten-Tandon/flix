@@ -178,10 +178,13 @@ object SveAlgorithm {
     * @throws `BoolUnificationException` if SVE fails.
     */
   private def sveOne[F](f: F)(implicit alg: BoolAlg[F]): BoolSubstitution[F] = {
-    alg.lookupOrComputeSVE(f, _ => {
-      val fvs = alg.freeVars(f).toList
-      successiveVariableElimination(f, fvs)
-    })
+    alg.lookupOrComputeSVE(
+      f,
+      _ => {
+        val fvs = alg.freeVars(f).toList
+        successiveVariableElimination(f, fvs)
+      }
+    )
   }
 
   /**
@@ -191,22 +194,23 @@ object SveAlgorithm {
     *
     * @throws `BoolUnificationException` if SVE fails.
     */
-  private def successiveVariableElimination[F](f: F, flexvs: List[Int])(implicit alg: BoolAlg[F]): BoolSubstitution[F] = flexvs match {
-    case Nil =>
-      // Determine if f is unsatisfiable when all (rigid) variables are made flexible.
-      if (alg.isEquivBot(f))
-        BoolSubstitution.empty
-      else
-        throw BoolUnificationException()
+  private def successiveVariableElimination[F](f: F, flexvs: List[Int])(implicit alg: BoolAlg[F]): BoolSubstitution[F] =
+    flexvs match {
+      case Nil =>
+        // Determine if f is unsatisfiable when all (rigid) variables are made flexible.
+        if (alg.isEquivBot(f))
+          BoolSubstitution.empty
+        else
+          throw BoolUnificationException()
 
-    case x :: xs =>
-      val t0 = BoolSubstitution.singleton(x, alg.mkBot)(alg)(f)
-      val t1 = BoolSubstitution.singleton(x, alg.mkTop)(alg)(f)
-      val se = successiveVariableElimination(alg.mkAnd(t0, t1), xs)
+      case x :: xs =>
+        val t0 = BoolSubstitution.singleton(x, alg.mkBot)(alg)(f)
+        val t1 = BoolSubstitution.singleton(x, alg.mkTop)(alg)(f)
+        val se = successiveVariableElimination(alg.mkAnd(t0, t1), xs)
 
-      val f1 = alg.mkOr(se(t0), alg.mkAnd(alg.mkVar(x), alg.mkNot(se(t1))))
-      val st = BoolSubstitution.singleton(x, f1)
-      st ++ se
-  }
+        val f1 = alg.mkOr(se(t0), alg.mkAnd(alg.mkVar(x), alg.mkNot(se(t1))))
+        val st = BoolSubstitution.singleton(x, f1)
+        st ++ se
+    }
 
 }

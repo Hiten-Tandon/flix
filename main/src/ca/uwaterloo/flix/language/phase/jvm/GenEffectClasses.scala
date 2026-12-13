@@ -5,7 +5,9 @@ import ca.uwaterloo.flix.language.ast.JvmAst.{Effect, Root}
 import ca.uwaterloo.flix.language.ast.Symbol
 import ca.uwaterloo.flix.language.jvm.JavaClasses
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
-import ca.uwaterloo.flix.language.phase.jvm.classes.{GenAbstractArrow, GenArrow, GenHandler, GenResult, GenResumption, GenResumptionWrapper, GenThunk}
+import ca.uwaterloo.flix.language.phase.jvm.classes.{
+  GenAbstractArrow, GenArrow, GenHandler, GenResult, GenResumption, GenResumptionWrapper, GenThunk
+}
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Final.{IsFinal, NotFinal}
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.InstanceField
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Visibility.IsPublic
@@ -82,7 +84,12 @@ object GenEffectClasses {
       cm.mkField(opField, IsPublic, NotFinal, NotVolatile)
       val methodArgs = erasedParams ++ List(GenHandler.Desc, GenResumption.Desc)
       val returnType = TypeDescs.toErasedClassDesc(op.tpe)
-      cm.mkStaticMethod(ClassMaker.StaticMethod(effectName, name, MethodTypeDescs.mkDescriptor(methodArgs *)(GenResult.Desc)), IsPublic, NotFinal, methodIns(effectName, opFunctionArgs, opField, erasedParams, returnType)(_))
+      cm.mkStaticMethod(
+        ClassMaker.StaticMethod(effectName, name, MethodTypeDescs.mkDescriptor(methodArgs*)(GenResult.Desc)),
+        IsPublic,
+        NotFinal,
+        methodIns(effectName, opFunctionArgs, opField, erasedParams, returnType)(_)
+      )
     }
 
     cm.closeClassMaker()
@@ -94,7 +101,13 @@ object GenEffectClasses {
     RETURN()
   }
 
-  private def methodIns(effectName: ClassDesc, opFunctionArgs: List[ClassDesc], opField: InstanceField, erasedParams: List[ClassDesc], returnType: ClassDesc)(implicit mv: MethodVisitor): Unit = {
+  private def methodIns(
+    effectName: ClassDesc,
+    opFunctionArgs: List[ClassDesc],
+    opField: InstanceField,
+    erasedParams: List[ClassDesc],
+    returnType: ClassDesc
+  )(implicit mv: MethodVisitor): Unit = {
 
     withNames(0, erasedParams) { case (paramsOffset, params) =>
       withName(paramsOffset, GenHandler.Desc) { handler =>
@@ -120,7 +133,11 @@ object GenEffectClasses {
           DUP()
           resumption.load()
           INVOKESPECIAL(GenResumptionWrapper.Constructor(returnType))
-          PUTFIELD(ClassMaker.InstanceField(GenArrow.desc(opFunctionArgs, CD_Object), s"arg${params.size}", JavaClasses.Object))
+          PUTFIELD(ClassMaker.InstanceField(
+            GenArrow.desc(opFunctionArgs, CD_Object),
+            s"arg${params.size}",
+            JavaClasses.Object
+          ))
           // Call invoke.
           INVOKEINTERFACE(GenThunk.InvokeMethod)
           ARETURN()
@@ -131,10 +148,13 @@ object GenEffectClasses {
 
   def opStaticFunctionDescriptor(sym: Symbol.OpSym)(implicit root: Root): MethodTypeDesc = {
     val effect = root.effects(sym.eff)
-    val op = effect.ops.find(op => op.sym == sym).getOrElse(throw InternalCompilerException(s"Could not find op '$sym' in effect '$effect'.", sym.loc))
+    val op = effect.ops.find(op => op.sym == sym).getOrElse(throw InternalCompilerException(
+      s"Could not find op '$sym' in effect '$effect'.",
+      sym.loc
+    ))
     val erasedParams = op.fparams.map(_.tpe).map(TypeDescs.toErasedClassDesc)
     val methodArgs = erasedParams ++ List(GenHandler.Desc, GenResumption.Desc)
-    MethodTypeDescs.mkDescriptor(methodArgs *)(GenResult.Desc)
+    MethodTypeDescs.mkDescriptor(methodArgs*)(GenResult.Desc)
   }
 
   /** Returns the JVM field/method name of the effect operation `sym`. */
@@ -143,7 +163,10 @@ object GenEffectClasses {
 
   def opFieldType(sym: Symbol.OpSym)(implicit root: Root): ClassDesc = {
     val effect = root.effects(sym.eff)
-    val op = effect.ops.find(op => op.sym == sym).getOrElse(throw InternalCompilerException(s"Could not find op '$sym' in effect '$effect'.", sym.loc))
+    val op = effect.ops.find(op => op.sym == sym).getOrElse(throw InternalCompilerException(
+      s"Could not find op '$sym' in effect '$effect'.",
+      sym.loc
+    ))
     val erasedParams = op.fparams.map(_.tpe).map(TypeDescs.toErasedClassDesc)
     GenArrow.desc(erasedParams :+ CD_Object, CD_Object)
   }

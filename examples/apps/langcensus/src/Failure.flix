@@ -21,7 +21,7 @@ eff AnalysisFailure {
     def raiseJsonError(err: JsonError): Void
 }
 
-mod AnalysisFailure{
+mod AnalysisFailure {
     use Sys.Exit
 
     ///

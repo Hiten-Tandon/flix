@@ -1,6 +1,6 @@
 mod TestNel {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertNone};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertNone}
     use Hash.hash
     use Math.Shuffle
     use Nel.Nel
@@ -43,7 +43,6 @@ mod TestNel {
 
     @Test
     def cons03(): Unit \ Assert = assertEq(expected = Nel(1, 2 :: 3 :: 4 :: Nil), Nel.cons(1, Nel.cons(2, Nel.cons(3, Nel.singleton(4)))))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // head                                                                    //
@@ -270,19 +269,19 @@ mod TestNel {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def ap01(): Unit \ Assert = assertEq(expected = Nel(6, Nil), Nel.ap(Nel((x -> x+1), Nil), Nel(5, Nil)))
+    def ap01(): Unit \ Assert = assertEq(expected = Nel(6, Nil), Nel.ap(Nel((x -> x + 1), Nil), Nel(5, Nil)))
 
     @Test
-    def ap02(): Unit \ Assert = assertEq(expected = Nel(1, 6 :: Nil), Nel.ap(Nel((x -> x+1), Nil), Nel(0, 5 :: Nil)))
+    def ap02(): Unit \ Assert = assertEq(expected = Nel(1, 6 :: Nil), Nel.ap(Nel((x -> x + 1), Nil), Nel(0, 5 :: Nil)))
 
     @Test
-    def ap03(): Unit \ Assert = assertEq(expected = Nel(1, 5 :: 0 :: 8 :: Nil), Nel.ap(Nel((x -> x+1), (x -> x*2) :: Nil), Nel(0, 4 :: Nil)))
+    def ap03(): Unit \ Assert = assertEq(expected = Nel(1, 5 :: 0 :: 8 :: Nil), Nel.ap(Nel((x -> x + 1), (x -> x * 2) :: Nil), Nel(0, 4 :: Nil)))
 
     @Test
-    def ap04(): Unit \ Assert = assertEq(expected = Nel(1, 5 :: 9 :: 0 :: 8 :: 16 :: Nil), Nel.ap(Nel((x -> x+1), (x -> x*2) :: Nil), Nel(0, 4 :: 8 :: Nil)))
+    def ap04(): Unit \ Assert = assertEq(expected = Nel(1, 5 :: 9 :: 0 :: 8 :: 16 :: Nil), Nel.ap(Nel((x -> x + 1), (x -> x * 2) :: Nil), Nel(0, 4 :: 8 :: Nil)))
 
     @Test
-    def ap05(): Unit \ Assert = assertEq(expected = Nel(1, 5 :: 9 :: 17 :: 0 :: 8 :: 16 :: 32 :: Nil), Nel.ap(Nel((x -> x+1), (x -> x*2) :: Nil), Nel(0, 4 :: 8 :: 16 :: Nil)))
+    def ap05(): Unit \ Assert = assertEq(expected = Nel(1, 5 :: 9 :: 17 :: 0 :: 8 :: 16 :: 32 :: Nil), Nel.ap(Nel((x -> x + 1), (x -> x * 2) :: Nil), Nel(0, 4 :: 8 :: 16 :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
     // flatMap                                                                 //
@@ -346,12 +345,18 @@ mod TestNel {
     def permutations02(): Unit \ Assert = assertEq(expected = Nel(1 :: 2 :: Nil, (2 :: 1 :: Nil) :: Nil), Nel.permutations(Nel(1, 2 :: Nil)))
 
     @Test
-    def permutations03(): Unit \ Assert = assertEq(expected = Nel(1 :: 2 :: 3 :: Nil,
-                                                                           (1 :: 3 :: 2 :: Nil) ::
-                                                                           (2 :: 1 :: 3 :: Nil) ::
-                                                                           (2 :: 3 :: 1 :: Nil) ::
-                                                                           (3 :: 1 :: 2 :: Nil) ::
-                                                                           (3 :: 2 :: 1 :: Nil) :: Nil), Nel.permutations(Nel(1, 2 :: 3 :: Nil)))
+    def permutations03(): Unit \ Assert = assertEq(
+        expected = Nel(
+            1 :: 2 :: 3 :: Nil,
+            (1 :: 3 :: 2 :: Nil)
+                :: (2 :: 1 :: 3 :: Nil)
+                :: (2 :: 3 :: 1 :: Nil)
+                :: (3 :: 1 :: 2 :: Nil)
+                :: (3 :: 2 :: 1 :: Nil)
+                :: Nil
+        ),
+        Nel.permutations(Nel(1, 2 :: 3 :: Nil))
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // subsequences                                                            //
@@ -364,14 +369,20 @@ mod TestNel {
     def subsequences02(): Unit \ Assert = assertEq(expected = Nel(1 :: 2 :: Nil, (1 :: Nil) :: (2 :: Nil) :: (Nil) :: Nil), Nel.subsequences(Nel(1, 2 :: Nil)))
 
     @Test
-    def subsequences03(): Unit \ Assert = assertEq(expected = Nel(1 :: 2 :: 3 :: Nil,
-                                                                           (1 :: 2 :: Nil) ::
-                                                                           (1 :: 3 :: Nil) ::
-                                                                           (1 :: Nil) ::
-                                                                           (2 :: 3 :: Nil) ::
-                                                                           (2 :: Nil) ::
-                                                                           (3 :: Nil) ::
-                                                                           (Nil) :: Nil), Nel.subsequences(Nel(1, 2 :: 3 :: Nil)))
+    def subsequences03(): Unit \ Assert = assertEq(
+        expected = Nel(
+            1 :: 2 :: 3 :: Nil,
+            (1 :: 2 :: Nil)
+                :: (1 :: 3 :: Nil)
+                :: (1 :: Nil)
+                :: (2 :: 3 :: Nil)
+                :: (2 :: Nil)
+                :: (3 :: Nil)
+                :: (Nil)
+                :: Nil
+        ),
+        Nel.subsequences(Nel(1, 2 :: 3 :: Nil))
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // intersperse                                                             //
@@ -503,7 +514,6 @@ mod TestNel {
     @Test
     def count04(): Unit \ Assert = assertEq(expected = 3, Nel.count(x -> x == 2, Nel(2, 2 :: 1 :: 2 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -534,7 +544,6 @@ mod TestNel {
         case _       => unreachable!()
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -558,7 +567,6 @@ mod TestNel {
     @Test
     def sumWith05(): Unit \ Assert =
         assertEq(expected = 2, Nel.sumWith(x -> x + 1, Nel(10, -10 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                                 //
@@ -724,7 +732,6 @@ mod TestNel {
     @Test
     def toList03(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 3 :: Nil, Nel.toList(Nel(1, 2 :: 3 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toArray                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -881,9 +888,12 @@ mod TestNel {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith02(): Unit \ Assert =
@@ -937,7 +947,7 @@ mod TestNel {
     // sort                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortVsSortWith(xs: Nel[Int32]) : Unit \ Assert =
+    def testSortVsSortWith(xs: Nel[Int32]): Unit \ Assert =
         assertEq(expected = Nel.sortWith(cmp, xs), Nel.sort(xs))
 
     @Test
@@ -968,10 +978,10 @@ mod TestNel {
     // sortBy                                                                  //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortByVsSort(a: Nel[Int32]) : Unit \ Assert = {
+    def testSortByVsSort(a: Nel[Int32]): Unit \ Assert = {
         assertEq(expected = Nel.sort(a), Nel.sortBy(identity, a));
         assertEq(expected = Nel.sort(a), Nel.sortBy(x -> 4 * x + 7, a));
-        assertEq(expected = Nel.sortWith(flip(cmp),a), Nel.sortBy(x -> -x, a))
+        assertEq(expected = Nel.sortWith(flip(cmp), a), Nel.sortBy(x -> -x, a))
     }
 
     @Test
@@ -997,7 +1007,6 @@ mod TestNel {
 
     @Test
     def sortBy09(): Unit \ Assert = testSortByVsSort(Nel(2, 3 :: 0 :: 4 :: 1 :: 2 :: Nil))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                              //
@@ -1040,7 +1049,7 @@ mod TestNel {
     def traverse01(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = Nel.singleton(1);
-        let ans = Nel.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = Nel.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(Nel.singleton(1)), ans);
         assertEq(expected = 1, Ref.get(st))
     }
@@ -1049,7 +1058,7 @@ mod TestNel {
     def traverse02(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = Nel.cons(1, Nel.singleton(2));
-        let ans = Nel.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = Nel.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(Nel.cons(1, Nel.singleton(2))), ans);
         assertEq(expected = 2, Ref.get(st))
     }
@@ -1058,7 +1067,7 @@ mod TestNel {
     def traverse03(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = Nel.cons(1, Nel.cons(2, Nel.singleton(3)));
-        let ans = Nel.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = Nel.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(Nel.cons(1, Nel.cons(2, Nel.singleton(3)))), ans);
         assertEq(expected = 3, Ref.get(st))
     }
@@ -1083,7 +1092,6 @@ mod TestNel {
     def toMapWith04(): Unit \ Assert =
         assertEq(expected = Map#{1 => 11, 3 => 13, 6 => 16, 7 => 17}, Nel.toMapWith(x -> x + 10, Nel(7, 3 :: 6 :: 1 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // join                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -1099,7 +1107,6 @@ mod TestNel {
     @Test
     def join03(): Unit \ Assert =
         assertEq(expected = "1,2,3", Nel.join(",", Nel("1", "2" :: "3" :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -1122,7 +1129,7 @@ mod TestNel {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def shuffle01(): Unit \ {Assert, NonDet} =
+    def shuffle01(): Unit \ { Assert, NonDet } =
         run {
             let l = Nel.singleton(1);
             match Nel.shuffle(l) {
@@ -1130,12 +1137,12 @@ mod TestNel {
                     assertEq(expected = 1, Nel.length(ll));
                     assertEq(expected = Set#{1}, ll |> Nel.toList |> List.toSet)
                 }
-                case _        => assertEq(expected = (), unreachable!())
+                case _ => assertEq(expected = (), unreachable!())
             }
         } with Shuffle.runWithIO
 
     @Test
-    def shuffle02(): Unit \ {Assert, NonDet} =
+    def shuffle02(): Unit \ { Assert, NonDet } =
         run {
             let l = Nel.cons(1, Nel.cons(2, Nel.singleton(3)));
             match Nel.shuffle(l) {
@@ -1143,12 +1150,12 @@ mod TestNel {
                     assertEq(expected = 3, Nel.length(ll));
                     assertEq(expected = Set#{1, 2, 3}, ll |> Nel.toList |> List.toSet)
                 }
-                case _        => assertEq(expected = (), unreachable!())
+                case _ => assertEq(expected = (), unreachable!())
             }
         } with Shuffle.runWithIO
 
     @Test
-    def shuffle03(): Unit \ {Assert, NonDet} =
+    def shuffle03(): Unit \ { Assert, NonDet } =
         run {
             let l = Nel.cons(1, Nel.cons(2, Nel.cons(3, Nel.cons(4, Nel.cons(5, Nel.cons(6, Nel.cons(7, Nel.singleton(8))))))));
             match Nel.shuffle(l) {
@@ -1156,7 +1163,7 @@ mod TestNel {
                     assertEq(expected = 8, Nel.length(ll));
                     assertEq(expected = Set#{1, 2, 3, 4, 5, 6, 7, 8}, ll |> Nel.toList |> List.toSet)
                 }
-                case _        => assertEq(expected = (), unreachable!())
+                case _ => assertEq(expected = (), unreachable!())
             }
         } with Shuffle.runWithIO
 

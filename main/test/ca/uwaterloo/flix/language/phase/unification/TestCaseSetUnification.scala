@@ -79,7 +79,12 @@ class TestCaseSetUnification extends AnyFunSuite with TestUtils {
   test("Test.CaseSetUnification.03") {
     // ∅ ≐ ∅ ∪ ∅
     val tpe1 = Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc)
-    val tpe2 = Type.mkCaseUnion(Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc), Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc), E, loc)
+    val tpe2 = Type.mkCaseUnion(
+      Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc),
+      Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc),
+      E,
+      loc
+    )
     assertUnifies(tpe1, tpe2, RigidityEnv.empty, E)
   }
 
@@ -305,7 +310,11 @@ class TestCaseSetUnification extends AnyFunSuite with TestUtils {
     val sym = mkTypeVarSym("e", E)
     // build the union rather than going through smart constructors
     val varE = Type.Var(sym, loc)
-    val tpe1 = Type.Apply(Type.Apply(Type.Cst(TypeConstructor.CaseUnion(E), loc), varE, loc), Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc), loc)
+    val tpe1 = Type.Apply(
+      Type.Apply(Type.Cst(TypeConstructor.CaseUnion(E), loc), varE, loc),
+      Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, E), loc),
+      loc
+    )
     val tpe2 = varE
     val renv = RigidityEnv.empty.markRigid(sym)
     assertUnifies(tpe1, tpe2, renv, E)
@@ -394,7 +403,6 @@ class TestCaseSetUnification extends AnyFunSuite with TestUtils {
     assertDoesNotUnify(tpe1, tpe2, RigidityEnv.empty, E)
   }
 
-
   private def mkTypeVarSym(name: String, enumSym: Symbol.RestrictableEnumSym): Symbol.KindedTypeVarSym = {
     Symbol.freshKindedTypeVarSym(VarText.SourceText(name), Kind.CaseSet(enumSym), loc)
   }
@@ -404,7 +412,12 @@ class TestCaseSetUnification extends AnyFunSuite with TestUtils {
     assert(CaseSetZhegalkinUnification.unify(tpe1, tpe2, renv, enumSym.universe, enumSym).isDefined)
   }
 
-  private def assertDoesNotUnify(tpe1: Type, tpe2: Type, renv: RigidityEnv, enumSym: Symbol.RestrictableEnumSym): Unit = {
+  private def assertDoesNotUnify(
+    tpe1: Type,
+    tpe2: Type,
+    renv: RigidityEnv,
+    enumSym: Symbol.RestrictableEnumSym
+  ): Unit = {
     assert(CaseSetUnification.unify(tpe1, tpe2, renv, enumSym.universe, enumSym).isEmpty)
     assert(CaseSetZhegalkinUnification.unify(tpe1, tpe2, renv, enumSym.universe, enumSym).isEmpty)
   }

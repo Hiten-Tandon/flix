@@ -37,7 +37,6 @@ object BoolUnification {
     lookupOrSolve(tpe1, tpe2, renv0)
   }
 
-
   /**
     * Lookup the unifier of `tpe1` and `tpe2` or solve them.
     */
@@ -94,7 +93,8 @@ object BoolUnification {
   def toTypeSubstitution(s: BoolSubstitution[BoolFormula], env: Bimap[Symbol.KindedTypeVarSym, Int]): Substitution = {
     val map = s.m.map {
       case (k0, v0) =>
-        val k = env.getBackward(k0).getOrElse(throw InternalCompilerException(s"missing key $k0", SourceLocation.Unknown))
+        val k =
+          env.getBackward(k0).getOrElse(throw InternalCompilerException(s"missing key $k0", SourceLocation.Unknown))
         val v = toType(v0, env)
         (k, v)
     }
@@ -104,18 +104,21 @@ object BoolUnification {
   /**
     * Converts the given type t into a formula.
     */
-  private def fromType[F](t: Type, env: Bimap[Symbol.KindedTypeVarSym, Int])(implicit alg: BoolAlg[F]): F = Type.eraseTopAliases(t) match {
-    case Type.Var(sym, _) => env.getForward(sym) match {
-      case None => throw InternalCompilerException(s"Unexpected unbound variable: '$sym'.", sym.loc)
-      case Some(x) => alg.mkVar(x)
+  private def fromType[F](t: Type, env: Bimap[Symbol.KindedTypeVarSym, Int])(implicit alg: BoolAlg[F]): F =
+    Type.eraseTopAliases(t) match {
+      case Type.Var(sym, _) => env.getForward(sym) match {
+          case None => throw InternalCompilerException(s"Unexpected unbound variable: '$sym'.", sym.loc)
+          case Some(x) => alg.mkVar(x)
+        }
+      case Type.True => alg.mkTop
+      case Type.False => alg.mkBot
+      case Type.Apply(Type.Cst(TypeConstructor.Not, _), tpe1, _) => alg.mkNot(fromType(tpe1, env))
+      case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.And, _), tpe1, _), tpe2, _) =>
+        alg.mkAnd(fromType(tpe1, env), fromType(tpe2, env))
+      case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Or, _), tpe1, _), tpe2, _) =>
+        alg.mkOr(fromType(tpe1, env), fromType(tpe2, env))
+      case _ => throw InternalCompilerException(s"Unexpected type: '$t'.", t.loc)
     }
-    case Type.True => alg.mkTop
-    case Type.False => alg.mkBot
-    case Type.Apply(Type.Cst(TypeConstructor.Not, _), tpe1, _) => alg.mkNot(fromType(tpe1, env))
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.And, _), tpe1, _), tpe2, _) => alg.mkAnd(fromType(tpe1, env), fromType(tpe2, env))
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Or, _), tpe1, _), tpe2, _) => alg.mkOr(fromType(tpe1, env), fromType(tpe2, env))
-    case _ => throw InternalCompilerException(s"Unexpected type: '$t'.", t.loc)
-  }
 
   private def toType(f: BoolFormula, env: Bimap[Symbol.KindedTypeVarSym, Int]): Type = f match {
     case BoolFormula.True => Type.True
@@ -124,8 +127,8 @@ object BoolUnification {
     case BoolFormula.Or(f1, f2) => Type.mkOr(toType(f1, env), toType(f2, env), SourceLocation.Unknown)
     case BoolFormula.Not(f1) => Type.mkNot(toType(f1, env), SourceLocation.Unknown)
     case BoolFormula.Var(id) => env.getBackward(id) match {
-      case Some(sym) => Type.Var(sym, SourceLocation.Unknown)
-      case None => throw InternalCompilerException(s"unexpected unknown ID: $id", SourceLocation.Unknown)
-    }
+        case Some(sym) => Type.Var(sym, SourceLocation.Unknown)
+        case None => throw InternalCompilerException(s"unexpected unknown ID: $id", SourceLocation.Unknown)
+      }
   }
 }

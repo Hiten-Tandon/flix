@@ -86,6 +86,7 @@ object Result {
     * Returns the first error value encountered, if any.
     */
   def sequence[T, E](xs: List[Result[T, E]]): Result[List[T], E] = {
+
     /**
       * Local tail recursive visitor. Uses an accumulator to avoid stack overflow.
       */
@@ -93,9 +94,9 @@ object Result {
     def visit(l: List[Result[T, E]], acc: List[T]): Result[List[T], E] = l match {
       case Nil => Ok(acc.reverse)
       case y :: ys => y match {
-        case Ok(r) => visit(ys, r :: acc)
-        case Err(e) => Err(e)
-      }
+          case Ok(r) => visit(ys, r :: acc)
+          case Err(e) => Err(e)
+        }
     }
 
     visit(xs, Nil)
@@ -127,9 +128,9 @@ object Result {
   def traverseOpt[T, S, E](o: Option[T])(f: T => Result[S, E]): Result[Option[S], E] = o match {
     case None => Ok(None)
     case Some(x) => f(x) match {
-      case Ok(t) => Ok(Some(t))
-      case Err(e) => Err(e)
-    }
+        case Ok(t) => Ok(Some(t))
+        case Err(e) => Err(e)
+      }
   }
 
   /**

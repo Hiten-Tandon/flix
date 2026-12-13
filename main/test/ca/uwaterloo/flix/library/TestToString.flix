@@ -1,7 +1,7 @@
 mod TestToString {
 
-    use ToString.toString;
-    use Assert.assertEq;
+    use ToString.toString
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // Unit                                                                    //

@@ -147,7 +147,9 @@ object Main {
             ext match {
               case "flix" => flixFiles += file.toPath
               case "fpkg" | "jar" =>
-                Console.println(s"Cannot load '${file.getName}'. Flix packages and Java archives must be declared in '${Bootstrap.FLIX_TOML}'.")
+                Console.println(
+                  s"Cannot load '${file.getName}'. Flix packages and Java archives must be declared in '${Bootstrap.FLIX_TOML}'."
+                )
                 exit(1)
               case _ =>
                 Console.println(s"Unrecognized file extension: '$ext'.")
@@ -307,9 +309,7 @@ object Main {
             val syntaxTree = flix.getParsedAst
             LspFormatter.formatFiles(syntaxTree, cmdOpts.files.map(_.toPath).toList)(flix)
             exit(0)
-          }
-          else exitWithErrors(flix, errors, optRoot)
-
+          } else exitWithErrors(flix, errors, optRoot)
 
         case Command.Run =>
           if (cmdOpts.files.nonEmpty) {
@@ -627,14 +627,18 @@ object Main {
       case "nix" => LibLevel.Nix
       case "min" => LibLevel.Min
       case "all" => LibLevel.All
-      case arg => throw new IllegalArgumentException(s"'$arg' is not a valid library level. Valid options are 'all', 'min', and 'nix'.")
+      case arg => throw new IllegalArgumentException(
+          s"'$arg' is not a valid library level. Valid options are 'all', 'min', and 'nix'."
+        )
     }
 
     implicit val readSveMode: scopt.Read[SveMode] = scopt.Read.reads {
       case "per-equation" => SveMode.PerEquation
       case "per-component" => SveMode.PerComponent
       case "per-system" => SveMode.PerSystem
-      case arg => throw new IllegalArgumentException(s"'$arg' is not a valid SVE mode. Valid options are 'per-equation', 'per-component', and 'per-system'.")
+      case arg => throw new IllegalArgumentException(
+          s"'$arg' is not a valid SVE mode. Valid options are 'per-equation', 'per-component', and 'per-system'."
+        )
     }
 
     val parser = new scopt.OptionParser[CmdOpts]("flix") {
@@ -643,21 +647,35 @@ object Main {
       head(Header)
 
       // Command
-      cmd("init").action((_, c) => c.copy(command = Command.Init)).text("  creates a new project in the current directory.")
+      cmd(
+        "init"
+      ).action((_, c) => c.copy(command = Command.Init)).text("  creates a new project in the current directory.")
 
       cmd("check").action((_, c) => c.copy(command = Command.Check)).text("  checks the current project for errors.")
 
-      cmd("build").action((_, c) => c.copy(command = Command.Build)).text("  builds (i.e. compiles) the current project.")
+      cmd(
+        "build"
+      ).action((_, c) => c.copy(command = Command.Build)).text("  builds (i.e. compiles) the current project.")
 
-      cmd("build-classes").action((_, c) => c.copy(command = Command.BuildClasses)).text("  builds the current project and writes the class files to the build directory.")
+      cmd("build-classes").action((_, c) => c.copy(command = Command.BuildClasses)).text(
+        "  builds the current project and writes the class files to the build directory."
+      )
 
-      cmd("build-jar").action((_, c) => c.copy(command = Command.BuildJar)).text("  builds a jar-file from the current project.")
+      cmd(
+        "build-jar"
+      ).action((_, c) => c.copy(command = Command.BuildJar)).text("  builds a jar-file from the current project.")
 
-      cmd("build-fatjar").action((_, c) => c.copy(command = Command.BuildFatJar)).text("  builds a fatjar-file from the current project.")
+      cmd(
+        "build-fatjar"
+      ).action((_, c) => c.copy(command = Command.BuildFatJar)).text("  builds a fatjar-file from the current project.")
 
-      cmd("build-pkg").action((_, c) => c.copy(command = Command.BuildPkg)).text("  builds a fpkg-file from the current project.")
+      cmd(
+        "build-pkg"
+      ).action((_, c) => c.copy(command = Command.BuildPkg)).text("  builds a fpkg-file from the current project.")
 
-      cmd("clean").action((_, c) => c.copy(command = Command.Clean)).text("  removes the build and artifact directories (class files, generated documentation, printed ASTs, jars, and packages).")
+      cmd("clean").action((_, c) => c.copy(command = Command.Clean)).text(
+        "  removes the build and artifact directories (class files, generated documentation, printed ASTs, jars, and packages)."
+      )
 
       cmd("doc").action((_, c) => c.copy(command = Command.Doc)).text("  generates API documentation.")
         .children(
@@ -671,7 +689,9 @@ object Main {
 
       cmd("test").action((_, c) => c.copy(command = Command.Test)).text("  runs the tests for the current project.")
 
-      cmd("repl").action((_, c) => c.copy(command = Command.Repl)).text("  starts a repl for the current project, or provided Flix source files.")
+      cmd("repl").action((_, c) => c.copy(command = Command.Repl)).text(
+        "  starts a repl for the current project, or provided Flix source files."
+      )
 
       cmd("lsp").text("  starts the Plain-LSP server.")
         .action((_, c) => c.copy(command = Command.PlainLsp))
@@ -821,7 +841,9 @@ object Main {
 
       // Xsve
       opt[SveMode]("Xsve").action((mode, c) => c.copy(xsve = mode)).
-        text("[experimental] controls the granularity of SVE on effect equations (per-equation, per-component, per-system).")
+        text(
+          "[experimental] controls the granularity of SVE on effect equations (per-equation, per-component, per-system)."
+        )
 
       // Xverify
       opt[Unit]("Xverify").action((_, c) => c.copy(xverify = true)).
@@ -850,10 +872,9 @@ object Main {
   private def printVersion(json: Boolean): Unit = {
     if (json) {
       val v = Version.CurrentVersion
-      val result =
-        ("major" -> v.major) ~
-          ("minor" -> v.minor) ~
-          ("revision" -> v.revision)
+      val result = ("major" -> v.major) ~
+        ("minor" -> v.minor) ~
+        ("revision" -> v.revision)
       println(JsonMethods.pretty(JsonMethods.render(result)))
     } else {
       println(Header)

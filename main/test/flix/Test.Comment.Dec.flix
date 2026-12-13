@@ -1,9 +1,13 @@
 mod Test.Comment.Dec {
 
     import java.lang.Object
+
     // a line comment between two imports
+
     import java.lang.Runnable
+
     /* a block comment between two imports */
+
     import java.lang.Thread
 
     pub def imports01(o: Object, r: Runnable, t: Thread): (Object, Runnable, Thread) = (o, r, t)
@@ -15,7 +19,8 @@ mod Test.Comment.Dec {
     pub /* c */ def docBlock01(): Int32 = 1
 
     /// Doc
-    @Lazy // trailing after an annotation
+    @Lazy
+    // trailing after an annotation
     pub def annotation01(): Int32 = 1
 
     ///
@@ -59,9 +64,9 @@ mod Test.Comment.Dec {
 
     pub struct Point[r] {
         // comment before field
-        x: Int32, // trailing field comment
+        x:                  Int32, // trailing field comment
         /// doc on field
-        y: Int32
+        y:                  Int32
     }
 
     ///
@@ -86,8 +91,8 @@ mod Test.Comment.Dec {
         /// Doc on a struct
         pub struct Pair[r] {
             /// Doc on a mutable field
-            mut fst: Int32,
-            snd: Int32
+            mut fst:                            Int32,
+            snd:                                Int32
         }
 
         /// Doc on an effect
@@ -97,7 +102,7 @@ mod Test.Comment.Dec {
         }
 
         /// Doc on a sealed trait
-        pub sealed trait Sealed[a]
+        pub sealed trait Sealed [a]
 
         /// Doc on a trait
         pub trait Container[a] {
@@ -133,12 +138,15 @@ mod Test.Comment.Dec {
 
     // look-ahead in declaration headers
     pub enum Payload {
-        case /* c */ A /* c */ (Int32), /* c */ B
+        case /* c */ A /* c */ (Int32), /* c */
+        B
     }
     pub def header01 /* c */ (x: a): a // c
-        with /* c */ Eq[a] = x
-    pub def header02(): Int32 \ /* c */ {} // c
-        = 1
+    with /* c */
+    Eq[a] =
+        x
+    pub def header02(): Int32 \ /* c */ {} // c =
+        1
 
 }
 

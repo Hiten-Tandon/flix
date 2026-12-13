@@ -65,6 +65,7 @@ object GitHub {
   private val ApiVersion: String = "2022-11-28"
 
   object Project {
+
     /** Returns the project the package `id` is published from. */
     def mkProject(id: PackageId): Project = Project(id.owner, id.name)
   }
@@ -118,7 +119,12 @@ object GitHub {
   /**
     * Publish a new release the given project.
     */
-  def publishRelease(project: Project, version: SemVer, artifacts: Iterable[Path], token: String): Result[Unit, ReleaseError] = {
+  def publishRelease(
+    project: Project,
+    version: SemVer,
+    artifacts: Iterable[Path],
+    token: String
+  ): Result[Unit, ReleaseError] = {
     for (
       _ <- verifyRelease(project, version, token);
       id <- createDraftRelease(project, version, token);
@@ -156,11 +162,10 @@ object GitHub {
     * Returns the ID of the release if successful.
     */
   private def createDraftRelease(project: Project, version: SemVer, token: String): Result[String, ReleaseError] = {
-    val content: JValue =
-      ("tag_name" -> s"v$version") ~
-        ("name" -> s"v$version") ~
-        ("generate_release_notes" -> true) ~
-        ("draft" -> true)
+    val content: JValue = ("tag_name" -> s"v$version") ~
+      ("name" -> s"v$version") ~
+      ("generate_release_notes" -> true) ~
+      ("draft" -> true)
 
     val jsonCompact = compact(render(content))
 
@@ -202,7 +207,12 @@ object GitHub {
   /**
     * Uploads a single asset.
     */
-  private def uploadAsset(assetPath: Path, project: Project, releaseId: String, token: String): Result[Unit, ReleaseError] = {
+  private def uploadAsset(
+    assetPath: Path,
+    project: Project,
+    releaseId: String,
+    token: String
+  ): Result[Unit, ReleaseError] = {
     val assetName = assetPath.getFileName.toString
 
     val url = releaseAssetUploadUrl(project, releaseId, assetName)
@@ -231,7 +241,12 @@ object GitHub {
   /**
     * Mark the given release as no longer being a draft, making it publicly available.
     */
-  private def markReleaseReady(project: Project, version: SemVer, releaseId: String, token: String): Result[Unit, ReleaseError] = {
+  private def markReleaseReady(
+    project: Project,
+    version: SemVer,
+    releaseId: String,
+    token: String
+  ): Result[Unit, ReleaseError] = {
     val content: JValue = "draft" -> false
     val jsonCompact = compact(render(content))
 
@@ -301,7 +316,8 @@ object GitHub {
     val status = response.statusCode()
     if (status < 200 || status >= 300) {
       // A close failure must not shadow the status being reported.
-      try stream.close() catch { case _: IOException => () }
+      try stream.close()
+      catch { case _: IOException => () }
       return Err(failure(url, status, response, token))
     }
 
@@ -322,7 +338,8 @@ object GitHub {
     } finally {
       // Best-effort: the stream is already broken if the copy above failed, so a close failure
       // here must not mask that error.
-      try stream.close() catch { case _: IOException => () }
+      try stream.close()
+      catch { case _: IOException => () }
     }
   }
 
@@ -330,12 +347,13 @@ object GitHub {
     * Returns what a request to `url` that answered `status`, which is not a success, is reported
     * as. A 404 says different things at different addresses, so the caller reads it first.
     */
-  private def failure(url: URL, status: Int, response: HttpResponse[?], token: Option[String]): PackageError = status match {
-    case 401 if isAuthorized(url, token) => PackageError.TokenRejected(url)
-    case 403 => PackageError.DownloadRefused(url, status, retryAfter(response), isAuthorized(url, token))
-    case 429 => PackageError.DownloadRefused(url, status, retryAfter(response), isAuthorized(url, token))
-    case _ => PackageError.DownloadFailed(url, status)
-  }
+  private def failure(url: URL, status: Int, response: HttpResponse[?], token: Option[String]): PackageError =
+    status match {
+      case 401 if isAuthorized(url, token) => PackageError.TokenRejected(url)
+      case 403 => PackageError.DownloadRefused(url, status, retryAfter(response), isAuthorized(url, token))
+      case 429 => PackageError.DownloadRefused(url, status, retryAfter(response), isAuthorized(url, token))
+      case _ => PackageError.DownloadFailed(url, status)
+    }
 
   /**
     * Returns `response`'s `Retry-After` header, if it has one.
@@ -354,9 +372,16 @@ object GitHub {
     * [[downloadReleaseAssetViaApi]], which is where an asset of a private repository is. An
     * anonymous client is shown nothing more by the API, and does not ask.
     */
-  def downloadReleaseAsset(project: Project, version: SemVer, assetName: String, path: Path, token: Option[String]): Result[Unit, PackageError] =
+  def downloadReleaseAsset(
+    project: Project,
+    version: SemVer,
+    assetName: String,
+    path: Path,
+    token: Option[String]
+  ): Result[Unit, PackageError] =
     (downloadReleaseAssetDirectly(project, version, assetName, path, token), token) match {
-      case (Err(_: PackageError.ReleaseAssetNotFound), Some(t)) => downloadReleaseAssetViaApi(project, version, assetName, path, t)
+      case (Err(_: PackageError.ReleaseAssetNotFound), Some(t)) =>
+        downloadReleaseAssetViaApi(project, version, assetName, path, t)
       case (result, _) => result
     }
 
@@ -368,7 +393,13 @@ object GitHub {
     * The address is served for a browser and honours no token, so an asset of a private
     * repository is not found here whoever asks.
     */
-  private def downloadReleaseAssetDirectly(project: Project, version: SemVer, assetName: String, path: Path, token: Option[String]): Result[Unit, PackageError] = {
+  private def downloadReleaseAssetDirectly(
+    project: Project,
+    version: SemVer,
+    assetName: String,
+    path: Path,
+    token: Option[String]
+  ): Result[Unit, PackageError] = {
     val url = releaseAssetUrl(project, version, assetName)
     download(url, path, token) match {
       case Err(PackageError.DownloadFailed(_, 404)) =>
@@ -391,7 +422,13 @@ object GitHub {
     * The API answers 404 alike for a release that is not there and for a project `token` cannot
     * see, so an asset it does not show is not found, whichever it is.
     */
-  private def downloadReleaseAssetViaApi(project: Project, version: SemVer, assetName: String, path: Path, token: String): Result[Unit, PackageError] = {
+  private def downloadReleaseAssetViaApi(
+    project: Project,
+    version: SemVer,
+    assetName: String,
+    path: Path,
+    token: String
+  ): Result[Unit, PackageError] = {
     val url = releaseVersionUrl(project, version)
     val req = newApiRequest(url, Some(token)).GET().build()
     val response = try {

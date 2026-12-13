@@ -20,12 +20,20 @@ import ca.uwaterloo.flix.language.ast.{Name, SourceLocation, Type}
   * and `C -[B]-> A`.
   */
 object LabelledPrecedenceGraph {
+
   /**
     * Represents a positive or negative labelled dependency edge.
     *
     * The labels represent predicate nodes that must co-occur for the dependency to be relevant.
     */
-  case class LabelledEdge(head: Name.Pred, polarity: Polarity, fixity: Fixity, labels: Vector[Label], body: Name.Pred, loc: SourceLocation)
+  case class LabelledEdge(
+    head: Name.Pred,
+    polarity: Polarity,
+    fixity: Fixity,
+    labels: Vector[Label],
+    body: Name.Pred,
+    loc: SourceLocation
+  )
 
   /**
     * Represents a label in the labelled graph.
@@ -39,6 +47,7 @@ object LabelledPrecedenceGraph {
 }
 
 case class LabelledPrecedenceGraph(edges: Vector[LabelledEdge]) {
+
   /**
     * Returns a labelled graph with all labelled edges in `this` and `that` labelled graph.
     */

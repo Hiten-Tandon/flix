@@ -1,6 +1,6 @@
 mod TestCollectable {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // Chain instance                                                          //
@@ -9,7 +9,7 @@ mod TestCollectable {
     @Test
     def collectChain01(): Unit \ Assert = region rc {
         let iter: Iterator[Int32, Read[rc] + Write[rc], rc] = Iterator.empty(rc);
-        assertEq(expected = Chain.empty(), (Collectable.collect(iter) : Chain[Int32]))
+        assertEq(expected = Chain.empty(), (Collectable.collect(iter): Chain[Int32]))
     }
 
     @Test
@@ -37,7 +37,7 @@ mod TestCollectable {
     @Test
     def collectList01(): Unit \ Assert = region rc {
         let iter: Iterator[Int32, Read[rc] + Write[rc], rc] = Iterator.empty(rc);
-        assertEq(expected = Nil, (Collectable.collect(iter) : List[Int32]))
+        assertEq(expected = Nil, (Collectable.collect(iter): List[Int32]))
     }
 
     @Test
@@ -65,7 +65,7 @@ mod TestCollectable {
     @Test
     def collectSet01(): Unit \ Assert = region rc {
         let iter: Iterator[Int32, Read[rc] + Write[rc], rc] = Iterator.empty(rc);
-        assertEq(expected = Set.empty(), (Collectable.collect(iter) : Set[Int32]))
+        assertEq(expected = Set.empty(), (Collectable.collect(iter): Set[Int32]))
     }
 
     @Test
@@ -93,7 +93,7 @@ mod TestCollectable {
     @Test
     def collectVector01(): Unit \ Assert = region rc {
         let iter: Iterator[Int32, Read[rc] + Write[rc], rc] = Iterator.empty(rc);
-        assertEq(expected = Vector#{}, (Collectable.collect(iter) : Vector[Int32]))
+        assertEq(expected = Vector#{}, (Collectable.collect(iter): Vector[Int32]))
     }
 
     @Test

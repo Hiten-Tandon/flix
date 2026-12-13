@@ -90,7 +90,6 @@ mod Test.Exp.Concurrency.Spawn {
         };
         assertTrue(r)
 
-
     @Test
     def testExceptionsInChildThread02(): Unit \ (Assert + IO) = region rc {
         spawn {

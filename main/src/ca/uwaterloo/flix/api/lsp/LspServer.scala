@@ -7,7 +7,9 @@
 package ca.uwaterloo.flix.api.lsp
 
 import ca.uwaterloo.flix.api.lsp.provider.*
-import ca.uwaterloo.flix.api.lsp.{ClientUri, CompletionList, FormattingOptions, Position, PublishDiagnosticsParams, Range}
+import ca.uwaterloo.flix.api.lsp.{
+  ClientUri, CompletionList, FormattingOptions, Position, PublishDiagnosticsParams, Range
+}
 import ca.uwaterloo.flix.api.{Bootstrap, CrashHandler}
 import ca.uwaterloo.flix.language.CompilationMessage
 import ca.uwaterloo.flix.language.ast.TypedAst
@@ -61,6 +63,7 @@ object LspServer {
   private val DependencyWatcherId = "flix/dependencies"
 
   private class FlixLanguageServer(o: Options) extends LanguageServer with LanguageClientAware {
+
     /**
       * The project served by this server.
       */
@@ -107,7 +110,8 @@ object LspServer {
         addWorkspaceFolders(initializeParams.getWorkspaceFolders.asScala.toList)
       else {
         // The project is then the working directory of the server.
-        val msg = s"No workspace folders were provided in the initialization options. The project is '${project.projectPath}'."
+        val msg =
+          s"No workspace folders were provided in the initialization options. The project is '${project.projectPath}'."
         flixLanguageClient.showMessage(new MessageParams(MessageType.Warning, msg))
         System.err.println(msg)
       }
@@ -127,7 +131,9 @@ object LspServer {
         val registration = new Registration(DependencyWatcherId, "workspace/didChangeWatchedFiles", options)
         flixLanguageClient.registerCapability(new RegistrationParams(List(registration).asJava))
       } else {
-        System.err.println("The client does not support dynamic registration of file watchers: changes to the manifest, JARs, and packages are not detected.")
+        System.err.println(
+          "The client does not support dynamic registration of file watchers: changes to the manifest, JARs, and packages are not detected."
+        )
       }
     }
 
@@ -137,8 +143,8 @@ object LspServer {
     private def supportsWatchedFilesRegistration: Boolean = {
       val workspace = clientCapabilities.getWorkspace
       workspace != null &&
-        workspace.getDidChangeWatchedFiles != null &&
-        java.lang.Boolean.TRUE.equals(workspace.getDidChangeWatchedFiles.getDynamicRegistration)
+      workspace.getDidChangeWatchedFiles != null &&
+      java.lang.Boolean.TRUE.equals(workspace.getDidChangeWatchedFiles.getDynamicRegistration)
     }
 
     /**
@@ -151,7 +157,8 @@ object LspServer {
       for (folder <- folders) {
         workspacePath(folder) match {
           case Some(path) => project.addWorkspace(path)
-          case None => System.err.println(s"Ignoring the workspace folder '${folder.getUri}': it does not denote a directory.")
+          case None =>
+            System.err.println(s"Ignoring the workspace folder '${folder.getUri}': it does not denote a directory.")
         }
       }
     }
@@ -197,7 +204,7 @@ object LspServer {
       serverCapabilities.setRenameProvider(new RenameOptions(false))
       serverCapabilities.setDocumentSymbolProvider(true)
       serverCapabilities.setWorkspaceSymbolProvider(true)
-      serverCapabilities.setTextDocumentSync(TextDocumentSyncKind.Full)// TODO: make it incremental
+      serverCapabilities.setTextDocumentSync(TextDocumentSyncKind.Full) // TODO: make it incremental
       serverCapabilities.setDocumentFormattingProvider(true)
       serverCapabilities.setFoldingRangeProvider(true)
 
@@ -236,7 +243,8 @@ object LspServer {
             this.currentErrors = errors
             // We provide diagnostics for errors and code hints.
             val codeHints = CodeHinter.run(project.sourceNames)(root1)
-            PublishDiagnosticsParams.fromMessages(currentErrors, Some(this.root)) ::: PublishDiagnosticsParams.fromCodeHints(codeHints)
+            PublishDiagnosticsParams.fromMessages(currentErrors, Some(this.root)) :::
+              PublishDiagnosticsParams.fromCodeHints(codeHints)
 
           // Case 2: Compilation failed so that we have only errors.
           case (None, errors) =>
@@ -248,7 +256,10 @@ object LspServer {
       } catch {
         case ex: Throwable =>
           val reportPath = CrashHandler.handleCrash(ex)(project.compiler)
-          flixLanguageClient.showMessage(new MessageParams(MessageType.Error, s"The flix compiler crashed. See the crash report for details:\n${reportPath.map(_.toString)}"))
+          flixLanguageClient.showMessage(new MessageParams(
+            MessageType.Error,
+            s"The flix compiler crashed. See the crash report for details:\n${reportPath.map(_.toString)}"
+          ))
       }
     }
 
@@ -272,9 +283,8 @@ object LspServer {
     }
   }
 
-
-
   private class FlixTextDocumentService(flixLanguageServer: FlixLanguageServer) extends TextDocumentService {
+
     /**
       * Called when a text document is opened.
       * If the document is a Flix source file, we add the source code to the Flix instance and check it.
@@ -297,7 +307,7 @@ object LspServer {
       System.err.println(s"didChange: $didChangeTextDocumentParams")
       val name = ClientUri.toSourceName(new URI(didChangeTextDocumentParams.getTextDocument.getUri))
       if (flixLanguageServer.project.isOpen(name)) {
-        //Since the TextDocumentSyncKind is Full, we can assume that there is only one change that is a full content change.
+        // Since the TextDocumentSyncKind is Full, we can assume that there is only one change that is a full content change.
         val src = didChangeTextDocumentParams.getContentChanges.get(0).getText
         flixLanguageServer.project.addSource(name, src)
         flixLanguageServer.processCheck()
@@ -312,15 +322,19 @@ object LspServer {
       System.err.println(s"didSaveTextDocumentParams: $didSaveTextDocumentParams")
     }
 
-    override def codeAction(params: CodeActionParams): CompletableFuture[util.List[messages.Either[Command, CodeAction]]] = {
+    override def codeAction(params: CodeActionParams)
+      : CompletableFuture[util.List[messages.Either[Command, CodeAction]]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val range = Range.fromLsp4j(params.getRange)
       val codeActions =
         CodeActionProvider
-        .getCodeActions(name, range, flixLanguageServer.currentErrors)(flixLanguageServer.root, flixLanguageServer.project.compiler)
-        .map(_.toLsp4j)
-        .map(messages.Either.forRight[Command, CodeAction])
-        .asJava
+          .getCodeActions(name, range, flixLanguageServer.currentErrors)(
+            flixLanguageServer.root,
+            flixLanguageServer.project.compiler
+          )
+          .map(_.toLsp4j)
+          .map(messages.Either.forRight[Command, CodeAction])
+          .asJava
       CompletableFuture.completedFuture(codeActions)
     }
 
@@ -330,17 +344,25 @@ object LspServer {
       CompletableFuture.completedFuture(codeLens)
     }
 
-    override def completion(params: CompletionParams): CompletableFuture[messages.Either[util.List[CompletionItem], lsp4j.CompletionList]] = {
+    override def completion(params: CompletionParams)
+      : CompletableFuture[messages.Either[util.List[CompletionItem], lsp4j.CompletionList]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val pos = Position.fromLsp4j(params.getPosition)
       val completions = CompletionProvider
-        .getCompletions(name, pos, flixLanguageServer.currentErrors)(flixLanguageServer.root, flixLanguageServer.project.compiler)
+        .getCompletions(name, pos, flixLanguageServer.currentErrors)(
+          flixLanguageServer.root,
+          flixLanguageServer.project.compiler
+        )
         .map(_.toCompletionItem(flixLanguageServer.project.compiler))
       val completionList = CompletionList(isIncomplete = true, completions).toLsp4j
-      CompletableFuture.completedFuture(messages.Either.forRight[util.List[CompletionItem], lsp4j.CompletionList](completionList))
+      CompletableFuture.completedFuture(messages.Either.forRight[
+        util.List[CompletionItem],
+        lsp4j.CompletionList
+      ](completionList))
     }
 
-    override def definition(params: DefinitionParams): CompletableFuture[messages.Either[util.List[? <: Location], util.List[? <: LocationLink]]] = {
+    override def definition(params: DefinitionParams)
+      : CompletableFuture[messages.Either[util.List[? <: Location], util.List[? <: LocationLink]]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val pos = Position.fromLsp4j(params.getPosition)
       val definition = GotoProvider.processGoto(name, pos)(flixLanguageServer.root)
@@ -359,7 +381,8 @@ object LspServer {
       CompletableFuture.completedFuture(hover)
     }
 
-    override def documentHighlight(params: DocumentHighlightParams): CompletableFuture[java.util.List[? <: DocumentHighlight]] = {
+    override def documentHighlight(params: DocumentHighlightParams)
+      : CompletableFuture[java.util.List[? <: DocumentHighlight]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val position = Position.fromLsp4j(params.getPosition)
       val highlights = HighlightProvider.processHighlight(name, position)(flixLanguageServer.root)
@@ -403,7 +426,8 @@ object LspServer {
       CompletableFuture.completedFuture(signatureHelp.map(_.toLsp4j).orNull)
     }
 
-    override def implementation(params: ImplementationParams): CompletableFuture[messages.Either[util.List[? <: Location], util.List[_ <: LocationLink]]] = {
+    override def implementation(params: ImplementationParams)
+      : CompletableFuture[messages.Either[util.List[? <: Location], util.List[_ <: LocationLink]]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val pos = Position.fromLsp4j(params.getPosition)
       val implementation = GotoProvider.processGoto(name, pos)(flixLanguageServer.root)
@@ -413,14 +437,19 @@ object LspServer {
     override def inlayHint(params: InlayHintParams): CompletableFuture[util.List[InlayHint]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val range = Range.fromLsp4j(params.getRange)
-      val hints = InlayHintProvider.getInlayHints(name, range, flixLanguageServer.currentErrors)(flixLanguageServer.root)
+      val hints =
+        InlayHintProvider.getInlayHints(name, range, flixLanguageServer.currentErrors)(flixLanguageServer.root)
       CompletableFuture.completedFuture(hints.map(_.toLsp4j).asJava)
     }
 
-    override def documentSymbol(params: DocumentSymbolParams): CompletableFuture[util.List[messages.Either[SymbolInformation, DocumentSymbol]]] = {
+    override def documentSymbol(params: DocumentSymbolParams)
+      : CompletableFuture[util.List[messages.Either[SymbolInformation, DocumentSymbol]]] = {
       val name = ClientUri.toSourceName(new URI(params.getTextDocument.getUri))
       val symbols = SymbolProvider.processDocumentSymbols(name)(flixLanguageServer.root)
-      CompletableFuture.completedFuture(symbols.map(_.toLsp4j).map(messages.Either.forRight[SymbolInformation, DocumentSymbol]).asJava)
+      CompletableFuture.completedFuture(symbols.map(_.toLsp4j).map(messages.Either.forRight[
+        SymbolInformation,
+        DocumentSymbol
+      ]).asJava)
     }
 
     override def foldingRange(params: FoldingRangeRequestParams): CompletableFuture[util.List[FoldingRange]] = {
@@ -470,7 +499,8 @@ object LspServer {
       }
     }
 
-    override def symbol(params: WorkspaceSymbolParams): CompletableFuture[messages.Either[util.List[? <: SymbolInformation], util.List[? <: WorkspaceSymbol]]] = {
+    override def symbol(params: WorkspaceSymbolParams)
+      : CompletableFuture[messages.Either[util.List[? <: SymbolInformation], util.List[? <: WorkspaceSymbol]]] = {
       val query = params.getQuery
       val symbols = SymbolProvider.processWorkspaceSymbols(query)(flixLanguageServer.root)
       CompletableFuture.completedFuture(messages.Either.forRight(symbols.map(_.toLsp4j).asJava))

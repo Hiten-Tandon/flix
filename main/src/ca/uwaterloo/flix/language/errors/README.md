@@ -2,7 +2,7 @@
 
 Best practices for writing clear, helpful, and consistent error messages in the Flix compiler.
 
----
+______________________________________________________________________
 
 ## Goals
 
@@ -14,24 +14,24 @@ A good error message should:
 
 Error messages are part of the user experience. Treat them as documentation that appears exactly when it is needed.
 
----
+______________________________________________________________________
 
 ## Structure
 
 Every error consists of three components, each with a distinct purpose:
 
-1. **Summary**  
+1. **Summary**\
    A single, concise sentence shown on hover in VS Code. It should be understandable in isolation.
 
-2. **Message**  
+1. **Message**\
    Multi-line content that highlights relevant symbols, identifiers, and code fragments. Typically shown in the terminal.
 
-3. **Explanation**  
+1. **Explanation**\
    A brief explanation of why the problem occurs and how to fix it.
 
 Avoid blurring the responsibilities of these components. Each should contribute new information.
 
----
+______________________________________________________________________
 
 ## Style and Tone
 
@@ -44,15 +44,15 @@ Avoid blurring the responsibilities of these components. Each should contribute 
 
 Lead with the error type or category to support quick scanning.
 
-**Good:**  
+**Good:**\
 `Duplicate definition: 'foo'`
 
-**Less effective:**  
+**Less effective:**\
 `The definition 'foo' is defined twice`
 
 The first word should immediately orient the reader.
 
----
+______________________________________________________________________
 
 ### Be Actionable
 
@@ -64,7 +64,7 @@ Include concrete guidance such as:
 - Which keyword to use instead
 - Where a definition is expected to appear
 
----
+______________________________________________________________________
 
 ### Consistent Error Shapes
 
@@ -77,11 +77,12 @@ Similar errors should look similar.
 Users learn how to read error messages through pattern recognition.
 
 **Example:**
+
 - `Undefined variable: 'x'`
 - `Undefined effect: 'IO'`
 - `Undefined type: 'Foo'`
 
----
+______________________________________________________________________
 
 ### Avoid Over-Explaining Obvious Errors
 
@@ -92,7 +93,7 @@ Not every error needs a tutorial.
 
 Treat explanations as **progressively disclosed**, not mandatory. Overly verbose messages for common mistakes slow users down.
 
----
+______________________________________________________________________
 
 ## Formatting
 
@@ -109,7 +110,7 @@ Treat explanations as **progressively disclosed**, not mandatory. Overly verbose
 
 Use color to guide attention, not to decorate.
 
----
+______________________________________________________________________
 
 ### Labels
 
@@ -121,7 +122,7 @@ Use labels consistently to signal intent:
 
 Labels must be formatted with the `underline()` function. Use at most one label per error. Avoid inventing new labels unless they serve a clearly distinct purpose.
 
----
+______________________________________________________________________
 
 ### Source Hints
 
@@ -134,7 +135,7 @@ The `highlight(loc, hint, fmt)` function should:
 
 A good source hint helps the user understand *why this location matters*.
 
----
+______________________________________________________________________
 
 ### Naming Conventions in Examples
 
@@ -148,7 +149,7 @@ Prefer short, symbolic names over traditional placeholders like `foo` and `bar`:
 
 These names are concise and immediately recognizable as placeholders.
 
----
+______________________________________________________________________
 
 ### Numbered Lists
 
@@ -163,13 +164,14 @@ Explanation: To fix this, either:
 
 This style is consistent and visually distinct from markdown-style numbered lists.
 
----
+______________________________________________________________________
 
 ### Trailing Whitespace
 
 Do not end messages with an extra blank line. The message should end cleanly:
 
 **Good:**
+
 ```scala
 s""">> Error message.
    |
@@ -178,6 +180,7 @@ s""">> Error message.
 ```
 
 **Bad:**
+
 ```scala
 s""">> Error message.
    |
@@ -186,7 +189,7 @@ s""">> Error message.
    |""".stripMargin  // Extra blank line before closing
 ```
 
----
+______________________________________________________________________
 
 ### Complete Example
 

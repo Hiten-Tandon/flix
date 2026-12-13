@@ -89,7 +89,7 @@ pub mod Sys.Console {
     pub def readlnWith(p: a, f: String -> Result[String, b]): Option[b] \ Console with ToString[a] =
         Console.print(p);
         match Console.readln() {
-            case None        => None
+            case None => None
             case Some(input) => match f(input) {
                 case Ok(v)    => Some(v)
                 case Err(msg) => Console.eprintln(msg); readlnWith(p, f)
@@ -106,10 +106,13 @@ pub mod Sys.Console {
     /// Returns `None` if the end of input has been reached.
     ///
     pub def readlnAs(p: a): Option[b] \ Console with ToString[a], FromString[b] =
-        readlnWith(p, s -> match FromString.fromString(String.trim(s)) {
-            case Some(v) => Ok(v)
-            case None    => Err("Invalid input. Please try again.")
-        })
+        readlnWith(
+            p,
+            s -> match FromString.fromString(String.trim(s)) {
+                case Some(v) => Ok(v)
+                case None    => Err("Invalid input. Please try again.")
+            }
+        )
 
     ///
     /// Prints prompt `p` with a yes/no hint and reads a boolean answer.
@@ -175,7 +178,7 @@ pub mod Sys.Console {
         // Returns `true` if a newline was consumed and `false` if the end of input was reached.
         def loop() = match System.in.read() {
             case -1 => false // end of input
-            case 10 => true  // '\n'
+            case 10 => true // '\n'
             case b  => bytes.write(b); loop()
         };
         let sawNewline = loop();

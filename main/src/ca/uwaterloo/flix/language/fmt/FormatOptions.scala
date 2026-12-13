@@ -96,9 +96,9 @@ object FormatOptions {
         // Two occurrences of a variable can differ in their text: one that has a source text wins.
         val texts = syms.foldLeft(Map.empty[Symbol.KindedTypeVarSym, String]) {
           case (acc, sym) => sym.text match {
-            case VarText.SourceText(s) => acc + (sym -> s)
-            case VarText.Absent => acc
-          }
+              case VarText.SourceText(s) => acc + (sym -> s)
+              case VarText.Absent => acc
+            }
         }
         val taken = texts.values.toSet
 

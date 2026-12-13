@@ -52,23 +52,23 @@ mod Test.Exp.Match.Tag {
 
     @Test
     def matchNested01(): Unit \ Assert = match None {
-        case None           => success("matched None")
-        case Some(None)     => fail("unexpected match on Some(None)")
-        case Some(Some(_))  => fail("unexpected match on Some(Some(_))")
+        case None          => success("matched None")
+        case Some(None)    => fail("unexpected match on Some(None)")
+        case Some(Some(_)) => fail("unexpected match on Some(Some(_))")
     }
 
     @Test
     def matchNested02(): Unit \ Assert = match Some(None) {
-        case None           => fail("unexpected match on None")
-        case Some(None)     => success("matched Some(None)")
-        case Some(Some(_))  => fail("unexpected match on Some(Some(_))")
+        case None          => fail("unexpected match on None")
+        case Some(None)    => success("matched Some(None)")
+        case Some(Some(_)) => fail("unexpected match on Some(Some(_))")
     }
 
     @Test
     def matchNested03(): Unit \ Assert = match Some(Some(123)) {
-        case None           => fail("unexpected match on None")
-        case Some(None)     => fail("unexpected match on Some(None)")
-        case Some(Some(_))  => success("matched Some(Some(_))")
+        case None          => fail("unexpected match on None")
+        case Some(None)    => fail("unexpected match on Some(None)")
+        case Some(Some(_)) => success("matched Some(Some(_))")
     }
 
     @Test

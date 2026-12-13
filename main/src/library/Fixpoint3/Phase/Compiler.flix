@@ -459,43 +459,42 @@ pub mod Fixpoint3.Phase.Compiler {
         let functionalCountBackUp = Counter.get(functionalCounter);
         let toFullSym = bodyAtom -> (Predicate.bodyAtomToRelSym(bodyAtom, Full, predicates));
         let innerFunc = {
-            acc -> match (atom, rowVar) ->
-                match atom {
-                    case BodyAtom(PredSym(_, id), denotation, Polarity.Positive, _, terms) =>
-                        let termsWithIndexes = Vector.mapWithIndex(i -> term -> (term, i), terms);
-                        (acc, termsWithIndexes)
-                            ||> Vector.foldRight(
-                                termI -> acc1 ->
-                                    let (term, i) = termI;
-                                    let sType = getType(id, i, typeInfo);
-                                    match term {
-                                        case BodyTerm.Var(var) => match denotation {
-                                            case Relational =>
+            acc -> match (atom, rowVar) -> match atom {
+                case BodyAtom(PredSym(_, id), denotation, Polarity.Positive, _, terms) =>
+                    let termsWithIndexes = Vector.mapWithIndex(i -> term -> (term, i), terms);
+                    (acc, termsWithIndexes)
+                        ||> Vector.foldRight(
+                            termI -> acc1 ->
+                                let (term, i) = termI;
+                                let sType = getType(id, i, typeInfo);
+                                match term {
+                                    case BodyTerm.Var(var) => match denotation {
+                                        case Relational =>
+                                            Map.insertWith(_ -> t -> t, var, RamTerm.RowLoad(rowVar, i, sType, toFullSym(atom)), acc1)
+                                        case Latticenal(_, _, _, glb) =>
+                                            if (i < Vector.length(terms) - 1)
                                                 Map.insertWith(_ -> t -> t, var, RamTerm.RowLoad(rowVar, i, sType, toFullSym(atom)), acc1)
-                                            case Latticenal(_, _, _, glb) =>
-                                                if (i < Vector.length(terms) - 1)
-                                                    Map.insertWith(_ -> t -> t, var, RamTerm.RowLoad(rowVar, i, sType, toFullSym(atom)), acc1)
-                                                else
-                                                    let f = _ -> t2 -> RamTerm.Meet(glb, t2, (rowVar, toFullSym(atom)), getType(id, i, typeInfo));
-                                                    Map.insertWith(f, var, RamTerm.RowLoad(rowVar, i, sType, toFullSym(atom)), acc1)
-                                        }
-                                        case _ => acc1
+                                            else
+                                                let f = _ -> t2 -> RamTerm.Meet(glb, t2, (rowVar, toFullSym(atom)), getType(id, i, typeInfo));
+                                                Map.insertWith(f, var, RamTerm.RowLoad(rowVar, i, sType, toFullSym(atom)), acc1)
                                     }
-                            )
-                    case BodyAtom(_, _, Polarity.Negative, _, _) => acc
-                    case Functional(boundVars, _, freeVars) =>
-                        let typeId = Int32.toInt64(Counter.getAndIncrement(functionalCounter));
-                        let funcRelSym = functionalRelSym(Vector.length(freeVars));
-                        let varsWithIndexes = Vector.mapWithIndex(i -> var -> (var, i), boundVars);
-                        (acc, varsWithIndexes)
-                            ||> Vector.foldRight(match (var, i) -> Map.insertWith(_ -> old -> old, var, RamTerm.RowLoad(rowVar, i, getType(typeId, i, typeInfo), funcRelSym)))
-                    case Guard0(_) => acc
-                    case Guard1(_, _) => acc
-                    case Guard2(_, _, _) => acc
-                    case Guard3(_, _, _, _) => acc
-                    case Guard4(_, _, _, _, _) => acc
-                    case Guard5(_, _, _, _, _, _) => acc
-                }
+                                    case _ => acc1
+                                }
+                        )
+                case BodyAtom(_, _, Polarity.Negative, _, _) => acc
+                case Functional(boundVars, _, freeVars) =>
+                    let typeId = Int32.toInt64(Counter.getAndIncrement(functionalCounter));
+                    let funcRelSym = functionalRelSym(Vector.length(freeVars));
+                    let varsWithIndexes = Vector.mapWithIndex(i -> var -> (var, i), boundVars);
+                    (acc, varsWithIndexes)
+                        ||> Vector.foldRight(match (var, i) -> Map.insertWith(_ -> old -> old, var, RamTerm.RowLoad(rowVar, i, getType(typeId, i, typeInfo), funcRelSym)))
+                case Guard0(_) => acc
+                case Guard1(_, _) => acc
+                case Guard2(_, _, _) => acc
+                case Guard3(_, _, _, _) => acc
+                case Guard4(_, _, _, _, _) => acc
+                case Guard5(_, _, _, _, _, _) => acc
+            }
         };
         let res = Vector.foldLeft(innerFunc, Map#{}, body);
         Counter.set(functionalCountBackUp, functionalCounter);

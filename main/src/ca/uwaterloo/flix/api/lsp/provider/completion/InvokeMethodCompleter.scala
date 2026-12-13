@@ -19,7 +19,11 @@ object InvokeMethodCompleter {
       case None =>
         Nil
       case Some(desc) =>
-        JavaMemberResolver.instanceMethods(desc).toOption.getOrElse(Nil).map(MethodCompletion(name, Priority.Lowest(0), _))
+        JavaMemberResolver.instanceMethods(desc).toOption.getOrElse(Nil).map(MethodCompletion(
+          name,
+          Priority.Lowest(0),
+          _
+        ))
     }
   }
 

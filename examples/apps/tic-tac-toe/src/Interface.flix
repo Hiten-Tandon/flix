@@ -37,7 +37,6 @@ mod Interface {
         }
     }
 
-
     ///
     /// Runs the Interface effect of the given function `f`.
     ///
@@ -46,8 +45,7 @@ mod Interface {
     pub def interfaceWithConsole(f: Unit -> a \ ef): a \ ef - Interface + Console + Sys.Exit =
         run {
             f()
-        }
-        with handler Interface {
+        } with handler Interface {
             def display(board, msg, resume) = {
                 Console.println("");
                 Console.println(Board.toString(board));

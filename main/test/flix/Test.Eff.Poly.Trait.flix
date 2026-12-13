@@ -2,11 +2,11 @@ mod Test.Eff.Poly.Trait {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff Render[t] {
+    eff Render [t] {
         def render(x: t): String with ToString[t]
     }
 
@@ -124,7 +124,7 @@ mod Test.Eff.Poly.Trait {
         };
         assertEq(expected = 3, result)
 
-    eff KeyMissing[k] {
+    eff KeyMissing [k] {
         def keyMissing(k: k): Void
     }
 

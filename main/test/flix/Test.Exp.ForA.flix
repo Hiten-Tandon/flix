@@ -70,9 +70,19 @@ mod Test.Exp.ForA {
         ) yield {
             "${x} ${y}"
         };
-        assertEq(expected = "1 a" :: "1 b" :: "1 c" ::
-               "2 a" :: "2 b" :: "2 c" ::
-               "3 a" :: "3 b" :: "3 c" :: Nil, res)
+        assertEq(
+            expected = "1 a"
+                :: "1 b"
+                :: "1 c"
+                :: "2 a"
+                :: "2 b"
+                :: "2 c"
+                :: "3 a"
+                :: "3 b"
+                :: "3 c"
+                :: Nil,
+            res
+        )
 
     @Test
     def testApplicativeFor08(): Unit \ Assert =
@@ -82,9 +92,19 @@ mod Test.Exp.ForA {
         ) yield {
             "${a}${x}${b}"
         };
-        assertEq(expected = "1a1" :: "1b1" :: "1c1" ::
-               "2a2" :: "2b2" :: "2c2" ::
-               "3a3" :: "3b3" :: "3c3" :: Nil, res)
+        assertEq(
+            expected = "1a1"
+                :: "1b1"
+                :: "1c1"
+                :: "2a2"
+                :: "2b2"
+                :: "2c2"
+                :: "3a3"
+                :: "3b3"
+                :: "3c3"
+                :: Nil,
+            res
+        )
 
     @Test
     def testApplicativeFor09(): Unit \ Assert =
@@ -95,15 +115,37 @@ mod Test.Exp.ForA {
         ) yield {
             "${x}${y}${z}"
         };
-        assertEq(expected = "1ax" :: "1ay" :: "1az" ::
-               "1bx" :: "1by" :: "1bz" ::
-               "1cx" :: "1cy" :: "1cz" ::
-               "2ax" :: "2ay" :: "2az" ::
-               "2bx" :: "2by" :: "2bz" ::
-               "2cx" :: "2cy" :: "2cz" ::
-               "3ax" :: "3ay" :: "3az" ::
-               "3bx" :: "3by" :: "3bz" ::
-               "3cx" :: "3cy" :: "3cz" :: Nil, res)
+        assertEq(
+            expected = "1ax"
+                :: "1ay"
+                :: "1az"
+                :: "1bx"
+                :: "1by"
+                :: "1bz"
+                :: "1cx"
+                :: "1cy"
+                :: "1cz"
+                :: "2ax"
+                :: "2ay"
+                :: "2az"
+                :: "2bx"
+                :: "2by"
+                :: "2bz"
+                :: "2cx"
+                :: "2cy"
+                :: "2cz"
+                :: "3ax"
+                :: "3ay"
+                :: "3az"
+                :: "3bx"
+                :: "3by"
+                :: "3bz"
+                :: "3cx"
+                :: "3cy"
+                :: "3cz"
+                :: Nil,
+            res
+        )
 
     @Test
     def testApplicativeFor10(): Unit \ Assert =
@@ -115,16 +157,19 @@ mod Test.Exp.ForA {
                 z <- "x" :: "y" :: "z" :: Nil
             ) yield "${x}${y}${z}"
         };
-        assertEq(expected = ("1ax" :: "1ay" :: "1az" :: Nil) ::
-               ("1bx" :: "1by" :: "1bz" :: Nil) ::
-               ("1cx" :: "1cy" :: "1cz" :: Nil) ::
-               ("2ax" :: "2ay" :: "2az" :: Nil) ::
-               ("2bx" :: "2by" :: "2bz" :: Nil) ::
-               ("2cx" :: "2cy" :: "2cz" :: Nil) ::
-               ("3ax" :: "3ay" :: "3az" :: Nil) ::
-               ("3bx" :: "3by" :: "3bz" :: Nil) ::
-               ("3cx" :: "3cy" :: "3cz" :: Nil) :: Nil, res)
-
+        assertEq(
+            expected = ("1ax" :: "1ay" :: "1az" :: Nil)
+                :: ("1bx" :: "1by" :: "1bz" :: Nil)
+                :: ("1cx" :: "1cy" :: "1cz" :: Nil)
+                :: ("2ax" :: "2ay" :: "2az" :: Nil)
+                :: ("2bx" :: "2by" :: "2bz" :: Nil)
+                :: ("2cx" :: "2cy" :: "2cz" :: Nil)
+                :: ("3ax" :: "3ay" :: "3az" :: Nil)
+                :: ("3bx" :: "3by" :: "3bz" :: Nil)
+                :: ("3cx" :: "3cy" :: "3cz" :: Nil)
+                :: Nil,
+            res
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // Validation                                                              //

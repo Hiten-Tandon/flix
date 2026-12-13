@@ -1,6 +1,6 @@
 mod TestIterator {
     use Iterator.Iterator
-    use Assert.{assertEq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertTrue, assertFalse}
 
     /////////////////////////////////////////////////////////////////////////////
     // next                                                                    //
@@ -31,7 +31,6 @@ mod TestIterator {
         assertEq(expected = Some(2), Iterator.next(iter))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // range                                                                   //
     /////////////////////////////////////////////////////////////////////////////
@@ -61,7 +60,6 @@ mod TestIterator {
         assertEq(expected = List.range(-100, 200), Iterator.range(rc, -100, 200) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // repeat                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -85,7 +83,6 @@ mod TestIterator {
     def repeat04(): Unit \ Assert = region rc {
         assertEq(expected = 1 :: 1 :: 1 :: Nil, Iterator.repeat(rc, 3, 1) |> Iterator.toList)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
@@ -126,7 +123,6 @@ mod TestIterator {
         assertEq(expected = 5050, Iterator.range(rc, 1, 101) |> Iterator.sum)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -161,7 +157,6 @@ mod TestIterator {
         assertEq(expected = 2, List.iterator(rc, 10 :: -10 :: Nil) |> Iterator.sumWith(x -> x + 1))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toList                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -178,14 +173,13 @@ mod TestIterator {
 
     @Test
     def toList03(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 1 ::  1 :: Nil, Iterator.repeat(rc, 3, 1) |> Iterator.toList)
+        assertEq(expected = 1 :: 1 :: 1 :: Nil, Iterator.repeat(rc, 3, 1) |> Iterator.toList)
     }
 
     @Test
     def toList04(): Unit \ Assert = region rc {
         assertEq(expected = List.range(-100, 200), Iterator.range(rc, -100, 200) |> Iterator.toList)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toChain                                                                 //
@@ -203,14 +197,13 @@ mod TestIterator {
 
     @Test
     def toChain03(): Unit \ Assert = region rc {
-        assertEq(expected = List.toChain(1 :: 1 ::  1 :: Nil), Iterator.repeat(rc, 3, 1) |> Iterator.toChain)
+        assertEq(expected = List.toChain(1 :: 1 :: 1 :: Nil), Iterator.repeat(rc, 3, 1) |> Iterator.toChain)
     }
 
     @Test
     def toChain04(): Unit \ Assert = region rc {
         assertEq(expected = Chain.range(-100, 200), Iterator.range(rc, -100, 200) |> Iterator.toChain)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toArray                                                                 //
@@ -242,7 +235,7 @@ mod TestIterator {
 
     @Test
     def toVector01(): Unit \ Assert = region rc {
-        assertTrue((Iterator.empty(rc) |> Iterator.toVector) `Vector.equals` (Vector.empty() : Vector[Int32]))
+        assertTrue((Iterator.empty(rc) |> Iterator.toVector) `Vector.equals` (Vector.empty(): Vector[Int32]))
     }
 
     @Test
@@ -254,7 +247,6 @@ mod TestIterator {
     def toVector03(): Unit \ Assert = region rc {
         assertTrue((Iterator.range(rc, 1, 4) |> Iterator.toVector) `Vector.equals` Vector.range(1, 4))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toMap                                                                   //
@@ -274,7 +266,6 @@ mod TestIterator {
     def toMap03(): Unit \ Assert = region rc {
         assertEq(expected = Map#{1 => 2, 2 => 3, 3 => 4}, Map#{1 => 2, 2 => 3, 3 => 4} |> Map.iterator(rc) |> Iterator.toMap)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toMutDeque                                                              //
@@ -298,7 +289,6 @@ mod TestIterator {
     def toNel03(): Unit \ Assert = region rc {
         assertEq(expected = Some(Nel.Nel(0, List.range(1, 1000))), Iterator.range(rc, 0, 1000) |> Iterator.toNel)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toNec                                                                   //
@@ -334,7 +324,6 @@ mod TestIterator {
         assertEq(expected = Some(Nec.cons(2, Nec.singleton(1))), Iterator.toNec(iter))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toSet                                                                   //
     /////////////////////////////////////////////////////////////////////////////
@@ -353,7 +342,6 @@ mod TestIterator {
     def toSet03(): Unit \ Assert = region rc {
         assertEq(expected = Set.range(0, 10000), Set.range(0, 10000) |> Set.iterator(rc) |> Iterator.toSet)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // filter                                                                  //
@@ -399,53 +387,79 @@ mod TestIterator {
         assertEq(expected = 4 :: 11 :: 17 :: Nil, (1 :: 4 :: 11 :: 2 :: -22 :: 17 :: Nil) |> List.iterator(rc) |> Iterator.filter(i -> i > 3) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // map                                                                     //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def map01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, Nil |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            Nil |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def map02(): Unit \ Assert = region rc {
-        assertEq(expected = false :: Nil, (1 :: Nil) |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = false :: Nil,
+            (1 :: Nil) |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def map03(): Unit \ Assert = region rc {
-        assertEq(expected = true :: Nil, (3 :: Nil) |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = true :: Nil,
+            (3 :: Nil) |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def map04(): Unit \ Assert = region rc {
-        assertEq(expected = false :: false :: Nil, (1 :: 2 :: Nil) |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = false :: false :: Nil,
+            (1 :: 2 :: Nil) |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def map05(): Unit \ Assert = region rc {
-        assertEq(expected = false :: true :: Nil, (1 :: 8 :: Nil) |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = false :: true :: Nil,
+            (1 :: 8 :: Nil) |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def map06(): Unit \ Assert = region rc {
-        assertEq(expected = true :: false :: Nil, (8 :: 1 :: Nil) |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = true :: false :: Nil,
+            (8 :: 1 :: Nil) |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def map07(): Unit \ Assert = region rc {
-        assertEq(expected = true :: true :: Nil, (7 :: 8 :: Nil) |> List.iterator(rc) |>
-            Iterator.map(i -> i > 2) |> Iterator.toList)
+        assertEq(
+            expected = true :: true :: Nil,
+            (7 :: 8 :: Nil) |> List.iterator(rc)
+                |> Iterator.map(i -> i > 2)
+                |> Iterator.toList
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // mapWithIndex                                                            //
@@ -453,46 +467,73 @@ mod TestIterator {
 
     @Test
     def mapWithIndex01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, Nil |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            Nil |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def mapWithIndex02(): Unit \ Assert = region rc {
-        assertEq(expected = 0 :: Nil, (1 :: Nil) |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = 0 :: Nil,
+            (1 :: Nil) |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def mapWithIndex03(): Unit \ Assert = region rc {
-        assertEq(expected = 0 :: Nil, (3 :: Nil) |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = 0 :: Nil,
+            (3 :: Nil) |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def mapWithIndex04(): Unit \ Assert = region rc {
-        assertEq(expected = 0 :: 2 :: Nil, (1 :: 2 :: Nil) |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = 0 :: 2 :: Nil,
+            (1 :: 2 :: Nil) |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def mapWithIndex05(): Unit \ Assert = region rc {
-        assertEq(expected = 0 :: 8 :: 0 :: Nil, (1 :: 8 :: 10 :: Nil) |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = 0 :: 8 :: 0 :: Nil,
+            (1 :: 8 :: 10 :: Nil) |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def mapWithIndex06(): Unit \ Assert = region rc {
-        assertEq(expected = 0 :: 8 :: 0 :: Nil, (10 :: 8 :: 1 :: Nil) |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = 0 :: 8 :: 0 :: Nil,
+            (10 :: 8 :: 1 :: Nil) |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def mapWithIndex07(): Unit \ Assert = region rc {
-        assertEq(expected = 0 :: 8 :: 0 :: 14 :: Nil, (1 :: 8 :: 10 :: 14 :: Nil) |> List.iterator(rc) |>
-            Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i) |> Iterator.toList)
+        assertEq(
+            expected = 0 :: 8 :: 0 :: 14 :: Nil,
+            (1 :: 8 :: 10 :: 14 :: Nil) |> List.iterator(rc)
+                |> Iterator.mapWithIndex((ix, i) -> if (ix `Int32.remainder` 2 == 0) 0 else i)
+                |> Iterator.toList
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // forEach                                                                 //
@@ -501,16 +542,16 @@ mod TestIterator {
     @Test
     def forEach01(): Unit \ Assert = region rc {
         let res = Ref.fresh(rc, 21);
-        Nil |> List.iterator(rc) |>
-            Iterator.forEach(x -> Ref.put(x, res));
+        Nil |> List.iterator(rc)
+            |> Iterator.forEach(x -> Ref.put(x, res));
         assertEq(expected = 21, Ref.get(res))
     }
 
     @Test
     def forEach02(): Unit \ Assert = region rc {
         let res = Ref.fresh(rc, 21);
-        (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.forEach(x -> Ref.put(x, res));
+        (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+            |> Iterator.forEach(x -> Ref.put(x, res));
         assertEq(expected = 3, Ref.get(res))
     }
 
@@ -521,16 +562,16 @@ mod TestIterator {
     @Test
     def forEachWithIndex01(): Unit \ Assert = region rc {
         let res = Ref.fresh(rc, 21);
-        Nil |> List.iterator(rc) |>
-            Iterator.forEachWithIndex((i, _) -> Ref.put(i, res));
+        Nil |> List.iterator(rc)
+            |> Iterator.forEachWithIndex((i, _) -> Ref.put(i, res));
         assertEq(expected = 21, Ref.get(res))
     }
 
     @Test
     def forEachWithIndex02(): Unit \ Assert = region rc {
         let res = Ref.fresh(rc, 21);
-        (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.forEachWithIndex((i, _) -> Ref.put(i, res));
+        (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+            |> Iterator.forEachWithIndex((i, _) -> Ref.put(i, res));
         assertEq(expected = 2, Ref.get(res))
     }
 
@@ -540,50 +581,82 @@ mod TestIterator {
 
     @Test
     def replace01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace02(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: Nil, List.iterator(rc, 1 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: Nil,
+            List.iterator(rc, 1 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace03(): Unit \ Assert = region rc {
-        assertEq(expected = 4 :: Nil, List.iterator(rc, 3 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 4 :: Nil,
+            List.iterator(rc, 3 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace04(): Unit \ Assert = region rc {
-        assertEq(expected = 4 :: Nil, List.iterator(rc, 4 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 4 :: Nil,
+            List.iterator(rc, 4 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace05(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 2 :: Nil, List.iterator(rc, 1 :: 2 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: Nil,
+            List.iterator(rc, 1 :: 2 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace06(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 4 :: Nil, List.iterator(rc, 1 :: 3 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 4 :: Nil,
+            List.iterator(rc, 1 :: 3 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace07(): Unit \ Assert = region rc {
-        assertEq(expected = 4 :: 4 :: Nil, List.iterator(rc, 3 :: 4 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 4 :: 4 :: Nil,
+            List.iterator(rc, 3 :: 4 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def replace08(): Unit \ Assert = region rc {
-        assertEq(expected = 4 :: 4 :: Nil, List.iterator(rc, 3 :: 3 :: Nil) |>
-            Iterator.replace(src =  3, dst =  4) |> Iterator.toList)
+        assertEq(
+            expected = 4 :: 4 :: Nil,
+            List.iterator(rc, 3 :: 3 :: Nil)
+                |> Iterator.replace(src = 3, dst = 4)
+                |> Iterator.toList
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -666,7 +739,7 @@ mod TestIterator {
 
     @Test
     def zip03(): Unit \ Assert = region rc {
-        let iterA = Iterator.repeat(rc, 500,  "a");
+        let iterA = Iterator.repeat(rc, 500, "a");
         let iterB = Iterator.repeat(rc, 1000, "b");
         assertEq(expected = List.repeat(500, ("a", "b")), Iterator.zip(iterA, iterB) |> Iterator.toList)
     }
@@ -674,7 +747,7 @@ mod TestIterator {
     @Test
     def zip04(): Unit \ Assert = region rc {
         let iterA = Iterator.repeat(rc, 1000, "a");
-        let iterB = Iterator.repeat(rc, 500,  "b");
+        let iterB = Iterator.repeat(rc, 500, "b");
         assertEq(expected = List.repeat(500, ("a", "b")), Iterator.zip(iterA, iterB) |> Iterator.toList)
     }
 
@@ -747,7 +820,6 @@ mod TestIterator {
         }
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // zipWithIndex                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -777,7 +849,6 @@ mod TestIterator {
         assertEq(expected = (0, 1) :: (1, 4) :: (2, 11) :: (3, 2) :: (4, -22) :: (5, 17) :: Nil, Iterator.zipWithIndex(List.iterator(rc, 1 :: 4 :: 11 :: 2 :: -22 :: 17 :: Nil)) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -805,7 +876,6 @@ mod TestIterator {
         let iter = List.iterator(rc, 1 :: 2 :: 3 :: Nil);
         assertEq(expected = 386, Iterator.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, iter))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -835,7 +905,6 @@ mod TestIterator {
         assertEq(expected = 382, Iterator.foldRight((e, acc) -> (acc - e) * (e `Int32.remainder` 2 + 1), 100, iter))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // foldMap                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -864,7 +933,6 @@ mod TestIterator {
     def foldMap05(): Unit \ Assert = region rc {
         assertEq(expected = "123", Iterator.foldMap(Int32.toString, List.iterator(rc, 1 :: 2 :: 3 :: Nil)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // reduceLeft                                                              //
@@ -900,59 +968,89 @@ mod TestIterator {
         assertEq(expected = Some(-8), Iterator.reduceLeft((a, b) -> a - b, iter))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // takeWhile                                                               //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def takeWhile01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, (Nil: List[Int32])) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, (Nil: List[Int32]))
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile02(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, 1 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, 1 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile03(): Unit \ Assert = region rc {
-        assertEq(expected = 4 :: Nil, List.iterator(rc, 4 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 4 :: Nil,
+            List.iterator(rc, 4 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile04(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, 1 :: 2 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, 1 :: 2 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile05(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, 1 :: 5 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, 1 :: 5 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile06(): Unit \ Assert = region rc {
-        assertEq(expected = 5 :: Nil, List.iterator(rc, 5 :: 1 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 5 :: Nil,
+            List.iterator(rc, 5 :: 1 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile07(): Unit \ Assert = region rc {
-        assertEq(expected = 5 :: 8 :: Nil, List.iterator(rc, 5 :: 8 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 5 :: 8 :: Nil,
+            List.iterator(rc, 5 :: 8 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def takeWhile08(): Unit \ Assert = region rc {
-        assertEq(expected = 4 :: 6 :: Nil, List.iterator(rc, 4 :: 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil) |>
-            Iterator.takeWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 4 :: 6 :: Nil,
+            List.iterator(rc, 4 :: 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil)
+                |> Iterator.takeWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // dropWhile                                                               //
@@ -960,52 +1058,83 @@ mod TestIterator {
 
     @Test
     def dropWhile01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile02(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: Nil, List.iterator(rc, 1 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: Nil,
+            List.iterator(rc, 1 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile03(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, 4 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, 4 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile04(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 2 :: Nil, List.iterator(rc, 1 :: 2 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: Nil,
+            List.iterator(rc, 1 :: 2 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile05(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 5 :: Nil, List.iterator(rc, 1 :: 5 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 5 :: Nil,
+            List.iterator(rc, 1 :: 5 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile06(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: Nil, List.iterator(rc, 5 :: 1 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: Nil,
+            List.iterator(rc, 5 :: 1 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile07(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, 5 :: 8 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, 5 :: 8 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def dropWhile08(): Unit \ Assert = region rc {
-        assertEq(expected = -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil, List.iterator(rc, 4 :: 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil) |>
-            Iterator.dropWhile(i -> i > 3) |> Iterator.toList)
+        assertEq(
+            expected = -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil,
+            List.iterator(rc, 4 :: 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil)
+                |> Iterator.dropWhile(i -> i > 3)
+                |> Iterator.toList
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // flatMap                                                                 //
@@ -1013,51 +1142,72 @@ mod TestIterator {
 
     @Test
     def flatMap01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (List.iterator(rc, Nil): Iterator[Int32, _, _]) |>
-            Iterator.flatMap(i -> Iterator.repeat(rc, i, i)) |>
-            Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (List.iterator(rc, Nil): Iterator[Int32, _, _])
+                |> Iterator.flatMap(i -> Iterator.repeat(rc, i, i))
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatMap02(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, 0 :: Nil) |>
-            Iterator.flatMap(i -> Iterator.repeat(rc, i, i)) |>
-            Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, 0 :: Nil)
+                |> Iterator.flatMap(i -> Iterator.repeat(rc, i, i))
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatMap03(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: Nil, List.iterator(rc, 1 :: Nil) |>
-            Iterator.flatMap(i -> Iterator.repeat(rc, i, i)) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: Nil,
+            List.iterator(rc, 1 :: Nil)
+                |> Iterator.flatMap(i -> Iterator.repeat(rc, i, i))
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatMap04(): Unit \ Assert = region rc {
-        assertEq(expected = 2 :: 2 :: Nil, List.iterator(rc, 2 :: Nil) |>
-            Iterator.flatMap(i -> Iterator.repeat(rc, i, i)) |>
-            Iterator.toList)
+        assertEq(
+            expected = 2 :: 2 :: Nil,
+            List.iterator(rc, 2 :: Nil)
+                |> Iterator.flatMap(i -> Iterator.repeat(rc, i, i))
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatMap05(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 2 :: 2 :: Nil, List.iterator(rc, 1 :: 2 :: Nil) |>
-            Iterator.flatMap(i -> Iterator.repeat(rc, i, i)) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: 2 :: Nil,
+            List.iterator(rc, 1 :: 2 :: Nil)
+                |> Iterator.flatMap(i -> Iterator.repeat(rc, i, i))
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatMap06(): Unit \ Assert = region rc {
-        assertEq(expected = 2 :: 2 :: 3 :: 3 :: 3 :: Nil, List.iterator(rc, 2 :: 3 :: Nil) |>
-            Iterator.flatMap(i -> Iterator.repeat(rc, i, i)) |>
-            Iterator.toList)
+        assertEq(
+            expected = 2 :: 2 :: 3 :: 3 :: 3 :: Nil,
+            List.iterator(rc, 2 :: 3 :: Nil)
+                |> Iterator.flatMap(i -> Iterator.repeat(rc, i, i))
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatMap07(): Unit \ Assert = region rc {
-        assertEq(expected = 2 :: 2 :: 4 :: 4 :: 4 :: 4 :: Nil, List.iterator(rc, 1 :: 2 :: 3 :: 4 :: Nil) |>
-            Iterator.flatMap(i -> if (i `Int32.remainder` 2 == 0) Iterator.repeat(rc, i, i) else Iterator.empty(rc)) |>
-            Iterator.toList)
+        assertEq(
+            expected = 2 :: 2 :: 4 :: 4 :: 4 :: 4 :: Nil,
+            List.iterator(rc, 1 :: 2 :: 3 :: 4 :: Nil)
+                |> Iterator.flatMap(i -> if (i `Int32.remainder` 2 == 0) Iterator.repeat(rc, i, i) else Iterator.empty(rc))
+                |> Iterator.toList
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1066,39 +1216,53 @@ mod TestIterator {
 
     @Test
     def intersperse01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, List.iterator(rc, Nil) |>
-            Iterator.intersperse(11) |>
-            Iterator.toList)
+        assertEq(
+            expected = Nil,
+            List.iterator(rc, Nil)
+                |> Iterator.intersperse(11)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def intersperse02(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: Nil, List.iterator(rc, 1 :: Nil) |>
-            Iterator.intersperse(11) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: Nil,
+            List.iterator(rc, 1 :: Nil)
+                |> Iterator.intersperse(11)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def intersperse03(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 11 :: 2 :: Nil, List.iterator(rc, 1 :: 2 :: Nil) |>
-            Iterator.intersperse(11) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 11 :: 2 :: Nil,
+            List.iterator(rc, 1 :: 2 :: Nil)
+                |> Iterator.intersperse(11)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def intersperse04(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 11 :: 2 :: 11 :: 3 :: Nil, List.iterator(rc, 1 :: 2 :: 3 :: Nil) |>
-            Iterator.intersperse(11) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 11 :: 2 :: 11 :: 3 :: Nil,
+            List.iterator(rc, 1 :: 2 :: 3 :: Nil)
+                |> Iterator.intersperse(11)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def intersperse05(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 11 :: 2 :: 11 :: 3 :: 11 :: 4 :: Nil, List.iterator(rc, 1 :: 2 :: 3 :: 4 :: Nil) |>
-            Iterator.intersperse(11) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 11 :: 2 :: 11 :: 3 :: 11 :: 4 :: Nil,
+            List.iterator(rc, 1 :: 2 :: 3 :: 4 :: Nil)
+                |> Iterator.intersperse(11)
+                |> Iterator.toList
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // intercalate                                                             //
@@ -1115,17 +1279,23 @@ mod TestIterator {
     def intercalate02(): Unit \ Assert = region rc {
         let sep: List[Int32] = Nil;
         let iterA1 = (1 :: Nil) |> List.iterator(rc);
-        let iter  = (iterA1 :: Nil) |> List.iterator(rc);
-        assertEq(expected = 1 :: Nil, Iterator.intercalate(sep, iter) |>
-            Iterator.toList)
+        let iter = (iterA1 :: Nil) |> List.iterator(rc);
+        assertEq(
+            expected = 1 :: Nil,
+            Iterator.intercalate(sep, iter)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def intercalate03(): Unit \ Assert = region rc {
         let sep = 11 :: 12 :: 13 :: Nil;
         let iter = Nil |> List.iterator(rc);
-        assertEq(expected = Nil, Iterator.intercalate(sep, iter) |>
-            Iterator.toList)
+        assertEq(
+            expected = Nil,
+            Iterator.intercalate(sep, iter)
+                |> Iterator.toList
+        )
     }
 
     @Test
@@ -1134,18 +1304,24 @@ mod TestIterator {
         let iterA1 = (1 :: Nil) |> List.iterator(rc);
         let iterA2 = (2 :: 3 :: Nil) |> List.iterator(rc);
         let iter = (iterA1 :: iterA2 :: Nil) |> List.iterator(rc);
-        assertEq(expected = 1 :: 2 :: 3 :: Nil, Iterator.intercalate(sep, iter) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: 3 :: Nil,
+            Iterator.intercalate(sep, iter)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def intercalate05(): Unit \ Assert = region rc {
-        let sep  = 11 :: 12 :: 13 :: Nil;
+        let sep = 11 :: 12 :: 13 :: Nil;
         let iterA1 = (1 :: Nil) |> List.iterator(rc);
         let iterA2 = (2 :: 3 :: Nil) |> List.iterator(rc);
         let iter = (iterA1 :: iterA2 :: Nil) |> List.iterator(rc);
-        assertEq(expected = 1 :: 11 :: 12 :: 13 :: 2 :: 3 :: Nil, Iterator.intercalate(sep, iter) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 11 :: 12 :: 13 :: 2 :: 3 :: Nil,
+            Iterator.intercalate(sep, iter)
+                |> Iterator.toList
+        )
     }
 
     @Test
@@ -1155,8 +1331,11 @@ mod TestIterator {
         let iterA2 = (2 :: 3 :: Nil) |> List.iterator(rc);
         let iterA3 = (4 :: Nil) |> List.iterator(rc);
         let iter = (iterA1 :: iterA2 :: iterA3 :: Nil) |> List.iterator(rc);
-        assertEq(expected = 1 :: 2 :: 3 :: 4 :: Nil, Iterator.intercalate(sep, iter) |>
-            Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: 3 :: 4 :: Nil,
+            Iterator.intercalate(sep, iter)
+                |> Iterator.toList
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1172,9 +1351,12 @@ mod TestIterator {
     @Test
     def unfoldWithIter02(): Unit \ Assert = region rc {
         let x = Ref.fresh(rc, 0);
-        let iter = Iterator.unfoldWithIter(rc, () ->
-            if (Ref.get(x) >= 3) None
-            else { let v = Ref.get(x); Ref.put(v + 1, x); Some(v) }
+        let iter = Iterator.unfoldWithIter(
+            rc,
+            () ->
+                if (Ref.get(x) >= 3)
+                    None
+                else { let v = Ref.get(x); Ref.put(v + 1, x); Some(v) }
         );
         assertEq(expected = 0 :: 1 :: 2 :: Nil, Iterator.toList(iter))
     }
@@ -1182,9 +1364,12 @@ mod TestIterator {
     @Test
     def unfoldWithIter03(): Unit \ Assert = region rc {
         let x = Ref.fresh(rc, 0);
-        let iter = Iterator.unfoldWithIter(rc, () ->
-            if (Ref.get(x) >= 5) None
-            else { let v = Ref.get(x); Ref.put(v + 2, x); Some(v) }
+        let iter = Iterator.unfoldWithIter(
+            rc,
+            () ->
+                if (Ref.get(x) >= 5)
+                    None
+                else { let v = Ref.get(x); Ref.put(v + 2, x); Some(v) }
         );
         assertEq(expected = 0 :: 2 :: 4 :: Nil, Iterator.toList(iter))
     }
@@ -1246,19 +1431,24 @@ mod TestIterator {
     @Test
     def unfoldWithOk02(): Unit \ Assert = region rc {
         let iter = List.iterator(rc, 1 :: 2 :: 3 :: 4 :: 5 :: Nil);
-        assertEq(expected = 1 :: 2 :: 3 :: 4 :: 5 :: Nil, Iterator.unfoldWithOk(rc, () -> {Iterator.next(iter) |> Option.toOk("Done")}) |>
-            Iterator.toList)
-        }
+        assertEq(
+            expected = 1 :: 2 :: 3 :: 4 :: 5 :: Nil,
+            Iterator.unfoldWithOk(rc, () -> { Iterator.next(iter) |> Option.toOk("Done") })
+                |> Iterator.toList
+        )
+    }
 
     @Test
     def unfoldWithOk03(): Unit \ Assert = region rc {
-        let iter = (1 :: 2 :: 3 :: 4 :: 5 :: Nil) |>
-            List.map(x -> if (x == 4) Err("Done") else Ok(x)) |>
-            List.iterator(rc);
-        assertEq(expected = 1 :: 2 :: 3 :: Nil, Iterator.unfoldWithOk(rc, () -> {Iterator.next(iter) |> Option.getWithDefault(Err("Done"))}) |>
-            Iterator.toList)
-        }
-
+        let iter = (1 :: 2 :: 3 :: 4 :: 5 :: Nil)
+            |> List.map(x -> if (x == 4) Err("Done") else Ok(x))
+            |> List.iterator(rc);
+        assertEq(
+            expected = 1 :: 2 :: 3 :: Nil,
+            Iterator.unfoldWithOk(rc, () -> { Iterator.next(iter) |> Option.getWithDefault(Err("Done")) })
+                |> Iterator.toList
+        )
+    }
 
     /////////////////////////////////////////////////////////////////////////////
     // drop                                                                    //
@@ -1266,39 +1456,62 @@ mod TestIterator {
 
     @Test
     def drop01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (Nil: List[Int32]) |> List.iterator(rc) |>
-            Iterator.drop(1) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (Nil: List[Int32]) |> List.iterator(rc)
+                |> Iterator.drop(1)
+                |> Iterator.toList
+        )
     }
     @Test
     def drop02(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (1 :: Nil) |> List.iterator(rc) |>
-            Iterator.drop(1) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (1 :: Nil) |> List.iterator(rc)
+                |> Iterator.drop(1)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def drop03(): Unit \ Assert = region rc {
-        assertEq(expected = 3 :: Nil, (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.drop(2) |> Iterator.toList)
+        assertEq(
+            expected = 3 :: Nil,
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.drop(2)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def drop04(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.drop(3) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.drop(3)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def drop05(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.drop(4) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.drop(4)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def drop06(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 2 :: 3 :: Nil, (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.drop(0) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: 3 :: Nil,
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.drop(0)
+                |> Iterator.toList
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // take                                                                    //
@@ -1370,28 +1583,39 @@ mod TestIterator {
 
     @Test
     def join01(): Unit \ Assert = region rc {
-        assertEq(expected = "", (Nil: List[Int32]) |> List.iterator(rc) |>
-            Iterator.join(","))
+        assertEq(
+            expected = "",
+            (Nil: List[Int32]) |> List.iterator(rc)
+                |> Iterator.join(",")
+        )
     }
 
     @Test
     def join02(): Unit \ Assert = region rc {
-        assertEq(expected = "1", (1 :: Nil) |> List.iterator(rc) |>
-            Iterator.join(","))
+        assertEq(
+            expected = "1",
+            (1 :: Nil) |> List.iterator(rc)
+                |> Iterator.join(",")
+        )
     }
 
     @Test
     def join03(): Unit \ Assert = region rc {
-        assertEq(expected = "1,2,3", (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.join(","))
+        assertEq(
+            expected = "1,2,3",
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.join(",")
+        )
     }
 
     @Test
     def join04(): Unit \ Assert = region rc {
-        assertEq(expected = "1,2,3", ("1" :: "2" :: "3" :: Nil) |> List.iterator(rc) |>
-            Iterator.join(","))
+        assertEq(
+            expected = "1,2,3",
+            ("1" :: "2" :: "3" :: Nil) |> List.iterator(rc)
+                |> Iterator.join(",")
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -1399,28 +1623,39 @@ mod TestIterator {
 
     @Test
     def joinWith01(): Unit \ Assert = region rc {
-        assertEq(expected = "", (Nil: List[Int32]) |> List.iterator(rc) |>
-            Iterator.joinWith(x -> "${x + 1}", ","))
+        assertEq(
+            expected = "",
+            (Nil: List[Int32]) |> List.iterator(rc)
+                |> Iterator.joinWith(x -> "${x + 1}", ",")
+        )
     }
 
     @Test
     def joinWith02(): Unit \ Assert = region rc {
-        assertEq(expected = "2", (1 :: Nil) |> List.iterator(rc) |>
-            Iterator.joinWith(x -> "${x + 1}", ","))
+        assertEq(
+            expected = "2",
+            (1 :: Nil) |> List.iterator(rc)
+                |> Iterator.joinWith(x -> "${x + 1}", ",")
+        )
     }
 
     @Test
     def joinWith03(): Unit \ Assert = region rc {
-        assertEq(expected = "2,3,4", (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.joinWith(x -> "${x + 1}", ","))
+        assertEq(
+            expected = "2,3,4",
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.joinWith(x -> "${x + 1}", ",")
+        )
     }
 
     @Test
     def joinWith04(): Unit \ Assert = region rc {
-        assertEq(expected = "11,22,33", ("1" :: "2" :: "3" :: Nil) |> List.iterator(rc) |>
-            Iterator.joinWith(x -> x + x, ","))
+        assertEq(
+            expected = "11,22,33",
+            ("1" :: "2" :: "3" :: Nil) |> List.iterator(rc)
+                |> Iterator.joinWith(x -> x + x, ",")
+        )
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // filterMap                                                               //
@@ -1428,25 +1663,41 @@ mod TestIterator {
 
     @Test
     def filterMap01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (Nil: List[Int32]) |> List.iterator(rc) |>
-            Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (Nil: List[Int32]) |> List.iterator(rc)
+                |> Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None)
+                |> Iterator.toList
+        )
     }
     @Test
     def filterMap02(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (1 :: Nil) |> List.iterator(rc) |>
-            Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None) |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (1 :: Nil) |> List.iterator(rc)
+                |> Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def filterMap03(): Unit \ Assert = region rc {
-        assertEq(expected = 2 :: Nil, (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |>
-            Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None) |> Iterator.toList)
+        assertEq(
+            expected = 2 :: Nil,
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc)
+                |> Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def filterMap04(): Unit \ Assert = region rc {
-        assertEq(expected = 2 :: 4 :: 6 :: Nil, (1 :: 2 :: 3 :: 4 :: 5 :: 6 :: Nil) |> List.iterator(rc) |>
-            Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None) |> Iterator.toList)
+        assertEq(
+            expected = 2 :: 4 :: 6 :: Nil,
+            (1 :: 2 :: 3 :: 4 :: 5 :: 6 :: Nil) |> List.iterator(rc)
+                |> Iterator.filterMap(x -> if (x `Int32.remainder` 2 == 0) Some(x) else None)
+                |> Iterator.toList
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1455,20 +1706,33 @@ mod TestIterator {
 
     @Test
     def cons01(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: Nil, (Nil: List[Int32]) |> List.iterator(rc) |>
-            Iterator.cons(1) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: Nil,
+            (Nil: List[Int32]) |> List.iterator(rc)
+                |> Iterator.cons(1)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def cons02(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 2 :: Nil, (2 :: (Nil: List[Int32])) |> List.iterator(rc) |>
-            Iterator.cons(1) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: Nil,
+            (2 :: (Nil: List[Int32])) |> List.iterator(rc)
+                |> Iterator.cons(1)
+                |> Iterator.toList
+        )
     }
 
     @Test
     def cons03(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 2 :: 3 :: Nil, (3 :: (Nil: List[Int32])) |> List.iterator(rc) |>
-            Iterator.cons(2) |> Iterator.cons(1) |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 2 :: 3 :: Nil,
+            (3 :: (Nil: List[Int32])) |> List.iterator(rc)
+                |> Iterator.cons(2)
+                |> Iterator.cons(1)
+                |> Iterator.toList
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1477,26 +1741,42 @@ mod TestIterator {
 
     @Test
     def flatten01(): Unit \ Assert = region rc {
-        assertEq(expected = Nil, (Nil: List[Int32]) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i)) |>
-            Iterator.flatten |> Iterator.toList)
+        assertEq(
+            expected = Nil,
+            (Nil: List[Int32]) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i))
+                |> Iterator.flatten
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatten02(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 1 :: Nil, (1 :: Nil) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i)) |>
-            Iterator.flatten |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 1 :: Nil,
+            (1 :: Nil) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i))
+                |> Iterator.flatten
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatten03(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 1 :: 2 :: 2 :: Nil, (1 :: 2 :: Nil) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i)) |>
-            Iterator.flatten |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 1 :: 2 :: 2 :: Nil,
+            (1 :: 2 :: Nil) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i))
+                |> Iterator.flatten
+                |> Iterator.toList
+        )
     }
 
     @Test
     def flatten04(): Unit \ Assert = region rc {
-        assertEq(expected = 1 :: 1 :: 2 :: 2 :: 3 :: 3 :: Nil, (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i)) |>
-            Iterator.flatten |> Iterator.toList)
+        assertEq(
+            expected = 1 :: 1 :: 2 :: 2 :: 3 :: 3 :: Nil,
+            (1 :: 2 :: 3 :: Nil) |> List.iterator(rc) |> Iterator.map(i -> Iterator.repeat(rc, 2, i))
+                |> Iterator.flatten
+                |> Iterator.toList
+        )
     }
 
 }

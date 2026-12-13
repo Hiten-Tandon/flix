@@ -1,6 +1,6 @@
 mod TestCommutativeSemiGroup {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // Syntax                                                                  //

@@ -1,7 +1,7 @@
 mod Test.Dec.Trait {
     mod Test01 {
 
-        trait X[a]
+        trait X [a]
     }
 
     mod Test02 {
@@ -38,7 +38,7 @@ mod Test.Dec.Trait {
 
     mod Test05 {
 
-        trait C[a]
+        trait C [a]
 
         instance C[List[a]] with C[a]
     }
@@ -57,7 +57,7 @@ mod Test.Dec.Trait {
             pub def f(x: List[a]): Bool = {
                 match x {
                     case Nil => true
-                    case _ => false
+                    case _   => false
                 }
             }
         }
@@ -73,20 +73,20 @@ mod Test.Dec.Trait {
 
     mod Test08 {
 
-        trait F[m : Type -> Type] {
+        trait F[m: Type -> Type] {
             pub def map(f: a -> b, x: m[a]): m[b]
         }
 
         instance F[Option] {
             pub def map(f: a -> b, x: Option[a]): Option[b] = match x {
-                case None => None
+                case None    => None
                 case Some(y) => Some(f(y))
             }
         }
     }
 
     mod Test09 {
-        trait Eff[ef : Eff] {
+        trait Eff[ef: Eff] {
             pub def isPure(f: a -> b \ ef): Bool
         }
 
@@ -100,9 +100,9 @@ mod Test.Dec.Trait {
             pub def f(x: a): Bool
         }
 
-        trait D[a] with C[a]
+        trait D [a] with C[a]
 
-        trait E[a] with D[a]
+        trait E [a] with D[a]
 
         instance C[Int32] {
             pub def f(_x: Int32): Bool = true
@@ -173,9 +173,9 @@ mod Test.Dec.Trait {
     }
 
     mod Test15 {
-        trait C[a]
+        trait C [a]
 
-        trait D[a]
+        trait D [a]
 
         pub def f(x: a, y: b): Bool with C[a], D[b] = ???
     }
@@ -185,7 +185,7 @@ mod Test.Dec.Trait {
             pub def f(x: a, y: a): Bool
         }
 
-        trait C[a]
+        trait C [a]
     }
 
     mod Test17 {
@@ -193,7 +193,7 @@ mod Test.Dec.Trait {
             pub def f(x: a): Bool
         }
 
-        trait E[a: Type -> Type]
+        trait E [a: Type -> Type]
     }
 
     mod Test18 {
@@ -202,11 +202,11 @@ mod Test.Dec.Trait {
             pub def a(x: a): Int32
         }
 
-        trait B[a] with A[a]
+        trait B [a] with A[a]
 
-        trait C[a] with A[a]
+        trait C [a] with A[a]
 
-        trait D[a] with B[a], C[a]
+        trait D [a] with B[a], C[a]
 
         instance A[Int32] {
             pub def a(x: Int32): Int32 = x

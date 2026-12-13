@@ -1,6 +1,6 @@
 mod TestOrder {
 
-    use Assert.{assertEq};
+    use Assert.{assertEq}
 
     /////////////////////////////////////////////////////////////////////////////
     // fromInt                                                                 //

@@ -8,9 +8,13 @@
 package ca.uwaterloo.flix.api
 
 import ca.uwaterloo.flix.language.ast.*
-import ca.uwaterloo.flix.language.ast.shared.{AvailableClasses, Mountpoint, Origin, PackageId, SecurityContext, Source, SourceName}
+import ca.uwaterloo.flix.language.ast.shared.{
+  AvailableClasses, Mountpoint, Origin, PackageId, SecurityContext, Source, SourceName
+}
 import ca.uwaterloo.flix.language.dbg.AstPrinter
-import ca.uwaterloo.flix.language.jvm.{ByteBuddyJavaTypeProvider, DependencyClassPath, ExternalJarLoader, JavaTypeProvider}
+import ca.uwaterloo.flix.language.jvm.{
+  ByteBuddyJavaTypeProvider, DependencyClassPath, ExternalJarLoader, JavaTypeProvider
+}
 import ca.uwaterloo.flix.language.phase.*
 import ca.uwaterloo.flix.language.phase.jvm.CodeGen
 import ca.uwaterloo.flix.language.phase.monomorph.Specialization
@@ -34,6 +38,7 @@ import scala.language.implicitConversions
 import scala.util.Using
 
 object Flix {
+
   /**
     * The reserved Flix delimiter.
     */
@@ -66,7 +71,8 @@ object Flix {
   * @param mounts the mount table of the root project, as its `flix.toml` declares it. Empty when
   *               the project has no manifest.
   */
-class Flix(pkgs: List[InstalledPackage] = Nil, jars: List[Path] = Nil, mounts: Map[Mountpoint, PackageId] = Map.empty) extends AutoCloseable {
+class Flix(pkgs: List[InstalledPackage] = Nil, jars: List[Path] = Nil, mounts: Map[Mountpoint, PackageId] = Map.empty)
+    extends AutoCloseable {
 
   /**
     * The mount table of the root project.
@@ -155,7 +161,7 @@ class Flix(pkgs: List[InstalledPackage] = Nil, jars: List[Path] = Nil, mounts: M
   def profile[A](sym: Symbol.DefnSym, loc: SourceLocation)(thunk: => A): A =
     profiler match {
       case Some(p) => p.track(sym, loc)(thunk)
-      case None    => thunk
+      case None => thunk
     }
 
   /**
@@ -258,7 +264,8 @@ class Flix(pkgs: List[InstalledPackage] = Nil, jars: List[Path] = Nil, mounts: M
   private val dependencyClassPath = new DependencyClassPath(jarPaths)
 
   /** The descriptor-based Java metadata provider owned by this compiler instance. */
-  val javaTypeProvider: JavaTypeProvider = ByteBuddyJavaTypeProvider.fromDependencyClassPath(dependencyClassPath, jarLoader)
+  val javaTypeProvider: JavaTypeProvider =
+    ByteBuddyJavaTypeProvider.fromDependencyClassPath(dependencyClassPath, jarLoader)
 
   /**
     * Adds the source `text` under the path `p`, replacing any source already registered under it.
@@ -386,7 +393,9 @@ class Flix(pkgs: List[InstalledPackage] = Nil, jars: List[Path] = Nil, mounts: M
   private def register(source: Source): Unit = sources.get(source.sourceName) match {
     case None =>
       sources += source.sourceName -> source
-    case Some(old) if old.origin == source.origin && old.sctx == source.sctx && java.util.Arrays.equals(old.data, source.data) => // nop
+    case Some(old)
+        if old.origin == source.origin && old.sctx == source.sctx &&
+          java.util.Arrays.equals(old.data, source.data) => // nop
     case Some(_) =>
       changeSet = changeSet.markChanged(source.sourceName, cachedTyperAst.dependencyGraph)
       sources += source.sourceName -> source
@@ -788,18 +797,26 @@ class Flix(pkgs: List[InstalledPackage] = Nil, jars: List[Path] = Nil, mounts: M
   /**
     * Returns the sources of the bundled library at the given `level`, building them on first use.
     */
-  private def getLibrarySources(level: LibLevel): List[Source] = librarySources.getOrElseUpdate(level, level match {
-    case LibLevel.Nix => Nil
-    case LibLevel.Min => mkLibrarySources(Library.CoreLibrary)
-    case LibLevel.All => mkLibrarySources(Library.CoreLibrary ++ Library.StandardLibrary)
-  })
+  private def getLibrarySources(level: LibLevel): List[Source] = librarySources.getOrElseUpdate(
+    level,
+    level match {
+      case LibLevel.Nix => Nil
+      case LibLevel.Min => mkLibrarySources(Library.CoreLibrary)
+      case LibLevel.All => mkLibrarySources(Library.CoreLibrary ++ Library.StandardLibrary)
+    }
+  )
 
   /**
     * Returns the library sources for the given list of (virtual path, text) pairs.
     */
   private def mkLibrarySources(l: List[(String, String)]): List[Source] = l.foldLeft(List.empty[Source]) {
     case (xs, (virtualPath, text)) =>
-      Source.fromString(SourceName.PathName(Path.of(virtualPath)), Origin.Library, SecurityContext.Unrestricted, text) :: xs
+      Source.fromString(
+        SourceName.PathName(Path.of(virtualPath)),
+        Origin.Library,
+        SecurityContext.Unrestricted,
+        text
+      ) :: xs
   }
 
   /**

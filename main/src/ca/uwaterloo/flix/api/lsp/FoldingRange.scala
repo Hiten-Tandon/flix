@@ -24,10 +24,9 @@ import org.json4s.JsonDSL.*
   */
 case class FoldingRange(startLine: Int, endLine: Int, kind: FoldingRangeKind) {
   // NB: LSP line numbers are zero-indexed, but Flix uses one-indexed numbers internally.
-  def toJSON: JValue =
-    ("startLine" -> (startLine - 1)) ~
-      ("endLine" -> (endLine - 1)) ~
-      ("kind" -> kind.toJSON)
+  def toJSON: JValue = ("startLine" -> (startLine - 1)) ~
+    ("endLine" -> (endLine - 1)) ~
+    ("kind" -> kind.toJSON)
 
   // NB: LSP line numbers are zero-indexed, but Flix uses one-indexed numbers internally.
   def toLsp4j: lsp4j.FoldingRange = {

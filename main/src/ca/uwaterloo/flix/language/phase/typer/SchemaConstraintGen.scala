@@ -17,7 +17,11 @@ import ca.uwaterloo.flix.util.InternalCompilerException
 
 object SchemaConstraintGen {
 
-  def visitFixpointConstraintSet(e: KindedAst.Expr.FixpointConstraintSet)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointConstraintSet(e: KindedAst.Expr.FixpointConstraintSet)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     implicit val scope: RegionScope = c.getScope
     e match {
       case KindedAst.Expr.FixpointConstraintSet(cs0, loc) =>
@@ -29,12 +33,17 @@ object SchemaConstraintGen {
     }
   }
 
-  def visitFixpointLambda(e: KindedAst.Expr.FixpointLambda)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointLambda(e: KindedAst.Expr.FixpointLambda)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     implicit val scope: RegionScope = c.getScope
     e match {
       case KindedAst.Expr.FixpointLambda(pparams, exp, loc) =>
         def mkRowExtend(pparam: KindedAst.PredicateParam, restRow: Type): Type = pparam match {
-          case KindedAst.PredicateParam(pred, paramTpe, _) => Type.mkSchemaRowExtend(pred, paramTpe, restRow, paramTpe.loc)
+          case KindedAst.PredicateParam(pred, paramTpe, _) =>
+            Type.mkSchemaRowExtend(pred, paramTpe, restRow, paramTpe.loc)
         }
 
         def mkFullRow(baseRow: Type): Type = pparams.foldRight(baseRow)(mkRowExtend)
@@ -51,7 +60,11 @@ object SchemaConstraintGen {
     }
   }
 
-  def visitFixpointMerge(e: KindedAst.Expr.FixpointMerge)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointMerge(e: KindedAst.Expr.FixpointMerge)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     implicit val scope: RegionScope = c.getScope
     e match {
       case KindedAst.Expr.FixpointMerge(exp1, exp2, loc) =>
@@ -69,7 +82,11 @@ object SchemaConstraintGen {
     }
   }
 
-  def visitFixpointQueryWithProvenance(e: KindedAst.Expr.FixpointQueryWithProvenance)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointQueryWithProvenance(e: KindedAst.Expr.FixpointQueryWithProvenance)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     e match {
       case KindedAst.Expr.FixpointQueryWithProvenance(exps, select, withh, loc1) =>
         val es = exps.map(visitExp)
@@ -84,7 +101,11 @@ object SchemaConstraintGen {
     }
   }
 
-  def visitFixpointQueryWithSelect(e: KindedAst.Expr.FixpointQueryWithSelect)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointQueryWithSelect(e: KindedAst.Expr.FixpointQueryWithSelect)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     implicit val scope: RegionScope = c.getScope
     e match {
       case KindedAst.Expr.FixpointQueryWithSelect(exps, queryExp, selects, from, where, pred, loc) =>
@@ -101,7 +122,10 @@ object SchemaConstraintGen {
         val freshTermVars = List.range(0, predArity).map(_ => Type.freshVar(Kind.Star, loc))
         val tuple = Type.mkTuplish(freshTermVars, loc)
         val freshRestSchemaVar = Type.freshVar(Kind.SchemaRow, loc)
-        val expectedSchemaType = Type.mkSchema(Type.mkSchemaRowExtend(pred, Type.mkApply(freshRelOrLat, freshTermVars, loc), freshRestSchemaVar, loc), loc)
+        val expectedSchemaType = Type.mkSchema(
+          Type.mkSchemaRowExtend(pred, Type.mkApply(freshRelOrLat, freshTermVars, loc), freshRestSchemaVar, loc),
+          loc
+        )
         val es = exps.map(visitExp)
         val tpes = es.map(_.tpe)
         val effs = es.map(_.eff)
@@ -118,7 +142,11 @@ object SchemaConstraintGen {
     }
   }
 
-  def visitFixpointSolveWithProject(e: KindedAst.Expr.FixpointSolveWithProject)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointSolveWithProject(e: KindedAst.Expr.FixpointSolveWithProject)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     implicit val scope: RegionScope = c.getScope
     e match {
       case KindedAst.Expr.FixpointSolveWithProject(exps, optPreds, mode, loc) =>
@@ -148,7 +176,11 @@ object SchemaConstraintGen {
     }
   }
 
-  def visitFixpointInjectInto(e: KindedAst.Expr.FixpointInjectInto)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Expr = {
+  def visitFixpointInjectInto(e: KindedAst.Expr.FixpointInjectInto)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = {
     implicit val scope: RegionScope = c.getScope
     e match {
       case KindedAst.Expr.FixpointInjectInto(exps, predsAndArities, loc) =>
@@ -179,7 +211,14 @@ object SchemaConstraintGen {
 
             val e1 = visitExp(exp)
             c.unifyType(e1.tpe, Type.mkApply(freshTypeConstructorVar, List(tuple), loc), loc)
-            c.unifyType(tvar, Type.mkSchema(Type.mkSchemaRowExtend(pred, Type.mkRelation(freshElmTypeVars, loc), freshRestSchemaTypeVar, loc), loc), loc)
+            c.unifyType(
+              tvar,
+              Type.mkSchema(
+                Type.mkSchemaRowExtend(pred, Type.mkRelation(freshElmTypeVars, loc), freshRestSchemaTypeVar, loc),
+                loc
+              ),
+              loc
+            )
             c.unifyType(evar, Type.mkUnion(e1.eff, aefTpe, loc), loc)
             e1
         }
@@ -194,7 +233,11 @@ object SchemaConstraintGen {
     *
     * Returns the constraint together with its schema row type.
     */
-  private def visitConstraint(con0: KindedAst.Constraint)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): (InferredAst.Constraint, Type) = {
+  private def visitConstraint(con0: KindedAst.Constraint)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): (InferredAst.Constraint, Type) = {
     implicit val scope: RegionScope = c.getScope
     val KindedAst.Constraint(cparams0, head0, body0, loc) = con0
     //
@@ -235,7 +278,11 @@ object SchemaConstraintGen {
     *
     * Returns the head predicate together with its schema row type.
     */
-  private def visitHeadPredicate(head: KindedAst.Predicate.Head)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): (InferredAst.Predicate.Head, Type) = {
+  private def visitHeadPredicate(head: KindedAst.Predicate.Head)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): (InferredAst.Predicate.Head, Type) = {
     implicit val scope: RegionScope = c.getScope
     head match {
       case KindedAst.Predicate.Head.Atom(pred, den, terms, loc) =>
@@ -257,7 +304,11 @@ object SchemaConstraintGen {
     *
     * Returns the body predicate together with its schema row type.
     */
-  private def visitBodyPredicate(body0: KindedAst.Predicate.Body)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): (InferredAst.Predicate.Body, Type) = {
+  private def visitBodyPredicate(body0: KindedAst.Predicate.Body)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): (InferredAst.Predicate.Body, Type) = {
     implicit val scope: RegionScope = c.getScope
     body0 match {
       case KindedAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, loc) =>
@@ -295,7 +346,10 @@ object SchemaConstraintGen {
     * Those predicates are already type checked: the desugarer copies them into the pseudo-constraint that
     * forms the query expression. Here we only need the annotated predicates to complete the tree.
     */
-  private def visitBodyPredicateUnchecked(body0: KindedAst.Predicate.Body)(implicit root: KindedAst.Root, flix: Flix): InferredAst.Predicate.Body = {
+  private def visitBodyPredicateUnchecked(body0: KindedAst.Predicate.Body)(implicit
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Predicate.Body = {
     val (body, _) = visitBodyPredicate(body0)(new TypeContext, root, flix)
     body
   }
@@ -314,7 +368,12 @@ object SchemaConstraintGen {
     * Each term's constraints are added at that term's own source location (from `locs`), so that a
     * missing instance error points at the specific offending term rather than the whole atom.
     */
-  private def addTermTraitConstraints(den: Denotation, ts: List[Type], locs: List[SourceLocation], root: KindedAst.Root)(implicit c: TypeContext): Unit = den match {
+  private def addTermTraitConstraints(
+    den: Denotation,
+    ts: List[Type],
+    locs: List[SourceLocation],
+    root: KindedAst.Root
+  )(implicit c: TypeContext): Unit = den match {
     case Denotation.Relational =>
       for ((tpe, loc) <- ts.zip(locs)) {
         c.addClassConstraints(mkTraitConstraintsForRelationalTerm(tpe, root, loc), loc)
@@ -329,10 +388,14 @@ object SchemaConstraintGen {
   /**
     * Constructs the trait constraints for the given relational term type `tpe`.
     */
-  private def mkTraitConstraintsForRelationalTerm(tpe: Type, root: KindedAst.Root, loc: SourceLocation): List[TraitConstraint] = {
+  private def mkTraitConstraintsForRelationalTerm(
+    tpe: Type,
+    root: KindedAst.Root,
+    loc: SourceLocation
+  ): List[TraitConstraint] = {
     val traits = List(
       PredefinedTraits.lookupTraitSym("Eq", root),
-      PredefinedTraits.lookupTraitSym("Order", root),
+      PredefinedTraits.lookupTraitSym("Order", root)
     )
     traits.map(trt => TraitConstraint(TraitSymUse(trt, loc), tpe, loc))
   }
@@ -340,14 +403,18 @@ object SchemaConstraintGen {
   /**
     * Constructs the trait constraints for the given lattice term type `tpe`.
     */
-  private def mkTraitConstraintsForLatticeTerm(tpe: Type, root: KindedAst.Root, loc: SourceLocation): List[TraitConstraint] = {
+  private def mkTraitConstraintsForLatticeTerm(
+    tpe: Type,
+    root: KindedAst.Root,
+    loc: SourceLocation
+  ): List[TraitConstraint] = {
     val traits = List(
       PredefinedTraits.lookupTraitSym("Eq", root),
       PredefinedTraits.lookupTraitSym("Order", root),
       PredefinedTraits.lookupTraitSym("PartialOrder", root),
       PredefinedTraits.lookupTraitSym("LowerBound", root),
       PredefinedTraits.lookupTraitSym("JoinLattice", root),
-      PredefinedTraits.lookupTraitSym("MeetLattice", root),
+      PredefinedTraits.lookupTraitSym("MeetLattice", root)
     )
     traits.map(trt => TraitConstraint(TraitSymUse(trt, loc), tpe, loc))
   }
@@ -355,7 +422,10 @@ object SchemaConstraintGen {
   /**
     * Returns a pair of open schema rows each consisting of predicate names in `predicates`.
     */
-  private def mkSchemaRowPair(predicates: List[Name.Pred], loc: SourceLocation)(implicit c: TypeContext, flix: Flix): (Type, Type) = {
+  private def mkSchemaRowPair(predicates: List[Name.Pred], loc: SourceLocation)(implicit
+    c: TypeContext,
+    flix: Flix
+  ): (Type, Type) = {
     implicit val scope: RegionScope = c.getScope
     predicates.foldRight((mkAnySchemaRowType(loc), mkAnySchemaRowType(loc))) {
       case (pred, (acc1, acc2)) =>
@@ -364,5 +434,6 @@ object SchemaConstraintGen {
     }
   }
 
-  private def mkAnySchemaRowType(loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): Type = Type.freshVar(Kind.SchemaRow, loc)
+  private def mkAnySchemaRowType(loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): Type =
+    Type.freshVar(Kind.SchemaRow, loc)
 }

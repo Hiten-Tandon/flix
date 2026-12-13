@@ -12,6 +12,7 @@ package ca.uwaterloo.flix.language.ast.shared
 sealed trait TypeSource
 
 object TypeSource {
+
   /**
     * The type is ascribed (present in the source code).
     */

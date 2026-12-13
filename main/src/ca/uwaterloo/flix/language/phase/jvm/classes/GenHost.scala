@@ -12,7 +12,9 @@ import ca.uwaterloo.flix.language.jvm.{FlixClasses, JavaClasses}
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Final.{IsFinal, NotFinal}
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Visibility.{IsPrivate, IsPublic}
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Volatility.NotVolatile
-import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{ConstructorMethod, StaticConstructorMethod, StaticField, StaticMethod}
+import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{
+  ConstructorMethod, StaticConstructorMethod, StaticField, StaticMethod
+}
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
 import ca.uwaterloo.flix.language.phase.jvm.MethodTypeDescs.{mkDescriptor, mkVoidDescriptor}
 import ca.uwaterloo.flix.language.phase.jvm.{ClassConstants, ClassMaker, JvmClass, MethodTypeDescs}
@@ -66,12 +68,16 @@ object GenHost {
 
   private def newIdIns(implicit mv: MethodVisitor): Unit = {
     GETSTATIC(CounterField)
-    INVOKEVIRTUAL(JavaClasses.AtomicLong, "getAndIncrement",
-      mkDescriptor()(CD_long))
+    INVOKEVIRTUAL(
+      JavaClasses.AtomicLong,
+      "getAndIncrement",
+      mkDescriptor()(CD_long)
+    )
     LRETURN()
   }
 
-  private def GetArgsMethod: StaticMethod = StaticMethod(this.Desc, "getArgs", mkDescriptor()(JavaClasses.String.arrayType()))
+  private def GetArgsMethod: StaticMethod =
+    StaticMethod(this.Desc, "getArgs", mkDescriptor()(JavaClasses.String.arrayType()))
 
   private def getArgsIns(implicit mv: MethodVisitor): Unit = {
     GETSTATIC(ArgsField)
@@ -115,8 +121,13 @@ object GenHost {
   private def ArgsField: StaticField = StaticField(this.Desc, "args", JavaClasses.String.arrayType())
 
   private def arrayCopy()(implicit mv: MethodVisitor): Unit = {
-    mv.visitMethodInstruction(Opcodes.INVOKESTATIC, JavaClasses.System, "arraycopy",
-      mkVoidDescriptor(JavaClasses.Object, CD_int, JavaClasses.Object, CD_int, CD_int), isInterface = false)
+    mv.visitMethodInstruction(
+      Opcodes.INVOKESTATIC,
+      JavaClasses.System,
+      "arraycopy",
+      mkVoidDescriptor(JavaClasses.Object, CD_int, JavaClasses.Object, CD_int, CD_int),
+      isInterface = false
+    )
   }
 
 }

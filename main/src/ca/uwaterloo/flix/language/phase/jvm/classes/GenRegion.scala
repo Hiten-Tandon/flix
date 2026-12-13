@@ -30,7 +30,6 @@ object GenRegion {
   /** The JVM class descriptor for the generated `Region` class. */
   val Desc: ClassDesc = mkDesc(DevFlixRuntime, Mangle.mkClassName("Region"))
 
-
   def gen()(implicit flix: Flix): JvmClass = {
     val cm = mkClass(this.Desc, IsFinal)
 
@@ -161,7 +160,8 @@ object GenRegion {
   //   childException = e;
   //   regionThread.interrupt();
   // }
-  def ReportChildExceptionMethod: InstanceMethod = InstanceMethod(this.Desc, "reportChildException", mkVoidDescriptor(JavaClasses.Throwable))
+  def ReportChildExceptionMethod: InstanceMethod =
+    InstanceMethod(this.Desc, "reportChildException", mkVoidDescriptor(JavaClasses.Throwable))
 
   private def reportChildExceptionIns(implicit mv: MethodVisitor): Unit = {
     thisLoad()
@@ -177,7 +177,8 @@ object GenRegion {
   //   if (childException != null)
   //     throw childException;
   // }
-  def ReThrowChildExceptionMethod: InstanceMethod = InstanceMethod(this.Desc, "reThrowChildException", MethodTypeDescs.NothingToVoid)
+  def ReThrowChildExceptionMethod: InstanceMethod =
+    InstanceMethod(this.Desc, "reThrowChildException", MethodTypeDescs.NothingToVoid)
 
   private def reThrowChildExceptionIns(implicit mv: MethodVisitor): Unit = {
     thisLoad()
@@ -193,7 +194,8 @@ object GenRegion {
   // final public void runOnExit(Runnable r) {
   //   onExit.addFirst(r);
   // }
-  private def RunOnExitMethod: InstanceMethod = InstanceMethod(this.Desc, "runOnExit", mkVoidDescriptor(JavaClasses.Runnable))
+  private def RunOnExitMethod: InstanceMethod =
+    InstanceMethod(this.Desc, "runOnExit", mkVoidDescriptor(JavaClasses.Runnable))
 
   private def runOnExitIns(implicit mv: MethodVisitor): Unit = {
     thisLoad()

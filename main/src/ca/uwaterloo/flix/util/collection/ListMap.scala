@@ -12,6 +12,7 @@ package ca.uwaterloo.flix.util.collection
   * Companion object for the [[ListMap]] class.
   */
 object ListMap {
+
   /**
     * Returns the empty list map.
     */
@@ -134,8 +135,8 @@ case class ListMap[K, V](m: Map[K, List[V]]) {
   def foldLeft[A](z: A)(f: (A, (K, V)) => A): A = {
     m.foldLeft(z) {
       case (acc, (k, vs)) => vs.foldLeft(acc) {
-        case (acc2, v) => f(acc2, (k, v))
-      }
+          case (acc2, v) => f(acc2, (k, v))
+        }
     }
   }
 
@@ -182,8 +183,8 @@ case class ListMap[K, V](m: Map[K, List[V]]) {
   def invert: ListMap[V, K] = {
     m.foldRight(ListMap.empty[V, K]) {
       case ((k, vs), acc) => vs.foldLeft(acc) {
-        case (acc1, v) => acc1 + (v -> k)
-      }
+          case (acc1, v) => acc1 + (v -> k)
+        }
     }
   }
 }

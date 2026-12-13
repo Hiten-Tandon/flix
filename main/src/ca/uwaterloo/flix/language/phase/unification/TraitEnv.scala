@@ -10,7 +10,6 @@ import ca.uwaterloo.flix.language.ast.shared.{Instance, TraitContext}
 import ca.uwaterloo.flix.language.ast.{Symbol, Type, TypeHead}
 import ca.uwaterloo.flix.util.InternalCompilerException
 
-
 /**
   * The trait environment stores information about traits.
   */

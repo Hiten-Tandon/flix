@@ -6,7 +6,9 @@ mod Test.Exp.Fixpoint.Lambda {
             Output(x) :- Local(x).
         };
         let p2 = #{
-            Input(1). Input(2). Input(3).
+            Input(1).
+            Input(2).
+            Input(3).
         };
         query p1, p2 select x from Output(x) |> Vector.memberOf(2)
     }
@@ -18,7 +20,9 @@ mod Test.Exp.Fixpoint.Lambda {
             Output(x) :- Local2(x).
         };
         let p2 = #{
-            Input(1). Input(2). Input(3).
+            Input(1).
+            Input(2).
+            Input(3).
         };
         query p1, p2 select x from Output(x) |> Vector.memberOf(2)
     }
@@ -30,8 +34,12 @@ mod Test.Exp.Fixpoint.Lambda {
             Output(x) :- Input(x).
         };
         let p2 = #{
-            Input(1). Input(2). Input(3).
-            Local(1). Local(2). Local(3).
+            Input(1).
+            Input(2).
+            Input(3).
+            Local(1).
+            Local(2).
+            Local(3).
         };
         query p1, p2 select x from Local(x) |> Vector.memberOf(2)
     }
@@ -53,7 +61,9 @@ mod Test.Exp.Fixpoint.Lambda {
 
     pub def testLambdaLambda01(): Bool = {
         let p1 = #{
-            A(1). B(1). C(1).
+            A(1).
+            B(1).
+            C(1).
         };
         let p2 = #(A, B, C) -> p1;
         let p3 = #(A, B) -> p2;
@@ -63,7 +73,9 @@ mod Test.Exp.Fixpoint.Lambda {
 
     pub def testLambdaLambda02(): Bool = {
         let p1 = #{
-            A(1). B(1). C(1).
+            A(1).
+            B(1).
+            C(1).
         };
         let p2 = #(A, B, C) -> p1;
         let p3 = #(A, B) -> p2;
@@ -73,7 +85,9 @@ mod Test.Exp.Fixpoint.Lambda {
 
     pub def testLambdaLambda03(): Bool = {
         let p1 = #{
-            A(1). B(1). C(1).
+            A(1).
+            B(1).
+            C(1).
         };
         let p2 = #(A, B, C) -> p1;
         let p3 = #(A, B) -> p2;
@@ -83,7 +97,9 @@ mod Test.Exp.Fixpoint.Lambda {
 
     pub def testLambdaLambda04(): Bool = {
         let p1 = #{
-            A(1). B(1). C(1).
+            A(1).
+            B(1).
+            C(1).
             R(42) :- A(x), B(x), C(x).
         };
         let p2 = #(R, A, B) -> p1;

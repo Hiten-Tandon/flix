@@ -21,12 +21,14 @@ object LocalResource {
   /**
     * Returns the given relative path as a string.
     */
-  def get(relativePath: String): String = cache.getOrElseUpdate(relativePath, {
-    val inputStream = getInputStream(relativePath)
-    val result = StreamOps.readAll(inputStream)
-    inputStream.close()
-    result
-  })
+  def get(relativePath: String): String = cache.getOrElseUpdate(
+    relativePath, {
+      val inputStream = getInputStream(relativePath)
+      val result = StreamOps.readAll(inputStream)
+      inputStream.close()
+      result
+    }
+  )
 
   /**
     * Returns the an input stream for the given relative path.

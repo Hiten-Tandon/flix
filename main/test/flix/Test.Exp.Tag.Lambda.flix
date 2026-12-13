@@ -12,17 +12,17 @@ mod Test.Exp.Tag.Lambda {
     @CompileTest
     def testTagLambda04(): Option[Int32] =
         let f = Some;
-            f(123)
+        f(123)
 
     @CompileTest
     def testTagLambda05(): Result[Int32, Int32] =
         let f = Ok;
-            f(42)
+        f(42)
 
     @CompileTest
     def testTagLambda06(): Result[Int32, Int32] =
         let f = Err;
-            f(42)
+        f(42)
 
     @CompileTest
     def testTagLambda07(): List[Option[Int32]] = List.map(Some, 1 :: 2 :: 3 :: Nil)

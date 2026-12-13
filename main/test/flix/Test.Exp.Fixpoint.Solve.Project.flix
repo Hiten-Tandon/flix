@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.Project {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // Tests with single predicate projection                                  //
@@ -9,8 +9,11 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectSingleInt01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2). A(3).
-            B(10). B(20).
+            A(1).
+            A(2).
+            A(3).
+            B(10).
+            B(20).
             C(100).
         };
         let q = solve p project A;
@@ -23,8 +26,11 @@ mod Test.Exp.Fixpoint.Project {
     def testProjectSingleInt02(): Unit \ Assert = {
         let p = #{
             A(42).
-            B(1). B(2). B(3).
-            C(100). C(200).
+            B(1).
+            B(2).
+            B(3).
+            C(100).
+            C(200).
         };
         let q = solve p project B;
         let expected = Vector#{1, 2, 3};
@@ -35,8 +41,11 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectSingleString01(): Unit \ Assert = {
         let p = #{
-            A("a"). A("b").
-            B("x"). B("y"). B("z").
+            A("a").
+            A("b").
+            B("x").
+            B("y").
+            B("z").
             C("m").
         };
         let q = solve p project A;
@@ -49,7 +58,9 @@ mod Test.Exp.Fixpoint.Project {
     def testProjectSingleString02(): Unit \ Assert = {
         let p = #{
             A("p").
-            B("q"). B("r"). B("s").
+            B("q").
+            B("r").
+            B("s").
             C("t").
         };
         let q = solve p project B;
@@ -61,7 +72,8 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectSingleBool01(): Unit \ Assert = {
         let p = #{
-            A(true). A(false).
+            A(true).
+            A(false).
             B(true).
             C(false).
         };
@@ -74,8 +86,11 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectSingleChar01(): Unit \ Assert = {
         let p = #{
-            A('a'). A('b'). A('c').
-            B('x'). B('y').
+            A('a').
+            A('b').
+            A('c').
+            B('x').
+            B('y').
             C('z').
         };
         let q = solve p project A;
@@ -91,9 +106,13 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectDoubleInt01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2).
-            B(10). B(20).
-            C(100). C(200). C(300).
+            A(1).
+            A(2).
+            B(10).
+            B(20).
+            C(100).
+            C(200).
+            C(300).
         };
         let q = solve p project A, B;
         let expectedA = Vector#{1, 2};
@@ -108,8 +127,11 @@ mod Test.Exp.Fixpoint.Project {
     def testProjectDoubleInt02(): Unit \ Assert = {
         let p = #{
             A(5).
-            B(15). B(25). B(35).
-            C(50). C(60).
+            B(15).
+            B(25).
+            B(35).
+            C(50).
+            C(60).
         };
         let q = solve p project B, C;
         let expectedB = Vector#{15, 25, 35};
@@ -123,9 +145,13 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectDoubleString01(): Unit \ Assert = {
         let p = #{
-            A("a"). A("b").
-            B("x"). B("y").
-            C("p"). C("q"). C("r").
+            A("a").
+            A("b").
+            B("x").
+            B("y").
+            C("p").
+            C("q").
+            C("r").
         };
         let q = solve p project A, C;
         let expectedA = Vector#{"a", "b"};
@@ -139,9 +165,13 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectDoubleMixed01(): Unit \ Assert = {
         let p = #{
-            A(42). A(99).
-            B("x"). B("y"). B("z").
-            C(true). C(false).
+            A(42).
+            A(99).
+            B("x").
+            B("y").
+            B("z").
+            C(true).
+            C(false).
         };
         let q = solve p project A, B;
         let expectedA = Vector#{42, 99};
@@ -155,9 +185,13 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectDoubleMixed02(): Unit \ Assert = {
         let p = #{
-            A('x'). A('y'). A('z').
-            B(7). B(8).
-            C("m"). C("n").
+            A('x').
+            A('y').
+            A('z').
+            B(7).
+            B(8).
+            C("m").
+            C("n").
         };
         let q = solve p project A, B;
         let expectedA = Vector#{'x', 'y', 'z'};
@@ -175,10 +209,15 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectTripleInt01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2).
-            B(10). B(20).
-            C(100). C(200).
-            D(1000). D(2000). D(3000).
+            A(1).
+            A(2).
+            B(10).
+            B(20).
+            C(100).
+            C(200).
+            D(1000).
+            D(2000).
+            D(3000).
         };
         let q = solve p project A, B, C;
         let expectedA = Vector#{1, 2};
@@ -195,10 +234,16 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectTripleInt02(): Unit \ Assert = {
         let p = #{
-            A(3). A(6). A(9).
-            B(12). B(15).
+            A(3).
+            A(6).
+            A(9).
+            B(12).
+            B(15).
             C(18).
-            D(21). D(24). D(27). D(30).
+            D(21).
+            D(24).
+            D(27).
+            D(30).
         };
         let q = solve p project A, B, D;
         let expectedA = Vector#{3, 6, 9};
@@ -215,10 +260,14 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectTripleString01(): Unit \ Assert = {
         let p = #{
-            A("a"). A("b").
-            B("x"). B("y"). B("z").
+            A("a").
+            A("b").
+            B("x").
+            B("y").
+            B("z").
             C("m").
-            D("p"). D("q").
+            D("p").
+            D("q").
         };
         let q = solve p project A, B, C;
         let expectedA = Vector#{"a", "b"};
@@ -235,10 +284,17 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectTripleMixed01(): Unit \ Assert = {
         let p = #{
-            A(100). A(200). A(300).
-            B("a"). B("b").
-            C(true). C(false).
-            D('x'). D('y'). D('z'). D('w').
+            A(100).
+            A(200).
+            A(300).
+            B("a").
+            B("b").
+            C(true).
+            C(false).
+            D('x').
+            D('y').
+            D('z').
+            D('w').
         };
         let q = solve p project A, B, C;
         let expectedA = Vector#{100, 200, 300};
@@ -255,9 +311,14 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectTripleMixed02(): Unit \ Assert = {
         let p = #{
-            A('p'). A('q').
-            B(777). B(888). B(999).
-            C("x"). C("y"). C("z").
+            A('p').
+            A('q').
+            B(777).
+            B(888).
+            B(999).
+            C("x").
+            C("y").
+            C("z").
             D(false).
         };
         let q = solve p project A, B, C;
@@ -279,9 +340,12 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectSingleWithRules01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2). A(3).
+            A(1).
+            A(2).
+            A(3).
             P(x) :- A(x).
-            B(10). B(20).
+            B(10).
+            B(20).
         };
         let q = solve p project P;
         let expected = Vector#{1, 2, 3};
@@ -292,10 +356,13 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectSingleWithRules02(): Unit \ Assert = {
         let p = #{
-            A(1). A(2). A(3).
+            A(1).
+            A(2).
+            A(3).
             P(x) :- A(x).
             Q(x) :- P(x).
-            B(10). B(20).
+            B(10).
+            B(20).
         };
         let q = solve p project Q;
         let expected = Vector#{1, 2, 3};
@@ -306,7 +373,8 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectDoubleWithRules01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2).
+            A(1).
+            A(2).
             P(x) :- A(x).
             Q(y) :- P(y).
             B(100).
@@ -323,9 +391,11 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectDoubleWithRules02(): Unit \ Assert = {
         let p = #{
-            A(1). A(2).
+            A(1).
+            A(2).
             P(x) :- A(x).
-            B(3). B(4).
+            B(3).
+            B(4).
             Q(x) :- B(x).
         };
         let q = solve p project P, Q;
@@ -340,7 +410,8 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectTripleWithRules01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2).
+            A(1).
+            A(2).
             P(x) :- A(x).
             Q(x) :- P(x).
             R(x) :- Q(x).
@@ -360,7 +431,8 @@ mod Test.Exp.Fixpoint.Project {
     @Test
     def testProjectEmptyResult01(): Unit \ Assert = {
         let p = #{
-            A(1). A(2).
+            A(1).
+            A(2).
             B("a").
         };
         let q = solve p project C;

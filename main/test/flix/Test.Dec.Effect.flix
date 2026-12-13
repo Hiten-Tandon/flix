@@ -18,13 +18,11 @@ mod Test.Dec.Effect {
 
     pub eff Empty
 
-    pub eff EmptyWithParens {
+    pub eff EmptyWithParens {}
 
-    }
+    pub eff Polymorphic [_a]
 
-    pub eff Polymorphic[_a]
-
-    pub eff PolymorphicWithKinds[a: Type, b: Type] {
+    pub eff PolymorphicWithKinds [a: Type, b: Type] {
         def op(x: a): b
     }
 }

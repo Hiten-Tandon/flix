@@ -11,25 +11,25 @@ restrictable enum Color[_] {
 mod Test.Def.ChooseStar.Simple {
 
     pub def colorId(c: Color[s]): Color[s] = choose* c {
-        case Color.Red => Color.Red
-        case Color.Blue => Color.Blue
+        case Color.Red   => Color.Red
+        case Color.Blue  => Color.Blue
         case Color.Green => Color.Green
     }
 
     pub def rbSwap(c: Color[s rvand <Color.Red, Color.Blue>]): Color[<Color.Red, Color.Blue>] = choose* c {
-        case Color.Red => Color.Blue
+        case Color.Red  => Color.Blue
         case Color.Blue => Color.Red
     }
 
     pub def rbSwapAny(c: Color[s]): Color[(s rvand <Color.Green>) rvadd <Color.Red, Color.Blue>] = choose* c {
-        case Color.Red => rbSwap(Color.Red)
-        case Color.Blue => rbSwap(Color.Blue)
+        case Color.Red   => rbSwap(Color.Red)
+        case Color.Blue  => rbSwap(Color.Blue)
         case Color.Green => Color.Green
     }
 
     pub def approx(c: Color[s]): Color[(s rvand <Color.Red>) rvadd <Color.Blue>] = choose* c {
-        case Color.Red => Color.Red
-        case Color.Blue => Color.Blue
+        case Color.Red   => Color.Red
+        case Color.Blue  => Color.Blue
         case Color.Green => Color.Blue
     }
 

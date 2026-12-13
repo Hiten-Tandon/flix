@@ -31,12 +31,24 @@ class TestJavaTypes extends AnyFunSuite {
       assert(JavaTypes.flixTypeOf(JavaType.Variable(variable, CD_Object), Map.empty, loc)(obj) == obj)
       assert(JavaTypes.flixTypeOf(JavaType.Wildcard(Nil, Nil, CD_Object), subst, loc)(obj) == obj)
       // A wildcard bounded by a variable and a generic array resolve through the variable.
-      assert(JavaTypes.flixTypeOf(JavaType.Wildcard(List(JavaType.Variable(variable, CD_Object)), Nil, CD_Object), subst, loc)(obj) == Type.Str)
-      assert(JavaTypes.flixTypeOf(JavaType.GenericArray(JavaType.Variable(variable, CD_Object), CD_Object.arrayType()), subst, loc)(obj) == Type.mkArray(Type.Str, Type.Global, loc))
+      assert(JavaTypes.flixTypeOf(
+        JavaType.Wildcard(List(JavaType.Variable(variable, CD_Object)), Nil, CD_Object),
+        subst,
+        loc
+      )(obj) == Type.Str)
+      assert(JavaTypes.flixTypeOf(
+        JavaType.GenericArray(JavaType.Variable(variable, CD_Object), CD_Object.arrayType()),
+        subst,
+        loc
+      )(obj) == Type.mkArray(Type.Str, Type.Global, loc))
       // Non-generic and parameterized types map to their Flix counterparts.
       assert(JavaTypes.flixTypeOf(JavaType.NonGeneric(CD_String), subst, loc)(obj) == Type.Str)
       assert(JavaTypes.flixTypeOf(JavaType.NonGeneric(CD_int), subst, loc)(obj) == Type.Int32)
-      val listOfStr = JavaTypes.flixTypeOf(JavaType.Parameterized(list, List(JavaType.Variable(variable, CD_Object))), subst, loc)(obj)
+      val listOfStr = JavaTypes.flixTypeOf(
+        JavaType.Parameterized(list, List(JavaType.Variable(variable, CD_Object))),
+        subst,
+        loc
+      )(obj)
       assert(listOfStr == Type.mkApply(Type.mkNative(list, 1, loc), List(Type.Str), loc))
       // The fallback is evaluated once per unbound position, so each can receive its own fresh variable.
       var evaluations = 0
@@ -44,7 +56,8 @@ class TestJavaTypes extends AnyFunSuite {
       val map = ClassDesc.of("java.util.Map")
       val k = JavaType.Variable(JavaTypeVariable(JavaTypeVariableOwner.Class(map), "K"), CD_Object)
       val v = JavaType.Variable(JavaTypeVariable(JavaTypeVariableOwner.Class(map), "V"), CD_Object)
-      val mapOfUnbound = JavaTypes.flixTypeOf(JavaType.Parameterized(map, List(k, v)), subst, loc)({ evaluations += 1; obj })
+      val mapOfUnbound =
+        JavaTypes.flixTypeOf(JavaType.Parameterized(map, List(k, v)), subst, loc)({ evaluations += 1; obj })
       assert(rawList == Type.mkApply(Type.mkNative(list, 1, loc), List(obj), loc))
       assert(mapOfUnbound == Type.mkApply(Type.mkNative(map, 2, loc), List(obj, obj), loc))
       assert(evaluations == 3)

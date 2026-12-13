@@ -1,6 +1,6 @@
 mod TestString {
 
-    use Assert.{assertEq, assertTrue, assertFalse, assertSome, assertNone};
+    use Assert.{assertEq, assertTrue, assertFalse, assertSome, assertNone}
 
     /////////////////////////////////////////////////////////////////////////////
     // get                                                                     //
@@ -215,7 +215,7 @@ mod TestString {
 
     @Test
     def split01(): Unit \ Assert =
-       assertEq(expected = "" :: Nil, String.split({regex = "\\s+"}, ""))
+        assertEq(expected = "" :: Nil, String.split({regex = "\\s+"}, ""))
 
     @Test
     def split02(): Unit \ Assert =
@@ -411,7 +411,6 @@ mod TestString {
     def compileWithFlags02(): Unit \ Assert =
         use Regex.Flag.{CaseInsenstive};
         assertTrue(String.toRegexWithFlags(Set#{CaseInsenstive}, "\\p{Alpha+") |> Result.isErr)
-
 
     @Test
     def compileWithFlags03(): Unit \ Assert =
@@ -1109,7 +1108,6 @@ mod TestString {
     @Test
     def indicesOf13(): Unit \ Assert = assertEq(expected = Vector#{0, 2}, String.indicesOf({substr = "::"}, "::::"))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // take                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -1600,19 +1598,19 @@ mod TestString {
     def foldLeft01(): Unit \ Assert = assertEq(expected = "", String.foldLeft((ac, c) -> ac + Char.toString(c), "", ""))
 
     @Test
-    def foldLeft02(): Unit \ Assert = assertEq(expected = "a", String.foldLeft((ac, c) -> ac + Char.toString(c), "",  "a"))
+    def foldLeft02(): Unit \ Assert = assertEq(expected = "a", String.foldLeft((ac, c) -> ac + Char.toString(c), "", "a"))
 
     @Test
-    def foldLeft03(): Unit \ Assert = assertEq(expected = "ab", String.foldLeft((ac, c) -> ac + Char.toString(c), "",  "ab"))
+    def foldLeft03(): Unit \ Assert = assertEq(expected = "ab", String.foldLeft((ac, c) -> ac + Char.toString(c), "", "ab"))
 
     @Test
-    def foldLeft04(): Unit \ Assert = assertEq(expected = "abc", String.foldLeft((ac, c) -> ac + Char.toString(c), "",  "abc"))
+    def foldLeft04(): Unit \ Assert = assertEq(expected = "abc", String.foldLeft((ac, c) -> ac + Char.toString(c), "", "abc"))
 
     @Test
-    def foldLeft05(): Unit \ Assert = assertEq(expected = "abcd", String.foldLeft((ac, c) -> ac + Char.toString(c), "",  "abcd"))
+    def foldLeft05(): Unit \ Assert = assertEq(expected = "abcd", String.foldLeft((ac, c) -> ac + Char.toString(c), "", "abcd"))
 
     @Test
-    def foldLeft06(): Unit \ Assert = assertEq(expected = "abcde", String.foldLeft((ac, c) -> ac + Char.toString(c), "",  "abcde"))
+    def foldLeft06(): Unit \ Assert = assertEq(expected = "abcde", String.foldLeft((ac, c) -> ac + Char.toString(c), "", "abcde"))
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -1628,13 +1626,13 @@ mod TestString {
     def foldRight03(): Unit \ Assert = assertEq(expected = "ab", String.foldRight((c, ac) -> Char.toString(c) + ac, "", "ab"))
 
     @Test
-    def foldRight04(): Unit \ Assert = assertEq(expected = "abc", String.foldRight((c, ac) -> Char.toString(c) + ac, "",  "abc"))
+    def foldRight04(): Unit \ Assert = assertEq(expected = "abc", String.foldRight((c, ac) -> Char.toString(c) + ac, "", "abc"))
 
     @Test
-    def foldRight05(): Unit \ Assert = assertEq(expected = "abcd", String.foldRight((c, ac) -> Char.toString(c) + ac, "",  "abcd"))
+    def foldRight05(): Unit \ Assert = assertEq(expected = "abcd", String.foldRight((c, ac) -> Char.toString(c) + ac, "", "abcd"))
 
     @Test
-    def foldRight06(): Unit \ Assert = assertEq(expected = "abcde", String.foldRight((c, ac) -> Char.toString(c) + ac, "",  "abcde"))
+    def foldRight06(): Unit \ Assert = assertEq(expected = "abcde", String.foldRight((c, ac) -> Char.toString(c) + ac, "", "abcde"))
 
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft2                                                               //
@@ -1722,35 +1720,35 @@ mod TestString {
 
     @Test
     def unfold01(): Unit \ Assert =
-        assertEq(expected = "aaaaa", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, 0))
+        assertEq(expected = "aaaaa", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, 0))
 
     @Test
     def unfold02(): Unit \ Assert =
-        assertEq(expected = "aaaa", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, 1))
+        assertEq(expected = "aaaa", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, 1))
 
     @Test
     def unfold03(): Unit \ Assert =
-        assertEq(expected = "aaa", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, 2))
+        assertEq(expected = "aaa", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, 2))
 
     @Test
     def unfold04(): Unit \ Assert =
-        assertEq(expected = "aa", String.unfold(x -> if (x < 5) Some((('a', x+1))) else None, 3))
+        assertEq(expected = "aa", String.unfold(x -> if (x < 5) Some((('a', x + 1))) else None, 3))
 
     @Test
     def unfold05(): Unit \ Assert =
-        assertEq(expected = "a", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, 4))
+        assertEq(expected = "a", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, 4))
 
     @Test
     def unfold06(): Unit \ Assert =
-        assertEq(expected = "", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, 5))
+        assertEq(expected = "", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, 5))
 
     @Test
     def unfold07(): Unit \ Assert =
-        assertEq(expected = "", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, 6))
+        assertEq(expected = "", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, 6))
 
     @Test
     def unfold08(): Unit \ Assert =
-        assertEq(expected = "aaaaaa", String.unfold(x -> if (x < 5) Some(('a', x+1)) else None, -1))
+        assertEq(expected = "aaaaaa", String.unfold(x -> if (x < 5) Some(('a', x + 1)) else None, -1))
 
     /////////////////////////////////////////////////////////////////////////////
     // unfoldWithIter                                                          //
@@ -1913,22 +1911,34 @@ mod TestString {
 
     @Test
     def iterate03(): Unit \ Assert =
-        assertEq(expected = "bcd", String.iterate(c -> match c {
-            case 'a' => Some('b')
-            case 'b' => Some('c')
-            case 'c' => Some('d')
-            case _   => None
-        }, 'a'))
+        assertEq(
+            expected = "bcd",
+            String.iterate(
+                c -> match c {
+                    case 'a' => Some('b')
+                    case 'b' => Some('c')
+                    case 'c' => Some('d')
+                    case _   => None
+                },
+                'a'
+            )
+        )
 
     @Test
     def iterate04(): Unit \ Assert =
-        assertEq(expected = "bcde", String.iterate(c -> match c {
-            case 'a' => Some('b')
-            case 'b' => Some('c')
-            case 'c' => Some('d')
-            case 'd' => Some('e')
-            case _   => None
-        }, 'a'))
+        assertEq(
+            expected = "bcde",
+            String.iterate(
+                c -> match c {
+                    case 'a' => Some('b')
+                    case 'b' => Some('c')
+                    case 'c' => Some('d')
+                    case 'd' => Some('e')
+                    case _   => None
+                },
+                'a'
+            )
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // unfoldString                                                            //
@@ -1936,36 +1946,35 @@ mod TestString {
 
     @Test
     def unfoldString01(): Unit \ Assert =
-        assertEq(expected = "ab.ab.ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, 0))
+        assertEq(expected = "ab.ab.ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, 0))
 
     @Test
     def unfoldString02(): Unit \ Assert =
-        assertEq(expected = "ab.ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, 1))
+        assertEq(expected = "ab.ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, 1))
 
     @Test
     def unfoldString03(): Unit \ Assert =
-        assertEq(expected = "ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, 2))
+        assertEq(expected = "ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, 2))
 
     @Test
     def unfoldString04(): Unit \ Assert =
-        assertEq(expected = "ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, 3))
+        assertEq(expected = "ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, 3))
 
     @Test
     def unfoldString05(): Unit \ Assert =
-        assertEq(expected = "ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, 4))
+        assertEq(expected = "ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, 4))
 
     @Test
     def unfoldString06(): Unit \ Assert =
-        assertEq(expected = "", String.unfoldString(x -> if (x < 5) Some(("", x+1)) else None, 5))
+        assertEq(expected = "", String.unfoldString(x -> if (x < 5) Some(("", x + 1)) else None, 5))
 
     @Test
     def unfoldString07(): Unit \ Assert =
-        assertEq(expected = "", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, 6))
+        assertEq(expected = "", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, 6))
 
     @Test
     def unfoldString08(): Unit \ Assert =
-        assertEq(expected = "ab.ab.ab.ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x+1)) else None, -1))
-
+        assertEq(expected = "ab.ab.ab.ab.ab.ab.", String.unfoldString(x -> if (x < 5) Some(("ab.", x + 1)) else None, -1))
 
     /////////////////////////////////////////////////////////////////////////////
     // unfoldStringWithIter                                                    //
@@ -2230,7 +2239,6 @@ mod TestString {
 
     @Test
     def trimLeft12(): Unit \ Assert = assertEq(expected = "aa", String.trimLeft(String.lineSeparator() + "aa"))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // trimRight                                                               //
@@ -2766,7 +2774,7 @@ mod TestString {
         assertEq(expected = String.unlines("   abc" :: "   def" :: Nil), String.stripIndent(0, String.unlines("   abc" :: "   def" :: Nil)))
 
     @Test
-    def stripIndent10(): Unit \ Assert  =
+    def stripIndent10(): Unit \ Assert =
         assertEq(expected = String.unlines("   ab" :: "   cd" :: "   ef" :: Nil), String.stripIndent(0, String.unlines("   ab" :: "   cd" :: "   ef" :: Nil)))
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3249,7 +3257,6 @@ mod TestString {
     def abbreviateLeft15(): Unit \ Assert =
         assertEq(expected = "...de", String.abbreviateLeft(5, "abcde"))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // abbreviateRight                                                         //
     /////////////////////////////////////////////////////////////////////////////
@@ -3352,7 +3359,7 @@ mod TestString {
 
     @Test
     def zip01(): Unit \ Assert =
-        assertEq(expected = (Nil: List[(Char,Char)]), String.zip("", ""))
+        assertEq(expected = (Nil: List[(Char, Char)]), String.zip("", ""))
 
     @Test
     def zip02(): Unit \ Assert =
@@ -3743,7 +3750,6 @@ mod TestString {
     @Test
     def stripMarginWith10(): Unit \ Assert = assertEq(expected = String.intercalate("\u000D\u000A", "abc" :: "${'\t'}def" :: "ghi" :: Nil), String.stripMarginWith({margin = "|"}, String.intercalate("\u000D\u000A", " |abc" :: "${'\t'}def" :: "${'\t'}|ghi" :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // stripPrefix                                                             //
     /////////////////////////////////////////////////////////////////////////////
@@ -3830,11 +3836,17 @@ mod TestString {
 
     @Test
     def wrap11(): Unit \ Assert =
-        assertEq(expected = "Lorem" + String.lineSeparator()
-            + "ipsum" + String.lineSeparator()
-            + "dolor" + String.lineSeparator()
-            + "sitam" + String.lineSeparator()
-            + "et", String.wrap(5, "Lorem ipsum dolor sitamet"))
+        assertEq(
+            expected = "Lorem" + String.lineSeparator()
+                + "ipsum"
+                + String.lineSeparator()
+                + "dolor"
+                + String.lineSeparator()
+                + "sitam"
+                + String.lineSeparator()
+                + "et",
+            String.wrap(5, "Lorem ipsum dolor sitamet")
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // unwrap                                                                  //
@@ -3901,4 +3913,3 @@ mod TestString {
     }
 
 }
-

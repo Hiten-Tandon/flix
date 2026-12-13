@@ -49,7 +49,8 @@ object JvmAstPrinter {
   def print(e: JvmAst.Expr): DocAst.Expr = e match {
     case Expr.Cst(cst, _) => ConstantPrinter.print(cst)
     case Expr.Var(sym, _, _, _) => printVarSym(sym)
-    case Expr.ApplyAtomic(op, exps, tpe, purity, _) => OpPrinter.print(op, exps.map(print), SimpleTypePrinter.print(tpe), PurityPrinter.print(purity))
+    case Expr.ApplyAtomic(op, exps, tpe, purity, _) =>
+      OpPrinter.print(op, exps.map(print), SimpleTypePrinter.print(tpe), PurityPrinter.print(purity))
     case Expr.ApplyClo(exp1, exp2, ct, _, _, _) => DocAst.Expr.ApplyCloWithTail(print(exp1), List(print(exp2)), ct)
     case Expr.ApplyDef(sym, exps, ct, _, _, _) => DocAst.Expr.ApplyDefWithTail(sym, exps.map(print), ct)
     case Expr.ApplyOp(sym, exps, _, _, _) => DocAst.Expr.ApplyOp(sym, exps.map(print))
@@ -61,17 +62,31 @@ object JvmAstPrinter {
       val cs = cases.map { case (sym, body) => (DocAst.Expr.Meta(sym.toString), None, print(body)) }
       val d = (DocAst.Expr.Meta("_"), None, print(defaultExp))
       DocAst.Expr.Match(print(exp), cs :+ d)
-    case Expr.Let(sym, _, exp1, exp2, _) => DocAst.Expr.Let(printVarSym(sym), Some(SimpleTypePrinter.print(exp1.tpe)), print(exp1), print(exp2))
+    case Expr.Let(sym, _, exp1, exp2, _) =>
+      DocAst.Expr.Let(printVarSym(sym), Some(SimpleTypePrinter.print(exp1.tpe)), print(exp1), print(exp2))
     case Expr.Stm(exps, exp, _) => exps.foldRight(print(exp))((e, acc) => DocAst.Expr.Stm(print(e), acc))
     case Expr.Region(sym, _, exp, _, _, _) => DocAst.Expr.Region(printVarSym(sym), print(exp))
-    case Expr.TryCatch(exp, rules, _, _, _) => DocAst.Expr.TryCatch(print(exp), rules.map {
-      case JvmAst.CatchRule(sym, _, clazz, body) => (sym, DocAst.Expr.javaClassName(clazz), print(body))
-    })
-    case Expr.RunWith(exp, effUse, rules, _, _, _, _) => DocAst.Expr.RunWithHandler(print(exp), effUse.sym, rules.map {
-      case JvmAst.HandlerRule(op, fparams, body) =>
-        (op.sym, fparams.map(printFormalParam), print(body))
-    })
-    case Expr.NewObject(sym, clazz, tpe, _, constructors, methods, _) => DocAst.Expr.NewObject(sym, DocAst.Expr.javaClassName(clazz.desc), SimpleTypePrinter.print(tpe), constructors.map(printJvmConstructor), methods.map(printJvmMethod))
+    case Expr.TryCatch(exp, rules, _, _, _) => DocAst.Expr.TryCatch(
+        print(exp),
+        rules.map {
+          case JvmAst.CatchRule(sym, _, clazz, body) => (sym, DocAst.Expr.javaClassName(clazz), print(body))
+        }
+      )
+    case Expr.RunWith(exp, effUse, rules, _, _, _, _) => DocAst.Expr.RunWithHandler(
+        print(exp),
+        effUse.sym,
+        rules.map {
+          case JvmAst.HandlerRule(op, fparams, body) =>
+            (op.sym, fparams.map(printFormalParam), print(body))
+        }
+      )
+    case Expr.NewObject(sym, clazz, tpe, _, constructors, methods, _) => DocAst.Expr.NewObject(
+        sym,
+        DocAst.Expr.javaClassName(clazz.desc),
+        SimpleTypePrinter.print(tpe),
+        constructors.map(printJvmConstructor),
+        methods.map(printJvmMethod)
+      )
   }
 
   /** Returns the [[DocAst.Expr.AscriptionTpe]] representation of `fp`. */
@@ -99,6 +114,12 @@ object JvmAstPrinter {
   /** Returns the [[DocAst.JvmMethod]] representation of `method`. */
   private def printJvmMethod(method: JvmAst.JvmMethod): DocAst.JvmMethod = method match {
     case JvmAst.JvmMethod(ann, ident, fparams, exp, tpe, _, _, _) =>
-      DocAst.JvmMethod(ann.map(a => ClassDescs.simpleNameOf(a.clazz)), ident, fparams map printFormalParam, print(exp), SimpleTypePrinter.print(tpe))
+      DocAst.JvmMethod(
+        ann.map(a => ClassDescs.simpleNameOf(a.clazz)),
+        ident,
+        fparams map printFormalParam,
+        print(exp),
+        SimpleTypePrinter.print(tpe)
+      )
   }
 }

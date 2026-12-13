@@ -72,7 +72,7 @@ def testMod12(): Bool =
     g() == 5
 
 mod Op {
-    pub def <><(left: String, right: String): String  = "${left} fish ${right}"
+    pub def <><(left: String, right: String): String = "${left} fish ${right}"
     pub def prefish(left: String, right: String): String = "${left} fish ${right}"
 }
 

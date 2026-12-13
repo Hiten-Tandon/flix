@@ -5,9 +5,9 @@ mod Test.Derives.Order {
     use Comparison.{EqualTo, LessThan, GreaterThan}
 
     pub enum Enum with Eq, Order, ToString {
-      case EmptyCase
-      case SingletonCase(Int32)
-      case TupleCase(Int32, Bool)
+        case EmptyCase
+        case SingletonCase(Int32)
+        case TupleCase(Int32, Bool)
     }
 
     pub enum PolyEnum[a] with Eq, Order, ToString {

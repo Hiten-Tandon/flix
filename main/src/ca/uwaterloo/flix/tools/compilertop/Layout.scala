@@ -23,7 +23,14 @@ package ca.uwaterloo.flix.tools.compilertop
   * @param showPhase   whether to render the dominant-phase column.
   * @param totalWidth  total rendered width of the row, less leading/trailing pad.
   */
-final case class Layout(nameWidth: Int, showLines: Boolean, showCounts: Boolean, showCns: Boolean, showPhase: Boolean, totalWidth: Int)
+final case class Layout(
+  nameWidth: Int,
+  showLines: Boolean,
+  showCounts: Boolean,
+  showCns: Boolean,
+  showPhase: Boolean,
+  totalWidth: Int
+)
 
 object Layout {
 
@@ -42,23 +49,30 @@ object Layout {
   private val MinNameWidth: Int = 30
 
   /** Fixed-width contribution of `alloc + time + %cpu + %wall` columns and their separators. */
-  private val FixedTailWidth: Int = 5 + 1 + 9 + 1 + 6 + 1 + 6 // alloc(5) + time(9) + %cpu(6) + %wall(6) with three separators between
+  private val FixedTailWidth: Int = 5 + 1 + 9 + 1 + 6 + 1 +
+    6 // alloc(5) + time(9) + %cpu(6) + %wall(6) with three separators between
 
   /** Width contribution of the optional lines column (separator + width). */
   private val LinesColWidth: Int = 1 + 5
+
   /** Width contribution of the optional mono / inl / cls / size per-phase count columns (3 × 4-char + 1 × 5-char, with separators). */
   private val CountsColWidth: Int = 3 * (1 + 4) + (1 + 5)
+
   /** Width contribution of the optional cns column (separator + 5-char numeric field). */
   private val CnsColWidth: Int = 1 + 5
+
   /** Width contribution of the optional tvars column (separator + 4-char numeric field). */
   private val TvarsColWidth: Int = 1 + 4
+
   /** Width contribution of the optional evars column (separator + 4-char numeric field). */
   private val EvarsColWidth: Int = 1 + 4
+
   /**
     * Combined width contribution of all three frontend-only columns
     * (`cns`, `tv`, `ev`) including separators.
     */
   private val FrontendColsWidth: Int = CnsColWidth + TvarsColWidth + EvarsColWidth
+
   /** Width contribution of the optional dominant-phase column (separator + width). */
   private val PhaseColWidth: Int = 1 + 10
 
@@ -92,9 +106,21 @@ object Layout {
     def fits(tierFixed: Int): Boolean = cols - tierFixed >= MinNameWidth
 
     /** Returns a [[Layout]] for `tierFixed` chars of non-name columns; the name column takes the rest. */
-    def fillTier(tierFixed: Int, showLines: Boolean, showCountsOut: Boolean, showCnsOut: Boolean, showPhase: Boolean): Layout =
-      Layout(cols - tierFixed, showLines = showLines, showCounts = showCountsOut, showCns = showCnsOut, showPhase = showPhase,
-        totalWidth = cols)
+    def fillTier(
+      tierFixed: Int,
+      showLines: Boolean,
+      showCountsOut: Boolean,
+      showCnsOut: Boolean,
+      showPhase: Boolean
+    ): Layout =
+      Layout(
+        cols - tierFixed,
+        showLines = showLines,
+        showCounts = showCountsOut,
+        showCns = showCnsOut,
+        showPhase = showPhase,
+        totalWidth = cols
+      )
 
     // Try tiers in descending feature order. The name column compresses toward
     // its floor before any optional column is dropped.
@@ -117,7 +143,13 @@ object Layout {
       return fillTier(tail, showLines = false, showCountsOut = false, showCnsOut = false, showPhase = false)
 
     // Even the minimum tier doesn't fit; hold the name at its floor and let the row overflow.
-    Layout(MinNameWidth, showLines = false, showCounts = false, showCns = false, showPhase = false,
-      totalWidth = MinNameWidth + tail)
+    Layout(
+      MinNameWidth,
+      showLines = false,
+      showCounts = false,
+      showCns = false,
+      showPhase = false,
+      totalWidth = MinNameWidth + tail
+    )
   }
 }

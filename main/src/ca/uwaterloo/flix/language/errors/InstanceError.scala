@@ -69,11 +69,14 @@ object InstanceError {
   case class DuplicateTypeVar(tvar: Type.Var, sym: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
     def code: ErrorCode = ErrorCode.E2063
 
-    def summary: String = s"Duplicate type variable '${Pretty.tpe(tvar).plain}' in instance declaration for trait '${sym.name}'."
+    def summary: String =
+      s"Duplicate type variable '${Pretty.tpe(tvar).plain}' in instance declaration for trait '${sym.name}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Duplicate type variable '${Pretty.tpe(tvar).ansi(fmt)}' in instance declaration for trait '${magenta(sym.name)}'.
+      s""">> Duplicate type variable '${Pretty.tpe(tvar).ansi(fmt)}' in instance declaration for trait '${magenta(
+          sym.name
+        )}'.
          |
          |${highlight(loc, "duplicate occurrence", fmt)}
          |
@@ -96,10 +99,12 @@ object InstanceError {
     * @param traitSym the trait symbol.
     * @param loc      the location of the definition.
     */
-  case class ExtraneousDef(defnSym: Symbol.DefnSym, traitSym: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
+  case class ExtraneousDef(defnSym: Symbol.DefnSym, traitSym: Symbol.TraitSym, loc: SourceLocation)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E2176
 
-    def summary: String = s"Extraneous definition '${defnSym.name}' in instance declaration for trait '${traitSym.name}'."
+    def summary: String =
+      s"Extraneous definition '${defnSym.name}' in instance declaration for trait '${traitSym.name}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
@@ -120,14 +125,18 @@ object InstanceError {
     * @param trtSym the trait symbol.
     * @param loc    the location where the error occurred.
     */
-  case class IllegalAssocTypeInstance(assoc: Symbol.AssocTypeSym, trtSym: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
+  case class IllegalAssocTypeInstance(assoc: Symbol.AssocTypeSym, trtSym: Symbol.TraitSym, loc: SourceLocation)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E2289
 
-    def summary: String = s"Unexpected associated type '${assoc.name}' in instance declaration for trait '${trtSym.name}'."
+    def summary: String =
+      s"Unexpected associated type '${assoc.name}' in instance declaration for trait '${trtSym.name}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Unexpected associated type '${red(assoc.name)}' in instance declaration for trait '${magenta(trtSym.name)}'.
+      s""">> Unexpected associated type '${red(assoc.name)}' in instance declaration for trait '${magenta(
+          trtSym.name
+        )}'.
          |
          |${highlight(loc, "associated type not allowed here", fmt)}
          |
@@ -166,7 +175,8 @@ object InstanceError {
     * @param trtSym the trait symbol.
     * @param loc    the location where the error occurred.
     */
-  case class IllegalTypeAliasInstance(alias: Symbol.TypeAliasSym, trtSym: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
+  case class IllegalTypeAliasInstance(alias: Symbol.TypeAliasSym, trtSym: Symbol.TraitSym, loc: SourceLocation)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E2401
 
     def summary: String = s"Unexpected type alias '${alias.name}' in instance declaration for trait '${trtSym.name}'."
@@ -190,18 +200,23 @@ object InstanceError {
     * @param expected the scheme of the signature
     * @param actual   the scheme of the definition
     */
-  case class MismatchedSignatures(sigSym: Symbol.SigSym, loc: SourceLocation, expected: Scheme, actual: Scheme) extends InstanceError {
+  case class MismatchedSignatures(sigSym: Symbol.SigSym, loc: SourceLocation, expected: Scheme, actual: Scheme)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E2518
 
-    def amb: SymbolSet = SymbolSet.ambiguous(SymbolSet.ofTrait(sigSym.trt) ++ SymbolSet.symbolsOf(expected), SymbolSet.symbolsOf(actual))
+    def amb: SymbolSet =
+      SymbolSet.ambiguous(SymbolSet.ofTrait(sigSym.trt) ++ SymbolSet.symbolsOf(expected), SymbolSet.symbolsOf(actual))
 
     private implicit def opts: FormatOptions = FormatOptions.Default.copy(qualify = amb)
 
-    def summary: String = s"Mismatched signature '${sigSym.name}' in instance declaration for trait '${Pretty.traitSym(sigSym.trt).plain}'."
+    def summary: String =
+      s"Mismatched signature '${sigSym.name}' in instance declaration for trait '${Pretty.traitSym(sigSym.trt).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Mismatched signature '${red(sigSym.name)}' in instance declaration for trait '${magenta(Pretty.traitSym(sigSym.trt).plain)}'.
+      s""">> Mismatched signature '${red(sigSym.name)}' in instance declaration for trait '${magenta(
+          Pretty.traitSym(sigSym.trt).plain
+        )}'.
          |
          |${highlight(loc, "signature mismatch", fmt)}
          |
@@ -220,22 +235,28 @@ object InstanceError {
     * @param superTrait the supertrait that is the source of the constraint.
     * @param loc        the location where the error occurred.
     */
-  case class MissingEqualityConstraint(econstr: EqualityConstraint, superTrait: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
+  case class MissingEqualityConstraint(econstr: EqualityConstraint, superTrait: Symbol.TraitSym, loc: SourceLocation)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E2629
 
     def amb: SymbolSet = SymbolSet.ambiguous(SymbolSet.symbolsOf(econstr), SymbolSet.ofTrait(superTrait))
 
     private implicit def opts: FormatOptions = FormatOptions.Default.copy(qualify = amb)
 
-    def summary: String = s"Missing equality constraint '${Pretty.equalityConstraint(econstr).plain}' required by super trait '${Pretty.traitSym(superTrait).plain}'."
+    def summary: String =
+      s"Missing equality constraint '${Pretty.equalityConstraint(econstr).plain}' required by super trait '${Pretty.traitSym(superTrait).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Missing equality constraint '${Pretty.equalityConstraint(econstr).ansi(fmt)}' required by super trait '${magenta(Pretty.traitSym(superTrait).plain)}'.
+      s""">> Missing equality constraint '${Pretty.equalityConstraint(
+          econstr
+        ).ansi(fmt)}' required by super trait '${magenta(Pretty.traitSym(superTrait).plain)}'.
          |
          |${highlight(loc, "missing constraint", fmt)}
          |
-         |${underline("Explanation:")} The super trait '${Pretty.traitSym(superTrait).plain}' requires this equality constraint to be satisfied.
+         |${underline(
+          "Explanation:"
+        )} The super trait '${Pretty.traitSym(superTrait).plain}' requires this equality constraint to be satisfied.
          |Add the constraint to the instance declaration.
          |""".stripMargin
     }
@@ -250,7 +271,8 @@ object InstanceError {
   case class MissingImplementation(sig: Symbol.SigSym, loc: SourceLocation) extends InstanceError {
     def code: ErrorCode = ErrorCode.E2736
 
-    def summary: String = s"Missing implementation of '${sig.name}' in instance declaration for trait '${sig.trt.name}'."
+    def summary: String =
+      s"Missing implementation of '${sig.name}' in instance declaration for trait '${sig.trt.name}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
@@ -281,23 +303,36 @@ object InstanceError {
     * @param superTrait the symbol of the super trait.
     * @param loc        the location where the error occurred.
     */
-  case class MissingSuperTraitInstance(tpe: Type, subTrait: Symbol.TraitSym, superTrait: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
+  case class MissingSuperTraitInstance(
+    tpe: Type,
+    subTrait: Symbol.TraitSym,
+    superTrait: Symbol.TraitSym,
+    loc: SourceLocation
+  ) extends InstanceError {
     def code: ErrorCode = ErrorCode.E2843
 
-    def amb: SymbolSet = SymbolSet.ambiguous(SymbolSet.ofTrait(subTrait) ++ SymbolSet.symbolsOf(tpe), SymbolSet.ofTrait(superTrait))
+    def amb: SymbolSet =
+      SymbolSet.ambiguous(SymbolSet.ofTrait(subTrait) ++ SymbolSet.symbolsOf(tpe), SymbolSet.ofTrait(superTrait))
 
     private implicit def opts: FormatOptions = FormatOptions.Default.copy(qualify = amb)
 
-    def summary: String = s"Missing instance of super trait '${Pretty.traitSym(superTrait).plain}' for type '${Pretty.tpe(tpe).plain}'."
+    def summary: String =
+      s"Missing instance of super trait '${Pretty.traitSym(superTrait).plain}' for type '${Pretty.tpe(tpe).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Missing instance of super trait '${red(Pretty.traitSym(superTrait).plain)}' for type '${Pretty.tpe(tpe).ansi(fmt)}'.
+      s""">> Missing instance of super trait '${red(
+          Pretty.traitSym(superTrait).plain
+        )}' for type '${Pretty.tpe(tpe).ansi(fmt)}'.
          |
          |${highlight(loc, "missing super trait instance", fmt)}
          |
-         |${underline("Explanation:")} The trait '${Pretty.traitSym(subTrait).plain}' extends '${Pretty.traitSym(superTrait).plain}'.
-         |An instance of '${Pretty.traitSym(subTrait).plain}' requires a corresponding instance of '${Pretty.traitSym(superTrait).plain}'.
+         |${underline(
+          "Explanation:"
+        )} The trait '${Pretty.traitSym(subTrait).plain}' extends '${Pretty.traitSym(superTrait).plain}'.
+         |An instance of '${Pretty.traitSym(subTrait).plain}' requires a corresponding instance of '${Pretty.traitSym(
+          superTrait
+        ).plain}'.
          |
          |${underline("Example:")}
          |
@@ -318,22 +353,28 @@ object InstanceError {
     * @param superTrait the supertrait that is the source of the constraint.
     * @param loc        the location where the error occurred.
     */
-  case class MissingTraitConstraint(tconstr: TraitConstraint, superTrait: Symbol.TraitSym, loc: SourceLocation) extends InstanceError {
+  case class MissingTraitConstraint(tconstr: TraitConstraint, superTrait: Symbol.TraitSym, loc: SourceLocation)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E2956
 
     def amb: SymbolSet = SymbolSet.ambiguous(SymbolSet.symbolsOf(tconstr), SymbolSet.ofTrait(superTrait))
 
     private implicit def opts: FormatOptions = FormatOptions.Default.copy(qualify = amb)
 
-    def summary: String = s"Missing trait constraint '${Pretty.traitConstraint(tconstr).plain}' required by super trait '${Pretty.traitSym(superTrait).plain}'."
+    def summary: String =
+      s"Missing trait constraint '${Pretty.traitConstraint(tconstr).plain}' required by super trait '${Pretty.traitSym(superTrait).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Missing trait constraint '${Pretty.traitConstraint(tconstr).ansi(fmt)}' required by super trait '${magenta(Pretty.traitSym(superTrait).plain)}'.
+      s""">> Missing trait constraint '${Pretty.traitConstraint(tconstr).ansi(fmt)}' required by super trait '${magenta(
+          Pretty.traitSym(superTrait).plain
+        )}'.
          |
          |${highlight(loc, "missing constraint", fmt)}
          |
-         |${underline("Explanation:")} The super trait '${Pretty.traitSym(superTrait).plain}' requires this trait constraint to be satisfied.
+         |${underline(
+          "Explanation:"
+        )} The super trait '${Pretty.traitSym(superTrait).plain}' requires this trait constraint to be satisfied.
          |Add the constraint to the instance declaration.
          |
          |${underline("Example:")}
@@ -392,7 +433,8 @@ object InstanceError {
     * @param loc1 the location of the first instance.
     * @param loc2 the location of the second instance.
     */
-  case class OverlappingInstances(sym: Symbol.TraitSym, tc: TypeConstructor, loc1: SourceLocation, loc2: SourceLocation) extends InstanceError {
+  case class OverlappingInstances(sym: Symbol.TraitSym, tc: TypeConstructor, loc1: SourceLocation, loc2: SourceLocation)
+      extends InstanceError {
     def code: ErrorCode = ErrorCode.E3178
 
     def summary: String = s"Overlapping instances of '${sym.name}' for type '${Pretty.tycon(tc).plain}'."

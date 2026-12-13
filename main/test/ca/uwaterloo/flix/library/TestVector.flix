@@ -1,6 +1,6 @@
 mod TestVector {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone}
     use Math.Shuffle
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1097,32 +1097,32 @@ mod TestVector {
 
     @Test
     def ap01(): Unit \ Assert =
-        let v = Vector.ap((Vector#{} : Vector[Int32 -> Int32]), (Vector#{} : Vector[Int32]));
+        let v = Vector.ap((Vector#{}: Vector[Int32 -> Int32]), (Vector#{}: Vector[Int32]));
         assertEq(expected = Vector#{}, v)
 
     @Test
     def ap02(): Unit \ Assert =
-        let v = Vector.ap(Vector#{(x -> x+1)}, Vector#{});
+        let v = Vector.ap(Vector#{(x -> x + 1)}, Vector#{});
         assertEq(expected = Vector#{}, v)
 
     @Test
     def ap03(): Unit \ Assert =
-        let v = Vector.ap((Vector#{} : Vector[Int32 -> Int32]), Vector#{5});
+        let v = Vector.ap((Vector#{}: Vector[Int32 -> Int32]), Vector#{5});
         assertEq(expected = Vector#{}, v)
 
     @Test
     def ap04(): Unit \ Assert =
-        let v = Vector.ap(Vector#{(x -> x+1)}, Vector#{5});
+        let v = Vector.ap(Vector#{(x -> x + 1)}, Vector#{5});
         assertEq(expected = Vector#{6}, v)
 
     @Test
     def ap05(): Unit \ Assert =
-        let v = Vector.ap(Vector#{(x -> x+1)}, Vector#{0, 5});
+        let v = Vector.ap(Vector#{(x -> x + 1)}, Vector#{0, 5});
         assertEq(expected = Vector#{1, 6}, v)
 
     @Test
     def ap06(): Unit \ Assert =
-        let v = Vector.ap(Vector#{(x -> x+1), (x -> x*2)}, Vector#{0, 4});
+        let v = Vector.ap(Vector#{(x -> x + 1), (x -> x * 2)}, Vector#{0, 4});
         assertEq(expected = Vector#{1, 5, 0, 8}, v)
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1167,7 +1167,7 @@ mod TestVector {
     @Test
     def sequence08(): Unit \ Assert =
         let v = Vector#{1 :: 2 :: Nil, 3 :: 4 :: Nil};
-        assertEq(expected = List#{Vector#{1, 3}, Vector#{1, 4}, Vector#{2, 3}, Vector#{2, 4} }, Vector.sequence(v))
+        assertEq(expected = List#{Vector#{1, 3}, Vector#{1, 4}, Vector#{2, 3}, Vector#{2, 4}}, Vector.sequence(v))
 
     /////////////////////////////////////////////////////////////////////////////
     // traverse                                                                //
@@ -3257,9 +3257,11 @@ mod TestVector {
 
     @Test
     def zipWith06(): Unit \ Assert =
-        let v = Vector.zipWith((a, b) -> if (b) a + 1 else a,
-                        Vector#{1, 2, 3, 4, 5, 6, 7, 8},
-                        Vector#{false, true, true, false, false, true, true, true});
+        let v = Vector.zipWith(
+            (a, b) -> if (b) a + 1 else a,
+            Vector#{1, 2, 3, 4, 5, 6, 7, 8},
+            Vector#{false, true, true, false, false, true, true, true}
+        );
         assertEq(expected = Vector#{1, 3, 4, 4, 5, 7, 8, 9}, v)
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3280,20 +3282,19 @@ mod TestVector {
 
     @Test
     def unzip03(): Unit \ Assert =
-        let (a,b) = Vector.unzip(Vector#{(1, true), (2, true)});
+        let (a, b) = Vector.unzip(Vector#{(1, true), (2, true)});
         assertEq(expected = Vector#{1, 2}, a);
         assertEq(expected = Vector#{true, true}, b)
 
     @Test
     def unzip04(): Unit \ Assert =
-        let (a,b) = Vector.unzip(Vector#{(1, true), (2, true), (3, false)});
+        let (a, b) = Vector.unzip(Vector#{(1, true), (2, true), (3, false)});
         assertEq(expected = Vector#{1, 2, 3}, a);
         assertEq(expected = Vector#{true, true, false}, b)
 
     @Test
     def unzip05(): Unit \ Assert =
         assertEq(expected = Vector#{1, 2, 3}, fst(Vector.unzip(Vector#{(1, "1"), (2, "2"), (3, "3")})))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // fold2                                                                   //
@@ -3337,8 +3338,15 @@ mod TestVector {
 
     @Test
     def fold210(): Unit \ Assert =
-        assertEq(expected = -118, Vector.fold2((c, a, b) -> if (b) a + c else a * c, 4, Vector#{6, -4, 3, 2},
-            Vector#{true, false, false, true}))
+        assertEq(
+            expected = -118,
+            Vector.fold2(
+                (c, a, b) -> if (b) a + c else a * c,
+                4,
+                Vector#{6, -4, 3, 2},
+                Vector#{true, false, false, true}
+            )
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft2                                                               //
@@ -3382,8 +3390,15 @@ mod TestVector {
 
     @Test
     def foldLeft210(): Unit \ Assert =
-        assertEq(expected = -118, Vector.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Vector#{6, -4, 3, 2},
-            Vector#{true, false, false, true}))
+        assertEq(
+            expected = -118,
+            Vector.foldLeft2(
+                (c, a, b) -> if (b) a + c else a * c,
+                4,
+                Vector#{6, -4, 3, 2},
+                Vector#{true, false, false, true}
+            )
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight2                                                              //
@@ -3427,8 +3442,15 @@ mod TestVector {
 
     @Test
     def foldRight210(): Unit \ Assert =
-        assertEq(expected = -66, Vector.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Vector#{6, -4, 3, 2},
-            Vector#{true, false, false, true}))
+        assertEq(
+            expected = -66,
+            Vector.foldRight2(
+                (a, b, c) -> if (b) a + c else a * c,
+                4,
+                Vector#{6, -4, 3, 2},
+                Vector#{true, false, false, true}
+            )
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // filterMap                                                               //
@@ -3436,42 +3458,42 @@ mod TestVector {
 
     @Test
     def filterMap01(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, (Vector#{}: Vector[Int32]));
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, (Vector#{}: Vector[Int32]));
         assertEq(expected = Vector#{}, v)
 
     @Test
     def filterMap02(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{1});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{1});
         assertEq(expected = Vector#{}, v)
 
     @Test
     def filterMap03(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{2});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{2});
         assertEq(expected = Vector#{1}, v)
 
     @Test
     def filterMap04(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{1, 3});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{1, 3});
         assertEq(expected = Vector#{}, v)
 
     @Test
     def filterMap05(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{1, 4});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{1, 4});
         assertEq(expected = Vector#{2}, v)
 
     @Test
     def filterMap06(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{6, -1});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{6, -1});
         assertEq(expected = Vector#{3}, v)
 
     @Test
     def filterMap07(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{8, 6});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{8, 6});
         assertEq(expected = Vector#{4, 3}, v)
 
     @Test
     def filterMap08(): Unit \ Assert =
-        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{0, 1, 2, 3, 4, 5, 10});
+        let v = Vector.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{0, 1, 2, 3, 4, 5, 10});
         assertEq(expected = Vector#{0, 1, 2, 5}, v)
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3480,35 +3502,35 @@ mod TestVector {
 
     @Test
     def findMap01(): Unit \ Assert =
-        assertEq(expected = None, Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, (Vector#{}: Vector[Int32])))
+        assertEq(expected = None, Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, (Vector#{}: Vector[Int32])))
 
     @Test
     def findMap02(): Unit \ Assert =
-        assertEq(expected = None, Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{1}))
+        assertEq(expected = None, Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{1}))
 
     @Test
     def findMap03(): Unit \ Assert =
-        assertEq(expected = Some(1), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{2}))
+        assertEq(expected = Some(1), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{2}))
 
     @Test
     def findMap04(): Unit \ Assert =
-        assertEq(expected = None, Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{1, 3}))
+        assertEq(expected = None, Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{1, 3}))
 
     @Test
     def findMap05(): Unit \ Assert =
-        assertEq(expected = Some(2), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{1, 4}))
+        assertEq(expected = Some(2), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{1, 4}))
 
     @Test
     def findMap06(): Unit \ Assert =
-        assertEq(expected = Some(3), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{6, -1}))
+        assertEq(expected = Some(3), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{6, -1}))
 
     @Test
     def findMap07(): Unit \ Assert =
-        assertEq(expected = Some(4), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{8, 6}))
+        assertEq(expected = Some(4), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{8, 6}))
 
     @Test
     def findMap08(): Unit \ Assert =
-        assertEq(expected = Some(0), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Vector#{0, 1, 2, 3, 4, 5, 10}))
+        assertEq(expected = Some(0), Vector.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Vector#{0, 1, 2, 3, 4, 5, 10}))
 
     /////////////////////////////////////////////////////////////////////////////
     // toSet                                                                   //
@@ -3871,8 +3893,8 @@ mod TestVector {
 
     @Test
     def updateSequence01(): Unit \ Assert =
-         let v = Vector.updateSequence(0, (Vector#{}: Vector[Int32]), (Vector#{}: Vector[Int32]));
-         assertEq(expected = Vector#{}, v)
+        let v = Vector.updateSequence(0, (Vector#{}: Vector[Int32]), (Vector#{}: Vector[Int32]));
+        assertEq(expected = Vector#{}, v)
 
     @Test
     def updateSequence02(): Unit \ Assert =
@@ -4014,9 +4036,12 @@ mod TestVector {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith01(): Unit \ Assert =
@@ -4090,7 +4115,6 @@ mod TestVector {
     def testSortVsSortWith(a: Vector[Int32]): Bool =
         Vector.sort(a) == Vector.sortWith(cmp, a)
 
-
     @Test
     def sort01(): Unit \ Assert =
         assertTrue(testSortVsSortWith((Vector#{}: Vector[Int32])))
@@ -4132,9 +4156,9 @@ mod TestVector {
     /////////////////////////////////////////////////////////////////////////////
 
     def testSortByVsSort(a: Vector[Int32]): Bool =
-        (Vector.sortBy(identity, a) == Vector.sort(a)) and
-        (Vector.sortBy(x -> 4 * x + 7, a) == Vector.sort(a)) and
-        (Vector.sortBy(x -> -x, a) == Vector.sortWith(flip(cmp), a))
+        (Vector.sortBy(identity, a) == Vector.sort(a))
+            and (Vector.sortBy(x -> 4 * x + 7, a) == Vector.sort(a))
+            and (Vector.sortBy(x -> -x, a) == Vector.sortWith(flip(cmp), a))
 
     @Test
     def sortBy01(): Unit \ Assert =
@@ -4191,7 +4215,7 @@ mod TestVector {
 
     @Test
     def sortBy10(): Unit \ Assert =
-        let geti = r -> {let R.R(x) = r; x#i};
+        let geti = r -> { let R.R(x) = r; x#i };
         assertEq(expected = Vector#{R.R({i = 1, s = "B"}), R.R({i = 2, s = "A"}), R.R({i = 3, s = "C"})}, Vector.sortBy(geti, Vector#{R.R({i = 2, s = "A"}), R.R({i = 1, s = "B"}), R.R({i = 3, s = "C"})}))
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4293,7 +4317,6 @@ mod TestVector {
     @Test
     def sumWith06(): Unit \ Assert =
         assertEq(expected = 2, Vector.sumWith(x -> x + 1, Vector#{10, -10}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toChain                                                                 //
@@ -4434,7 +4457,6 @@ mod TestVector {
         let v = Vector#{1, 2, 3};
         let s = Vector.joinWith(Int32.toString, "..", v);
         assertEq(expected = "1..2..3", s)
-
 
     /////////////////////////////////////////////////////////////////////////////
     // shuffle                                                                 //

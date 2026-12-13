@@ -26,17 +26,28 @@ import scala.jdk.CollectionConverters.CollectionHasAsScala
 object Safety {
 
   /** Checks the safety and well-formedness of `root`. */
-  def run(root: Root, oldRoot: Root, changeSet: ChangeSet)(implicit flix: Flix): (Root, List[SafetyError]) = flix.phase("Safety") {
-    implicit val sctx: SharedContext = SharedContext.mk()
-    implicit val _r: Root = root
+  def run(root: Root, oldRoot: Root, changeSet: ChangeSet)(implicit flix: Flix): (Root, List[SafetyError]) =
+    flix.phase("Safety") {
+      implicit val sctx: SharedContext = SharedContext.mk()
+      implicit val _r: Root = root
 
-    val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn))))
-    val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
-    val instances = changeSet.updateStaleValueLists(root.instances, oldRoot.instances, (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor)(ParOps.parMapValueList(_)(visitInstance))
-    val uses = changeSet.updateStaleValueLists(root.uses, oldRoot.uses, (uoi1: UseOrImport, uoi2: UseOrImport) => uoi1 == uoi2)(ParOps.parMapValueList(_)(visitUseOrImport))
+      val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn =>
+        flix.profile(defn.sym, defn.loc)(visitDef(defn))
+      ))
+      val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
+      val instances = changeSet.updateStaleValueLists(
+        root.instances,
+        oldRoot.instances,
+        (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor
+      )(ParOps.parMapValueList(_)(visitInstance))
+      val uses = changeSet.updateStaleValueLists(
+        root.uses,
+        oldRoot.uses,
+        (uoi1: UseOrImport, uoi2: UseOrImport) => uoi1 == uoi2
+      )(ParOps.parMapValueList(_)(visitUseOrImport))
 
-    (root.copy(defs = defs, traits = traits, instances = instances, uses = uses), sctx.errors.asScala.toList)
-  }
+      (root.copy(defs = defs, traits = traits, instances = instances, uses = uses), sctx.errors.asScala.toList)
+    }
 
   /** Checks the safety and well-formedness of `defn`. */
   private def visitDef(defn: Def)(implicit sctx: SharedContext, root: Root, flix: Flix): Def = {
@@ -54,7 +65,11 @@ object Safety {
   }
 
   /** Checks the safety and well-formedness of `inst`. */
-  private def visitInstance(inst: TypedAst.Instance)(implicit sctx: SharedContext, root: Root, flix: Flix): TypedAst.Instance = {
+  private def visitInstance(inst: TypedAst.Instance)(implicit
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): TypedAst.Instance = {
     inst.assocs.foreach(as => checkIOPermissions(as.tpe.effects, as.loc))
     inst.econstrs.foreach { constr =>
       checkIOPermissions(constr.tpe1.effects, constr.loc)
@@ -71,7 +86,6 @@ object Safety {
     sig.exp.foreach(visitExp(_))
   }
 
-
   /**
     * Checks the safety and well-formedness of `exp0`.
     *
@@ -82,324 +96,325 @@ object Safety {
     *   - [[Expr.NewObject]] are valid (see [[checkObjectImplementation]]).
     *   - [[Expr.FixpointConstraintSet]] are valid (see [[checkConstraint]]).
     */
-  private def visitExp(exp0: Expr)(implicit renv: RigidityEnv, sctx: SharedContext, root: Root, flix: Flix): Unit = exp0 match {
-    case Expr.Cst(_, _, _) =>
-      ()
+  private def visitExp(exp0: Expr)(implicit renv: RigidityEnv, sctx: SharedContext, root: Root, flix: Flix): Unit =
+    exp0 match {
+      case Expr.Cst(_, _, _) =>
+        ()
 
-    case Expr.Var(_, _, _) =>
-      ()
+      case Expr.Var(_, _, _) =>
+        ()
 
-    case Expr.Val(_, _, _) =>
-      ()
+      case Expr.Val(_, _, _) =>
+        ()
 
-    case Expr.Hole(_, _, _, _, _) =>
-      ()
+      case Expr.Hole(_, _, _, _, _) =>
+        ()
 
-    case Expr.HoleWithExp(exp, _, _, _, _) =>
-      visitExp(exp)
+      case Expr.HoleWithExp(exp, _, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.OpenAs(_, exp, _, _) =>
-      visitExp(exp)
+      case Expr.OpenAs(_, exp, _, _) =>
+        visitExp(exp)
 
-    case Expr.Use(_, _, exp, _) =>
-      visitExp(exp)
+      case Expr.Use(_, _, exp, _) =>
+        visitExp(exp)
 
-    case Expr.Lambda(_, exp, _, _) =>
-      visitExp(exp)
+      case Expr.Lambda(_, exp, _, _) =>
+        visitExp(exp)
 
-    case Expr.ApplyClo(exp1, exp2, _, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.ApplyClo(exp1, exp2, _, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.ApplyDef(_, exps, _, _, _, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.ApplyDef(_, exps, _, _, _, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.ApplyLocalDef(_, exps, _, _, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.ApplyLocalDef(_, exps, _, _, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.ApplyOp(_, exps, _, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.ApplyOp(_, exps, _, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.ApplySig(_, exps, _, _, _, _, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.ApplySig(_, exps, _, _, _, _, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.Unary(_, exp, _, _, _) =>
-      visitExp(exp)
+      case Expr.Unary(_, exp, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.Binary(_, exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.Binary(_, exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.Let(_, exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.Let(_, exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.LocalDef(_, _, _, exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.LocalDef(_, _, _, exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.Region(_, _, exp, _, _, _) =>
-      visitExp(exp)
+      case Expr.Region(_, _, exp, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.IfThenElse(exp1, exp2, exp3, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
-      visitExp(exp3)
+      case Expr.IfThenElse(exp1, exp2, exp3, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+        visitExp(exp3)
 
-    case Expr.Stm(exps, exp, _, _, _) =>
-      exps.foreach(visitExp)
-      visitExp(exp)
+      case Expr.Stm(exps, exp, _, _, _) =>
+        exps.foreach(visitExp)
+        visitExp(exp)
 
-    case Expr.Discard(exp, _, _) =>
-      visitExp(exp)
+      case Expr.Discard(exp, _, _) =>
+        visitExp(exp)
 
-    case Expr.Match(exp, rules, _, _, _) =>
-      visitExp(exp)
-      rules.foreach { rule =>
-        rule.guard.foreach(visitExp)
-        visitExp(rule.exp)
-      }
+      case Expr.Match(exp, rules, _, _, _) =>
+        visitExp(exp)
+        rules.foreach { rule =>
+          rule.guard.foreach(visitExp)
+          visitExp(rule.exp)
+        }
 
-    case Expr.RestrictableChoose(_, exp, rules, _, _, _) =>
-      visitExp(exp)
-      rules.foreach(rule => visitExp(rule.exp))
+      case Expr.RestrictableChoose(_, exp, rules, _, _, _) =>
+        visitExp(exp)
+        rules.foreach(rule => visitExp(rule.exp))
 
-    case Expr.ExtMatch(exp, rules, _, _, _) =>
-      visitExp(exp)
-      rules.foreach(r => visitExp(r.exp))
+      case Expr.ExtMatch(exp, rules, _, _, _) =>
+        visitExp(exp)
+        rules.foreach(r => visitExp(r.exp))
 
-    case Expr.Tag(_, exps, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.Tag(_, exps, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.RestrictableTag(_, exps, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.RestrictableTag(_, exps, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.ExtTag(_, exps, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.ExtTag(_, exps, _, _, _) =>
+        exps.foreach(visitExp)
 
-    case Expr.Tuple(elms, _, _, _) =>
-      elms.foreach(visitExp)
+      case Expr.Tuple(elms, _, _, _) =>
+        elms.foreach(visitExp)
 
-    case Expr.RecordSelect(exp, _, _, _, _) =>
-      visitExp(exp)
+      case Expr.RecordSelect(exp, _, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.RecordExtend(_, value, rest, _, _, _) =>
-      visitExp(value)
-      visitExp(rest)
+      case Expr.RecordExtend(_, value, rest, _, _, _) =>
+        visitExp(value)
+        visitExp(rest)
 
-    case Expr.RecordRestrict(_, rest, _, _, _) =>
-      visitExp(rest)
+      case Expr.RecordRestrict(_, rest, _, _, _) =>
+        visitExp(rest)
 
-    case Expr.ArrayLit(elms, exp, _, _, _) =>
-      elms.foreach(visitExp)
-      visitExp(exp)
+      case Expr.ArrayLit(elms, exp, _, _, _) =>
+        elms.foreach(visitExp)
+        visitExp(exp)
 
-    case Expr.ArrayNew(exp1, exp2, exp3, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
-      visitExp(exp3)
+      case Expr.ArrayNew(exp1, exp2, exp3, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+        visitExp(exp3)
 
-    case Expr.ArrayLoad(exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.ArrayLoad(exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.ArrayLength(base, _, _) =>
-      visitExp(base)
+      case Expr.ArrayLength(base, _, _) =>
+        visitExp(base)
 
-    case Expr.ArrayStore(exp1, exp2, exp3, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
-      visitExp(exp3)
+      case Expr.ArrayStore(exp1, exp2, exp3, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+        visitExp(exp3)
 
-    case Expr.ArraySlice(exp1, exp2, exp3, exp4, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
-      visitExp(exp3)
-      visitExp(exp4)
+      case Expr.ArraySlice(exp1, exp2, exp3, exp4, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+        visitExp(exp3)
+        visitExp(exp4)
 
-    case Expr.StructNew(_, fields, region, _, _, _) =>
-      fields.foreach { case (_, exp) => visitExp(exp) }
-      region.foreach(visitExp)
+      case Expr.StructNew(_, fields, region, _, _, _) =>
+        fields.foreach { case (_, exp) => visitExp(exp) }
+        region.foreach(visitExp)
 
-    case Expr.StructGet(e, _, _, _, _) =>
-      visitExp(e)
-
-    case Expr.StructPut(exp1, _, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
-
-    case Expr.VectorLit(elms, _, _, _) =>
-      elms.foreach(visitExp)
-
-    case Expr.VectorLoad(exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
-
-    case Expr.VectorLength(exp, _) =>
-      visitExp(exp)
-
-    case Expr.Lazy(exp, _, _) =>
-      visitExp(exp)
-
-    case Expr.Force(exp, _, _, _) =>
-      visitExp(exp)
-
-    case Expr.Ascribe(exp, _, _, _, _, _) =>
-      visitExp(exp)
-
-    case Expr.InstanceOf(exp, _, _) =>
-      visitExp(exp)
-
-    case cast@Expr.CheckedCast(castType, exp, _, _, _) =>
-      castType match {
-        case CheckedCastType.TypeCast => checkCheckedTypeCast(cast)
-        case CheckedCastType.EffectCast => ()
-      }
-      visitExp(exp)
-
-    case cast@Expr.UncheckedCast(exp, _, _, _, _, loc) =>
-      verifyUncheckedCast(cast)
-      checkPermissions(loc.security, loc)
-      visitExp(exp)
-
-    case Expr.Unsafe(exp, _, _, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      visitExp(exp)
-
-
-    case Expr.TryCatch(exp, rules, _, _, _) =>
-      visitExp(exp)
-      rules.foreach { case CatchRule(bnd, clazz, e, loc) =>
-        checkPermissions(loc.security, loc)
-        checkCatchClass(clazz, bnd.sym.loc)
+      case Expr.StructGet(e, _, _, _, _) =>
         visitExp(e)
-      }
 
-    case Expr.Throw(exp, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      visitExp(exp)
-      checkThrow(exp)
+      case Expr.StructPut(exp1, _, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.Handler(symUse, rules, _, _, _, _, _) =>
-      // Check for [[UnhandleableEffInRunWith]]
-      if (root.effects(symUse.sym).ann.isUnhandleable) {
-        sctx.errors.add(UnhandleableEffInRunWith(symUse.sym, symUse.qname.loc))
-      }
-      rules.foreach(rule => visitExp(rule.exp))
+      case Expr.VectorLit(elms, _, _, _) =>
+        elms.foreach(visitExp)
 
-    case Expr.RunWith(exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.VectorLoad(exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.InvokeConstructor(_, args, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      args.foreach(visitExp)
+      case Expr.VectorLength(exp, _) =>
+        visitExp(exp)
 
-    case Expr.InvokeSuperConstructor(_, args, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      args.foreach(visitExp)
+      case Expr.Lazy(exp, _, _) =>
+        visitExp(exp)
 
-    case Expr.InvokeMethod(_, exp, args, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      visitExp(exp)
-      args.foreach(visitExp)
+      case Expr.Force(exp, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.InvokeSuperMethod(_, args, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      args.foreach(visitExp)
+      case Expr.Ascribe(exp, _, _, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.InvokeStaticMethod(_, args, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      args.foreach(visitExp)
+      case Expr.InstanceOf(exp, _, _) =>
+        visitExp(exp)
 
-    case Expr.GetField(_, exp, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      visitExp(exp)
+      case cast @ Expr.CheckedCast(castType, exp, _, _, _) =>
+        castType match {
+          case CheckedCastType.TypeCast => checkCheckedTypeCast(cast)
+          case CheckedCastType.EffectCast => ()
+        }
+        visitExp(exp)
 
-    case Expr.PutField(_, exp1, exp2, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      visitExp(exp1)
-      visitExp(exp2)
+      case cast @ Expr.UncheckedCast(exp, _, _, _, _, loc) =>
+        verifyUncheckedCast(cast)
+        checkPermissions(loc.security, loc)
+        visitExp(exp)
 
-    case Expr.GetStaticField(_, _, _, loc) =>
-      checkPermissions(loc.security, loc)
+      case Expr.Unsafe(exp, _, _, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        visitExp(exp)
 
-    case Expr.PutStaticField(_, exp, _, _, loc) =>
-      checkPermissions(loc.security, loc)
-      visitExp(exp)
+      case Expr.TryCatch(exp, rules, _, _, _) =>
+        visitExp(exp)
+        rules.foreach { case CatchRule(bnd, clazz, e, loc) =>
+          checkPermissions(loc.security, loc)
+          checkCatchClass(clazz, bnd.sym.loc)
+          visitExp(e)
+        }
 
-    case newObject@Expr.NewObject(_, _, _, _, constructors, methods, loc) =>
-      checkPermissions(loc.security, loc)
-      checkObjectImplementation(newObject)
-      constructors.foreach(c => visitExp(c.exp))
-      methods.foreach(method => visitExp(method.exp))
+      case Expr.Throw(exp, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        visitExp(exp)
+        checkThrow(exp)
 
-    case Expr.NewChannel(exp, _, _, _) =>
-      visitExp(exp)
+      case Expr.Handler(symUse, rules, _, _, _, _, _) =>
+        // Check for [[UnhandleableEffInRunWith]]
+        if (root.effects(symUse.sym).ann.isUnhandleable) {
+          sctx.errors.add(UnhandleableEffInRunWith(symUse.sym, symUse.qname.loc))
+        }
+        rules.foreach(rule => visitExp(rule.exp))
 
-    case Expr.GetChannel(exp, _, _, _) =>
-      visitExp(exp)
+      case Expr.RunWith(exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.PutChannel(exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.InvokeConstructor(_, args, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        args.foreach(visitExp)
 
-    case Expr.SelectChannel(rules, default, _, _, _) =>
-      rules.foreach {
-        case SelectChannelRule(_, chan, body, _) =>
-          visitExp(chan)
-          visitExp(body)
-      }
-      default.map(visitExp).getOrElse(Nil)
+      case Expr.InvokeSuperConstructor(_, args, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        args.foreach(visitExp)
 
-    case Expr.Spawn(exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.InvokeMethod(_, exp, args, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        visitExp(exp)
+        args.foreach(visitExp)
 
-    case Expr.ParYield(frags, exp, _, _, _) =>
-      frags.foreach(fragment => visitExp(fragment.exp))
-      visitExp(exp)
+      case Expr.InvokeSuperMethod(_, args, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        args.foreach(visitExp)
 
-    case Expr.FixpointConstraintSet(cs, _, _) =>
-      cs.foreach(checkConstraint)
+      case Expr.InvokeStaticMethod(_, args, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        args.foreach(visitExp)
 
-    case Expr.FixpointLambda(_, exp, _, _, _) =>
-      visitExp(exp)
+      case Expr.GetField(_, exp, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        visitExp(exp)
 
-    case Expr.FixpointMerge(exp1, exp2, _, _, _) =>
-      visitExp(exp1)
-      visitExp(exp2)
+      case Expr.PutField(_, exp1, exp2, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        visitExp(exp1)
+        visitExp(exp2)
 
-    case Expr.FixpointQueryWithProvenance(exps, Predicate.Head.Atom(_, _, terms, _, _), _, _, _, _) =>
-      exps.foreach(visitExp)
-      terms.foreach(visitExp)
+      case Expr.GetStaticField(_, _, _, loc) =>
+        checkPermissions(loc.security, loc)
 
-    case Expr.FixpointSolveWithProject(exps, _, _, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.PutStaticField(_, exp, _, _, loc) =>
+        checkPermissions(loc.security, loc)
+        visitExp(exp)
 
-    case Expr.FixpointQueryWithSelect(exps, queryExp, selects, _, where, _, _, _, _) =>
-      exps.foreach(visitExp)
-      visitExp(queryExp)
-      selects.foreach(visitExp)
-      where.foreach(visitExp)
+      case newObject @ Expr.NewObject(_, _, _, _, constructors, methods, loc) =>
+        checkPermissions(loc.security, loc)
+        checkObjectImplementation(newObject)
+        constructors.foreach(c => visitExp(c.exp))
+        methods.foreach(method => visitExp(method.exp))
 
-    case Expr.FixpointInjectInto(exps, _, _, _, _) =>
-      exps.foreach(visitExp)
+      case Expr.NewChannel(exp, _, _, _) =>
+        visitExp(exp)
 
-    case Expr.Error(_, _, _) =>
-      ()
+      case Expr.GetChannel(exp, _, _, _) =>
+        visitExp(exp)
 
-  }
+      case Expr.PutChannel(exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+
+      case Expr.SelectChannel(rules, default, _, _, _) =>
+        rules.foreach {
+          case SelectChannelRule(_, chan, body, _) =>
+            visitExp(chan)
+            visitExp(body)
+        }
+        default.map(visitExp).getOrElse(Nil)
+
+      case Expr.Spawn(exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+
+      case Expr.ParYield(frags, exp, _, _, _) =>
+        frags.foreach(fragment => visitExp(fragment.exp))
+        visitExp(exp)
+
+      case Expr.FixpointConstraintSet(cs, _, _) =>
+        cs.foreach(checkConstraint)
+
+      case Expr.FixpointLambda(_, exp, _, _, _) =>
+        visitExp(exp)
+
+      case Expr.FixpointMerge(exp1, exp2, _, _, _) =>
+        visitExp(exp1)
+        visitExp(exp2)
+
+      case Expr.FixpointQueryWithProvenance(exps, Predicate.Head.Atom(_, _, terms, _, _), _, _, _, _) =>
+        exps.foreach(visitExp)
+        terms.foreach(visitExp)
+
+      case Expr.FixpointSolveWithProject(exps, _, _, _, _, _) =>
+        exps.foreach(visitExp)
+
+      case Expr.FixpointQueryWithSelect(exps, queryExp, selects, _, where, _, _, _, _) =>
+        exps.foreach(visitExp)
+        visitExp(queryExp)
+        selects.foreach(visitExp)
+        where.foreach(visitExp)
+
+      case Expr.FixpointInjectInto(exps, _, _, _, _) =>
+        exps.foreach(visitExp)
+
+      case Expr.Error(_, _, _) =>
+        ()
+
+    }
 
   /** Emits an error if `useOrImport` is an [[UseOrImport.Import]] and its security context does not permit it. */
-  private def visitUseOrImport(useOrImport: UseOrImport)(implicit sctx: SharedContext): UseOrImport = useOrImport match {
-    case UseOrImport.Use(_, _, _) =>
-      useOrImport
+  private def visitUseOrImport(useOrImport: UseOrImport)(implicit sctx: SharedContext): UseOrImport =
+    useOrImport match {
+      case UseOrImport.Use(_, _, _) =>
+        useOrImport
 
-    case UseOrImport.Import(_, _, loc) =>
-      checkPermissions(loc.security, loc)
-      useOrImport
-  }
+      case UseOrImport.Import(_, _, loc) =>
+        checkPermissions(loc.security, loc)
+        useOrImport
+    }
 
   /** Emits an error if `ctx` is not [[SecurityContext.Unrestricted]]. */
   private def checkPermissions(ctx: SecurityContext, loc: SourceLocation)(implicit sctx: SharedContext): Unit = {
@@ -430,79 +445,86 @@ object Safety {
   }
 
   /** Emits an error if `effects` contains [[Symbol.IO]] and the security context of `loc` is [[SecurityContext.Paranoid]] */
-  private def checkIOPermissions(effects: Set[Symbol.EffSym], loc: SourceLocation)(implicit sctx: SharedContext): Unit = loc.security match {
-    case SecurityContext.Unrestricted =>
-      ()
+  private def checkIOPermissions(effects: Set[Symbol.EffSym], loc: SourceLocation)(implicit sctx: SharedContext): Unit =
+    loc.security match {
+      case SecurityContext.Unrestricted =>
+        ()
 
-    case SecurityContext.Plain =>
-      ()
+      case SecurityContext.Plain =>
+        ()
 
-    case SecurityContext.Paranoid =>
-      if (effects.contains(Symbol.IO)) {
-        sctx.errors.add(SafetyError.Forbidden(loc.security, loc))
-      }
-  }
+      case SecurityContext.Paranoid =>
+        if (effects.contains(Symbol.IO)) {
+          sctx.errors.add(SafetyError.Forbidden(loc.security, loc))
+        }
+    }
 
   /** Checks if `cast` is legal. */
-  private def checkCheckedTypeCast(cast: Expr.CheckedCast)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit = cast match {
-    case Expr.CheckedCast(_, exp, tpe, _, loc) =>
-      // Attempt to unpack any associated type in the types
-      val from = eraseKnownAssociatedTypes(exp.tpe)
-      val to = eraseKnownAssociatedTypes(tpe)
-      (Type.eraseAliases(from).baseType, Type.eraseAliases(to).baseType) match {
+  private def checkCheckedTypeCast(cast: Expr.CheckedCast)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit =
+    cast match {
+      case Expr.CheckedCast(_, exp, tpe, _, loc) =>
+        // Attempt to unpack any associated type in the types
+        val from = eraseKnownAssociatedTypes(exp.tpe)
+        val to = eraseKnownAssociatedTypes(tpe)
+        (Type.eraseAliases(from).baseType, Type.eraseAliases(to).baseType) match {
 
-        // Allow casting Null to a Java type.
-        case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Native(_, _), _)) => ()
-        case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.BigInt, _)) => ()
-        case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.BigDecimal, _)) => ()
-        case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Str, _)) => ()
-        case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Regex, _)) => ()
-        case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Array, _)) => ()
+          // Allow casting Null to a Java type.
+          case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Native(_, _), _)) => ()
+          case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.BigInt, _)) => ()
+          case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.BigDecimal, _)) => ()
+          case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Str, _)) => ()
+          case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Regex, _)) => ()
+          case (Type.Cst(TypeConstructor.Null, _), Type.Cst(TypeConstructor.Array, _)) => ()
 
-        // Allow casting one Java type to another if there is a subtype relationship.
-        case (Type.Cst(TypeConstructor.Native(left, _), _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
-          if (JavaMetadata.isSubtype(left, right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
+          // Allow casting one Java type to another if there is a subtype relationship.
+          case (Type.Cst(TypeConstructor.Native(left, _), _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
+            if (JavaMetadata.isSubtype(left, right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
 
-        // Similar, but for String.
-        case (Type.Cst(TypeConstructor.Str, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
-          if (JavaMetadata.isSubtype(CD_String, right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
+          // Similar, but for String.
+          case (Type.Cst(TypeConstructor.Str, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
+            if (JavaMetadata.isSubtype(CD_String, right, loc)) ()
+            else sctx.errors.add(IllegalCheckedCast(from, to, loc))
 
-        // Similar, but for Regex.
-        case (Type.Cst(TypeConstructor.Regex, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
-          if (JavaMetadata.isSubtype(JavaClasses.Regex, right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
+          // Similar, but for Regex.
+          case (Type.Cst(TypeConstructor.Regex, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
+            if (JavaMetadata.isSubtype(JavaClasses.Regex, right, loc)) ()
+            else sctx.errors.add(IllegalCheckedCast(from, to, loc))
 
-        // Similar, but for BigInt.
-        case (Type.Cst(TypeConstructor.BigInt, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
-          if (JavaMetadata.isSubtype(JavaClasses.BigInteger, right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
+          // Similar, but for BigInt.
+          case (Type.Cst(TypeConstructor.BigInt, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
+            if (JavaMetadata.isSubtype(JavaClasses.BigInteger, right, loc)) ()
+            else sctx.errors.add(IllegalCheckedCast(from, to, loc))
 
-        // Similar, but for BigDecimal.
-        case (Type.Cst(TypeConstructor.BigDecimal, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
-          if (JavaMetadata.isSubtype(JavaClasses.BigDecimal, right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
+          // Similar, but for BigDecimal.
+          case (Type.Cst(TypeConstructor.BigDecimal, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
+            if (JavaMetadata.isSubtype(JavaClasses.BigDecimal, right, loc)) ()
+            else sctx.errors.add(IllegalCheckedCast(from, to, loc))
 
-        // Similar, but for Arrays.
-        case (Type.Cst(TypeConstructor.Array, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
-          if (JavaMetadata.isSubtype(CD_Object.arrayType(), right, loc)) () else sctx.errors.add(IllegalCheckedCast(from, to, loc))
+          // Similar, but for Arrays.
+          case (Type.Cst(TypeConstructor.Array, _), Type.Cst(TypeConstructor.Native(right, _), _)) =>
+            if (JavaMetadata.isSubtype(CD_Object.arrayType(), right, loc)) ()
+            else sctx.errors.add(IllegalCheckedCast(from, to, loc))
 
-        // Disallow casting a type variable.
-        case (src@Type.Var(_, _), _) =>
-          sctx.errors.add(IllegalCheckedCastFromVar(src, to, loc))
+          // Disallow casting a type variable.
+          case (src @ Type.Var(_, _), _) =>
+            sctx.errors.add(IllegalCheckedCastFromVar(src, to, loc))
 
-        // Disallow casting a type variable (symmetric case)
-        case (_, dst@Type.Var(_, _)) =>
-          sctx.errors.add(IllegalCheckedCastToVar(from, dst, loc))
+          // Disallow casting a type variable (symmetric case)
+          case (_, dst @ Type.Var(_, _)) =>
+            sctx.errors.add(IllegalCheckedCastToVar(from, dst, loc))
 
-        // Disallow casting a Java type to any other type.
-        case (Type.Cst(TypeConstructor.Native(desc, _), _), _) =>
-          sctx.errors.add(IllegalCheckedCastToNonJava(desc, to, loc))
+          // Disallow casting a Java type to any other type.
+          case (Type.Cst(TypeConstructor.Native(desc, _), _), _) =>
+            sctx.errors.add(IllegalCheckedCastToNonJava(desc, to, loc))
 
-        // Disallow casting a Java type to any other type (symmetric case).
-        case (_, Type.Cst(TypeConstructor.Native(desc, _), _)) =>
-          sctx.errors.add(IllegalCheckedCastFromNonJava(from, desc, loc))
+          // Disallow casting a Java type to any other type (symmetric case).
+          case (_, Type.Cst(TypeConstructor.Native(desc, _), _)) =>
+            sctx.errors.add(IllegalCheckedCastFromNonJava(from, desc, loc))
 
-        // Disallow all other casts.
-        case _ => sctx.errors.add(IllegalCheckedCast(from, to, loc))
-      }
-  }
+          // Disallow all other casts.
+          case _ => sctx.errors.add(IllegalCheckedCast(from, to, loc))
+        }
+    }
 
   /**
     * Returns `tpe0` where known associated types and effects have been erased (i.e. replaced by their actual types).
@@ -520,7 +542,7 @@ object Safety {
     case Type.Alias(symUse, args, tpe, loc) =>
       Type.Alias(symUse, args.map(eraseKnownAssociatedTypes), eraseKnownAssociatedTypes(tpe), loc)
 
-    case Type.AssocType(symUse@SymUse.AssocTypeSymUse(sym, _), arg, kind, loc) =>
+    case Type.AssocType(symUse @ SymUse.AssocTypeSymUse(sym, _), arg, kind, loc) =>
       val tpe = eraseKnownAssociatedTypes(arg)
       val optConcreteType = tryEraseAssocType(sym, tpe)
       // Optionally return the concrete type, falling back to the erased type in the argument.
@@ -565,10 +587,19 @@ object Safety {
       val from = exp.tpe
       val to = declaredType
       val primitives = List(
-        Type.Unit, Type.Bool, Type.Char,
-        Type.Float32, Type.Float64, Type.Int8,
-        Type.Int16, Type.Int32, Type.Int64,
-        Type.Str, Type.Regex, Type.BigInt, Type.BigDecimal
+        Type.Unit,
+        Type.Bool,
+        Type.Char,
+        Type.Float32,
+        Type.Float64,
+        Type.Int8,
+        Type.Int16,
+        Type.Int32,
+        Type.Int64,
+        Type.Str,
+        Type.Regex,
+        Type.BigInt,
+        Type.BigDecimal
       )
 
       (Type.eraseAliases(from).baseType, to.map(Type.eraseAliases).map(_.baseType)) match {
@@ -604,7 +635,12 @@ object Safety {
   }
 
   /** Checks the safety and well-formedness of `c`. */
-  private def checkConstraint(c: Constraint)(implicit renv: RigidityEnv, sctx: SharedContext, root: Root, flix: Flix): Unit = {
+  private def checkConstraint(c: Constraint)(implicit
+    renv: RigidityEnv,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     // Compute the set of positively defined variable symbols in the constraint.
     val posVars = positivelyDefinedVariables(c)
 
@@ -657,7 +693,12 @@ object Safety {
     * @param quantVars the quantified variables, not bound by lexical scope.
     * @param latVars   the variables in lattice position.
     */
-  private def checkBodyPredicate(p: Predicate.Body, posVars: Set[Symbol.VarSym], quantVars: Set[Symbol.VarSym], latVars: Set[Symbol.VarSym])(implicit renv: RigidityEnv, sctx: SharedContext, root: Root, flix: Flix): Unit = p match {
+  private def checkBodyPredicate(
+    p: Predicate.Body,
+    posVars: Set[Symbol.VarSym],
+    quantVars: Set[Symbol.VarSym],
+    latVars: Set[Symbol.VarSym]
+  )(implicit renv: RigidityEnv, sctx: SharedContext, root: Root, flix: Flix): Unit = p match {
     case Predicate.Body.Atom(_, den, polarity, _, terms, _, loc) =>
       // Check for non-positively bound negative variables.
       polarity match {
@@ -691,7 +732,9 @@ object Safety {
   }
 
   /** Returns a non-positively bound variable error, depending on `sym.isWild`. */
-  private def mkIllegalNonPositivelyBoundVariableError(sym: Symbol.VarSym, loc: SourceLocation)(implicit sctx: SharedContext): Unit = {
+  private def mkIllegalNonPositivelyBoundVariableError(sym: Symbol.VarSym, loc: SourceLocation)(implicit
+    sctx: SharedContext
+  ): Unit = {
     if (sym.isWild)
       sctx.errors.add(IllegalNegativelyBoundWildVar(sym, loc))
     else
@@ -738,7 +781,9 @@ object Safety {
   }
 
   /** Checks that the free relational variables in `head` does not include `latVars`. */
-  private def checkHeadPredicate(head: Predicate.Head, latVars: Set[Symbol.VarSym])(implicit sctx: SharedContext): Unit = head match {
+  private def checkHeadPredicate(head: Predicate.Head, latVars: Set[Symbol.VarSym])(implicit
+    sctx: SharedContext
+  ): Unit = head match {
     case Predicate.Head.Atom(_, Denotation.Latticenal, terms, _, loc) =>
       val relationalTerms = terms.dropRight(1)
       checkTerms(relationalTerms, latVars, loc)
@@ -747,7 +792,9 @@ object Safety {
   }
 
   /** Checks that the free variables in `exps` does not include `latVars`. */
-  private def checkTerms(exps: List[Expr], latVars: Set[Symbol.VarSym], loc: SourceLocation)(implicit sctx: SharedContext): Unit = {
+  private def checkTerms(exps: List[Expr], latVars: Set[Symbol.VarSym], loc: SourceLocation)(implicit
+    sctx: SharedContext
+  ): Unit = {
     val allFreeVars = exps.flatMap(t => freeVars(t).keys).toSet
 
     // Compute the lattice variables that are illegally used in the exps.
@@ -805,92 +852,96 @@ object Safety {
     *   - `methods` must not include non-existing methods.
     *   - `methods` must not let control effects escape.
     */
-  private def checkObjectImplementation(newObject: Expr.NewObject)(implicit flix: Flix, sctx: SharedContext): Unit = newObject match {
-    case Expr.NewObject(_, clazz0, tpe0, _, cs, methods, loc) =>
-      val tpe = Type.eraseAliases(tpe0)
-      val clazz = clazz0.desc
-      val javaClass = JavaMetadata.lookupClass(clazz, loc)
-      // `clazz` must be an interface or have a non-private constructor without arguments
-      // (unless user-defined constructors are provided).
-      if (!javaClass.isInterface && cs.isEmpty && !javaClass.hasNonPrivateZeroArgConstructor) {
-        sctx.errors.add(NewObjectMissingPublicZeroArgConstructor(clazz, loc))
-      }
+  private def checkObjectImplementation(newObject: Expr.NewObject)(implicit flix: Flix, sctx: SharedContext): Unit =
+    newObject match {
+      case Expr.NewObject(_, clazz0, tpe0, _, cs, methods, loc) =>
+        val tpe = Type.eraseAliases(tpe0)
+        val clazz = clazz0.desc
+        val javaClass = JavaMetadata.lookupClass(clazz, loc)
+        // `clazz` must be an interface or have a non-private constructor without arguments
+        // (unless user-defined constructors are provided).
+        if (!javaClass.isInterface && cs.isEmpty && !javaClass.hasNonPrivateZeroArgConstructor) {
+          sctx.errors.add(NewObjectMissingPublicZeroArgConstructor(clazz, loc))
+        }
 
-      // Each constructor body must be exactly a `super(...)` call.
-      cs.foreach {
-        case JvmConstructor(exp, _, _, constructorLoc) =>
-          exp match {
-            case _: Expr.InvokeSuperConstructor => () // OK
-            case _ => sctx.errors.add(NewObjectConstructorMissingSuperCall(clazz, constructorLoc))
-          }
-      }
-
-      // There can be at most one constructor.
-      if (cs.length > 1) {
-        sctx.errors.add(NewObjectTooManyConstructors(clazz, loc))
-      }
-
-      // `clazz` must be public.
-      if (!javaClass.isPublic) {
-        sctx.errors.add(NewObjectNonPublicClass(clazz, loc))
-      }
-
-      // `methods` must take the object itself (`this`) as the first argument.
-      methods.foreach {
-        case JvmMethod(_, ident, fparams, _, _, _, methodLoc) =>
-          val firstParam = fparams.head
-          firstParam.tpe match {
-            case t if JavaTypes.descriptorOf(Type.eraseAliases(t)).contains(clazz) =>
-              ()
-            case Type.Unit =>
-              // Unit arguments are likely inserted by the compiler.
-              sctx.errors.add(NewObjectMissingThisArg(clazz, ident.name, methodLoc))
-            case _ =>
-              sctx.errors.add(NewObjectIllegalThisType(clazz, firstParam.tpe, ident.name, methodLoc))
-          }
-      }
-
-      // `methods` must cover all the class's abstract methods and must not include any extra methods
-      val targs = tpe.typeArguments
-      // The type parameters of `clazz` map to its type arguments; a missing argument falls back to Object.
-      val substMap = javaClass.typeParameters.map(_.variable).zip(targs).toMap
-      val expectedMethods = JavaMetadata.overridableMethods(clazz, loc).map {
-        case method =>
-          val name = method.ref.name
-          val types = method.parameterTypes.map(JavaTypes.flixTypeOf(_, substMap, loc)(Type.mkObject(loc)))
-          val retTpe = JavaTypes.flixTypeOf(method.returnType, substMap, loc)(Type.mkObject(loc))
-          (method, name, types, retTpe)
-      }.sortBy { case (_, name, types, _) => (name, types.length) }
-
-      val actualMethods = methods.map {
-        case JvmMethod(_, ident, fparams, _, retTpe, _, _) =>
-          val name = ident.name
-          val types = fparams.map(_.tpe).tail // drop the `this` parameter
-          (ident, name, types, retTpe)
-      }.sortBy { case (_, name, types, _) => (name, types.length) }
-
-      // matching methods are the ones whose names match and whose formal parameter types are equivalent
-      val (_, unimplemented, extra) = ListOps.fullOuterJoin(expectedMethods, actualMethods) {
-        case ((_, expectedName, expectedTypes, expectedRetType), (_, actualName, actualTypes, actualRetType)) =>
-          if (expectedName != actualName) {
-            false
-          } else {
-            (expectedRetType :: expectedTypes.toList).corresponds(actualRetType :: actualTypes) {
-              // TODO support equality env here
-              case (expectedType, actualType) => ConstraintSolver2.isEquivalent(expectedType, actualType)(EqualityEnv.empty, flix)
+        // Each constructor body must be exactly a `super(...)` call.
+        cs.foreach {
+          case JvmConstructor(exp, _, _, constructorLoc) =>
+            exp match {
+              case _: Expr.InvokeSuperConstructor => () // OK
+              case _ => sctx.errors.add(NewObjectConstructorMissingSuperCall(clazz, constructorLoc))
             }
-          }
-      }
+        }
 
-      // an unimplemented method is only a problem if it's abstract and isn't auto-implemented by Object
-      val missing = unimplemented.filter { case (method, _, _, _) => method.isAbstract && !JavaMetadata.isObjectMethod(method, loc) }
-      missing.foreach { case (method, _, _, _) => sctx.errors.add(NewObjectMissingMethod(clazz, method, loc)) }
-      extra.foreach { case (ident, name, _, _) => sctx.errors.add(NewObjectUndefinedMethod(clazz, name, ident.loc)) }
+        // There can be at most one constructor.
+        if (cs.length > 1) {
+          sctx.errors.add(NewObjectTooManyConstructors(clazz, loc))
+        }
 
-      // `methods` must not let control effects escape.
-      val controlEffecting = methods.filter(m => hasControlEffects(m.eff))
-      controlEffecting.map(m => SafetyError.IllegalMethodEffect(m.eff, m.loc)).foreach(sctx.errors.add)
-  }
+        // `clazz` must be public.
+        if (!javaClass.isPublic) {
+          sctx.errors.add(NewObjectNonPublicClass(clazz, loc))
+        }
+
+        // `methods` must take the object itself (`this`) as the first argument.
+        methods.foreach {
+          case JvmMethod(_, ident, fparams, _, _, _, methodLoc) =>
+            val firstParam = fparams.head
+            firstParam.tpe match {
+              case t if JavaTypes.descriptorOf(Type.eraseAliases(t)).contains(clazz) =>
+                ()
+              case Type.Unit =>
+                // Unit arguments are likely inserted by the compiler.
+                sctx.errors.add(NewObjectMissingThisArg(clazz, ident.name, methodLoc))
+              case _ =>
+                sctx.errors.add(NewObjectIllegalThisType(clazz, firstParam.tpe, ident.name, methodLoc))
+            }
+        }
+
+        // `methods` must cover all the class's abstract methods and must not include any extra methods
+        val targs = tpe.typeArguments
+        // The type parameters of `clazz` map to its type arguments; a missing argument falls back to Object.
+        val substMap = javaClass.typeParameters.map(_.variable).zip(targs).toMap
+        val expectedMethods = JavaMetadata.overridableMethods(clazz, loc).map {
+          case method =>
+            val name = method.ref.name
+            val types = method.parameterTypes.map(JavaTypes.flixTypeOf(_, substMap, loc)(Type.mkObject(loc)))
+            val retTpe = JavaTypes.flixTypeOf(method.returnType, substMap, loc)(Type.mkObject(loc))
+            (method, name, types, retTpe)
+        }.sortBy { case (_, name, types, _) => (name, types.length) }
+
+        val actualMethods = methods.map {
+          case JvmMethod(_, ident, fparams, _, retTpe, _, _) =>
+            val name = ident.name
+            val types = fparams.map(_.tpe).tail // drop the `this` parameter
+            (ident, name, types, retTpe)
+        }.sortBy { case (_, name, types, _) => (name, types.length) }
+
+        // matching methods are the ones whose names match and whose formal parameter types are equivalent
+        val (_, unimplemented, extra) = ListOps.fullOuterJoin(expectedMethods, actualMethods) {
+          case ((_, expectedName, expectedTypes, expectedRetType), (_, actualName, actualTypes, actualRetType)) =>
+            if (expectedName != actualName) {
+              false
+            } else {
+              (expectedRetType :: expectedTypes.toList).corresponds(actualRetType :: actualTypes) {
+                // TODO support equality env here
+                case (expectedType, actualType) =>
+                  ConstraintSolver2.isEquivalent(expectedType, actualType)(EqualityEnv.empty, flix)
+              }
+            }
+        }
+
+        // an unimplemented method is only a problem if it's abstract and isn't auto-implemented by Object
+        val missing = unimplemented.filter { case (method, _, _, _) =>
+          method.isAbstract && !JavaMetadata.isObjectMethod(method, loc)
+        }
+        missing.foreach { case (method, _, _, _) => sctx.errors.add(NewObjectMissingMethod(clazz, method, loc)) }
+        extra.foreach { case (ident, name, _, _) => sctx.errors.add(NewObjectUndefinedMethod(clazz, name, ident.loc)) }
+
+        // `methods` must not let control effects escape.
+        val controlEffecting = methods.filter(m => hasControlEffects(m.eff))
+        controlEffecting.map(m => SafetyError.IllegalMethodEffect(m.eff, m.loc)).foreach(sctx.errors.add)
+    }
 
   /** Returns `true` if `eff` includes control effects (e.g. Console). */
   private def hasControlEffects(eff: Type): Boolean = {

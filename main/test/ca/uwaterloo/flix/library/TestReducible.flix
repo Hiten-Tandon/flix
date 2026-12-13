@@ -112,7 +112,6 @@ mod TestReducible {
     def reduce03(): Unit \ Assert =
         assertEq(expected = "abc", Reducible.reduce(Nel.Nel("a", "b" :: "c" :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // reduceMap                                                               //
     /////////////////////////////////////////////////////////////////////////////
@@ -128,7 +127,6 @@ mod TestReducible {
     @Test
     def reduceMap03(): Unit \ Assert =
         assertEq(expected = 6, Reducible.reduceMap(a -> Int16.toInt32(a), Nel.Nel(1i16, 2i16 :: 3i16 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft                                                                //
@@ -216,7 +214,6 @@ mod TestReducible {
     def head03(): Unit \ Assert =
         assertEq(expected = 3, Reducible.head(Nel.Nel(3, 2 :: 1 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // last                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -232,7 +229,6 @@ mod TestReducible {
     @Test
     def last03(): Unit \ Assert =
         assertEq(expected = 3, Reducible.last(Nel.Nel(1, 2 :: 3 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // init                                                                    //
@@ -262,7 +258,6 @@ mod TestReducible {
     def init06(): Unit \ Assert =
         assertEq(expected = 1 :: 2 :: 3 :: Nil, Reducible.init(Nel.Nel(1, 2 :: 3 :: 4 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // tail                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -287,7 +282,6 @@ mod TestReducible {
     def tail05(): Unit \ Assert =
         assertEq(expected = 2 :: 1 :: Nil, Reducible.tail(Nel.Nel(3, 2 :: 1 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // reverse                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -303,7 +297,6 @@ mod TestReducible {
     @Test
     def reverse03(): Unit \ Assert =
         assertEq(expected = 3 :: 2 :: 1 :: Nil, Reducible.reverse(Nel.Nel(1, 2 :: 3 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // count                                                                   //
@@ -333,7 +326,6 @@ mod TestReducible {
     def count06(): Unit \ Assert =
         assertEq(expected = 2, Reducible.count(i -> i > 3, Nel.Nel(6, 7 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // length                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -350,7 +342,6 @@ mod TestReducible {
     def length03(): Unit \ Assert =
         assertEq(expected = 3, Reducible.length(Nel.Nel(1, 2 :: 3 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // size                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -366,7 +357,6 @@ mod TestReducible {
     @Test
     def size03(): Unit \ Assert =
         assertEq(expected = 3, Reducible.size(Nel.Nel(1, 2 :: 3 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
@@ -398,7 +388,6 @@ mod TestReducible {
         case _       => unreachable!()
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -423,7 +412,6 @@ mod TestReducible {
     def sumWith05(): Unit \ Assert =
         assertEq(expected = 2, Reducible.sumWith(x -> x + 1, Nel.Nel(10, -10 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -443,7 +431,6 @@ mod TestReducible {
     @Test
     def exists04(): Unit \ Assert =
         assertTrue(Reducible.exists(x -> x == 2, Nel.Nel(1, 2 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // forAll                                                                  //
@@ -468,7 +455,6 @@ mod TestReducible {
     @Test
     def forAll05(): Unit \ Assert =
         assertFalse(Reducible.forAll(x -> x == 1, Nel.Nel(2, 1 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // forEach                                                                 //
@@ -586,7 +572,6 @@ mod TestReducible {
     def memberOf06(): Unit \ Assert =
         assertTrue(Reducible.memberOf(3, Nel.Nel(1, 2 :: 3 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // minimum                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -610,7 +595,6 @@ mod TestReducible {
     @Test
     def minimum05(): Unit \ Assert =
         assertEq(expected = 2, Reducible.minimum(Nel.Nel(9, 5 :: 4 :: 2 :: 7 :: 10 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // minimumBy                                                               //
@@ -636,7 +620,6 @@ mod TestReducible {
     def minimumBy05(): Unit \ Assert =
         assertEq(expected = 2, Reducible.minimumBy((x, y) -> x <=> y, Nel.Nel(9, 5 :: 4 :: 2 :: 7 :: 10 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // maximum                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -661,7 +644,6 @@ mod TestReducible {
     def maximum05(): Unit \ Assert =
         assertEq(expected = 10, Reducible.maximum(Nel.Nel(3, 5 :: 4 :: 9 :: 7 :: 10 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // maximumBy                                                               //
     /////////////////////////////////////////////////////////////////////////////
@@ -685,7 +667,6 @@ mod TestReducible {
     @Test
     def maximumBy05(): Unit \ Assert =
         assertEq(expected = 10, Reducible.maximumBy((x, y) -> x <=> y, Nel.Nel(3, 5 :: 4 :: 9 :: 7 :: 10 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // dropWhile                                                               //
@@ -717,9 +698,11 @@ mod TestReducible {
 
     @Test
     def dropWhile07(): Unit \ Assert =
-        assertEq(expected = -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil, Nel.Nel(4, 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil) |>
-            Reducible.dropWhile(a -> a > 3))
-
+        assertEq(
+            expected = -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil,
+            Nel.Nel(4, 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil)
+                |> Reducible.dropWhile(a -> a > 3)
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // takeWhile                                                               //
@@ -751,9 +734,11 @@ mod TestReducible {
 
     @Test
     def takeWhile07(): Unit \ Assert =
-        assertEq(expected = 4 :: 6 :: Nil, Nel.Nel(4, 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil) |>
-            Reducible.takeWhile(a -> a > 3))
-
+        assertEq(
+            expected = 4 :: 6 :: Nil,
+            Nel.Nel(4, 6 :: -3 :: 11 :: -5 :: 1 :: 2 :: 16 :: 7 :: 1 :: 7 :: Nil)
+                |> Reducible.takeWhile(a -> a > 3)
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // intersperse                                                             //
@@ -770,7 +755,6 @@ mod TestReducible {
     @Test
     def intersperse03(): Unit \ Assert =
         assertEq(expected = 1 :: 7 :: 2 :: 7 :: 3 :: Nil, Reducible.intersperse(7, Nel.Nel(1, 2 :: 3 :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toArray                                                                 //
@@ -819,7 +803,6 @@ mod TestReducible {
     def toVector03(): Unit \ Assert =
         assertEq(expected = Vector#{1, 1, 2, 3}, Reducible.toVector(Nel.Nel(1, 1 :: 2 :: 3 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toList                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -836,7 +819,6 @@ mod TestReducible {
     def toList03(): Unit \ Assert =
         assertEq(expected = 1 :: 1 :: 2 :: 3 :: Nil, Reducible.toList(Nel.Nel(1, 1 :: 2 :: 3 :: Nil)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toMap                                                                   //
     /////////////////////////////////////////////////////////////////////////////
@@ -852,7 +834,6 @@ mod TestReducible {
     @Test
     def toMap03(): Unit \ Assert =
         assertEq(expected = Map#{1 => 2, 2 => 2, 3 => 3, 4 => 3}, Reducible.toMap(Nel.Nel((1, 2), (4, 3) :: (2, 2) :: (3, 3) :: Nil)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toNel                                                                   //
@@ -876,7 +857,6 @@ mod TestReducible {
             case x :: xs => assertEq(expected = List.range(0, 100), Reducible.toNel(Nel.Nel(x, xs)) |> Nel.toList)
             case _       => unreachable!()
         }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toSet                                                                   //

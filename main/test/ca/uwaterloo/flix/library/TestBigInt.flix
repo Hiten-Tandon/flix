@@ -1,6 +1,6 @@
 mod TestBigInt {
 
-    use Assert.{assertEq, assertTrue, assertNone, assertSome};
+    use Assert.{assertEq, assertTrue, assertNone, assertSome}
 
     /////////////////////////////////////////////////////////////////////////////
     // min                                                                     //
@@ -410,7 +410,6 @@ mod TestBigInt {
     @Test
     def flipBit13(): Unit \ Assert = assertEq(expected = -4294967297ii, BigInt.flipBit(-1ii, 32))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // leftShift
     /////////////////////////////////////////////////////////////////////////////
@@ -422,7 +421,6 @@ mod TestBigInt {
 
     @Test
     def testBitwiseLeftShift03(): Unit \ Assert = assertEq(expected = 147573952589676412928ii, BigInt.leftShift(8ii, 64))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // rightShift                                                              //

@@ -34,7 +34,8 @@ mod Test.Dec.Assoc.Type.Eff {
     instance Runner[Vector[a]] with Runner[a] {
         pub type E = Runner.E[a]
         pub def exec(x: Vector[a]): Unit \ Runner.E[a] =
-            foreach(a <- x) Runner.exec(a)
+            foreach (a <- x)
+                Runner.exec(a)
     }
 
     ////////////////////////////////////////////////////////
@@ -48,7 +49,6 @@ mod Test.Dec.Assoc.Type.Eff {
         Runner.exec(x);
         Runner.exec(x)
     }
-
 
     ////////////////////////////////////////////////////////
     // Monomorphic functions using Runner                 //
@@ -101,11 +101,14 @@ mod Test.Dec.Assoc.Type.Eff {
     }
 
     pub def runOnceVectorInt32_02(x: Vector[Int32]): Unit \ OutInt32 =
-        foreach (a <- x) OutInt32.toStream(a)
+        foreach (a <- x)
+            OutInt32.toStream(a)
 
     pub def runTwiceVectorInt32_02(x: Vector[Int32]): Unit \ OutInt32 = {
-        foreach (a <- x) OutInt32.toStream(a);
-        foreach (a <- x) OutInt32.toStream(a)
+        foreach (a <- x)
+            OutInt32.toStream(a);
+        foreach (a <- x)
+            OutInt32.toStream(a)
     }
 
     // Vector[String]
@@ -119,11 +122,14 @@ mod Test.Dec.Assoc.Type.Eff {
     }
 
     pub def runOnceVectorString02(x: Vector[String]): Unit \ OutString =
-        foreach (a <- x) OutString.toStream(a)
+        foreach (a <- x)
+            OutString.toStream(a)
 
     pub def runTwiceVectorString02(x: Vector[String]): Unit \ OutString = {
-        foreach (a <- x) OutString.toStream(a);
-        foreach (a <- x) OutString.toStream(a)
+        foreach (a <- x)
+            OutString.toStream(a);
+        foreach (a <- x)
+            OutString.toStream(a)
     }
 
     // Vector[Vector[Int32]]
@@ -137,11 +143,17 @@ mod Test.Dec.Assoc.Type.Eff {
     }
 
     pub def runOnceVectorVectorInt32_02(x: Vector[Vector[Int32]]): Unit \ OutInt32 =
-        foreach (a <- x) foreach (b <- a) OutInt32.toStream(b)
+        foreach (a <- x)
+            foreach (b <- a)
+                OutInt32.toStream(b)
 
     pub def runTwiceVectorVectorInt32_02(x: Vector[Vector[Int32]]): Unit \ OutInt32 = {
-        foreach (a <- x) foreach (b <- a) OutInt32.toStream(b);
-        foreach (a <- x) foreach (b <- a) OutInt32.toStream(b)
+        foreach (a <- x)
+            foreach (b <- a)
+                OutInt32.toStream(b);
+        foreach (a <- x)
+            foreach (b <- a)
+                OutInt32.toStream(b)
     }
 
     // Vector[Vector[String]]
@@ -155,13 +167,18 @@ mod Test.Dec.Assoc.Type.Eff {
     }
 
     pub def runOnceVectorVectorString02(x: Vector[Vector[String]]): Unit \ OutString =
-        foreach (a <- x) foreach (b <- a) OutString.toStream(b)
+        foreach (a <- x)
+            foreach (b <- a)
+                OutString.toStream(b)
 
     pub def runTwiceVectorVectorString02(x: Vector[Vector[String]]): Unit \ OutString = {
-        foreach (a <- x) foreach (b <- a) OutString.toStream(b);
-        foreach (a <- x) foreach (b <- a) OutString.toStream(b)
+        foreach (a <- x)
+            foreach (b <- a)
+                OutString.toStream(b);
+        foreach (a <- x)
+            foreach (b <- a)
+                OutString.toStream(b)
     }
-
 
     ////////////////////////////////////////////////////////
     // Tests                                              //
@@ -193,7 +210,6 @@ mod Test.Dec.Assoc.Type.Eff {
     pub def testInt32_04(): Unit \ Assert =
         assertEq(expected = 42 :: 42 :: Nil, handleWithListInt32(runTwiceInt32_02, 42))
 
-
     // String
 
     pub def handleWithListString(f: a -> Unit \ OutString, x: a): List[String] =
@@ -219,7 +235,6 @@ mod Test.Dec.Assoc.Type.Eff {
     @Test
     pub def testString04(): Unit \ Assert =
         assertEq(expected = "Hello" :: "Hello" :: Nil, handleWithListString(runTwiceString02, "Hello"))
-
 
     // Vector[Int32]
 
@@ -268,7 +283,6 @@ mod Test.Dec.Assoc.Type.Eff {
         let left = handleWithListInt32(runTwiceVectorInt32_01, v);
         let right = handleWithListInt32(runTwiceVectorInt32_02, v);
         assertTrue(left == right)
-
 
     // Vector[String]
 
@@ -365,7 +379,6 @@ mod Test.Dec.Assoc.Type.Eff {
         let left = handleWithListInt32(runTwiceVectorVectorInt32_01, v);
         let right = handleWithListInt32(runTwiceVectorVectorInt32_02, v);
         assertTrue(left == right)
-
 
     // Vector[Vector[String]]
 

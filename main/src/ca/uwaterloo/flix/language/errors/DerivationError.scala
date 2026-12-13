@@ -29,7 +29,8 @@ object DerivationError {
     * @param legalSyms the list of trait symbols of supported derivations.
     * @param loc       the location where the error occurred.
     */
-  case class IllegalDerivation(sym: Symbol.TraitSym, legalSyms: List[Symbol.TraitSym], loc: SourceLocation) extends DerivationError {
+  case class IllegalDerivation(sym: Symbol.TraitSym, legalSyms: List[Symbol.TraitSym], loc: SourceLocation)
+      extends DerivationError {
     def code: ErrorCode = ErrorCode.E0147
 
     def summary: String = s"Unsupported derivation: '${sym.name}'"
@@ -55,7 +56,8 @@ object DerivationError {
     * @param traitSym the trait symbol of what is being derived.
     * @param loc      The source location where the error occurred.
     */
-  case class IllegalDerivationForEmptyEnum(sym: Symbol.EnumSym, traitSym: Symbol.TraitSym, loc: SourceLocation) extends DerivationError {
+  case class IllegalDerivationForEmptyEnum(sym: Symbol.EnumSym, traitSym: Symbol.TraitSym, loc: SourceLocation)
+      extends DerivationError {
     def code: ErrorCode = ErrorCode.E0283
 
     def summary: String = s"Cannot derive '${traitSym.name}' for the empty enum '${sym.name}'."

@@ -17,7 +17,10 @@ object Zhegalkin {
   /**
     * Returns the given set formula as a Zhegalkin polynomial.
     */
-  def toZhegalkin(f: SetFormula)(implicit alg: ZhegalkinAlgebra[CofiniteIntSet], lat: BoolLattice[CofiniteIntSet]): ZhegalkinExpr[CofiniteIntSet] = f match {
+  def toZhegalkin(f: SetFormula)(implicit
+    alg: ZhegalkinAlgebra[CofiniteIntSet],
+    lat: BoolLattice[CofiniteIntSet]
+  ): ZhegalkinExpr[CofiniteIntSet] = f match {
     case SetFormula.Univ => alg.one
     case SetFormula.Empty => alg.zero
     case Cst(c) => ZhegalkinExpr(lat.Bot, List(ZhegalkinTerm(lat.Top, SortedSet(ZhegalkinVar(c, flexible = false)))))
@@ -28,17 +31,17 @@ object Zhegalkin {
     case Inter(l) =>
       val polys = l.toList.map(x => toZhegalkin(x)(alg, lat))
       polys.reduce[ZhegalkinExpr[CofiniteIntSet]] {
-        case (x, y) =>  ZhegalkinExpr.mkInter(x, y)(alg, lat)
+        case (x, y) => ZhegalkinExpr.mkInter(x, y)(alg, lat)
       }
     case Union(l) =>
       val polys = l.toList.map(x => toZhegalkin(x)(alg, lat))
       polys.reduce[ZhegalkinExpr[CofiniteIntSet]] {
-        case (x, y) =>  ZhegalkinExpr.mkUnion(x, y)(alg, lat)
+        case (x, y) => ZhegalkinExpr.mkUnion(x, y)(alg, lat)
       }
     case Xor(l) =>
       val polys = l.map(x => toZhegalkin(x)(alg, lat))
       polys.reduce[ZhegalkinExpr[CofiniteIntSet]] {
-        case (x, y) =>  ZhegalkinExpr.mkXor(x, y)(alg, lat)
+        case (x, y) => ZhegalkinExpr.mkXor(x, y)(alg, lat)
       }
   }
 

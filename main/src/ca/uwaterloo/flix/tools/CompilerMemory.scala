@@ -59,16 +59,40 @@ object CompilerMemory {
   private def addInputs(flix: Flix): Unit = {
     val sctx: SecurityContext = SecurityContext.Unrestricted
     flix.addSource(Path.of("TestArray.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestArray.flix"), sctx)
-    flix.addSource(Path.of("TestIterator.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestIterator.flix"), sctx)
+    flix.addSource(
+      Path.of("TestIterator.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestIterator.flix"),
+      sctx
+    )
     flix.addSource(Path.of("TestList.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestList.flix"), sctx)
     flix.addSource(Path.of("TestMap.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMap.flix"), sctx)
-    flix.addSource(Path.of("TestMutDeque.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutDeque.flix"), sctx)
-    flix.addSource(Path.of("TestMutList.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutList.flix"), sctx)
+    flix.addSource(
+      Path.of("TestMutDeque.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutDeque.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestMutList.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutList.flix"),
+      sctx
+    )
     flix.addSource(Path.of("TestNel.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestNel.flix"), sctx)
-    flix.addSource(Path.of("TestOption.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestOption.flix"), sctx)
-    flix.addSource(Path.of("TestResult.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestResult.flix"), sctx)
+    flix.addSource(
+      Path.of("TestOption.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestOption.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestResult.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestResult.flix"),
+      sctx
+    )
     flix.addSource(Path.of("TestSet.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestSet.flix"), sctx)
-    flix.addSource(Path.of("TestValidation.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestValidation.flix"), sctx)
+    flix.addSource(
+      Path.of("TestValidation.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestValidation.flix"),
+      sctx
+    )
   }
 
 }

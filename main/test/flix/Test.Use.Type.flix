@@ -1,4 +1,3 @@
-
 mod X {
     use A.Color
     use A.{Color => MyColor}

@@ -54,7 +54,9 @@ object GenResult {
     * [..., Result] --> [..., Thunk|Value]
     * side effect: Will return a modified suspension if a suspension occurs
     */
-  private def handleSuspension(pc: Int, newFrame: MethodVisitor => Unit, setPc: MethodVisitor => Unit)(implicit mv: MethodVisitor): Unit = {
+  private def handleSuspension(pc: Int, newFrame: MethodVisitor => Unit, setPc: MethodVisitor => Unit)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     DUP()
     INSTANCEOF(GenSuspension.Desc)
     ifCondition(Condition.NE) {
@@ -95,7 +97,9 @@ object GenResult {
     * [..., Result] --> [..., Value.value: tpe]
     * side effect: Will return any Suspension found
     */
-  def unwindThunkToValue(pc: Int, newFrame: MethodVisitor => Unit, setPc: MethodVisitor => Unit)(implicit mv: MethodVisitor): Unit = {
+  def unwindThunkToValue(pc: Int, newFrame: MethodVisitor => Unit, setPc: MethodVisitor => Unit)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     unwindThunk()
     handleSuspension(pc, newFrame, setPc)
     CHECKCAST(GenValue.Desc) // Cannot fail
@@ -107,7 +111,9 @@ object GenResult {
     * [..., Result] --> [..., Value.value: tpe]
     * side effect: crashes on suspensions
     */
-  def unwindSuspensionFreeThunkToType(tpe: ClassDesc, errorHint: String, loc: SourceLocation)(implicit mv: MethodVisitor): Unit = {
+  def unwindSuspensionFreeThunkToType(tpe: ClassDesc, errorHint: String, loc: SourceLocation)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     unwindThunk()
     crashIfSuspension(errorHint, loc)
     CHECKCAST(GenValue.Desc) // Cannot fail

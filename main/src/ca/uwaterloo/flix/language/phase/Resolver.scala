@@ -44,14 +44,44 @@ object Resolver {
     * never compared for equality with real CaseSyms.
     */
   private val DefaultCases = Map(
-    "Nil" -> new Symbol.CaseSym(new Symbol.EnumSym(None, Nil, "List", SourceLocation.Unknown), "Nil", -1, SourceLocation.Unknown),
-    "Cons" -> new Symbol.CaseSym(new Symbol.EnumSym(None, Nil, "List", SourceLocation.Unknown), "Cons", -1, SourceLocation.Unknown),
+    "Nil" -> new Symbol.CaseSym(
+      new Symbol.EnumSym(None, Nil, "List", SourceLocation.Unknown),
+      "Nil",
+      -1,
+      SourceLocation.Unknown
+    ),
+    "Cons" -> new Symbol.CaseSym(
+      new Symbol.EnumSym(None, Nil, "List", SourceLocation.Unknown),
+      "Cons",
+      -1,
+      SourceLocation.Unknown
+    ),
 
-    "None" -> new Symbol.CaseSym(new Symbol.EnumSym(None, Nil, "Option", SourceLocation.Unknown), "None", -1, SourceLocation.Unknown),
-    "Some" -> new Symbol.CaseSym(new Symbol.EnumSym(None, Nil, "Option", SourceLocation.Unknown), "Some", -1, SourceLocation.Unknown),
+    "None" -> new Symbol.CaseSym(
+      new Symbol.EnumSym(None, Nil, "Option", SourceLocation.Unknown),
+      "None",
+      -1,
+      SourceLocation.Unknown
+    ),
+    "Some" -> new Symbol.CaseSym(
+      new Symbol.EnumSym(None, Nil, "Option", SourceLocation.Unknown),
+      "Some",
+      -1,
+      SourceLocation.Unknown
+    ),
 
-    "Err" -> new Symbol.CaseSym(new Symbol.EnumSym(None, Nil, "Result", SourceLocation.Unknown), "Err", -1, SourceLocation.Unknown),
-    "Ok" -> new Symbol.CaseSym(new Symbol.EnumSym(None, Nil, "Result", SourceLocation.Unknown), "Ok", -1, SourceLocation.Unknown)
+    "Err" -> new Symbol.CaseSym(
+      new Symbol.EnumSym(None, Nil, "Result", SourceLocation.Unknown),
+      "Err",
+      -1,
+      SourceLocation.Unknown
+    ),
+    "Ok" -> new Symbol.CaseSym(
+      new Symbol.EnumSym(None, Nil, "Result", SourceLocation.Unknown),
+      "Ok",
+      -1,
+      SourceLocation.Unknown
+    )
   )
 
   /**
@@ -70,14 +100,19 @@ object Resolver {
   /**
     * Performs name resolution on the given program `root`.
     */
-  def run(root: NamedAst.Root, @unused oldRoot: ResolvedAst.Root, @unused changeSet: ChangeSet)(implicit flix: Flix): (ResolvedAst.Root, List[ResolutionError]) = flix.phase("Resolver") {
+  def run(root: NamedAst.Root, @unused oldRoot: ResolvedAst.Root, @unused changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): (ResolvedAst.Root, List[ResolutionError]) = flix.phase("Resolver") {
     implicit val sctx: SharedContext = SharedContext.mk()
 
     // Get the default uses.
     // Skip over anything we can't find
     // in order to support LibMin/LibNix
     val defaultUses: LocalScope = LocalScope(ListMap(MapOps.mapValues(DefaultCases) {
-      case sym => root.symbols.getOrElse(Name.mkUnlocatedNName(sym.namespace), Map.empty).getOrElse(sym.name, Nil).map(Resolution.Declaration.apply)
+      case sym => root.symbols.getOrElse(
+          Name.mkUnlocatedNName(sym.namespace),
+          Map.empty
+        ).getOrElse(sym.name, Nil).map(Resolution.Declaration.apply)
     }))
 
     // The module-level uses, keyed by module. These are also resolved (and any errors reported)
@@ -134,22 +169,31 @@ object Resolver {
     case enum0: ResolvedAst.Declaration.RestrictableEnum => SymbolTable.empty.addRestrictableEnum(enum0)
     case alias: ResolvedAst.Declaration.TypeAlias => SymbolTable.empty.addTypeAlias(alias)
     case effect: ResolvedAst.Declaration.Effect => SymbolTable.empty.addEffect(effect)
-    case ResolvedAst.Declaration.Case(_, sym, _, _) => throw InternalCompilerException(s"Unexpected declaration: $sym", sym.loc)
-    case ResolvedAst.Declaration.RestrictableCase(sym, _, _) => throw InternalCompilerException(s"Unexpected declaration: $sym", sym.loc)
-    case ResolvedAst.Declaration.Op(sym, _, loc) => throw InternalCompilerException(s"Unexpected declaration: $sym", loc)
-    case ResolvedAst.Declaration.Sig(sym, _, _, loc) => throw InternalCompilerException(s"Unexpected declaration: $sym", loc)
-    case ResolvedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) => throw InternalCompilerException(s"Unexpected declaration: $sym", sym.loc)
-    case ResolvedAst.Declaration.AssocTypeDef(_, _, symUse, _, _, _) => throw InternalCompilerException(s"Unexpected declaration: $symUse", symUse.loc)
+    case ResolvedAst.Declaration.Case(_, sym, _, _) =>
+      throw InternalCompilerException(s"Unexpected declaration: $sym", sym.loc)
+    case ResolvedAst.Declaration.RestrictableCase(sym, _, _) =>
+      throw InternalCompilerException(s"Unexpected declaration: $sym", sym.loc)
+    case ResolvedAst.Declaration.Op(sym, _, loc) =>
+      throw InternalCompilerException(s"Unexpected declaration: $sym", loc)
+    case ResolvedAst.Declaration.Sig(sym, _, _, loc) =>
+      throw InternalCompilerException(s"Unexpected declaration: $sym", loc)
+    case ResolvedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) =>
+      throw InternalCompilerException(s"Unexpected declaration: $sym", sym.loc)
+    case ResolvedAst.Declaration.AssocTypeDef(_, _, symUse, _, _, _) =>
+      throw InternalCompilerException(s"Unexpected declaration: $symUse", symUse.loc)
   }
 
   /**
     * Semi-resolves the type aliases in the root.
     */
-  private def semiResolveTypeAliases(defaultUses: LocalScope, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias] = {
+  private def semiResolveTypeAliases(defaultUses: LocalScope, root: NamedAst.Root)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias] = {
     root.units.values.foldLeft(Map.empty[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias]) {
       case (acc, unit) => semiResolveTypeAliasesInUnit(unit, defaultUses, root).foldLeft(acc) {
-        case (innerAcc, alias) => innerAcc + (alias.sym -> alias)
-      }
+          case (innerAcc, alias) => innerAcc + (alias.sym -> alias)
+        }
     }
   }
 
@@ -158,7 +202,11 @@ object Resolver {
     *
     * The uses and imports of the unit are resolved silently: any errors are reported by [[visitUnit]].
     */
-  private def semiResolveTypeAliasesInUnit(unit: NamedAst.CompilationUnit, defaultUses: LocalScope, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): List[ResolvedAst.Declaration.TypeAlias] = unit match {
+  private def semiResolveTypeAliasesInUnit(
+    unit: NamedAst.CompilationUnit,
+    defaultUses: LocalScope,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): List[ResolvedAst.Declaration.TypeAlias] = unit match {
     case NamedAst.CompilationUnit(usesAndImports0, decls, loc) =>
       val unitRoot = Name.rootOf(loc.source.origin)
       val usesAndImports = usesAndImports0.flatMap(visitUseOrImport(_, unitRoot, root).toOption)
@@ -179,7 +227,11 @@ object Resolver {
     *
     * The uses and imports of the namespace are resolved silently: any errors are reported by [[visitDecl]].
     */
-  private def semiResolveTypeAliasesInNamespace(ns0: NamedAst.Declaration.Mod, defaultUses: LocalScope, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): List[ResolvedAst.Declaration.TypeAlias] = ns0 match {
+  private def semiResolveTypeAliasesInNamespace(
+    ns0: NamedAst.Declaration.Mod,
+    defaultUses: LocalScope,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): List[ResolvedAst.Declaration.TypeAlias] = ns0 match {
     case NamedAst.Declaration.Mod(_, _, _, sym, _, usesAndImports0, decls, _) =>
       val ns0 = Name.mkUnlocatedNName(sym.ns)
       val usesAndImports = usesAndImports0.flatMap(visitUseOrImport(_, ns0, root).toOption)
@@ -200,7 +252,12 @@ object Resolver {
     *
     * Type aliases within the type are given temporary placeholders.
     */
-  private def semiResolveTypeAlias(alias: NamedAst.Declaration.TypeAlias, scp0: LocalScope, ns: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.TypeAlias = alias match {
+  private def semiResolveTypeAlias(
+    alias: NamedAst.Declaration.TypeAlias,
+    scp0: LocalScope,
+    ns: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.TypeAlias = alias match {
     case NamedAst.Declaration.TypeAlias(doc, ann, mod, sym, tparams0, tpe0, loc) =>
       val tparams = resolveTypeParams(tparams0, scp0, ns, root)
       val scp = scp0 ++ mkTypeParamScp(tparams)
@@ -216,7 +273,10 @@ object Resolver {
     *   - a list of the aliases in a processing order,
     *     such that any alias only depends on those earlier in the list
     */
-  private def resolveTypeAliases(defaultUses: LocalScope, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): (Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], List[Symbol.TypeAliasSym]) = {
+  private def resolveTypeAliases(defaultUses: LocalScope, root: NamedAst.Root)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): (Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], List[Symbol.TypeAliasSym]) = {
     val semiResolved = findReportAndBreakTypeAliasCycles(semiResolveTypeAliases(defaultUses, root))
     val orderedSyms = findResolutionOrder(semiResolved.values)
     val orderedSemiResolved = orderedSyms.map(semiResolved)
@@ -246,7 +306,8 @@ object Resolver {
     case _: UnkindedType.RestrictableEnum => Nil
     case _: UnkindedType.Error => Nil
     case alias: UnkindedType.Alias => throw InternalCompilerException("unexpected applied alias", alias.loc)
-    case assoc: UnkindedType.AssocType => throw InternalCompilerException("unexpected applied associated type", assoc.loc)
+    case assoc: UnkindedType.AssocType =>
+      throw InternalCompilerException("unexpected applied associated type", assoc.loc)
   }
 
   /**
@@ -261,12 +322,17 @@ object Resolver {
     * [[findResolutionOrder]] and [[finishResolveTypeAliases]] expand aliases inline and would not
     * terminate on a cyclic alias, so the returned aliases are guaranteed to be acyclic.
     */
-  private def findReportAndBreakTypeAliasCycles(aliases: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias])(implicit sctx: SharedContext): Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias] = {
+  private def findReportAndBreakTypeAliasCycles(aliases: Map[
+    Symbol.TypeAliasSym,
+    ResolvedAst.Declaration.TypeAlias
+  ])(implicit sctx: SharedContext): Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias] = {
+
     /** Returns the symbols of the type aliases directly used by the type alias `sym`. */
     def getUses(sym: Symbol.TypeAliasSym): List[Symbol.TypeAliasSym] = getAliasUses(aliases(sym).tpe)
 
     /** Returns `true` if the strongly connected component `syms` contains a cycle. */
-    def isCyclic(syms: Iterable[Symbol.TypeAliasSym]): Boolean = syms.sizeIs > 1 || syms.exists(sym => getUses(sym).contains(sym))
+    def isCyclic(syms: Iterable[Symbol.TypeAliasSym]): Boolean = syms.sizeIs > 1 ||
+      syms.exists(sym => getUses(sym).contains(sym))
 
     // Group the type aliases by strongly connected component.
     val components = Graph.stronglyConnectedComponents(aliases.keys, getUses).groupMap(_._2)(_._1)
@@ -298,12 +364,15 @@ object Resolver {
     */
   private def eraseAliasUses(tpe0: UnkindedType, syms: Set[Symbol.TypeAliasSym]): UnkindedType = tpe0 match {
     case UnkindedType.UnappliedAlias(sym, loc) if syms.contains(sym) => UnkindedType.Error(loc)
-    case UnkindedType.Apply(tpe1, tpe2, loc) => UnkindedType.Apply(eraseAliasUses(tpe1, syms), eraseAliasUses(tpe2, syms), loc)
+    case UnkindedType.Apply(tpe1, tpe2, loc) =>
+      UnkindedType.Apply(eraseAliasUses(tpe1, syms), eraseAliasUses(tpe2, syms), loc)
     case UnkindedType.Ascribe(tpe, kind, loc) => UnkindedType.Ascribe(eraseAliasUses(tpe, syms), kind, loc)
     case UnkindedType.Arrow(eff, arity, loc) => UnkindedType.Arrow(eff.map(eraseAliasUses(_, syms)), arity, loc)
     case UnkindedType.CaseComplement(tpe, loc) => UnkindedType.CaseComplement(eraseAliasUses(tpe, syms), loc)
-    case UnkindedType.CaseUnion(tpe1, tpe2, loc) => UnkindedType.CaseUnion(eraseAliasUses(tpe1, syms), eraseAliasUses(tpe2, syms), loc)
-    case UnkindedType.CaseIntersection(tpe1, tpe2, loc) => UnkindedType.CaseIntersection(eraseAliasUses(tpe1, syms), eraseAliasUses(tpe2, syms), loc)
+    case UnkindedType.CaseUnion(tpe1, tpe2, loc) =>
+      UnkindedType.CaseUnion(eraseAliasUses(tpe1, syms), eraseAliasUses(tpe2, syms), loc)
+    case UnkindedType.CaseIntersection(tpe1, tpe2, loc) =>
+      UnkindedType.CaseIntersection(eraseAliasUses(tpe1, syms), eraseAliasUses(tpe2, syms), loc)
     case _: UnkindedType.UnappliedAlias => tpe0
     case _: UnkindedType.Var => tpe0
     case _: UnkindedType.Cst => tpe0
@@ -316,7 +385,8 @@ object Resolver {
     case _: UnkindedType.UnappliedNative => tpe0
     case _: UnkindedType.Error => tpe0
     case alias: UnkindedType.Alias => throw InternalCompilerException("unexpected applied alias", alias.loc)
-    case assoc: UnkindedType.AssocType => throw InternalCompilerException("unexpected applied associated type", assoc.loc)
+    case assoc: UnkindedType.AssocType =>
+      throw InternalCompilerException("unexpected applied associated type", assoc.loc)
   }
 
   /**
@@ -333,7 +403,8 @@ object Resolver {
 
     Graph.topologicalSort(aliasSyms, getUses) match {
       case Graph.TopologicalSort.Sorted(sorted) => sorted
-      case Graph.TopologicalSort.Cycle(path) => throw InternalCompilerException(s"Unexpected cyclic type aliases: ${path.mkString(", ")}", path.head.loc)
+      case Graph.TopologicalSort.Cycle(path) =>
+        throw InternalCompilerException(s"Unexpected cyclic type aliases: ${path.mkString(", ")}", path.head.loc)
     }
   }
 
@@ -344,7 +415,9 @@ object Resolver {
     *
     * The given aliases must be in resolution order.
     */
-  private def finishResolveTypeAliases(aliases0: List[ResolvedAst.Declaration.TypeAlias])(implicit sctx: SharedContext): Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias] = {
+  private def finishResolveTypeAliases(aliases0: List[ResolvedAst.Declaration.TypeAlias])(implicit
+    sctx: SharedContext
+  ): Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias] = {
     aliases0.foldLeft(Map.empty[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias]) {
       case (taenv, ResolvedAst.Declaration.TypeAlias(doc, ann, mod, sym, tparams, tpe0, loc)) =>
         val tpe = finishResolveType(tpe0, taenv)
@@ -356,7 +429,12 @@ object Resolver {
   /**
     * Performs name resolution on the compilation unit.
     */
-  private def visitUnit(unit: NamedAst.CompilationUnit, defaultUses: LocalScope)(implicit taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.CompilationUnit = unit match {
+  private def visitUnit(unit: NamedAst.CompilationUnit, defaultUses: LocalScope)(implicit
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.CompilationUnit = unit match {
     case NamedAst.CompilationUnit(usesAndImports0, decls0, loc) =>
       val unitRoot = Name.rootOf(loc.source.origin)
       val usesAndImports = resolveUsesAndImports(usesAndImports0, unitRoot, root)
@@ -371,7 +449,12 @@ object Resolver {
     * Returns `None` if the declaration is dropped as part of error recovery
     * (currently only an instance of an undefined trait, see [[resolveInstance]]).
     */
-  private def visitDecl(decl: NamedAst.Declaration, scp0: LocalScope, ns0: Name.NName, defaultUses: LocalScope)(implicit taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): Option[ResolvedAst.Declaration] = decl match {
+  private def visitDecl(decl: NamedAst.Declaration, scp0: LocalScope, ns0: Name.NName, defaultUses: LocalScope)(implicit
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): Option[ResolvedAst.Declaration] = decl match {
     case NamedAst.Declaration.Mod(doc, ann, mod, sym, _, usesAndImports0, decls0, loc) =>
       // TODO NS-REFACTOR move to helper for consistency
       // use the new namespace
@@ -381,31 +464,34 @@ object Resolver {
       val scp = appendAllUseScp(defaultUses, usesAndImports, root)
       val decls = decls0.flatMap(visitDecl(_, scp, ns, defaultUses))
       Some(ResolvedAst.Declaration.Mod(doc, ann, mod, sym, usesAndImports, decls, loc))
-    case trt@NamedAst.Declaration.Trait(_, _, _, _, _, _, _, _, _) =>
+    case trt @ NamedAst.Declaration.Trait(_, _, _, _, _, _, _, _, _) =>
       Some(resolveTrait(trt, scp0, ns0))
-    case inst@NamedAst.Declaration.Instance(_, _, _, _, _, _, _, _, _, _, _, _) =>
+    case inst @ NamedAst.Declaration.Instance(_, _, _, _, _, _, _, _, _, _, _, _) =>
       resolveInstance(inst, scp0, ns0)
-    case defn@NamedAst.Declaration.Def(_, _, _, _) =>
+    case defn @ NamedAst.Declaration.Def(_, _, _, _) =>
       Some(resolveDef(defn, None, scp0)(ns0, taenv, sctx, root, flix))
-    case vald@NamedAst.Declaration.Val(_, _, _, _, _, _, _) =>
+    case vald @ NamedAst.Declaration.Val(_, _, _, _, _, _, _) =>
       Some(resolveVal(vald, scp0)(ns0, taenv, sctx, root, flix))
-    case enum0@NamedAst.Declaration.Enum(_, _, _, _, _, _, _, _) =>
+    case enum0 @ NamedAst.Declaration.Enum(_, _, _, _, _, _, _, _) =>
       Some(resolveEnum(enum0, scp0, taenv, ns0, root))
-    case struct@NamedAst.Declaration.Struct(_, _, _, _, _, _, _) =>
+    case struct @ NamedAst.Declaration.Struct(_, _, _, _, _, _, _) =>
       Some(resolveStruct(struct, scp0, taenv, ns0, root))
-    case enum0@NamedAst.Declaration.RestrictableEnum(_, _, _, _, _, _, _, _, _) =>
+    case enum0 @ NamedAst.Declaration.RestrictableEnum(_, _, _, _, _, _, _, _, _) =>
       Some(resolveRestrictableEnum(enum0, scp0, taenv, ns0, root))
     case NamedAst.Declaration.TypeAlias(_, _, _, sym, _, _, _) =>
       Some(taenv(sym))
-    case eff@NamedAst.Declaration.Effect(_, _, _, _, _, _, _) =>
+    case eff @ NamedAst.Declaration.Effect(_, _, _, _, _, _, _) =>
       Some(resolveEffect(eff, scp0, taenv, ns0, root))
     case NamedAst.Declaration.Op(sym, _, _) => throw InternalCompilerException("unexpected op", sym.loc)
     case NamedAst.Declaration.Sig(sym, _, _, _) => throw InternalCompilerException("unexpected sig", sym.loc)
     case NamedAst.Declaration.Case(_, sym, _, _) => throw InternalCompilerException("unexpected case", sym.loc)
-    case NamedAst.Declaration.StructField(_, _, sym, _, _) => throw InternalCompilerException("unexpected struct field", sym.loc)
+    case NamedAst.Declaration.StructField(_, _, sym, _, _) =>
+      throw InternalCompilerException("unexpected struct field", sym.loc)
     case NamedAst.Declaration.RestrictableCase(sym, _, _) => throw InternalCompilerException("unexpected case", sym.loc)
-    case NamedAst.Declaration.AssocTypeDef(_, _, ident, _, _, _) => throw InternalCompilerException("unexpected associated type definition", ident.loc)
-    case NamedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) => throw InternalCompilerException("unexpected associated type signature", sym.loc)
+    case NamedAst.Declaration.AssocTypeDef(_, _, ident, _, _, _) =>
+      throw InternalCompilerException("unexpected associated type definition", ident.loc)
+    case NamedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) =>
+      throw InternalCompilerException("unexpected associated type signature", sym.loc)
   }
 
   /**
@@ -419,12 +505,16 @@ object Resolver {
     * Later phases (e.g. the trait environment) compute the transitive super traits and would not
     * terminate on a cyclic hierarchy, so the returned traits are guaranteed to be acyclic.
     */
-  private def findReportAndBreakSuperTraitCycles(traits: Map[Symbol.TraitSym, ResolvedAst.Declaration.Trait])(implicit sctx: SharedContext): Map[Symbol.TraitSym, ResolvedAst.Declaration.Trait] = {
+  private def findReportAndBreakSuperTraitCycles(traits: Map[Symbol.TraitSym, ResolvedAst.Declaration.Trait])(implicit
+    sctx: SharedContext
+  ): Map[Symbol.TraitSym, ResolvedAst.Declaration.Trait] = {
+
     /** Returns the symbols of the direct super traits of the trait `sym`. */
     def getSuperTraits(sym: Symbol.TraitSym): List[Symbol.TraitSym] = traits(sym).superTraits.map(_.symUse.sym)
 
     /** Returns `true` if the strongly connected component `syms` contains a cycle. */
-    def isCyclic(syms: Iterable[Symbol.TraitSym]): Boolean = syms.sizeIs > 1 || syms.exists(sym => getSuperTraits(sym).contains(sym))
+    def isCyclic(syms: Iterable[Symbol.TraitSym]): Boolean = syms.sizeIs > 1 ||
+      syms.exists(sym => getSuperTraits(sym).contains(sym))
 
     // Group the traits by strongly connected component.
     val components = Graph.stronglyConnectedComponents(traits.keys, getSuperTraits).groupMap(_._2)(_._1)
@@ -452,7 +542,14 @@ object Resolver {
   /**
     * Performs name resolution on the given constraint `c0` in the given namespace `ns0`.
     */
-  private def resolveConstraint(c0: NamedAst.Constraint, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Constraint = c0 match {
+  private def resolveConstraint(c0: NamedAst.Constraint, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Constraint = c0 match {
     case NamedAst.Constraint(cparams0, head0, body0, loc) =>
       val cparams = resolveConstraintParams(cparams0, scp0)
       val scp = scp0 ++ mkConstraintParamScp(cparams)
@@ -464,7 +561,12 @@ object Resolver {
   /**
     * Resolves all the traits in the given root.
     */
-  private def resolveTrait(c0: NamedAst.Declaration.Trait, scp0: LocalScope, ns0: Name.NName)(implicit taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Declaration.Trait = c0 match {
+  private def resolveTrait(c0: NamedAst.Declaration.Trait, scp0: LocalScope, ns0: Name.NName)(implicit
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Declaration.Trait = c0 match {
     case NamedAst.Declaration.Trait(doc, ann, mod, sym, tparam0, superTraits0, assocs0, signatures, loc) =>
       val tparam = resolveTypeParam(tparam0, scp0, ns0, root)
       val scp = scp0 ++ mkTypeParamScp(List(tparam))
@@ -485,8 +587,26 @@ object Resolver {
     * declaration can refer to it. The instance type, trait constraints and equality
     * constraints are still resolved so that errors in them are reported.
     */
-  private def resolveInstance(i0: NamedAst.Declaration.Instance, scp0: LocalScope, ns0: Name.NName)(implicit taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): Option[ResolvedAst.Declaration.Instance] = i0 match {
-    case NamedAst.Declaration.Instance(doc, ann, mod, trt0, tparams0, tpe0, tconstrs0, econstrs0, assocs0, defs0, ns, loc) =>
+  private def resolveInstance(i0: NamedAst.Declaration.Instance, scp0: LocalScope, ns0: Name.NName)(implicit
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): Option[ResolvedAst.Declaration.Instance] = i0 match {
+    case NamedAst.Declaration.Instance(
+          doc,
+          ann,
+          mod,
+          trt0,
+          tparams0,
+          tpe0,
+          tconstrs0,
+          econstrs0,
+          assocs0,
+          defs0,
+          ns,
+          loc
+        ) =>
       val tparams = resolveTypeParams(tparams0, scp0, ns0, root)
       val scp = scp0 ++ mkTypeParamScp(tparams)
       val optTrait = lookupTraitForImplementation(trt0, TraitUsageKind.Implementation, scp, ns0, root)
@@ -497,10 +617,26 @@ object Resolver {
         trt =>
           val assocs = resolveAssocTypeDefs(assocs0, trt, tpe, scp, taenv, ns0, root, trt0.loc)
           val tconstr = ResolvedAst.TraitConstraint(TraitSymUse(trt.sym, trt0.loc), tpe, trt0.loc)
-          val defs = checkDuplicateInstanceDefs(defs0.map(resolveDef(_, Some(tconstr), scp)(ns0, taenv, sctx, root, flix)), trt.sym)
+          val defs = checkDuplicateInstanceDefs(
+            defs0.map(resolveDef(_, Some(tconstr), scp)(ns0, taenv, sctx, root, flix)),
+            trt.sym
+          )
           val tconstrs = optTconstrs.collect { case Some(t) => t }
           val symUse = TraitSymUse(trt.sym, trt0.loc)
-          ResolvedAst.Declaration.Instance(doc, ann, mod, symUse, tparams, tpe, tconstrs, econstrs, assocs, defs, Name.mkUnlocatedNName(ns), loc)
+          ResolvedAst.Declaration.Instance(
+            doc,
+            ann,
+            mod,
+            symUse,
+            tparams,
+            tpe,
+            tconstrs,
+            econstrs,
+            assocs,
+            defs,
+            Name.mkUnlocatedNName(ns),
+            loc
+          )
       }
   }
 
@@ -512,7 +648,9 @@ object Resolver {
     * Instance defs are given distinct symbols by the [[Namer]], so duplicates are not caught
     * by the usual symbol table machinery and must be detected here.
     */
-  private def checkDuplicateInstanceDefs(defs: List[ResolvedAst.Declaration.Def], traitSym: Symbol.TraitSym)(implicit sctx: SharedContext): List[ResolvedAst.Declaration.Def] = {
+  private def checkDuplicateInstanceDefs(defs: List[ResolvedAst.Declaration.Def], traitSym: Symbol.TraitSym)(implicit
+    sctx: SharedContext
+  ): List[ResolvedAst.Declaration.Def] = {
     val seen = mutable.Map.empty[String, ResolvedAst.Declaration.Def]
     val result = mutable.ArrayBuffer.empty[ResolvedAst.Declaration.Def]
     for (defn <- defs) {
@@ -534,9 +672,21 @@ object Resolver {
   /**
     * Performs name resolution on the given signature `s0` in the given namespace `ns0`.
     */
-  private def resolveSig(s0: NamedAst.Declaration.Sig, trt: Symbol.TraitSym, traitTvar: Symbol.UnkindedTypeVarSym, scp0: LocalScope)(implicit ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Declaration.Sig = s0 match {
+  private def resolveSig(
+    s0: NamedAst.Declaration.Sig,
+    trt: Symbol.TraitSym,
+    traitTvar: Symbol.UnkindedTypeVarSym,
+    scp0: LocalScope
+  )(implicit
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Declaration.Sig = s0 match {
     case NamedAst.Declaration.Sig(sym, spec0, exp0, loc) =>
-      val tconstr = ResolvedAst.TraitConstraint(TraitSymUse(trt, trt.loc), UnkindedType.Var(traitTvar, traitTvar.loc), trt.loc)
+      val tconstr =
+        ResolvedAst.TraitConstraint(TraitSymUse(trt, trt.loc), UnkindedType.Var(traitTvar, traitTvar.loc), trt.loc)
       val spec = resolveSpec(spec0, Some(tconstr), scp0, taenv, ns0, root)
       val scp = scp0 ++ mkSpecScp(spec)
       checkSigSpec(sym, spec, traitTvar)
@@ -547,7 +697,14 @@ object Resolver {
   /**
     * Performs name resolution on the given definition `d0` in the given namespace `ns0`.
     */
-  private def resolveDef(d0: NamedAst.Declaration.Def, tconstr: Option[ResolvedAst.TraitConstraint], scp0: LocalScope)(implicit ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Declaration.Def = d0 match {
+  private def resolveDef(d0: NamedAst.Declaration.Def, tconstr: Option[ResolvedAst.TraitConstraint], scp0: LocalScope)(
+    implicit
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Declaration.Def = d0 match {
     case NamedAst.Declaration.Def(sym, spec0, exp0, loc) =>
       flix.profile(sym, loc) {
         val spec = resolveSpec(spec0, tconstr, scp0, taenv, ns0, root)
@@ -560,9 +717,16 @@ object Resolver {
   /**
     * Performs name resolution on the given val `d0` in the given namespace `ns0`.
     */
-  private def resolveVal(d0: NamedAst.Declaration.Val, scp0: LocalScope)(implicit ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Declaration.Val = d0 match {
+  private def resolveVal(d0: NamedAst.Declaration.Val, scp0: LocalScope)(implicit
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Declaration.Val = d0 match {
     case NamedAst.Declaration.Val(sym, doc, ann, mod, tpe0, exp0, loc) =>
-      val tpe = resolveType(tpe0, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
+      val tpe =
+        resolveType(tpe0, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
       val exp = resolveExp(exp0, scp0)(RegionScope.Top, ns0, taenv, sctx, root, flix)
       ResolvedAst.Declaration.Val(sym, doc, ann, mod, tpe, exp, loc)
   }
@@ -570,7 +734,14 @@ object Resolver {
   /**
     * Performs name resolution on the given spec `s0` in the given namespace `ns0`.
     */
-  private def resolveSpec(s0: NamedAst.Spec, tconstr: Option[ResolvedAst.TraitConstraint], scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Spec = s0 match {
+  private def resolveSpec(
+    s0: NamedAst.Spec,
+    tconstr: Option[ResolvedAst.TraitConstraint],
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Spec = s0 match {
     case NamedAst.Spec(doc, ann, mod, tparams0, fparams0, tpe0, eff0, tconstrs0, econstrs0) =>
       val tparams1 = resolveTypeParams(tparams0, scp0, ns0, root)
       val scp1 = scp0 ++ mkTypeParamScp(tparams1)
@@ -580,7 +751,9 @@ object Resolver {
       val eff = eff0.map(resolveType(_, Some(Kind.Eff), wildness, scp1, taenv, ns0, root)(RegionScope.Top, sctx, flix))
       val optTconstrs = tconstrs0.map(resolveTraitConstraint(_, scp1, taenv, ns0, root))
       val econstrs = econstrs0.map(resolveEqualityConstraint(_, scp1, taenv, ns0, root))
-      val wildTparams = wildness.syms.toList.map { case (ident, sym) => ResolvedAst.TypeParam.Implicit(ident, sym, ident.loc) }
+      val wildTparams = wildness.syms.toList.map { case (ident, sym) =>
+        ResolvedAst.TypeParam.Implicit(ident, sym, ident.loc)
+      }
       val tparams = tparams1 ::: wildTparams
       // add the inherited type constraint to the list
       val tconstrs = (tconstr :: optTconstrs).collect { case Some(t) => t }
@@ -590,7 +763,13 @@ object Resolver {
   /**
     * Performs name resolution on the given enum `e0` in the given namespace `ns0`.
     */
-  private def resolveEnum(e0: NamedAst.Declaration.Enum, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Enum = e0 match {
+  private def resolveEnum(
+    e0: NamedAst.Declaration.Enum,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Enum = e0 match {
     case NamedAst.Declaration.Enum(doc, ann, mod, sym, tparams0, derives0, cases0, loc) =>
       val tparams = resolveTypeParams(tparams0, scp0, ns0, root)
       val scp = scp0 ++ mkTypeParamScp(tparams)
@@ -602,7 +781,13 @@ object Resolver {
   /**
     * Performs name resolution on the given struct `s0` in the given namespace `ns0`.
     */
-  private def resolveStruct(s0: NamedAst.Declaration.Struct, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Struct = s0 match {
+  private def resolveStruct(
+    s0: NamedAst.Declaration.Struct,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Struct = s0 match {
     case NamedAst.Declaration.Struct(doc, ann, mod, sym, tparams0, fields0, loc) =>
       val tparams = resolveTypeParams(tparams0, scp0, ns0, root)
       val scp = scp0 ++ mkTypeParamScp(tparams)
@@ -613,7 +798,13 @@ object Resolver {
   /**
     * Performs name resolution on the given restrictable enum `e0` in the given namespace `ns0`.
     */
-  private def resolveRestrictableEnum(e0: NamedAst.Declaration.RestrictableEnum, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.RestrictableEnum = e0 match {
+  private def resolveRestrictableEnum(
+    e0: NamedAst.Declaration.RestrictableEnum,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.RestrictableEnum = e0 match {
     case NamedAst.Declaration.RestrictableEnum(doc, ann, mod, sym, index0, tparams0, derives0, cases0, loc) =>
       val index = resolveTypeParam(index0, scp0, ns0, root)
       val tparams = resolveTypeParams(tparams0, scp0, ns0, root)
@@ -626,34 +817,67 @@ object Resolver {
   /**
     * Performs name resolution on the given case `caze0` in the given namespace `ns0`.
     */
-  private def resolveCase(caze0: NamedAst.Declaration.Case, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Case = caze0 match {
+  private def resolveCase(
+    caze0: NamedAst.Declaration.Case,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Case = caze0 match {
     case NamedAst.Declaration.Case(doc, sym, tpes0, loc) =>
-      val tpes = tpes0.map(resolveType(_, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix))
+      val tpes = tpes0.map(resolveType(_, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(
+        RegionScope.Top,
+        sctx,
+        flix
+      ))
       ResolvedAst.Declaration.Case(doc, sym, tpes, loc)
   }
 
   /**
     * Performs name resolution on the given struct field `field0` in the given namespace `ns0`.
     */
-  private def resolveStructField(field0: NamedAst.Declaration.StructField, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.StructField = field0 match {
+  private def resolveStructField(
+    field0: NamedAst.Declaration.StructField,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.StructField = field0 match {
     case NamedAst.Declaration.StructField(doc, mod, sym, tpe0, loc) =>
-      val tpe = resolveType(tpe0, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
+      val tpe =
+        resolveType(tpe0, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
       ResolvedAst.Declaration.StructField(doc, mod, sym, tpe, loc)
   }
 
   /**
     * Performs name resolution on the given case `caze0` in the given namespace `ns0`.
     */
-  private def resolveRestrictableCase(caze0: NamedAst.Declaration.RestrictableCase, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.RestrictableCase = caze0 match {
+  private def resolveRestrictableCase(
+    caze0: NamedAst.Declaration.RestrictableCase,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.RestrictableCase = caze0 match {
     case NamedAst.Declaration.RestrictableCase(sym, tpes0, loc) =>
-      val tpes = tpes0.map(resolveType(_, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix))
+      val tpes = tpes0.map(resolveType(_, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)(
+        RegionScope.Top,
+        sctx,
+        flix
+      ))
       ResolvedAst.Declaration.RestrictableCase(sym, tpes, loc)
   }
 
   /**
     * Performs name resolution on the given effect `eff0` in the given namespace `ns0`.
     */
-  private def resolveEffect(eff0: NamedAst.Declaration.Effect, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Effect = eff0 match {
+  private def resolveEffect(
+    eff0: NamedAst.Declaration.Effect,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Effect = eff0 match {
     case NamedAst.Declaration.Effect(doc, ann, mod, sym, tparams0, ops0, loc) =>
       // TODO NS-REFACTOR maybe start a new scp
       val tparams = resolveTypeParams(tparams0, scp0, ns0, root)
@@ -665,7 +889,13 @@ object Resolver {
   /**
     * Performs name resolution on the given effect operation `op0` in the given namespace `ns0`.
     */
-  private def resolveOp(op0: NamedAst.Declaration.Op, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Op = op0 match {
+  private def resolveOp(
+    op0: NamedAst.Declaration.Op,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.Op = op0 match {
     case NamedAst.Declaration.Op(sym, spec0, loc) =>
       val spec = resolveSpec(spec0, None, scp0, taenv, ns0, root)
       ResolvedAst.Declaration.Op(sym, spec, loc)
@@ -674,11 +904,18 @@ object Resolver {
   /**
     * Performs name resolution on the given associated type signature `s0` in the given namespace `ns0`.
     */
-  private def resolveAssocTypeSig(s0: NamedAst.Declaration.AssocTypeSig, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.AssocTypeSig = s0 match {
+  private def resolveAssocTypeSig(
+    s0: NamedAst.Declaration.AssocTypeSig,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.Declaration.AssocTypeSig = s0 match {
     case NamedAst.Declaration.AssocTypeSig(doc, mod, sym, tparam0, kind0, tpe0, loc) =>
       val tparam = resolveTypeParam(tparam0, scp0, ns0, root)
       val kind = resolveKind(kind0, scp0, ns0, root)
-      val tpe = tpe0.map(resolveType(_, Some(kind), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix))
+      val tpe =
+        tpe0.map(resolveType(_, Some(kind), Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix))
       ResolvedAst.Declaration.AssocTypeSig(doc, mod, sym, tparam, kind, tpe, loc)
   }
 
@@ -690,14 +927,23 @@ object Resolver {
     * duplicates are dropped (the first definition is kept) and missing definitions are
     * replaced by a dummy definition whose type is [[UnkindedType.Error]].
     */
-  private def resolveAssocTypeDefs(d0: List[NamedAst.Declaration.AssocTypeDef], trt: NamedAst.Declaration.Trait, targ: UnkindedType, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root, loc: SourceLocation)(implicit sctx: SharedContext, flix: Flix): List[ResolvedAst.Declaration.AssocTypeDef] = {
+  private def resolveAssocTypeDefs(
+    d0: List[NamedAst.Declaration.AssocTypeDef],
+    trt: NamedAst.Declaration.Trait,
+    targ: UnkindedType,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, flix: Flix): List[ResolvedAst.Declaration.AssocTypeDef] = {
     val xs = d0.flatMap(resolveAssocTypeDef(_, trt, scp0, taenv, ns0, root))
 
     // Computes a map from associated type symbols to their definitions.
     val m = mutable.Map.empty[Symbol.AssocTypeSym, ResolvedAst.Declaration.AssocTypeDef]
 
     // Build the map `m` and check for [[DuplicateAssocTypeDef]].
-    for (d@ResolvedAst.Declaration.AssocTypeDef(_, _, symUse, _, _, loc1) <- xs) {
+    for (d @ ResolvedAst.Declaration.AssocTypeDef(_, _, symUse, _, _, loc1) <- xs) {
       val sym = symUse.sym
       m.get(sym) match {
         case None =>
@@ -736,7 +982,14 @@ object Resolver {
     *
     * Returns `None` (after reporting [[UndefinedAssocType]]) if the trait `trt` has no such associated type.
     */
-  private def resolveAssocTypeDef(d0: NamedAst.Declaration.AssocTypeDef, trt: NamedAst.Declaration.Trait, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): Option[ResolvedAst.Declaration.AssocTypeDef] = d0 match {
+  private def resolveAssocTypeDef(
+    d0: NamedAst.Declaration.AssocTypeDef,
+    trt: NamedAst.Declaration.Trait,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): Option[ResolvedAst.Declaration.AssocTypeDef] = d0 match {
     case NamedAst.Declaration.AssocTypeDef(doc, mod, ident, arg0, tpe0, loc) =>
 
       // For now, we don't add any tvars from the args. We should have gotten those directly from the instance
@@ -747,7 +1000,12 @@ object Resolver {
       } match {
         case None =>
           val assocs = trt.assocs.map { case NamedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) => sym }
-          sctx.errors.add(ResolutionError.UndefinedAssocType(trt.sym, Name.QName(Name.RootNS, ident, ident.loc), assocs, ident.loc))
+          sctx.errors.add(ResolutionError.UndefinedAssocType(
+            trt.sym,
+            Name.QName(Name.RootNS, ident, ident.loc),
+            assocs,
+            ident.loc
+          ))
           None
         case Some(sym) =>
           val symUse = AssocTypeSymUse(sym, ident.loc)
@@ -760,7 +1018,9 @@ object Resolver {
     *
     * A signature spec is legal if it contains the trait's type variable in its formal parameters or return type.
     */
-  private def checkSigSpec(sym: Symbol.SigSym, spec0: ResolvedAst.Spec, tvar: Symbol.UnkindedTypeVarSym)(implicit sctx: SharedContext): Unit = spec0 match {
+  private def checkSigSpec(sym: Symbol.SigSym, spec0: ResolvedAst.Spec, tvar: Symbol.UnkindedTypeVarSym)(implicit
+    sctx: SharedContext
+  ): Unit = spec0 match {
     case ResolvedAst.Spec(_, _, _, _, fparams, tpe, _, _, _) =>
       val tpes = tpe :: fparams.flatMap(_.tpe)
       val tvars = tpes.flatMap(_.definiteTypeVars).to(SortedSet)
@@ -770,7 +1030,9 @@ object Resolver {
       }
   }
 
-  private def resolveKind(kind0: NamedAst.Kind, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Kind = kind0 match {
+  private def resolveKind(kind0: NamedAst.Kind, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit
+    sctx: SharedContext
+  ): Kind = kind0 match {
     case NamedAst.Kind.Ambiguous(qname, loc) =>
       if (qname.isUnqualified) {
         val name = qname.ident.name
@@ -806,7 +1068,14 @@ object Resolver {
   /**
     * Performs name resolution on the given expression `exp0` in the namespace `ns0`.
     */
-  private def resolveExp(exp0: NamedAst.Expr, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = exp0 match {
+  private def resolveExp(exp0: NamedAst.Expr, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = exp0 match {
     case NamedAst.Expr.Ambiguous(qname, loc) =>
       // Special Case: We must check if we have a static field access, e.g. Math.PI
       if (qname.namespace.idents.length == 1) {
@@ -904,13 +1173,14 @@ object Resolver {
               ResolvedAst.Expr.Error(error)
           }
 
-        case NamedAst.UseOrImport.Import(_, _, importLoc) => throw InternalCompilerException("unexpected import", importLoc)
+        case NamedAst.UseOrImport.Import(_, _, importLoc) =>
+          throw InternalCompilerException("unexpected import", importLoc)
       }
 
     case NamedAst.Expr.Cst(cst, loc) =>
       ResolvedAst.Expr.Cst(cst, loc)
 
-    case app@NamedAst.Expr.Apply(NamedAst.Expr.Ambiguous(qname, innerLoc), exps, outerLoc) =>
+    case app @ NamedAst.Expr.Apply(NamedAst.Expr.Ambiguous(qname, innerLoc), exps, outerLoc) =>
       // Special Case: We must check if we have a static method call, i.e. Math.abs(123)
       if (qname.namespace.idents.length == 1) {
         // We may have an imported class name.
@@ -937,28 +1207,32 @@ object Resolver {
         case ResolvedQName.Def(defn) => visitApplyDef(defn, exps, scp0, innerLoc, outerLoc)
         case ResolvedQName.Sig(sig) => visitApplySig(sig, exps, scp0, innerLoc, outerLoc)
         case ResolvedQName.Op(op) => visitApplyOp(op, exps, scp0, innerLoc, outerLoc)
-        case ResolvedQName.LocalDef(sym, fparams) => visitApplyLocalDef(sym, fparams.length, exps, scp0, innerLoc, outerLoc)
+        case ResolvedQName.LocalDef(sym, fparams) =>
+          visitApplyLocalDef(sym, fparams.length, exps, scp0, innerLoc, outerLoc)
         case ResolvedQName.Var(_) => visitApplyClo(app, scp0)
         case ResolvedQName.Val(_) => visitApplyClo(app, scp0)
         case ResolvedQName.Tag(caze) => visitApplyTag(caze, exps, scp0, innerLoc, outerLoc)
-        case ResolvedQName.RestrictableTag(caze) => visitApplyRestrictableTag(caze, exps, isOpen = false, scp0, innerLoc, outerLoc)
+        case ResolvedQName.RestrictableTag(caze) =>
+          visitApplyRestrictableTag(caze, exps, isOpen = false, scp0, innerLoc, outerLoc)
         case ResolvedQName.Error(m) => visitApplyError(m, exps, scp0, outerLoc)
       }
 
-    case app@NamedAst.Expr.Apply(NamedAst.Expr.Open(qname, innerLoc), exps, outerLoc) =>
+    case app @ NamedAst.Expr.Apply(NamedAst.Expr.Open(qname, innerLoc), exps, outerLoc) =>
       lookupQName(qname, scp0, ns0, root) match {
         case ResolvedQName.Def(defn) => visitApplyDef(defn, exps, scp0, innerLoc, outerLoc)
         case ResolvedQName.Sig(sig) => visitApplySig(sig, exps, scp0, innerLoc, outerLoc)
         case ResolvedQName.Op(op) => visitApplyOp(op, exps, scp0, innerLoc, outerLoc)
-        case ResolvedQName.LocalDef(sym, fparams) => visitApplyLocalDef(sym, fparams.length, exps, scp0, innerLoc, outerLoc)
+        case ResolvedQName.LocalDef(sym, fparams) =>
+          visitApplyLocalDef(sym, fparams.length, exps, scp0, innerLoc, outerLoc)
         case ResolvedQName.Var(_) => visitApplyClo(app, scp0)
         case ResolvedQName.Val(_) => visitApplyClo(app, scp0)
         case ResolvedQName.Tag(caze) => visitApplyTag(caze, exps, scp0, innerLoc, outerLoc)
-        case ResolvedQName.RestrictableTag(caze) => visitApplyRestrictableTag(caze, exps, isOpen = true, scp0, innerLoc, outerLoc)
+        case ResolvedQName.RestrictableTag(caze) =>
+          visitApplyRestrictableTag(caze, exps, isOpen = true, scp0, innerLoc, outerLoc)
         case ResolvedQName.Error(error) => ResolvedAst.Expr.Error(error)
       }
 
-    case app@NamedAst.Expr.Apply(_, _, _) =>
+    case app @ NamedAst.Expr.Apply(_, _, _) =>
       visitApplyClo(app, scp0)
 
     case NamedAst.Expr.Lambda(fparam, exp, loc) =>
@@ -1031,9 +1305,12 @@ object Resolver {
           val p = pat0 match {
             case NamedAst.RestrictableChoosePattern.Tag(qname, pat, tagLoc) =>
               val pats = pat.map {
-                case NamedAst.RestrictableChoosePattern.Wild(patLoc) => ResolvedAst.RestrictableChoosePattern.Wild(patLoc)
-                case NamedAst.RestrictableChoosePattern.Var(sym, patLoc) => ResolvedAst.RestrictableChoosePattern.Var(sym, patLoc)
-                case NamedAst.RestrictableChoosePattern.Error(patLoc) => ResolvedAst.RestrictableChoosePattern.Error(patLoc)
+                case NamedAst.RestrictableChoosePattern.Wild(patLoc) =>
+                  ResolvedAst.RestrictableChoosePattern.Wild(patLoc)
+                case NamedAst.RestrictableChoosePattern.Var(sym, patLoc) =>
+                  ResolvedAst.RestrictableChoosePattern.Var(sym, patLoc)
+                case NamedAst.RestrictableChoosePattern.Error(patLoc) =>
+                  ResolvedAst.RestrictableChoosePattern.Error(patLoc)
               }
               lookupRestrictableTag(qname, scp0, ns0, root) match {
                 case Result.Ok(tag) =>
@@ -1158,7 +1435,14 @@ object Resolver {
   }
 
   /** Performs name resolution on the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def resolveDataExpr(exp0: NamedAst.Expr.DataExpr, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = exp0 match {
+  private def resolveDataExpr(exp0: NamedAst.Expr.DataExpr, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = exp0 match {
     case NamedAst.Expr.ExtTag(label, exps, loc) =>
       val es = exps.map(resolveExp(_, scp0))
       ResolvedAst.Expr.ExtTag(label, es, loc)
@@ -1264,7 +1548,14 @@ object Resolver {
   }
 
   /** Performs name resolution on the Java interop expression `exp0`. */
-  private def resolveJvmExpr(exp0: NamedAst.Expr.JvmExpr, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = exp0 match {
+  private def resolveJvmExpr(exp0: NamedAst.Expr.JvmExpr, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = exp0 match {
     case NamedAst.Expr.InvokeConstructor(className, exps, loc) =>
       val es = exps.map(resolveExp(_, scp0))
       scp0.get(className.name) match {
@@ -1309,7 +1600,14 @@ object Resolver {
   }
 
   /** Performs name resolution on the channel or concurrency expression `exp0`. */
-  private def resolveChannelExpr(exp0: NamedAst.Expr.ChannelExpr, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = exp0 match {
+  private def resolveChannelExpr(exp0: NamedAst.Expr.ChannelExpr, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = exp0 match {
     case NamedAst.Expr.NewChannel(exp, loc) =>
       val e = resolveExp(exp, scp0)
       ResolvedAst.Expr.NewChannel(e, loc)
@@ -1360,7 +1658,14 @@ object Resolver {
   }
 
   /** Performs name resolution on the Datalog expression `exp0`. */
-  private def resolveFixpointExpr(exp0: NamedAst.Expr.FixpointExpr, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = exp0 match {
+  private def resolveFixpointExpr(exp0: NamedAst.Expr.FixpointExpr, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = exp0 match {
     case NamedAst.Expr.FixpointConstraintSet(cs0, loc) =>
       val cs = cs0.map(resolveConstraint(_, scp0))
       ResolvedAst.Expr.FixpointConstraintSet(cs, loc)
@@ -1393,11 +1698,12 @@ object Resolver {
       // We have to bind variables appearing in the atoms before resolving the select and where exps
       // Collect all variables appearing in atoms and bind them
       val ts = f.flatMap(_.terms)
-      val scp1 = ts.foldLeft(scp0)(
-        (acc, t) => t match {
+      val scp1 = ts.foldLeft(scp0)((acc, t) =>
+        t match {
           case ResolvedAst.Pattern.Var(sym, _) => acc ++ mkVarScp(sym)
           case _ => acc
-        })
+        }
+      )
       // Resolve select and where exps
       val s = selects.map(resolveExp(_, scp1))
       val w = where.map(resolveExp(_, scp1))
@@ -1415,7 +1721,10 @@ object Resolver {
   /**
     * Creates `arity` fresh fparams for use in a curried def or sig application.
     */
-  private def mkFreshFparams(arity: Int, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): List[ResolvedAst.FormalParam] = {
+  private def mkFreshFparams(arity: Int, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): List[ResolvedAst.FormalParam] = {
     // Introduce a fresh variable symbol for each argument of the function definition.
     val varSyms = (0 until arity).map(i => freshVarSym("arg" + i, BoundBy.FormalParam, loc)).toList
 
@@ -1428,7 +1737,10 @@ object Resolver {
     *
     *   - `Cons ===> x -> y -> Cons(x, y)`
     */
-  private def visitTag(caze: NamedAst.Declaration.Case, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+  private def visitTag(caze: NamedAst.Declaration.Case, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val base = es => ResolvedAst.Expr.Tag(CaseSymUse(caze.sym, loc), es, loc.asSynthetic)
     visitApplyFull(base, caze.tpes.length, Nil, loc.asSynthetic)
   }
@@ -1438,15 +1750,27 @@ object Resolver {
     *
     *   - `Add ===> x -> y -> Add(x, y)`
     */
-  private def visitRestrictableTag(caze: NamedAst.Declaration.RestrictableCase, isOpen: Boolean, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
-    val base = es => ResolvedAst.Expr.RestrictableTag(RestrictableCaseSymUse(caze.sym, loc), es, isOpen, loc.asSynthetic)
+  private def visitRestrictableTag(
+    caze: NamedAst.Declaration.RestrictableCase,
+    isOpen: Boolean,
+    loc: SourceLocation
+  )(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+    val base =
+      es => ResolvedAst.Expr.RestrictableTag(RestrictableCaseSymUse(caze.sym, loc), es, isOpen, loc.asSynthetic)
     visitApplyFull(base, caze.tpes.length, Nil, loc.asSynthetic)
   }
 
   /**
     * Resolve the application expression, performing currying over the subexpressions.
     */
-  private def visitApplyClo(exp: NamedAst.Expr.Apply, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = exp match {
+  private def visitApplyClo(exp: NamedAst.Expr.Apply, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = exp match {
     case NamedAst.Expr.Apply(exp0, exps0, loc) =>
       val e = resolveExp(exp0, scp0)
       val es = exps0.map(resolveExp(_, scp0))
@@ -1456,7 +1780,19 @@ object Resolver {
   /**
     * Resolves the exps and creates an ApplyClo node applying an error node to the exps.
     */
-  private def visitApplyError(err: CompilationMessage, exps: List[NamedAst.Expr], scp0: LocalScope, loc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyError(
+    err: CompilationMessage,
+    exps: List[NamedAst.Expr],
+    scp0: LocalScope,
+    loc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
     val exp: ResolvedAst.Expr = ResolvedAst.Expr.Error(err)
     mkApplyClo(exp, es, loc.asSynthetic)
@@ -1486,7 +1822,12 @@ object Resolver {
     *   - fully applied: ` f(a,b)  ===> f(a, b)`
     *   - over applied:  `f(a,b,c) ===> f(a, b)(c)`
     */
-  private def visitApplyFull(base: List[ResolvedAst.Expr] => ResolvedAst.Expr, arity: Int, exps: List[ResolvedAst.Expr], loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyFull(
+    base: List[ResolvedAst.Expr] => ResolvedAst.Expr,
+    arity: Int,
+    exps: List[ResolvedAst.Expr],
+    loc: SourceLocation
+  )(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
     val argsGiven = exps.length
     if (argsGiven < arity) {
       // Case: under applied.
@@ -1521,7 +1862,11 @@ object Resolver {
     *
     * All but the innermost lambda have a lambda as their body, so the typer gives them exactly the effect `Pure`.
     */
-  private def mkCurriedLambda(fparams: List[ResolvedAst.FormalParam], body: ResolvedAst.Expr, loc: SourceLocation): ResolvedAst.Expr = {
+  private def mkCurriedLambda(
+    fparams: List[ResolvedAst.FormalParam],
+    body: ResolvedAst.Expr,
+    loc: SourceLocation
+  ): ResolvedAst.Expr = {
     fparams.foldRight(body) {
       case (fp, acc) => ResolvedAst.Expr.Lambda(fp, acc, loc.asSynthetic)
     }
@@ -1533,10 +1878,13 @@ object Resolver {
     *
     * For `List("x", "Ref.get(y)")`, `List(Capture("x"), Bind("tmp$123", "Ref.get(y)"))` is returned.
     */
-  private def captureArgs(exps: List[ResolvedAst.Expr], loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): List[Arg] = {
+  private def captureArgs(exps: List[ResolvedAst.Expr], loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): List[Arg] = {
     exps.map {
-      case cst@ResolvedAst.Expr.Cst(_, _) => Arg.Capture(cst)
-      case v@ResolvedAst.Expr.Var(_, _) => Arg.Capture(v)
+      case cst @ ResolvedAst.Expr.Cst(_, _) => Arg.Capture(cst)
+      case v @ ResolvedAst.Expr.Var(_, _) => Arg.Capture(v)
       case other =>
         val varSym = freshVarSym("arg", BoundBy.Let, loc.asSynthetic)
         Arg.Bind(ResolvedAst.Expr.Var(varSym, loc.asSynthetic), other)
@@ -1544,7 +1892,11 @@ object Resolver {
   }
 
   /** Returns `base(arg_0)(arg_1)..(arg_n)`. */
-  private def mkApplyClo(base: ResolvedAst.Expr, args: List[ResolvedAst.Expr], loc: SourceLocation): ResolvedAst.Expr = {
+  private def mkApplyClo(
+    base: ResolvedAst.Expr,
+    args: List[ResolvedAst.Expr],
+    loc: SourceLocation
+  ): ResolvedAst.Expr = {
     args.foldLeft(base) {
       case (acc, cloArg) => ResolvedAst.Expr.ApplyClo(acc, cloArg, loc.asSynthetic)
     }
@@ -1555,7 +1907,10 @@ object Resolver {
     *
     *   - `Int32.add ===> x -> y -> Int32.add(x, y)`
     */
-  private def visitDef(defn: NamedAst.Declaration.Def, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+  private def visitDef(defn: NamedAst.Declaration.Def, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val base = es => ResolvedAst.Expr.ApplyDef(DefSymUse(defn.sym, loc), es, loc.asSynthetic)
     visitApplyFull(base, defn.spec.fparams.length, Nil, loc.asSynthetic)
   }
@@ -1569,7 +1924,20 @@ object Resolver {
     *   - ` f(a,b)  ===> f(a, b)`
     *   - `f(a,b,c) ===> f(a, b)(c)`
     */
-  private def visitApplyDef(defn: NamedAst.Declaration.Def, exps: List[NamedAst.Expr], scp0: LocalScope, innerLoc: SourceLocation, outerLoc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyDef(
+    defn: NamedAst.Declaration.Def,
+    exps: List[NamedAst.Expr],
+    scp0: LocalScope,
+    innerLoc: SourceLocation,
+    outerLoc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
     val base = args => ResolvedAst.Expr.ApplyDef(DefSymUse(defn.sym, innerLoc), args, outerLoc)
     visitApplyFull(base, defn.spec.fparams.length, es, outerLoc)
@@ -1580,7 +1948,10 @@ object Resolver {
     *
     *   - `Add.add ===> x -> y -> Add.add(x, y)`
     */
-  private def visitSig(sig: NamedAst.Declaration.Sig, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+  private def visitSig(sig: NamedAst.Declaration.Sig, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val base = es => ResolvedAst.Expr.ApplySig(SigSymUse(sig.sym, loc), es, loc.asSynthetic)
     visitApplyFull(base, sig.spec.fparams.length, Nil, loc.asSynthetic)
   }
@@ -1594,7 +1965,20 @@ object Resolver {
     *   - ` f(a,b)  ===> f(a, b)`
     *   - `f(a,b,c) ===> f(a, b)(c)`
     */
-  private def visitApplySig(sig: NamedAst.Declaration.Sig, exps: List[NamedAst.Expr], scp0: LocalScope, innerLoc: SourceLocation, outerLoc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplySig(
+    sig: NamedAst.Declaration.Sig,
+    exps: List[NamedAst.Expr],
+    scp0: LocalScope,
+    innerLoc: SourceLocation,
+    outerLoc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
     val base = args => ResolvedAst.Expr.ApplySig(SigSymUse(sig.sym, innerLoc), args, outerLoc)
     visitApplyFull(base, sig.spec.fparams.length, es, outerLoc)
@@ -1605,7 +1989,10 @@ object Resolver {
     *
     *   - `loop ===> x -> y -> loop(x, y)`
     */
-  private def visitLocalDef(sym: Symbol.VarSym, arity: Int, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+  private def visitLocalDef(sym: Symbol.VarSym, arity: Int, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val base = es => ResolvedAst.Expr.ApplyLocalDef(LocalDefSymUse(sym, loc), es, loc.asSynthetic)
     visitApplyFull(base, arity, Nil, loc.asSynthetic)
   }
@@ -1619,7 +2006,21 @@ object Resolver {
     *   - ` f(a,b)  ===> f(a, b)`
     *   - `f(a,b,c) ===> f(a, b)(c)`
     */
-  private def visitApplyLocalDef(sym: Symbol.VarSym, arity: Int, exps: List[NamedAst.Expr], scp0: LocalScope, innerLoc: SourceLocation, outerLoc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyLocalDef(
+    sym: Symbol.VarSym,
+    arity: Int,
+    exps: List[NamedAst.Expr],
+    scp0: LocalScope,
+    innerLoc: SourceLocation,
+    outerLoc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
     val base = args => ResolvedAst.Expr.ApplyLocalDef(LocalDefSymUse(sym, innerLoc), args, outerLoc)
     visitApplyFull(base, arity, es, outerLoc)
@@ -1630,7 +2031,10 @@ object Resolver {
     *
     *   - `Int32.add ===> x -> y -> Int32.add(x, y)`
     */
-  private def visitOp(op: NamedAst.Declaration.Op, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): ResolvedAst.Expr = {
+  private def visitOp(op: NamedAst.Declaration.Op, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val base = es => ResolvedAst.Expr.ApplyOp(OpSymUse(op.sym, loc), es, loc.asSynthetic)
     visitApplyFull(base, op.spec.fparams.length, Nil, loc.asSynthetic)
   }
@@ -1644,7 +2048,20 @@ object Resolver {
     *   - ` f(a,b)  ===> f(a, b)`
     *   - `f(a,b,c) ===> f(a, b)(c)`
     */
-  private def visitApplyOp(op: NamedAst.Declaration.Op, exps: List[NamedAst.Expr], scp0: LocalScope, innerLoc: SourceLocation, outerLoc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyOp(
+    op: NamedAst.Declaration.Op,
+    exps: List[NamedAst.Expr],
+    scp0: LocalScope,
+    innerLoc: SourceLocation,
+    outerLoc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
     val base = args => ResolvedAst.Expr.ApplyOp(OpSymUse(op.sym, innerLoc), args, outerLoc)
     visitApplyFull(base, op.spec.fparams.length, es, outerLoc)
@@ -1659,7 +2076,20 @@ object Resolver {
     *   - ` Cons(a,b)  ===> Cons(a, b)`
     *   - `Cons(a,b,c) ===> Cons(a, b)(c)`
     */
-  private def visitApplyTag(caze: NamedAst.Declaration.Case, exps: List[NamedAst.Expr], scp0: LocalScope, innerLoc: SourceLocation, outerLoc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyTag(
+    caze: NamedAst.Declaration.Case,
+    exps: List[NamedAst.Expr],
+    scp0: LocalScope,
+    innerLoc: SourceLocation,
+    outerLoc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
     val base = args => ResolvedAst.Expr.Tag(CaseSymUse(caze.sym, innerLoc), args, outerLoc)
     visitApplyFull(base, caze.tpes.length, es, outerLoc)
@@ -1674,16 +2104,38 @@ object Resolver {
     *   - ` Add(a,b)  ===> Add(a, b)`
     *   - `Add(a,b,c) ===> Add(a, b)(c)`
     */
-  private def visitApplyRestrictableTag(caze: NamedAst.Declaration.RestrictableCase, exps: List[NamedAst.Expr], isOpen: Boolean, scp0: LocalScope, innerLoc: SourceLocation, outerLoc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def visitApplyRestrictableTag(
+    caze: NamedAst.Declaration.RestrictableCase,
+    exps: List[NamedAst.Expr],
+    isOpen: Boolean,
+    scp0: LocalScope,
+    innerLoc: SourceLocation,
+    outerLoc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val es = exps.map(resolveExp(_, scp0))
-    val base = args => ResolvedAst.Expr.RestrictableTag(RestrictableCaseSymUse(caze.sym, innerLoc), args, isOpen, outerLoc)
+    val base =
+      args => ResolvedAst.Expr.RestrictableTag(RestrictableCaseSymUse(caze.sym, innerLoc), args, isOpen, outerLoc)
     visitApplyFull(base, caze.tpes.length, es, outerLoc)
   }
 
   /**
     * Performs name resolution on the given JvmMethod `method` in the namespace `ns0`.
     */
-  private def visitJvmMethod(method: NamedAst.JvmMethod, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.JvmMethod = method match {
+  private def visitJvmMethod(method: NamedAst.JvmMethod, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.JvmMethod = method match {
     case NamedAst.JvmMethod(ann0, ident, fparams0, exp, tpe, eff, loc) =>
       val ann = ann0.flatMap(resolveJvmAnnotation(_, scp0))
       val fparams = fparams0.map(resolveFormalParam(_, Wildness.AllowWild, scp0, taenv, ns0, root))
@@ -1698,7 +2150,21 @@ object Resolver {
     * Resolves an ambiguous `new` expression where the body is struct-shaped (has a region or fields).
     * The name must refer to a Flix struct. If it resolves to a Java class instead, emits `NewObjectWithStructBody`.
     */
-  private def resolveAmbiguousNewAsStruct(qnameOpt: Option[Name.QName], tpe: NamedAst.Type, region0: Option[NamedAst.Expr], fields0: List[(Name.Label, NamedAst.Expr)], scp0: LocalScope, loc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def resolveAmbiguousNewAsStruct(
+    qnameOpt: Option[Name.QName],
+    tpe: NamedAst.Type,
+    region0: Option[NamedAst.Expr],
+    fields0: List[(Name.Label, NamedAst.Expr)],
+    scp0: LocalScope,
+    loc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     qnameOpt match {
       case Some(qname) =>
         lookupStruct(qname, scp0, ns0, root) match {
@@ -1756,7 +2222,21 @@ object Resolver {
     * The name must refer to a Java class. If it resolves to a Flix struct instead, emits `NewStructWithObjectConstructors`,
     * `NewStructWithObjectMethods`, or, for an empty body, `NewStructWithoutRegion`.
     */
-  private def resolveAmbiguousNewAsObject(qnameOpt: Option[Name.QName], tpe: NamedAst.Type, constructors: List[NamedAst.JvmConstructor], methods: List[NamedAst.JvmMethod], scp0: LocalScope, loc: SourceLocation)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Expr = {
+  private def resolveAmbiguousNewAsObject(
+    qnameOpt: Option[Name.QName],
+    tpe: NamedAst.Type,
+    constructors: List[NamedAst.JvmConstructor],
+    methods: List[NamedAst.JvmMethod],
+    scp0: LocalScope,
+    loc: SourceLocation
+  )(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Expr = {
     val structOpt = qnameOpt.flatMap { qname =>
       lookupStruct(qname, scp0, ns0, root) match {
         case Result.Ok(st) => Some(st)
@@ -1766,7 +2246,8 @@ object Resolver {
     structOpt match {
       case Some(_) =>
         val qname = qnameOpt.get
-        val constructorErr = if (constructors.nonEmpty) Some(ResolutionError.NewStructWithObjectConstructors(qname, loc)) else None
+        val constructorErr =
+          if (constructors.nonEmpty) Some(ResolutionError.NewStructWithObjectConstructors(qname, loc)) else None
         val methodErr = if (methods.nonEmpty) Some(ResolutionError.NewStructWithObjectMethods(qname, loc)) else None
         // An empty body, `new S { }`, has neither constructors nor methods, but a struct still requires a region.
         val errors = (constructorErr.toList ++ methodErr.toList) match {
@@ -1793,7 +2274,8 @@ object Resolver {
                 // Type was undefined — emit a clean UndefinedName for the user.
                 qnameOpt match {
                   case Some(qname) =>
-                    val err = ResolutionError.UndefinedName(qname, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, qname.loc)
+                    val err =
+                      ResolutionError.UndefinedName(qname, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, qname.loc)
                     sctx.errors.add(err)
                     ResolvedAst.Expr.Error(err)
                   case None =>
@@ -1813,7 +2295,10 @@ object Resolver {
   /**
     * Resolves an unresolved JVM annotation to a resolved JVM annotation.
     */
-  private def resolveJvmAnnotation(ann: NamedAst.JvmAnnotation, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, sctx: SharedContext, flix: Flix): Option[JvmAnnotation] = {
+  private def resolveJvmAnnotation(
+    ann: NamedAst.JvmAnnotation,
+    scp0: LocalScope
+  )(implicit scope: RegionScope, ns0: Name.NName, sctx: SharedContext, flix: Flix): Option[JvmAnnotation] = {
     lookupJvmClass2(ann.name, ns0, scp0) match {
       case Result.Ok(clazz) =>
         if (clazz.isAnnotation) {
@@ -1831,7 +2316,14 @@ object Resolver {
   /**
     * Performs name resolution on the given JvmConstructor `constructor` in the namespace `ns0`.
     */
-  private def visitJvmConstructor(constructor: NamedAst.JvmConstructor, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: NamedAst.JvmConstructor, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.JvmConstructor = constructor match {
     case NamedAst.JvmConstructor(exp, tpe, eff, loc) =>
       val e = resolveExp(exp, scp0)
       val t = resolveType(tpe, Some(Kind.Star), Wildness.ForbidWild, scp0, taenv, ns0, root)
@@ -1842,7 +2334,14 @@ object Resolver {
   /**
     * Performs name resolution on the handler that handles `eff` with rules `rules0`.
     */
-  private def visitHandler(qname: Name.QName, rules0: List[NamedAst.HandlerRule], scp0: LocalScope)(implicit scope: RegionScope, ns: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): Result[(EffSymUse, List[ResolvedAst.HandlerRule]), ResolutionError.UndefinedEffect] = {
+  private def visitHandler(qname: Name.QName, rules0: List[NamedAst.HandlerRule], scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): Result[(EffSymUse, List[ResolvedAst.HandlerRule]), ResolutionError.UndefinedEffect] = {
     lookupEffect(qname, scp0, ns, root) match {
       case Result.Ok(decl) =>
         checkEffectIsAccessible(decl, ns, qname.loc)
@@ -1877,7 +2376,12 @@ object Resolver {
     * Performs name resolution on the given constraint pattern `pat0` in the namespace `ns0`.
     * Constraint patterns do not introduce new variables.
     */
-  private def resolvePatternInConstraint(pat0: NamedAst.Pattern, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): ResolvedAst.Pattern = {
+  private def resolvePatternInConstraint(
+    pat0: NamedAst.Pattern,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): ResolvedAst.Pattern = {
 
     def visit(p0: NamedAst.Pattern): ResolvedAst.Pattern = p0 match {
       case NamedAst.Pattern.Wild(loc) =>
@@ -1934,7 +2438,9 @@ object Resolver {
   /**
     * Performs name resolution on the given pattern `pat0` in the namespace `ns0`.
     */
-  private def resolvePattern(pat0: NamedAst.Pattern, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): ResolvedAst.Pattern = {
+  private def resolvePattern(pat0: NamedAst.Pattern, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit
+    sctx: SharedContext
+  ): ResolvedAst.Pattern = {
 
     def visit(p0: NamedAst.Pattern): ResolvedAst.Pattern = p0 match {
       case NamedAst.Pattern.Wild(loc) =>
@@ -1953,7 +2459,8 @@ object Resolver {
             // Check if the number of arguments match.
             val ps = if (ps0.lengthCompare(c.tpes) != 0) {
               val expectedTerms = c.tpes.length
-              val error = ResolutionError.MismatchedTagPatternArity(c.sym, expected = expectedTerms, actual = ps0.length, loc)
+              val error =
+                ResolutionError.MismatchedTagPatternArity(c.sym, expected = expectedTerms, actual = ps0.length, loc)
               sctx.errors.add(error)
               // Maintain as many sensible arguments as possible to allow further type checking, etc.
               ps0.take(expectedTerms).padTo(expectedTerms, ResolvedAst.Pattern.Error(loc.asSynthetic))
@@ -2004,24 +2511,32 @@ object Resolver {
   /**
     * Performs name resolution on the given pattern `pat0` in the namespace `ns0`.
     */
-  private def resolveExtTagPattern(pat0: NamedAst.ExtTagPattern): (ResolvedAst.ExtTagPattern, List[LocalScope]) = pat0 match {
-    case NamedAst.ExtTagPattern.Wild(loc) =>
-      (ResolvedAst.ExtTagPattern.Wild(loc), List.empty)
+  private def resolveExtTagPattern(pat0: NamedAst.ExtTagPattern): (ResolvedAst.ExtTagPattern, List[LocalScope]) =
+    pat0 match {
+      case NamedAst.ExtTagPattern.Wild(loc) =>
+        (ResolvedAst.ExtTagPattern.Wild(loc), List.empty)
 
-    case NamedAst.ExtTagPattern.Var(sym, loc) =>
-      (ResolvedAst.ExtTagPattern.Var(sym, loc), List(mkVarScp(sym)))
+      case NamedAst.ExtTagPattern.Var(sym, loc) =>
+        (ResolvedAst.ExtTagPattern.Var(sym, loc), List(mkVarScp(sym)))
 
-    case NamedAst.ExtTagPattern.Unit(loc) =>
-      (ResolvedAst.ExtTagPattern.Unit(loc), List.empty)
+      case NamedAst.ExtTagPattern.Unit(loc) =>
+        (ResolvedAst.ExtTagPattern.Unit(loc), List.empty)
 
-    case NamedAst.ExtTagPattern.Error(loc) =>
-      (ResolvedAst.ExtTagPattern.Error(loc), List.empty)
-  }
+      case NamedAst.ExtTagPattern.Error(loc) =>
+        (ResolvedAst.ExtTagPattern.Error(loc), List.empty)
+    }
 
   /**
     * Performs name resolution on the given head predicate `h0` in the given namespace `ns0`.
     */
-  private def resolvePredicateHead(h0: NamedAst.Predicate.Head, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Predicate.Head = h0 match {
+  private def resolvePredicateHead(h0: NamedAst.Predicate.Head, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Predicate.Head = h0 match {
     case NamedAst.Predicate.Head.Atom(pred, den, terms, loc) =>
       val ts = terms.map(resolveExp(_, scp0))
       ResolvedAst.Predicate.Head.Atom(pred, den, ts, loc)
@@ -2030,7 +2545,14 @@ object Resolver {
   /**
     * Performs name resolution on the given body predicate `b0` in the given namespace `ns0`.
     */
-  private def resolvePredicateBody(b0: NamedAst.Predicate.Body, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.Predicate.Body = b0 match {
+  private def resolvePredicateBody(b0: NamedAst.Predicate.Body, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.Predicate.Body = b0 match {
     case NamedAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, loc) =>
       val ts = terms.map(resolvePatternInConstraint(_, scp0, ns0, root))
       ResolvedAst.Predicate.Body.Atom(pred, den, polarity, fixity, ts, loc)
@@ -2038,8 +2560,11 @@ object Resolver {
     case NamedAst.Predicate.Body.Functional(idents, exp, loc) =>
       val syms = idents.map {
         case ident => scp0(ident.name).collectFirst {
-          case Resolution.Var(sym) => sym
-        }.getOrElse(throw InternalCompilerException(s"Unbound variable in functional predicate: '$ident'.", ident.loc))
+            case Resolution.Var(sym) => sym
+          }.getOrElse(throw InternalCompilerException(
+            s"Unbound variable in functional predicate: '$ident'.",
+            ident.loc
+          ))
       }
       val e = resolveExp(exp, scp0)
       ResolvedAst.Predicate.Body.Functional(syms, e, loc)
@@ -2054,7 +2579,14 @@ object Resolver {
     *
     * Wildness may be set to `RecordWild` in nonlocal definitions and signatures to track the symbols of wildcard types.
     */
-  private def resolveFormalParam(fparam0: NamedAst.FormalParam, wildness: Wildness, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): ResolvedAst.FormalParam = {
+  private def resolveFormalParam(
+    fparam0: NamedAst.FormalParam,
+    wildness: Wildness,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): ResolvedAst.FormalParam = {
     val t = fparam0.tpe.map(resolveType(_, Some(Kind.Star), wildness, scp0, taenv, ns0, root))
     ResolvedAst.FormalParam(fparam0.sym, t, fparam0.loc)
   }
@@ -2062,7 +2594,14 @@ object Resolver {
   /**
     * Performs name resolution on the given predicate parameter `pparam0` in the given namespace `ns0`.
     */
-  private def resolvePredicateParam(pparam0: NamedAst.PredicateParam, scp0: LocalScope)(implicit ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], scope: RegionScope, sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.PredicateParam = pparam0 match {
+  private def resolvePredicateParam(pparam0: NamedAst.PredicateParam, scp0: LocalScope)(implicit
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    scope: RegionScope,
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.PredicateParam = pparam0 match {
     case NamedAst.PredicateParam.PredicateParamUntyped(pred, loc) =>
       ResolvedAst.PredicateParam.PredicateParamUntyped(pred, loc)
 
@@ -2075,16 +2614,27 @@ object Resolver {
   /**
     * Performs name resolution on the given type parameter `tparam0` in the given namespace `ns0`.
     */
-  private def resolveTypeParam(tparam0: NamedAst.TypeParam, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): ResolvedAst.TypeParam = tparam0 match {
+  private def resolveTypeParam(
+    tparam0: NamedAst.TypeParam,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): ResolvedAst.TypeParam = tparam0 match {
     case tparam: NamedAst.TypeParam.Kinded => resolveKindedTypeParam(tparam, scp0, ns0, root)
     case tparam: NamedAst.TypeParam.Unkinded => resolveUnkindedTypeParam(tparam)
-    case tparam: NamedAst.TypeParam.Implicit => throw InternalCompilerException("unexpected implicit tparam", tparam.loc)
+    case tparam: NamedAst.TypeParam.Implicit =>
+      throw InternalCompilerException("unexpected implicit tparam", tparam.loc)
   }
 
   /**
     * Performs name resolution on the given kinded type parameter `tparam0` in the given namespace `ns0`.
     */
-  private def resolveKindedTypeParam(tparam0: NamedAst.TypeParam.Kinded, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): ResolvedAst.TypeParam.Kinded = tparam0 match {
+  private def resolveKindedTypeParam(
+    tparam0: NamedAst.TypeParam.Kinded,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): ResolvedAst.TypeParam.Kinded = tparam0 match {
     case NamedAst.TypeParam.Kinded(name, sym, kind0, loc) =>
       val kind = resolveKind(kind0, scp0, ns0, root)
       ResolvedAst.TypeParam.Kinded(name, sym, kind, loc)
@@ -2093,32 +2643,39 @@ object Resolver {
   /**
     * Performs name resolution on the given unkinded type parameter `tparam0` in the given namespace `ns0`.
     */
-  private def resolveUnkindedTypeParam(tparam0: NamedAst.TypeParam.Unkinded): ResolvedAst.TypeParam.Unkinded = tparam0 match {
-    case NamedAst.TypeParam.Unkinded(name, sym, loc) => ResolvedAst.TypeParam.Unkinded(name, sym, loc)
-  }
+  private def resolveUnkindedTypeParam(tparam0: NamedAst.TypeParam.Unkinded): ResolvedAst.TypeParam.Unkinded =
+    tparam0 match {
+      case NamedAst.TypeParam.Unkinded(name, sym, loc) => ResolvedAst.TypeParam.Unkinded(name, sym, loc)
+    }
 
   /**
     * Performs name resolution on the given implicit type parameter `tparam0` in the given namespace `ns0`.
     */
-  private def resolveImplicitTypeParam(tparam0: NamedAst.TypeParam, scp0: LocalScope): Option[ResolvedAst.TypeParam] = tparam0 match {
-    case NamedAst.TypeParam.Implicit(name, sym, loc) =>
-      // Check if the tparam is in the LocalScope
-      scp0(name.name) collectFirst {
-        case Resolution.TypeVar(scpSym) => scpSym
-      } match {
-        // Case 1: Already in the LocalScope, this is not a type parameter.
-        case Some(_) => None
-        // Case 2: Not in the LocalScope. This is a real type parameter.
-        case None => Some(ResolvedAst.TypeParam.Implicit(name, sym, loc))
-      }
-    case NamedAst.TypeParam.Kinded(_, _, _, loc) => throw InternalCompilerException("unexpected explicit type parameter", loc)
-    case NamedAst.TypeParam.Unkinded(_, _, loc) => throw InternalCompilerException("unexpected explicit type parameter", loc)
-  }
+  private def resolveImplicitTypeParam(tparam0: NamedAst.TypeParam, scp0: LocalScope): Option[ResolvedAst.TypeParam] =
+    tparam0 match {
+      case NamedAst.TypeParam.Implicit(name, sym, loc) =>
+        // Check if the tparam is in the LocalScope
+        scp0(name.name) collectFirst {
+          case Resolution.TypeVar(scpSym) => scpSym
+        } match {
+          // Case 1: Already in the LocalScope, this is not a type parameter.
+          case Some(_) => None
+          // Case 2: Not in the LocalScope. This is a real type parameter.
+          case None => Some(ResolvedAst.TypeParam.Implicit(name, sym, loc))
+        }
+      case NamedAst.TypeParam.Kinded(_, _, _, loc) =>
+        throw InternalCompilerException("unexpected explicit type parameter", loc)
+      case NamedAst.TypeParam.Unkinded(_, _, loc) =>
+        throw InternalCompilerException("unexpected explicit type parameter", loc)
+    }
 
   /**
     * Performs name resolution on the given constraint parameter.
     */
-  private def resolveConstraintParam(cparam0: NamedAst.ConstraintParam, scp0: LocalScope): Option[ResolvedAst.ConstraintParam] = cparam0 match {
+  private def resolveConstraintParam(
+    cparam0: NamedAst.ConstraintParam,
+    scp0: LocalScope
+  ): Option[ResolvedAst.ConstraintParam] = cparam0 match {
     case NamedAst.ConstraintParam(sym, loc) =>
       // Check if the cparam is in the LocalScope
       scp0(sym.text) collectFirst {
@@ -2134,7 +2691,12 @@ object Resolver {
   /**
     * Performs name resolution on the given type parameters `tparams0`.
     */
-  private def resolveTypeParams(tparams0: List[NamedAst.TypeParam], scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): List[ResolvedAst.TypeParam] = {
+  private def resolveTypeParams(
+    tparams0: List[NamedAst.TypeParam],
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): List[ResolvedAst.TypeParam] = {
     // Isolate the implicit type params: these are allowed to have redundancies.
     val (impTparams0, expTparams0) = tparams0.partition {
       case _: NamedAst.TypeParam.Implicit => true
@@ -2151,14 +2713,23 @@ object Resolver {
   /**
     * Performs name resolution on the given constraint parameters `cparams0`.
     */
-  private def resolveConstraintParams(cparams0: List[NamedAst.ConstraintParam], scp0: LocalScope): List[ResolvedAst.ConstraintParam] = {
+  private def resolveConstraintParams(
+    cparams0: List[NamedAst.ConstraintParam],
+    scp0: LocalScope
+  ): List[ResolvedAst.ConstraintParam] = {
     cparams0.flatMap(resolveConstraintParam(_, scp0))
   }
 
   /**
     * Performs name resolution on the given type constraint `tconstr0`.
     */
-  private def resolveTraitConstraint(tconstr0: NamedAst.TraitConstraint, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): Option[ResolvedAst.TraitConstraint] = tconstr0 match {
+  private def resolveTraitConstraint(
+    tconstr0: NamedAst.TraitConstraint,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): Option[ResolvedAst.TraitConstraint] = tconstr0 match {
     case NamedAst.TraitConstraint(trt0, tpe0, loc) =>
       val optTrait = lookupTrait(trt0, TraitUsageKind.Constraint, scp0, ns0, root)
       val tpe = resolveType(tpe0, None, Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
@@ -2173,7 +2744,13 @@ object Resolver {
   /**
     * Performs name resolution on the given equality constraint `econstr0`.
     */
-  private def resolveEqualityConstraint(tconstr0: NamedAst.EqualityConstraint, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): ResolvedAst.EqualityConstraint = tconstr0 match {
+  private def resolveEqualityConstraint(
+    tconstr0: NamedAst.EqualityConstraint,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): ResolvedAst.EqualityConstraint = tconstr0 match {
     case NamedAst.EqualityConstraint(qname, tpe1, tpe2, loc) =>
       val t1 = resolveType(tpe1, None, Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
       val t2 = resolveType(tpe2, None, Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
@@ -2195,7 +2772,13 @@ object Resolver {
     * Returns `None` (after [[UndefinedTrait]] has been reported) if the super trait does not
     * resolve, in which case the super trait is dropped.
     */
-  private def resolveSuperTrait(tconstr0: NamedAst.TraitConstraint, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): Option[ResolvedAst.TraitConstraint] = tconstr0 match {
+  private def resolveSuperTrait(
+    tconstr0: NamedAst.TraitConstraint,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): Option[ResolvedAst.TraitConstraint] = tconstr0 match {
     case NamedAst.TraitConstraint(trt0, tpe0, loc) =>
       val optTrait = lookupTraitForImplementation(trt0, TraitUsageKind.Constraint, scp0, ns0, root)
       val tpe = resolveType(tpe0, None, Wildness.ForbidWild, scp0, taenv, ns0, root)(RegionScope.Top, sctx, flix)
@@ -2210,7 +2793,12 @@ object Resolver {
   /**
     * Performs name resolution on the given derivations `derives0`.
     */
-  private def resolveDerivations(derives0: NamedAst.Derivations, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Derivations = {
+  private def resolveDerivations(
+    derives0: NamedAst.Derivations,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): Derivations = {
     val qnames = derives0.traits
     val derives = qnames.flatMap(resolveDerivation(_, scp0, ns0, root))
     // Check for [[DuplicateDerivation]].
@@ -2232,13 +2820,22 @@ object Resolver {
   /**
     * Performs name resolution on the given of derivation `derive0`.
     */
-  private def resolveDerivation(derive0: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Option[Derivation] = {
+  private def resolveDerivation(derive0: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit
+    sctx: SharedContext
+  ): Option[Derivation] = {
     lookupTrait(derive0, TraitUsageKind.Derivation, scp0, ns0, root).map {
       trt => Derivation(trt.sym, derive0.loc)
     }
   }
 
-  private def resolveExtMatchRule(rule0: NamedAst.ExtMatchRule, scp0: LocalScope)(implicit scope: RegionScope, ns0: Name.NName, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], sctx: SharedContext, root: NamedAst.Root, flix: Flix): ResolvedAst.ExtMatchRule = rule0 match {
+  private def resolveExtMatchRule(rule0: NamedAst.ExtMatchRule, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    ns0: Name.NName,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    sctx: SharedContext,
+    root: NamedAst.Root,
+    flix: Flix
+  ): ResolvedAst.ExtMatchRule = rule0 match {
     case NamedAst.ExtMatchRule(pat, exp, loc) =>
       val (p, scps) = resolveExtPattern(pat)
       val scp = scps.foldLeft(scp0)(_ ++ _)
@@ -2253,7 +2850,13 @@ object Resolver {
     *
     * Returns `None` (after [[UndefinedTrait]] has been reported) if no such trait exists.
     */
-  private def lookupTraitForImplementation(qname: Name.QName, traitUseKind: TraitUsageKind, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Option[NamedAst.Declaration.Trait] = {
+  private def lookupTraitForImplementation(
+    qname: Name.QName,
+    traitUseKind: TraitUsageKind,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): Option[NamedAst.Declaration.Trait] = {
     implicit val implicitRoot: NamedAst.Root = root
     val traitOpt = tryLookupName(qname, scp0, ns0, root)
     traitOpt.collectFirst {
@@ -2274,7 +2877,14 @@ object Resolver {
             Some(trt)
         }
       case None =>
-        val error = ResolutionError.UndefinedTrait(qname, traitUseKind, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, ns0, qname.loc)
+        val error = ResolutionError.UndefinedTrait(
+          qname,
+          traitUseKind,
+          AnchorPosition.mkImportOrUseAnchor(ns0),
+          scp0,
+          ns0,
+          qname.loc
+        )
         sctx.errors.add(error)
         None
     }
@@ -2283,7 +2893,13 @@ object Resolver {
   /**
     * Finds the trait with the qualified name `qname` in the namespace `ns0`.
     */
-  private def lookupTrait(qname: Name.QName, traitUseKind: TraitUsageKind, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Option[NamedAst.Declaration.Trait] = {
+  private def lookupTrait(
+    qname: Name.QName,
+    traitUseKind: TraitUsageKind,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext): Option[NamedAst.Declaration.Trait] = {
     implicit val implicitRoot: NamedAst.Root = root
     val traitOpt = tryLookupName(qname, scp0, ns0, root)
     traitOpt.collectFirst {
@@ -2301,7 +2917,14 @@ object Resolver {
             Some(trt)
         }
       case None =>
-        val error = ResolutionError.UndefinedTrait(qname, traitUseKind, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, ns0, qname.loc)
+        val error = ResolutionError.UndefinedTrait(
+          qname,
+          traitUseKind,
+          AnchorPosition.mkImportOrUseAnchor(ns0),
+          scp0,
+          ns0,
+          qname.loc
+        )
         sctx.errors.add(error)
         None
     }
@@ -2310,20 +2933,22 @@ object Resolver {
   /**
     * Looks up the definition or signature with qualified name `qname` in the namespace `ns0`.
     */
-  private def lookupQName(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): ResolvedQName = {
+  private def lookupQName(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit
+    sctx: SharedContext
+  ): ResolvedQName = {
     implicit val implicitRoot: NamedAst.Root = root
     // first look in the LocalScope
     val resolutions = tryLookupName(qname, scp0, ns0, root)
 
     resolutions.collect {
-      case decl@Resolution.Declaration(_: NamedAst.Declaration.Def) => decl
-      case decl@Resolution.Declaration(_: NamedAst.Declaration.Sig) => decl
-      case decl@Resolution.Declaration(_: NamedAst.Declaration.Case) => decl
-      case decl@Resolution.Declaration(_: NamedAst.Declaration.RestrictableCase) => decl
-      case decl@Resolution.Declaration(_: NamedAst.Declaration.Op) => decl
-      case decl@Resolution.Declaration(_: NamedAst.Declaration.Val) => decl
-      case decl@Resolution.Var(_) => decl
-      case decl@Resolution.LocalDef(_, _, _) => decl
+      case decl @ Resolution.Declaration(_: NamedAst.Declaration.Def) => decl
+      case decl @ Resolution.Declaration(_: NamedAst.Declaration.Sig) => decl
+      case decl @ Resolution.Declaration(_: NamedAst.Declaration.Case) => decl
+      case decl @ Resolution.Declaration(_: NamedAst.Declaration.RestrictableCase) => decl
+      case decl @ Resolution.Declaration(_: NamedAst.Declaration.Op) => decl
+      case decl @ Resolution.Declaration(_: NamedAst.Declaration.Val) => decl
+      case decl @ Resolution.Var(_) => decl
+      case decl @ Resolution.LocalDef(_, _, _) => decl
     } match {
       case Resolution.Declaration(defn: NamedAst.Declaration.Def) :: _ =>
         checkPathAccessibility(defn.sym.namespace, ns0, qname.loc)
@@ -2370,13 +2995,25 @@ object Resolver {
   /**
     * Looks up the effect operation as a member of the given effect.
     */
-  private def findOpInEffect(ident: Name.Ident, eff: NamedAst.Declaration.Effect, ns: Name.NName, scp0: LocalScope): Result[NamedAst.Declaration.Op, ResolutionError] = {
+  private def findOpInEffect(
+    ident: Name.Ident,
+    eff: NamedAst.Declaration.Effect,
+    ns: Name.NName,
+    scp0: LocalScope
+  ): Result[NamedAst.Declaration.Op, ResolutionError] = {
     val opOpt = eff.ops.find(o => o.sym.name == ident.name)
     opOpt match {
       case None =>
         val nname = eff.sym.namespace :+ eff.sym.name
         val qname = Name.mkQName(nname, ident.name, ident.loc)
-        Result.Err(ResolutionError.UndefinedOp(eff.sym, qname, eff.ops.map(_.sym), AnchorPosition.mkImportOrUseAnchor(ns), scp0, ident.loc))
+        Result.Err(ResolutionError.UndefinedOp(
+          eff.sym,
+          qname,
+          eff.ops.map(_.sym),
+          AnchorPosition.mkImportOrUseAnchor(ns),
+          scp0,
+          ident.loc
+        ))
       case Some(op) =>
         Result.Ok(op)
     }
@@ -2385,7 +3022,9 @@ object Resolver {
   /**
     * Finds the enum case that matches the given qualified name `qname` and `tag` in the namespace `ns0`.
     */
-  private def lookupTag(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Result[NamedAst.Declaration.Case, ResolutionError.UndefinedTag] = {
+  private def lookupTag(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit
+    sctx: SharedContext
+  ): Result[NamedAst.Declaration.Case, ResolutionError.UndefinedTag] = {
     implicit val implicitRoot: NamedAst.Root = root
     // look up the name
     val matches = tryLookupName(qname, scp0, ns0, root).collect {
@@ -2394,7 +3033,8 @@ object Resolver {
 
     matches match {
       // Case 0: No matches. Error.
-      case Nil => Result.Err(ResolutionError.UndefinedTag(qname, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, ns0, qname.loc))
+      case Nil =>
+        Result.Err(ResolutionError.UndefinedTag(qname, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, ns0, qname.loc))
       // Case 1: A match was found. Success. Note that multiple matches can be found, but they are prioritized by tryLookupName so this is fine.
       case caze :: _ =>
         checkEnumAccessibility(caze.sym.enumSym, ns0, qname.loc)
@@ -2405,7 +3045,12 @@ object Resolver {
   /**
     * Finds the struct that matches the given name `qname` in the namespace `ns0`.
     */
-  private def lookupStruct(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[NamedAst.Declaration.Struct, ResolutionError.UndefinedStruct] = {
+  private def lookupStruct(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[NamedAst.Declaration.Struct, ResolutionError.UndefinedStruct] = {
     val matches = tryLookupName(qname, scp0, ns0, root).collect {
       case Resolution.Declaration(s: NamedAst.Declaration.Struct) => s
     }
@@ -2421,7 +3066,12 @@ object Resolver {
   /**
     * Finds the struct field that matches the given name `name` in the namespace `ns0`.
     */
-  private def lookupStructField(name: Name.Label, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[NamedAst.Declaration.StructField, ResolutionError.UndefinedStructField] = {
+  private def lookupStructField(
+    name: Name.Label,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[NamedAst.Declaration.StructField, ResolutionError.UndefinedStructField] = {
     val matches = tryLookupName(Name.mkQName(ns0.parts, "€" + name.name, name.loc), scp0, ns0, root) collect {
       case Resolution.Declaration(s: NamedAst.Declaration.StructField) => s
     }
@@ -2432,7 +3082,11 @@ object Resolver {
           // The struct name is the same as the mod name
           val struct_namespace = Name.NName(ns0.idents.init, ns0.loc)
           val struct_name = ns0.idents.last
-          Result.Err(ResolutionError.UndefinedStructField(Some(Symbol.mkStructSym(struct_namespace, struct_name)), name, name.loc))
+          Result.Err(ResolutionError.UndefinedStructField(
+            Some(Symbol.mkStructSym(struct_namespace, struct_name)),
+            name,
+            name.loc
+          ))
         } else {
           // If we are in the root namespace, we can't give figure out the struct name
           Result.Err(ResolutionError.UndefinedStructField(None, name, name.loc))
@@ -2446,7 +3100,12 @@ object Resolver {
   /**
     * Finds the restrictable enum case that matches the given qualified name `qname` and `tag` in the namespace `ns0`.
     */
-  private def lookupRestrictableTag(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[NamedAst.Declaration.RestrictableCase, ResolutionError] = {
+  private def lookupRestrictableTag(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[NamedAst.Declaration.RestrictableCase, ResolutionError] = {
     // look up the name
     val matches = tryLookupName(qname, scp0, ns0, root) collect {
       case Resolution.Declaration(c: NamedAst.Declaration.RestrictableCase) => c
@@ -2467,7 +3126,12 @@ object Resolver {
   /**
     * Looks up the restrictable enum name.
     */
-  private def lookupRestrictableEnum(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[NamedAst.Declaration.RestrictableEnum, ResolutionError] = {
+  private def lookupRestrictableEnum(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[NamedAst.Declaration.RestrictableEnum, ResolutionError] = {
     val matches = tryLookupName(qname, scp0, ns0, root) collect {
       case Resolution.Declaration(c: NamedAst.Declaration.RestrictableEnum) => c
     }
@@ -2483,7 +3147,14 @@ object Resolver {
     *
     * Type aliases are given temporary placeholders.
     */
-  private def semiResolveType(tpe0: NamedAst.Type, kindOpt: Option[Kind], wildness: Wildness, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): UnkindedType = {
+  private def semiResolveType(
+    tpe0: NamedAst.Type,
+    kindOpt: Option[Kind],
+    wildness: Wildness,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): UnkindedType = {
     implicit val implicitRoot: NamedAst.Root = root
     def visit(tpe0: NamedAst.Type): UnkindedType = tpe0 match {
       case NamedAst.Type.Var(ident, loc) =>
@@ -2498,46 +3169,48 @@ object Resolver {
 
       case NamedAst.Type.Unit(loc) => UnkindedType.Cst(TypeConstructor.Unit, loc)
 
-      case NamedAst.Type.Ambiguous(qname, loc) if qname.isUnqualified => qname.ident.name match {
-        // Basic Types
-        case "Void" => UnkindedType.Cst(TypeConstructor.Void, loc)
-        case "Unit" => UnkindedType.Cst(TypeConstructor.Unit, loc)
-        case "Null" => UnkindedType.Cst(TypeConstructor.Null, loc)
-        case "Bool" => UnkindedType.Cst(TypeConstructor.Bool, loc)
-        case "Char" => UnkindedType.Cst(TypeConstructor.Char, loc)
-        case "Float32" => UnkindedType.Cst(TypeConstructor.Float32, loc)
-        case "Float64" => UnkindedType.Cst(TypeConstructor.Float64, loc)
-        case "BigDecimal" => UnkindedType.Cst(TypeConstructor.BigDecimal, loc)
-        case "Int8" => UnkindedType.Cst(TypeConstructor.Int8, loc)
-        case "Int16" => UnkindedType.Cst(TypeConstructor.Int16, loc)
-        case "Int32" => UnkindedType.Cst(TypeConstructor.Int32, loc)
-        case "Int64" => UnkindedType.Cst(TypeConstructor.Int64, loc)
-        case "BigInt" => UnkindedType.Cst(TypeConstructor.BigInt, loc)
-        case "String" => UnkindedType.Cst(TypeConstructor.Str, loc)
-        case "Regex" => UnkindedType.Cst(TypeConstructor.Regex, loc)
-        case "Sender" => UnkindedType.Cst(TypeConstructor.Sender, loc)
-        case "Receiver" => UnkindedType.Cst(TypeConstructor.Receiver, loc)
-        case "Lazy" => UnkindedType.Cst(TypeConstructor.Lazy, loc)
-        case "Array" => UnkindedType.Cst(TypeConstructor.Array, loc)
-        case "Vector" => UnkindedType.Cst(TypeConstructor.Vector, loc)
-        case "Region" => UnkindedType.Cst(TypeConstructor.RegionToStar, loc)
+      case NamedAst.Type.Ambiguous(qname, loc) if qname.isUnqualified =>
+        qname.ident.name match {
+          // Basic Types
+          case "Void" => UnkindedType.Cst(TypeConstructor.Void, loc)
+          case "Unit" => UnkindedType.Cst(TypeConstructor.Unit, loc)
+          case "Null" => UnkindedType.Cst(TypeConstructor.Null, loc)
+          case "Bool" => UnkindedType.Cst(TypeConstructor.Bool, loc)
+          case "Char" => UnkindedType.Cst(TypeConstructor.Char, loc)
+          case "Float32" => UnkindedType.Cst(TypeConstructor.Float32, loc)
+          case "Float64" => UnkindedType.Cst(TypeConstructor.Float64, loc)
+          case "BigDecimal" => UnkindedType.Cst(TypeConstructor.BigDecimal, loc)
+          case "Int8" => UnkindedType.Cst(TypeConstructor.Int8, loc)
+          case "Int16" => UnkindedType.Cst(TypeConstructor.Int16, loc)
+          case "Int32" => UnkindedType.Cst(TypeConstructor.Int32, loc)
+          case "Int64" => UnkindedType.Cst(TypeConstructor.Int64, loc)
+          case "BigInt" => UnkindedType.Cst(TypeConstructor.BigInt, loc)
+          case "String" => UnkindedType.Cst(TypeConstructor.Str, loc)
+          case "Regex" => UnkindedType.Cst(TypeConstructor.Regex, loc)
+          case "Sender" => UnkindedType.Cst(TypeConstructor.Sender, loc)
+          case "Receiver" => UnkindedType.Cst(TypeConstructor.Receiver, loc)
+          case "Lazy" => UnkindedType.Cst(TypeConstructor.Lazy, loc)
+          case "Array" => UnkindedType.Cst(TypeConstructor.Array, loc)
+          case "Vector" => UnkindedType.Cst(TypeConstructor.Vector, loc)
+          case "Region" => UnkindedType.Cst(TypeConstructor.RegionToStar, loc)
 
-        // Disambiguate type.
-        case _ => // typeName
-          lookupType(qname, scp0, ns0, root) match {
-            case TypeLookupResult.Enum(enum0) => getEnumTypeIfAccessible(enum0, ns0, loc)
-            case TypeLookupResult.Struct(struct) => getStructTypeIfAccessible(struct, ns0, loc)
-            case TypeLookupResult.RestrictableEnum(enum0) => getRestrictableEnumTypeIfAccessible(enum0, ns0, loc)
-            case TypeLookupResult.TypeAlias(typeAlias) => getTypeAliasTypeIfAccessible(typeAlias, ns0, loc)
-            case TypeLookupResult.Effect(eff) => getEffectTypeIfAccessible(eff, ns0, loc)
-            case TypeLookupResult.JavaClass(clazz) => flixifyType(clazz, loc)
-            case TypeLookupResult.AssocType(assoc) => getAssocTypeTypeIfAccessible(assoc, loc)
-            case TypeLookupResult.NotFound =>
-              val error = ResolutionError.UndefinedType(qname, kindOpt, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, loc)
-              sctx.errors.add(error)
-              UnkindedType.Error(loc)
-          }
-      }
+          // Disambiguate type.
+          case _ => // typeName
+            lookupType(qname, scp0, ns0, root) match {
+              case TypeLookupResult.Enum(enum0) => getEnumTypeIfAccessible(enum0, ns0, loc)
+              case TypeLookupResult.Struct(struct) => getStructTypeIfAccessible(struct, ns0, loc)
+              case TypeLookupResult.RestrictableEnum(enum0) => getRestrictableEnumTypeIfAccessible(enum0, ns0, loc)
+              case TypeLookupResult.TypeAlias(typeAlias) => getTypeAliasTypeIfAccessible(typeAlias, ns0, loc)
+              case TypeLookupResult.Effect(eff) => getEffectTypeIfAccessible(eff, ns0, loc)
+              case TypeLookupResult.JavaClass(clazz) => flixifyType(clazz, loc)
+              case TypeLookupResult.AssocType(assoc) => getAssocTypeTypeIfAccessible(assoc, loc)
+              case TypeLookupResult.NotFound =>
+                val error =
+                  ResolutionError.UndefinedType(qname, kindOpt, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, loc)
+                sctx.errors.add(error)
+                UnkindedType.Error(loc)
+            }
+        }
 
       case NamedAst.Type.Ambiguous(qname, loc) =>
         // Disambiguate type.
@@ -2550,7 +3223,8 @@ object Resolver {
           case TypeLookupResult.JavaClass(clazz) => flixifyType(clazz, loc)
           case TypeLookupResult.AssocType(assoc) => getAssocTypeTypeIfAccessible(assoc, loc)
           case TypeLookupResult.NotFound =>
-            val error = ResolutionError.UndefinedType(qname, kindOpt, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, loc)
+            val error =
+              ResolutionError.UndefinedType(qname, kindOpt, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, loc)
             sctx.errors.add(error)
             UnkindedType.Error(loc)
         }
@@ -2667,13 +3341,20 @@ object Resolver {
     *
     * Replaces type alias placeholders with the real type aliases.
     */
-  private def finishResolveType(tpe0: UnkindedType, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias])(implicit sctx: SharedContext): UnkindedType = {
+  private def finishResolveType(
+    tpe0: UnkindedType,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias]
+  )(implicit sctx: SharedContext): UnkindedType = {
 
     /**
       * Performs beta-reduction on the given type alias.
       * The list of arguments must be the same length as the alias's parameters.
       */
-    def applyAlias(alias: ResolvedAst.Declaration.TypeAlias, args: List[UnkindedType], cstLoc: SourceLocation): UnkindedType = {
+    def applyAlias(
+      alias: ResolvedAst.Declaration.TypeAlias,
+      args: List[UnkindedType],
+      cstLoc: SourceLocation
+    ): UnkindedType = {
       val map = ListOps.zip(alias.tparams.map(_.sym), args).toMap[Symbol.UnkindedTypeVarSym, UnkindedType]
       val tpe = alias.tpe.map(map)
       val symUse = TypeAliasSymUse(alias.sym, cstLoc)
@@ -2789,7 +3470,8 @@ object Resolver {
 
       case _: UnkindedType.Apply => throw InternalCompilerException("unexpected type application", baseType.loc)
       case _: UnkindedType.Alias => throw InternalCompilerException("unexpected resolved alias", baseType.loc)
-      case _: UnkindedType.AssocType => throw InternalCompilerException("unexpected resolved associated type", baseType.loc)
+      case _: UnkindedType.AssocType =>
+        throw InternalCompilerException("unexpected resolved associated type", baseType.loc)
     }
   }
 
@@ -2798,7 +3480,15 @@ object Resolver {
     *
     * Note: the kindOpt argument is _NOT_ used for resolution. It is only used for any potential error message.
     */
-  private def resolveType(tpe0: NamedAst.Type, kindOpt: Option[Kind], wildness: Wildness, scp0: LocalScope, taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias], ns0: Name.NName, root: NamedAst.Root)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): UnkindedType = {
+  private def resolveType(
+    tpe0: NamedAst.Type,
+    kindOpt: Option[Kind],
+    wildness: Wildness,
+    scp0: LocalScope,
+    taenv: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias],
+    ns0: Name.NName,
+    root: NamedAst.Root
+  )(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): UnkindedType = {
     val t = semiResolveType(tpe0, kindOpt, wildness, scp0, ns0, root)
     finishResolveType(t, taenv)
   }
@@ -2809,6 +3499,7 @@ object Resolver {
   private sealed trait TypeLookupResult
 
   private object TypeLookupResult {
+
     /**
       * The result is an enum.
       */
@@ -2853,7 +3544,12 @@ object Resolver {
   /**
     * Looks up the ambiguous type.
     */
-  private def lookupType(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): TypeLookupResult = {
+  private def lookupType(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): TypeLookupResult = {
     tryLookupName(qname, scp0, ns0, root).collectFirst {
       case Resolution.Declaration(alias: NamedAst.Declaration.TypeAlias) =>
         // Case 1: found a type alias
@@ -2882,7 +3578,9 @@ object Resolver {
   /**
     * Optionally returns the type alias with the given `name` in the given namespace `ns0`.
     */
-  private def lookupTypeAlias(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext): Result[NamedAst.Declaration.TypeAlias, ResolutionError] = {
+  private def lookupTypeAlias(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root)(implicit
+    sctx: SharedContext
+  ): Result[NamedAst.Declaration.TypeAlias, ResolutionError] = {
     implicit val implicitRoot: NamedAst.Root = root
     val symOpt = tryLookupName(qname, scp0, ns0, root)
 
@@ -2896,7 +3594,12 @@ object Resolver {
   /**
     * Optionally returns the associated type signature with the given `name` in the given namespace `ns0`.
     */
-  private def lookupAssocType(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[NamedAst.Declaration.AssocTypeSig, ResolutionError] = {
+  private def lookupAssocType(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[NamedAst.Declaration.AssocTypeSig, ResolutionError] = {
     val symOpt = tryLookupName(qname, scp0, ns0, root)
 
     symOpt.collectFirst {
@@ -2909,13 +3612,24 @@ object Resolver {
   /**
     * Looks up the definition or signature with qualified name `qname` in the namespace `ns0`.
     */
-  private def lookupEffect(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[NamedAst.Declaration.Effect, UndefinedEffect] = {
+  private def lookupEffect(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[NamedAst.Declaration.Effect, UndefinedEffect] = {
     val effOpt = tryLookupName(qname, scp0, ns0, root).collectFirst {
       case Resolution.Declaration(eff: NamedAst.Declaration.Effect) => eff
     }
 
     effOpt match {
-      case None => Result.Err(ResolutionError.UndefinedEffect(qname, AnchorPosition.mkImportOrUseAnchor(ns0), scp0, ns0, qname.loc))
+      case None => Result.Err(ResolutionError.UndefinedEffect(
+          qname,
+          AnchorPosition.mkImportOrUseAnchor(ns0),
+          scp0,
+          ns0,
+          qname.loc
+        ))
       case Some(decl) => Result.Ok(decl)
     }
   }
@@ -2923,7 +3637,10 @@ object Resolver {
   /**
     * Looks up the type with the given lowercase name.
     */
-  private def lookupLowerType(ident: Name.Ident, wildness: Wildness, scp0: LocalScope)(implicit scope: RegionScope, flix: Flix): Result[LowerType, ResolutionError] = {
+  private def lookupLowerType(ident: Name.Ident, wildness: Wildness, scp0: LocalScope)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): Result[LowerType, ResolutionError] = {
     if (ident.isWild) {
       wildness match {
         case Wildness.AllowWild =>
@@ -2952,7 +3669,12 @@ object Resolver {
   /**
     * Returns the list of symbols this name points to, ordered from most closely declared to furthest.
     */
-  private def tryLookupName(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): List[Resolution] = {
+  private def tryLookupName(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): List[Resolution] = {
     if (qname.isUnqualified) {
       // Case 1: Unqualified name.
 
@@ -2972,7 +3694,10 @@ object Resolver {
         // Make sure we don't duplicate results in `rootNames`
         if (ns0.idents.size > 1 && ns0.idents.lastOption.contains(qname.ident)) {
           // Case 1.1.1.1: We are referring to the current namespace. Use that.
-          root.symbols.getOrElse(Name.mkUnlocatedNName(ns0.parts.init), Map.empty).getOrElse(ns0.parts.last, Nil).map(Resolution.Declaration.apply)
+          root.symbols.getOrElse(
+            Name.mkUnlocatedNName(ns0.parts.init),
+            Map.empty
+          ).getOrElse(ns0.parts.last, Nil).map(Resolution.Declaration.apply)
         } else {
           Nil
         }
@@ -2996,7 +3721,12 @@ object Resolver {
   /**
     * Looks up the qualified name in the given root.
     */
-  private def tryLookupQualifiedName(qname0: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Option[List[NamedAst.Declaration]] = {
+  private def tryLookupQualifiedName(
+    qname0: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Option[List[NamedAst.Declaration]] = {
     // First resolve the root of the qualified name
     val head = qname0.namespace.parts.head
     tryLookupModule(head, scp0, ns0, root, qname0.loc) match {
@@ -3011,7 +3741,13 @@ object Resolver {
   /**
     * Looks up the given module in the root.
     */
-  private def tryLookupModule(name: String, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root, loc: SourceLocation): Option[List[String]] = {
+  private def tryLookupModule(
+    name: String,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root,
+    loc: SourceLocation
+  ): Option[List[String]] = {
     // First see if there's a module with this name imported into our LocalScope
     scp0(name).collectFirst {
       case Resolution.Declaration(ns: NamedAst.Declaration.Mod) => ns.sym.ns
@@ -3071,7 +3807,14 @@ object Resolver {
     * The package is looked up in the mount table of the package the use occurs in. The name is looked
     * up under the root of the package directly, not through `scp0`, so nothing in scope can shadow it.
     */
-  private def lookupPackageUse(pkg: Name.Ident, qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root, loc: SourceLocation): Result[List[NamedAst.Declaration], ResolutionError] = {
+  private def lookupPackageUse(
+    pkg: Name.Ident,
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root,
+    loc: SourceLocation
+  ): Result[List[NamedAst.Declaration], ResolutionError] = {
     val mounts = mountsOf(pkg.loc, root)
     mounts.get(Mountpoint(pkg.name)) match {
       case None =>
@@ -3090,7 +3833,12 @@ object Resolver {
   /**
     * Looks up the qualified name in the given root.
     */
-  private def lookupQualifiedName(qname: Name.QName, scp0: LocalScope, ns0: Name.NName, root: NamedAst.Root): Result[List[NamedAst.Declaration], ResolutionError] = {
+  private def lookupQualifiedName(
+    qname: Name.QName,
+    scp0: LocalScope,
+    ns0: Name.NName,
+    root: NamedAst.Root
+  ): Result[List[NamedAst.Declaration], ResolutionError] = {
     tryLookupQualifiedName(qname, scp0, ns0, root) match {
       case None => Result.Err(ResolutionError.UndefinedNameUnrecoverable(qname, ns0, scp0, qname.loc))
       case Some(decl) => Result.Ok(decl)
@@ -3139,7 +3887,10 @@ object Resolver {
     * public, so [[isSigAccessible]] alone cannot reject a signature of a private trait. This check
     * closes that gap. A sealed trait is accessible here: sealing only restricts implementation.
     */
-  private def checkTraitAccessibility(sym: Symbol.TraitSym, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkTraitAccessibility(sym: Symbol.TraitSym, ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): Unit = {
     val traitOpt = infallableLookupSym(sym, root).collectFirst {
       case trt: NamedAst.Declaration.Trait => trt
     }
@@ -3208,7 +3959,10 @@ object Resolver {
     * duplicate is reported rather than removed from the symbol table. We therefore tolerate
     * several declarations at a prefix and treat it as accessible if at least one of them is.
     */
-  private def checkPathAccessibility(targetNs: List[String], ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkPathAccessibility(targetNs: List[String], ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): Unit = {
     for (i <- 1 to targetNs.length) {
       val parentNs = Name.mkUnlocatedNName(targetNs.take(i - 1))
       val name = targetNs(i - 1)
@@ -3288,7 +4042,10 @@ object Resolver {
     * (a) the definition is marked public, or
     * (b) the definition is defined in the namespace `ns0` itself or in a parent of `ns0`.
     */
-  private def checkEnumIsAccessible(enum0: NamedAst.Declaration.Enum, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkEnumIsAccessible(enum0: NamedAst.Declaration.Enum, ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): Unit = {
     checkPathAccessibility(enum0.sym.namespace, ns0, loc)
     //
     // Check if the definition is marked public.
@@ -3319,7 +4076,10 @@ object Resolver {
     * A case is referenced through its enum, e.g. `A.Color.Red`, and has no modifier of its own,
     * so the enum that declares it must be checked when the case is referenced.
     */
-  private def checkEnumAccessibility(sym: Symbol.EnumSym, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkEnumAccessibility(sym: Symbol.EnumSym, ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): Unit = {
     val enumOpt = infallableLookupSym(sym, root).collectFirst {
       case enum0: NamedAst.Declaration.Enum => enum0
     }
@@ -3337,7 +4097,11 @@ object Resolver {
     * (a) the definition is marked public, or
     * (b) the definition is defined in the namespace `ns0` itself or in a parent of `ns0`.
     */
-  private def checkStructIsAccessible(struct0: NamedAst.Declaration.Struct, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkStructIsAccessible(
+    struct0: NamedAst.Declaration.Struct,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
     checkPathAccessibility(struct0.sym.namespace, ns0, loc)
     //
     // Check if the definition is marked public.
@@ -3370,7 +4134,11 @@ object Resolver {
     * (a) the definition is marked public, or
     * (b) the definition is defined in the namespace `ns0` itself or in a parent of `ns0`.
     */
-  private def checkRestrictableEnumIsAccessible(enum0: NamedAst.Declaration.RestrictableEnum, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkRestrictableEnumIsAccessible(
+    enum0: NamedAst.Declaration.RestrictableEnum,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
     checkPathAccessibility(enum0.sym.namespace, ns0, loc)
     //
     // Check if the definition is marked public.
@@ -3398,7 +4166,10 @@ object Resolver {
   /**
     * Returns the type of the given `enum0` if it is accessible from the given namespace `ns0`.
     */
-  private def getEnumTypeIfAccessible(enum0: NamedAst.Declaration.Enum, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
+  private def getEnumTypeIfAccessible(enum0: NamedAst.Declaration.Enum, ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): UnkindedType = {
     checkEnumIsAccessible(enum0, ns0, loc)
     mkEnum(enum0.sym, loc)
   }
@@ -3406,7 +4177,11 @@ object Resolver {
   /**
     * Returns the type of the given `struct0` if it is accessible from the given namespace `ns0`.
     */
-  private def getStructTypeIfAccessible(struct0: NamedAst.Declaration.Struct, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
+  private def getStructTypeIfAccessible(
+    struct0: NamedAst.Declaration.Struct,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
     checkStructIsAccessible(struct0, ns0, loc)
     mkStruct(struct0.sym, loc)
   }
@@ -3414,7 +4189,11 @@ object Resolver {
   /**
     * Returns the type of the given `enum0` if it is accessible from the given namespace `ns0`.
     */
-  private def getRestrictableEnumTypeIfAccessible(enum0: NamedAst.Declaration.RestrictableEnum, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
+  private def getRestrictableEnumTypeIfAccessible(
+    enum0: NamedAst.Declaration.RestrictableEnum,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
     checkRestrictableEnumIsAccessible(enum0, ns0, loc)
     mkRestrictableEnum(enum0.sym, loc)
   }
@@ -3427,7 +4206,11 @@ object Resolver {
     * (a) the definition is marked public, or
     * (b) the definition is defined in the namespace `ns0` itself or in a parent of `ns0`.
     */
-  private def checkTypeAliasIsAccessible(alias0: NamedAst.Declaration.TypeAlias, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkTypeAliasIsAccessible(
+    alias0: NamedAst.Declaration.TypeAlias,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
     checkPathAccessibility(alias0.sym.namespace, ns0, loc)
     //
     // Check if the definition is marked public.
@@ -3455,7 +4238,11 @@ object Resolver {
   /**
     * Returns the type of the given type alias `alias0` if it is accessible from the given namespace `ns0`.
     */
-  private def getTypeAliasTypeIfAccessible(alias0: NamedAst.Declaration.TypeAlias, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
+  private def getTypeAliasTypeIfAccessible(
+    alias0: NamedAst.Declaration.TypeAlias,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
     checkTypeAliasIsAccessible(alias0, ns0, loc)
     mkUnappliedTypeAlias(alias0.sym, loc)
   }
@@ -3475,7 +4262,10 @@ object Resolver {
   /**
     * Returns the type of the given associated type `assoc0` if it is accessible from the given namespace `ns0`.
     */
-  private def getAssocTypeTypeIfAccessible(assoc0: NamedAst.Declaration.AssocTypeSig, loc: SourceLocation): UnkindedType = {
+  private def getAssocTypeTypeIfAccessible(
+    assoc0: NamedAst.Declaration.AssocTypeSig,
+    loc: SourceLocation
+  ): UnkindedType = {
     getAssocTypeIfAccessible(assoc0)
     mkUnappliedAssocType(assoc0.sym, loc)
   }
@@ -3488,7 +4278,10 @@ object Resolver {
     * (a) the definition is marked public, or
     * (b) the definition is defined in the namespace `ns0` itself or in a parent of `ns0`.
     */
-  private def checkEffectIsAccessible(eff0: NamedAst.Declaration.Effect, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkEffectIsAccessible(eff0: NamedAst.Declaration.Effect, ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): Unit = {
     checkPathAccessibility(eff0.sym.namespace, ns0, loc)
     //
     // Check if the definition is marked public.
@@ -3519,7 +4312,10 @@ object Resolver {
     * An operation is referenced through its effect, e.g. `A.Eff.op(x)`, and has no modifier of its
     * own, so the effect that declares it must be checked when the operation is referenced.
     */
-  private def checkEffectAccessibility(sym: Symbol.EffSym, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): Unit = {
+  private def checkEffectAccessibility(sym: Symbol.EffSym, ns0: Name.NName, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: NamedAst.Root
+  ): Unit = {
     val effOpt = infallableLookupSym(sym, root).collectFirst {
       case eff: NamedAst.Declaration.Effect => eff
     }
@@ -3532,7 +4328,11 @@ object Resolver {
   /**
     * Returns the type of the given effect `eff0` if it is accessible from the given namespace `ns0`.
     */
-  private def getEffectTypeIfAccessible(eff0: NamedAst.Declaration.Effect, ns0: Name.NName, loc: SourceLocation)(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
+  private def getEffectTypeIfAccessible(
+    eff0: NamedAst.Declaration.Effect,
+    ns0: Name.NName,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext, root: NamedAst.Root): UnkindedType = {
     checkEffectIsAccessible(eff0, ns0, loc)
     mkEffect(eff0.sym, loc)
   }
@@ -3540,7 +4340,9 @@ object Resolver {
   /**
     * Returns the class metadata for the given `className`, read from its class file.
     */
-  private def lookupJvmClass(className: String, ns0: Name.NName, loc: SourceLocation)(implicit flix: Flix): Result[ca.uwaterloo.flix.language.ast.jvm.JavaClass, ResolutionError] = {
+  private def lookupJvmClass(className: String, ns0: Name.NName, loc: SourceLocation)(implicit
+    flix: Flix
+  ): Result[ca.uwaterloo.flix.language.ast.jvm.JavaClass, ResolutionError] = {
     def undefined(message: String): ResolutionError =
       ResolutionError.UndefinedJvmImport(className, AnchorPosition.mkImportOrUseAnchor(ns0), message, loc)
 
@@ -3548,34 +4350,38 @@ object Resolver {
     ClassDescs.ofBinaryName(className) match {
       case None => Result.Err(undefined(s"'$className' is not a valid class name."))
       case Some(d) => flix.javaTypeProvider.lookupClass(d) match {
-        case Result.Ok(clazz) => Result.Ok(clazz)
-        case Result.Err(error) => Result.Err(undefined(error.explanation))
-      }
+          case Result.Ok(clazz) => Result.Ok(clazz)
+          case Result.Err(error) => Result.Err(undefined(error.explanation))
+        }
     }
   }
 
   /**
     * Returns the class metadata for the given `className`, falling back to the imported classes in scope.
     */
-  private def lookupJvmClass2(className: Name.Ident, ns0: Name.NName, scp0: LocalScope)(implicit flix: Flix): Result[ca.uwaterloo.flix.language.ast.jvm.JavaClass, ResolutionError] = {
+  private def lookupJvmClass2(className: Name.Ident, ns0: Name.NName, scp0: LocalScope)(implicit
+    flix: Flix
+  ): Result[ca.uwaterloo.flix.language.ast.jvm.JavaClass, ResolutionError] = {
     lookupJvmClass(className.name, ns0, className.loc) match {
       case Result.Ok(clazz) => Result.Ok(clazz)
       case Result.Err(e) => scp0.get(className.name) match {
-        case List(Resolution.JavaClass(clazz)) => Result.Ok(clazz)
-        case _ => Result.Err(e)
-      }
+          case List(Resolution.JavaClass(clazz)) => Result.Ok(clazz)
+          case _ => Result.Err(e)
+        }
     }
   }
 
   /**
     * Construct the type alias type constructor for the given symbol `sym` with the given kind `k`.
     */
-  private def mkUnappliedTypeAlias(sym: Symbol.TypeAliasSym, loc: SourceLocation): UnkindedType = UnkindedType.UnappliedAlias(sym, loc)
+  private def mkUnappliedTypeAlias(sym: Symbol.TypeAliasSym, loc: SourceLocation): UnkindedType =
+    UnkindedType.UnappliedAlias(sym, loc)
 
   /**
     * Construct the associated type constructor for the given symbol `sym` with the given kind `k`.
     */
-  private def mkUnappliedAssocType(sym: Symbol.AssocTypeSym, loc: SourceLocation): UnkindedType = UnkindedType.UnappliedAssocType(sym, loc)
+  private def mkUnappliedAssocType(sym: Symbol.AssocTypeSym, loc: SourceLocation): UnkindedType =
+    UnkindedType.UnappliedAssocType(sym, loc)
 
   /**
     * Gets the proper symbol from the given named symbol.
@@ -3596,8 +4402,10 @@ object Resolver {
     case NamedAst.Declaration.Op(sym, _, _) => sym
     case NamedAst.Declaration.Case(_, sym, _, _) => sym
     case NamedAst.Declaration.RestrictableCase(sym, _, _) => sym
-    case NamedAst.Declaration.AssocTypeDef(_, _, _, _, _, loc) => throw InternalCompilerException("unexpected associated type definition", loc)
-    case NamedAst.Declaration.Instance(_, _, _, _, _, _, _, _, _, _, _, loc) => throw InternalCompilerException("unexpected instance", loc)
+    case NamedAst.Declaration.AssocTypeDef(_, _, _, _, _, loc) =>
+      throw InternalCompilerException("unexpected associated type definition", loc)
+    case NamedAst.Declaration.Instance(_, _, _, _, _, _, _, _, _, _, _, loc) =>
+      throw InternalCompilerException("unexpected instance", loc)
   }
 
   /**
@@ -3631,7 +4439,9 @@ object Resolver {
   /**
     * Resolves the given Use.
     */
-  private def visitUseOrImport(useOrImport: NamedAst.UseOrImport, ns: Name.NName, root: NamedAst.Root)(implicit flix: Flix): Result[UseOrImport, ResolutionError] = useOrImport match {
+  private def visitUseOrImport(useOrImport: NamedAst.UseOrImport, ns: Name.NName, root: NamedAst.Root)(implicit
+    flix: Flix
+  ): Result[UseOrImport, ResolutionError] = useOrImport match {
     case NamedAst.UseOrImport.Use(Some(pkg), qname, alias, loc) =>
       lookupPackageUse(pkg, qname, LocalScope.empty, ns, root, loc) match {
         // TODO NS-REFACTOR: should map to multiple uses or ignore namespaces or something
@@ -3640,15 +4450,15 @@ object Resolver {
       }
 
     case NamedAst.UseOrImport.Use(None, qname, alias, loc) => tryLookupName(qname, LocalScope.empty, ns, root) match {
-      // Case 1: No matches. Error.
-      case Nil => Result.Err(ResolutionError.UndefinedUse(None, qname, ns, Map.empty, loc))
-      // Case 2: A match. Map it to a use.
-      // TODO NS-REFACTOR: should map to multiple uses or ignore namespaces or something
-      case Resolution.Declaration(d) :: _ =>
-        Result.Ok(UseOrImport.Use(getSym(d), alias, loc))
-      // Case 3: Impossible. Crash.
-      case _ => throw InternalCompilerException("unexpected conflicted imports", loc)
-    }
+        // Case 1: No matches. Error.
+        case Nil => Result.Err(ResolutionError.UndefinedUse(None, qname, ns, Map.empty, loc))
+        // Case 2: A match. Map it to a use.
+        // TODO NS-REFACTOR: should map to multiple uses or ignore namespaces or something
+        case Resolution.Declaration(d) :: _ =>
+          Result.Ok(UseOrImport.Use(getSym(d), alias, loc))
+        // Case 3: Impossible. Crash.
+        case _ => throw InternalCompilerException("unexpected conflicted imports", loc)
+      }
 
     case NamedAst.UseOrImport.Import(name, alias, loc) =>
       lookupJvmClass(name.toString, ns, name.loc) match {
@@ -3663,7 +4473,11 @@ object Resolver {
     * A use or import that cannot be resolved is reported ([[UndefinedUse]] or [[UndefinedJvmImport]])
     * and dropped, so that names it would have brought into scope are simply undefined.
     */
-  private def resolveUsesAndImports(usesAndImports0: List[NamedAst.UseOrImport], ns: Name.NName, root: NamedAst.Root)(implicit sctx: SharedContext, flix: Flix): List[UseOrImport] = {
+  private def resolveUsesAndImports(
+    usesAndImports0: List[NamedAst.UseOrImport],
+    ns: Name.NName,
+    root: NamedAst.Root
+  )(implicit sctx: SharedContext, flix: Flix): List[UseOrImport] = {
     // The uses of `use flixball::{Game, Board}` share one package, which is reported once.
     val undefinedPackages = mutable.Set.empty[SourceLocation]
     usesAndImports0.flatMap {
@@ -3685,14 +4499,15 @@ object Resolver {
   /**
     * Adds the given use or import to the use LocalScope.
     */
-  private def appendUseScp(scp0: LocalScope, useOrImport: UseOrImport, root: NamedAst.Root): LocalScope = useOrImport match {
-    case UseOrImport.Use(sym, alias, _) =>
-      val decls = infallableLookupSym(sym, root)
-      decls.foldLeft(scp0) {
-        case (acc, decl) => acc + (alias.name -> Resolution.Declaration(decl))
-      }
-    case UseOrImport.Import(clazz, alias, _) => scp0 + (alias.name -> Resolution.JavaClass(clazz))
-  }
+  private def appendUseScp(scp0: LocalScope, useOrImport: UseOrImport, root: NamedAst.Root): LocalScope =
+    useOrImport match {
+      case UseOrImport.Use(sym, alias, _) =>
+        val decls = infallableLookupSym(sym, root)
+        decls.foldLeft(scp0) {
+          case (acc, decl) => acc + (alias.name -> Resolution.Declaration(decl))
+        }
+      case UseOrImport.Import(clazz, alias, _) => scp0 + (alias.name -> Resolution.JavaClass(clazz))
+    }
 
   /**
     * Adds the given uses and imports to the use LocalScope.
@@ -3799,13 +4614,14 @@ object Resolver {
   /**
     * Converts the class into a Flix type.
     */
-  private def flixifyType(clazz: ca.uwaterloo.flix.language.ast.jvm.JavaClass, loc: SourceLocation): UnkindedType = clazz.desc match {
-    case JavaClasses.BigDecimal => UnkindedType.Cst(TypeConstructor.BigDecimal, loc)
-    case JavaClasses.BigInteger => UnkindedType.Cst(TypeConstructor.BigInt, loc)
-    case JavaClasses.String => UnkindedType.Cst(TypeConstructor.Str, loc)
-    case JavaClasses.Regex => UnkindedType.Cst(TypeConstructor.Regex, loc)
-    case _ => UnkindedType.UnappliedNative(clazz.desc, clazz.typeParameters.length, loc)
-  }
+  private def flixifyType(clazz: ca.uwaterloo.flix.language.ast.jvm.JavaClass, loc: SourceLocation): UnkindedType =
+    clazz.desc match {
+      case JavaClasses.BigDecimal => UnkindedType.Cst(TypeConstructor.BigDecimal, loc)
+      case JavaClasses.BigInteger => UnkindedType.Cst(TypeConstructor.BigInt, loc)
+      case JavaClasses.String => UnkindedType.Cst(TypeConstructor.Str, loc)
+      case JavaClasses.Regex => UnkindedType.Cst(TypeConstructor.Regex, loc)
+      case _ => UnkindedType.UnappliedNative(clazz.desc, clazz.typeParameters.length, loc)
+    }
 
   /**
     * Checks that the operator's arity matches the number of arguments given.
@@ -3813,7 +4629,9 @@ object Resolver {
     * Reports [[ResolutionError.OverAppliedOp]] if too many arguments are given and
     * [[ResolutionError.UnderAppliedOp]] if too few arguments are given.
     */
-  private def checkOpArity(op: Declaration.Op, numArgs: Int, loc: SourceLocation)(implicit sctx: SharedContext): Unit = {
+  private def checkOpArity(op: Declaration.Op, numArgs: Int, loc: SourceLocation)(implicit
+    sctx: SharedContext
+  ): Unit = {
     val expected = op.spec.fparams.length
     if (numArgs > expected) {
       sctx.errors.add(ResolutionError.OverAppliedOp(op.sym, expected, numArgs, loc))
@@ -3866,6 +4684,7 @@ object Resolver {
   private sealed trait Wildness
 
   private object Wildness {
+
     /**
       * Indicates that wildcard type variables should be recorded.
       *
@@ -3889,17 +4708,19 @@ object Resolver {
   /**
     * A table of all the symbols in the program.
     */
-  private case class SymbolTable(modules: Map[Symbol.ModuleSym, ResolvedAst.Declaration.Mod],
-                                 traits: Map[Symbol.TraitSym, ResolvedAst.Declaration.Trait],
-                                 instances: ListMap[Symbol.TraitSym, ResolvedAst.Declaration.Instance],
-                                 defs: Map[Symbol.DefnSym, ResolvedAst.Declaration.Def],
-                                 vals: Map[Symbol.ValSym, ResolvedAst.Declaration.Val],
-                                 enums: Map[Symbol.EnumSym, ResolvedAst.Declaration.Enum],
-                                 structs: Map[Symbol.StructSym, ResolvedAst.Declaration.Struct],
-                                 structFields: Map[Symbol.StructFieldSym, ResolvedAst.Declaration.StructField],
-                                 restrictableEnums: Map[Symbol.RestrictableEnumSym, ResolvedAst.Declaration.RestrictableEnum],
-                                 effects: Map[Symbol.EffSym, ResolvedAst.Declaration.Effect],
-                                 typeAliases: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias]) {
+  private case class SymbolTable(
+    modules: Map[Symbol.ModuleSym, ResolvedAst.Declaration.Mod],
+    traits: Map[Symbol.TraitSym, ResolvedAst.Declaration.Trait],
+    instances: ListMap[Symbol.TraitSym, ResolvedAst.Declaration.Instance],
+    defs: Map[Symbol.DefnSym, ResolvedAst.Declaration.Def],
+    vals: Map[Symbol.ValSym, ResolvedAst.Declaration.Val],
+    enums: Map[Symbol.EnumSym, ResolvedAst.Declaration.Enum],
+    structs: Map[Symbol.StructSym, ResolvedAst.Declaration.Struct],
+    structFields: Map[Symbol.StructFieldSym, ResolvedAst.Declaration.StructField],
+    restrictableEnums: Map[Symbol.RestrictableEnumSym, ResolvedAst.Declaration.RestrictableEnum],
+    effects: Map[Symbol.EffSym, ResolvedAst.Declaration.Effect],
+    typeAliases: Map[Symbol.TypeAliasSym, ResolvedAst.Declaration.TypeAlias]
+  ) {
     def addMod(m: ResolvedAst.Declaration.Mod): SymbolTable = copy(modules = modules + (m.sym -> m))
 
     def addTrait(trt: ResolvedAst.Declaration.Trait): SymbolTable = copy(traits = traits + (trt.sym -> trt))
@@ -3910,15 +4731,20 @@ object Resolver {
 
     def addEnum(enum0: ResolvedAst.Declaration.Enum): SymbolTable = copy(enums = enums + (enum0.sym -> enum0))
 
-    def addStruct(struct: ResolvedAst.Declaration.Struct): SymbolTable = copy(structs = structs + (struct.sym -> struct))
+    def addStruct(struct: ResolvedAst.Declaration.Struct): SymbolTable =
+      copy(structs = structs + (struct.sym -> struct))
 
-    def addRestrictableEnum(enum0: ResolvedAst.Declaration.RestrictableEnum): SymbolTable = copy(restrictableEnums = restrictableEnums + (enum0.sym -> enum0))
+    def addRestrictableEnum(enum0: ResolvedAst.Declaration.RestrictableEnum): SymbolTable =
+      copy(restrictableEnums = restrictableEnums + (enum0.sym -> enum0))
 
-    def addEffect(effect: ResolvedAst.Declaration.Effect): SymbolTable = copy(effects = effects + (effect.sym -> effect))
+    def addEffect(effect: ResolvedAst.Declaration.Effect): SymbolTable =
+      copy(effects = effects + (effect.sym -> effect))
 
-    def addTypeAlias(alias: ResolvedAst.Declaration.TypeAlias): SymbolTable = copy(typeAliases = typeAliases + (alias.sym -> alias))
+    def addTypeAlias(alias: ResolvedAst.Declaration.TypeAlias): SymbolTable =
+      copy(typeAliases = typeAliases + (alias.sym -> alias))
 
-    def addInstance(inst: ResolvedAst.Declaration.Instance): SymbolTable = copy(instances = instances + (inst.symUse.sym -> inst))
+    def addInstance(inst: ResolvedAst.Declaration.Instance): SymbolTable =
+      copy(instances = instances + (inst.symUse.sym -> inst))
 
     /**
       * Optionally merges `enum1` and `enum2`. If `enum2` is [[None]] `enum1` is returned. If `enum2`
@@ -3949,13 +4775,28 @@ object Resolver {
       *
       * No guarantees about whether cases from the `enum1` or `enum2` is kept.
       */
-    private def resilientMergeEnums(enum1: ResolvedAst.Declaration.Enum, enum2: Option[ResolvedAst.Declaration.Enum]): Option[ResolvedAst.Declaration.Enum] = (enum1, enum2) match {
+    private def resilientMergeEnums(
+      enum1: ResolvedAst.Declaration.Enum,
+      enum2: Option[ResolvedAst.Declaration.Enum]
+    ): Option[ResolvedAst.Declaration.Enum] = (enum1, enum2) match {
       case (_, None) => Some(enum1)
-      case (ResolvedAst.Declaration.Enum(doc1, ann1, mod1, sym, tparams1, Derivations(derives1, derLoc), cases1, loc1), Some(ResolvedAst.Declaration.Enum(_, _, _, _, tparams2, Derivations(derives2, _), cases2, _))) =>
+      case (
+            ResolvedAst.Declaration.Enum(doc1, ann1, mod1, sym, tparams1, Derivations(derives1, derLoc), cases1, loc1),
+            Some(ResolvedAst.Declaration.Enum(_, _, _, _, tparams2, Derivations(derives2, _), cases2, _))
+          ) =>
         val combinedTparams = (tparams1 ++ tparams2).distinctBy(_.name.name)
         val combinedDerivations = Derivations((derives1 ++ derives2).distinctBy(_.sym), derLoc)
         val combinedCases = (cases1 ++ cases2).distinctBy(_.sym)
-        Some(ResolvedAst.Declaration.Enum(doc1, ann1, mod1, sym, combinedTparams, combinedDerivations, combinedCases, loc1))
+        Some(ResolvedAst.Declaration.Enum(
+          doc1,
+          ann1,
+          mod1,
+          sym,
+          combinedTparams,
+          combinedDerivations,
+          combinedCases,
+          loc1
+        ))
     }
 
     /**
@@ -3967,9 +4808,15 @@ object Resolver {
       *
       * No guarantees about whether operations from `eff1` or `eff2` are kept.
       */
-    private def resilientMergeEffects(eff1: ResolvedAst.Declaration.Effect, eff2: Option[ResolvedAst.Declaration.Effect]): Option[ResolvedAst.Declaration.Effect] = (eff1, eff2) match {
+    private def resilientMergeEffects(
+      eff1: ResolvedAst.Declaration.Effect,
+      eff2: Option[ResolvedAst.Declaration.Effect]
+    ): Option[ResolvedAst.Declaration.Effect] = (eff1, eff2) match {
       case (_, None) => Some(eff1)
-      case (ResolvedAst.Declaration.Effect(doc1, ann1, mod1, sym, tparams1, ops1, loc1), Some(ResolvedAst.Declaration.Effect(_, _, _, _, tparams2, ops2, _))) =>
+      case (
+            ResolvedAst.Declaration.Effect(doc1, ann1, mod1, sym, tparams1, ops1, loc1),
+            Some(ResolvedAst.Declaration.Effect(_, _, _, _, tparams2, ops2, _))
+          ) =>
         val combinedTparams = (tparams1 ++ tparams2).distinctBy(_.name.name)
         val combinedOps = (ops1 ++ ops2).distinctBy(_.sym)
         Some(ResolvedAst.Declaration.Effect(doc1, ann1, mod1, sym, combinedTparams, combinedOps, loc1))
@@ -3997,7 +4844,19 @@ object Resolver {
   }
 
   private object SymbolTable {
-    val empty: SymbolTable = SymbolTable(Map.empty, Map.empty, ListMap.empty, Map.empty, Map.empty, Map.empty, Map.empty, Map.empty, Map.empty, Map.empty, Map.empty)
+    val empty: SymbolTable = SymbolTable(
+      Map.empty,
+      Map.empty,
+      ListMap.empty,
+      Map.empty,
+      Map.empty,
+      Map.empty,
+      Map.empty,
+      Map.empty,
+      Map.empty,
+      Map.empty,
+      Map.empty
+    )
 
     /**
       * Traverses `xs`, gathering the symbols from each element by applying the function `f`.
@@ -4013,13 +4872,17 @@ object Resolver {
     * Returns a fresh [[Symbol.VarSym]] with fresh text to avoid shadowing errors
     * in [[ca.uwaterloo.flix.language.phase.Redundancy]].
     */
-  def freshVarSym(name: String, boundBy: BoundBy, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): Symbol.VarSym =
+  def freshVarSym(name: String, boundBy: BoundBy, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): Symbol.VarSym =
     Symbol.freshVarSym(name + Flix.Delimiter + flix.genSym.freshId(), boundBy, loc)
 
   /**
     * Companion object for [[SharedContext]]
     */
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */

@@ -13,6 +13,7 @@ import ca.uwaterloo.flix.language.ast.shared.SourceName
 import ca.uwaterloo.flix.language.ast.{Symbol, TypedAst}
 
 object SignatureHelpProvider {
+
   /**
     * Provides signature help for the given position.
     * We find the nearest application, which is the lowest ApplyDef/ApplySig in the AST that contains the position of the cursor.
@@ -42,7 +43,12 @@ object SignatureHelpProvider {
     * @param pos  the position of the cursor.
     * @return a SignatureHelp object containing the signature information.
     */
-  private def mkSignatureHelp(sym: Symbol, spec: TypedAst.Spec, exps: List[TypedAst.Expr], pos: Position): SignatureHelp = {
+  private def mkSignatureHelp(
+    sym: Symbol,
+    spec: TypedAst.Spec,
+    exps: List[TypedAst.Expr],
+    pos: Position
+  ): SignatureHelp = {
     // Count the index of the active parameter, which is the first expression that contains the position of the cursor.
     val activeParameter = exps.indexWhere(exp => pos.containedBy(exp.loc))
     val signatureInfo = SignatureInformation.from(sym, spec, activeParameter)

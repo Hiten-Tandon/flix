@@ -1,6 +1,6 @@
 mod TestMutSet {
 
-    use Assert.{assertEq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertTrue, assertFalse}
 
     /////////////////////////////////////////////////////////////////////////////
     // toString                                                                //
@@ -107,7 +107,6 @@ mod TestMutSet {
         assertFalse(MutSet.sameElements(s1, s2))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // addAll! and mulitple regions                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -181,9 +180,8 @@ mod TestMutSet {
             let s2 = MutSet.empty(rc2);
             MutSet.addAll(MutSet.toSet(s1), s2);
             assertEq(expected = MutSet.toSet(s1), MutSet.toSet(s2))
-            }
         }
-
+    }
 
     /////////////////////////////////////////////////////////////////////////////
     // join                                                                    //
@@ -219,7 +217,6 @@ mod TestMutSet {
         MutSet.add("3", s);
         assertEq(expected = "1,2,3", MutSet.join(",", s))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -296,7 +293,6 @@ mod TestMutSet {
         assertEq(expected = "123", MutSet.foldMap(Int32.toString, s))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toArray                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -338,7 +334,6 @@ mod TestMutSet {
         assertEq(expected = Set#{"a", "b", "c"}, Array.toSet(arr))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toVector                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -379,7 +374,6 @@ mod TestMutSet {
         assertEq(expected = 3, Vector.length(vec));
         assertEq(expected = Set#{"a", "b", "c"}, Vector.toSet(vec))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // forEach                                                                 //
@@ -446,4 +440,3 @@ mod TestMutSet {
     }
 
 }
-

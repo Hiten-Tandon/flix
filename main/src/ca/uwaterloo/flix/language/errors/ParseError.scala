@@ -297,7 +297,12 @@ object ParseError {
     * @param hint          Optional hint with more details about the error.
     * @param loc           The source location.
     */
-  case class Malformed(namedTokenSet: NamedTokenSet, sctx: SyntacticContext, hint: Option[String] = None, loc: SourceLocation) extends ParseError {
+  case class Malformed(
+    namedTokenSet: NamedTokenSet,
+    sctx: SyntacticContext,
+    hint: Option[String] = None,
+    loc: SourceLocation
+  ) extends ParseError {
     override val kind: CompilationMessageKind = CompilationMessageKind.ParseError
 
     def code: ErrorCode = ErrorCode.E6063
@@ -388,7 +393,13 @@ object ParseError {
     * @param hint     Optional hint with more details about the error
     * @param loc      The source location.
     */
-  case class UnexpectedToken(expected: NamedTokenSet, actual: Option[TokenKind], sctx: SyntacticContext = SyntacticContext.Unknown, hint: Option[String] = None, loc: SourceLocation) extends ParseError {
+  case class UnexpectedToken(
+    expected: NamedTokenSet,
+    actual: Option[TokenKind],
+    sctx: SyntacticContext = SyntacticContext.Unknown,
+    hint: Option[String] = None,
+    loc: SourceLocation
+  ) extends ParseError {
     override val kind: CompilationMessageKind = CompilationMessageKind.ParseError
 
     def code: ErrorCode = ErrorCode.E6629
@@ -421,4 +432,3 @@ object ParseError {
     case i :: tail => s"$i, ${prettyJoin(tail)}"
   }
 }
-

@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.If {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     /////////////////////////////////////////////////////////////////////////////
     // Test if-guard with 0 parameters                                         //
@@ -300,13 +300,14 @@ mod Test.Exp.Fixpoint.If {
         let res1 = query p select (x, y) from P1(x, y);
         let res2 = query p select (x, y) from P2(x, y);
         let res3 = query p select (x, y) from P3(x, y);
-        let res = tuples |>
-            Vector.map(x ->
-                Vector.foldLeft((acc, y) -> (x, y) :: acc, Nil, tuples) |>
-                List.reverse |>
-                List.toVector
-            ) |>
-            Vector.fold;
+        let res = tuples
+            |> Vector.map(
+                x ->
+                    Vector.foldLeft((acc, y) -> (x, y) :: acc, Nil, tuples)
+                        |> List.reverse
+                        |> List.toVector
+            )
+            |> Vector.fold;
         assertEq(expected = res1, res2);
         assertEq(expected = res2, res3);
         assertEq(expected = res, res3)
@@ -341,7 +342,6 @@ mod Test.Exp.Fixpoint.If {
         let res = query f, r select (x, y) from FriendInCommon(x, y);
         assertEq(expected = Vector#{("Alice", "Bob"), ("Bob", "Alice")}, res)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // Test if-guard work on lattice elements                                  //

@@ -13,6 +13,7 @@ import ca.uwaterloo.flix.util.Formatter
 import java.nio.file.Path
 
 sealed trait ManifestError {
+
   /**
     * Returns a human-readable and formatted string representation of this error.
     */
@@ -23,17 +24,19 @@ object ManifestError {
 
   case class MissingRequiredProperty(path: Path, property: String, message: Option[String]) extends ManifestError {
     override def message(f: Formatter): String =
-    s"""The toml file does not contain a required property called ${f.bold(property)}.
+      s"""The toml file does not contain a required property called ${f.bold(property)}.
        |${
-      message match {
-        case Some(e) => e
-        case None => ""
-      }}
+          message match {
+            case Some(e) => e
+            case None => ""
+          }
+        }
        |The toml file was found at ${f.cyan(path.toString)}.
        |""".stripMargin
   }
 
-  case class RequiredPropertyHasWrongType(path: Path, property: String, requiredType: String, message: String) extends ManifestError {
+  case class RequiredPropertyHasWrongType(path: Path, property: String, requiredType: String, message: String)
+      extends ManifestError {
     override def message(f: Formatter): String =
       s"""The property ${f.bold(property)} is required to have a value of type ${f.bold(requiredType)}.
          |$message
@@ -68,7 +71,9 @@ object ManifestError {
   case class FlixDependencySecurityType(path: Path, lib: String, perm: AnyRef) extends ManifestError {
     override def message(f: Formatter): String =
       s"""Unexpected security format of Flix dependency ${f.bold(lib)}.
-         |Expected one of the following strings: "paranoid", "plain", or "unrestricted" but got: ${f.bold(f.red(perm.getClass.toString))}.
+         |Expected one of the following strings: "paranoid", "plain", or "unrestricted" but got: ${f.bold(
+          f.red(perm.getClass.toString)
+        )}.
          |The toml file was found at ${f.cyan(path.toString)}.
          |""".stripMargin
   }
@@ -119,9 +124,12 @@ object ManifestError {
         "A mount is a letter followed by letters, digits, or underscores."
   }
 
-  case class FlixDependencyDuplicateMount(path: Path, mount: Mountpoint, lib1: PackageId, lib2: PackageId) extends ManifestError {
+  case class FlixDependencyDuplicateMount(path: Path, mount: Mountpoint, lib1: PackageId, lib2: PackageId)
+      extends ManifestError {
     override def message(f: Formatter): String =
-      s"""The Flix dependencies ${f.bold(lib1.toString)} and ${f.bold(lib2.toString)} share the mount ${f.red(mount.toString)}.
+      s"""The Flix dependencies ${f.bold(lib1.toString)} and ${f.bold(lib2.toString)} share the mount ${f.red(
+          mount.toString
+        )}.
          |Every Flix dependency must have a distinct mount. Specify one explicitly:
          |  "$lib2" = { version = "x.y.z", mount = "otherName" }
          |The toml file was found at ${f.cyan(path.toString)}.

@@ -1,6 +1,6 @@
 mod TestChar {
 
-    use Assert.{assertEq, assertTrue, assertFalse, assertSome, assertNone};
+    use Assert.{assertEq, assertTrue, assertFalse, assertSome, assertNone}
 
     /////////////////////////////////////////////////////////////////////////////
     // isAscii                                                                 //
@@ -28,10 +28,10 @@ mod TestChar {
     def isAscii07(): Unit \ Assert = assertFalse(Char.isAscii('†'))
 
     @Test
-    def isAscii08(): Unit \ Assert = assertFalse(Char.isAscii('\u00FE'))     // lower-case thorn
+    def isAscii08(): Unit \ Assert = assertFalse(Char.isAscii('\u00FE')) // lower-case thorn
 
     @Test
-    def isAscii09(): Unit \ Assert = assertFalse(Char.isAscii('\u00B1'))     // plus-minus sign
+    def isAscii09(): Unit \ Assert = assertFalse(Char.isAscii('\u00B1')) // plus-minus sign
 
     @Test
     def isAscii10(): Unit \ Assert = assertFalse(Char.isAscii('â'))
@@ -68,10 +68,10 @@ mod TestChar {
     def isLetter07(): Unit \ Assert = assertFalse(Char.isLetter('†'))
 
     @Test
-    def isLetter08(): Unit \ Assert = assertTrue(Char.isLetter('\u00FE'))        // lower-case thorn
+    def isLetter08(): Unit \ Assert = assertTrue(Char.isLetter('\u00FE')) // lower-case thorn
 
     @Test
-    def isLetter09(): Unit \ Assert = assertFalse(Char.isLetter('\u00B1'))       // plus-minus sign
+    def isLetter09(): Unit \ Assert = assertFalse(Char.isLetter('\u00B1')) // plus-minus sign
 
     @Test
     def isLetter10(): Unit \ Assert = assertTrue(Char.isLetter('â'))
@@ -105,10 +105,10 @@ mod TestChar {
     def isDigit07(): Unit \ Assert = assertFalse(Char.isDigit('†'))
 
     @Test
-    def isDigit08(): Unit \ Assert = assertFalse(Char.isDigit('\u00FE'))         // lower-case thorn
+    def isDigit08(): Unit \ Assert = assertFalse(Char.isDigit('\u00FE')) // lower-case thorn
 
     @Test
-    def isDigit09(): Unit \ Assert = assertFalse(Char.isDigit('\u00B1'))         // plus-minus sign
+    def isDigit09(): Unit \ Assert = assertFalse(Char.isDigit('\u00B1')) // plus-minus sign
 
     @Test
     def isDigit10(): Unit \ Assert = assertFalse(Char.isDigit('â'))
@@ -117,16 +117,16 @@ mod TestChar {
     def isDigit11(): Unit \ Assert = assertFalse(Char.isDigit('Â'))
 
     @Test
-    def isDigit12(): Unit \ Assert = assertTrue(Char.isDigit('\u0660'))          // Arabic-Indic digit zero
+    def isDigit12(): Unit \ Assert = assertTrue(Char.isDigit('\u0660')) // Arabic-Indic digit zero
 
     @Test
-    def isDigit13(): Unit \ Assert = assertTrue(Char.isDigit('\u0669'))          // Arabic-Indic digit nine
+    def isDigit13(): Unit \ Assert = assertTrue(Char.isDigit('\u0669')) // Arabic-Indic digit nine
 
     @Test
-    def isDigit14(): Unit \ Assert = assertTrue(Char.isDigit('\u0966'))          // Devanagari digit zero
+    def isDigit14(): Unit \ Assert = assertTrue(Char.isDigit('\u0966')) // Devanagari digit zero
 
     @Test
-    def isDigit15(): Unit \ Assert = assertTrue(Char.isDigit('\u096F'))          // Devanagari digit nine
+    def isDigit15(): Unit \ Assert = assertTrue(Char.isDigit('\u096F')) // Devanagari digit nine
 
     /////////////////////////////////////////////////////////////////////////////
     // isLetterOrDigit                                                         //
@@ -179,10 +179,10 @@ mod TestChar {
     def isAsciiDigit07(): Unit \ Assert = assertFalse(Char.isAsciiDigit('†'))
 
     @Test
-    def isAsciiDigit08(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u00FE'))        // lower-case thorn
+    def isAsciiDigit08(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u00FE')) // lower-case thorn
 
     @Test
-    def isAsciiDigit09(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u00B1'))       // plus-minus sign
+    def isAsciiDigit09(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u00B1')) // plus-minus sign
 
     @Test
     def isAsciiDigit10(): Unit \ Assert = assertFalse(Char.isAsciiDigit('â'))
@@ -191,16 +191,16 @@ mod TestChar {
     def isAsciiDigit11(): Unit \ Assert = assertFalse(Char.isAsciiDigit('Â'))
 
     @Test
-    def isAsciiDigit12(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u0660'))       // Arabic-Indic digit zero
+    def isAsciiDigit12(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u0660')) // Arabic-Indic digit zero
 
     @Test
-    def isAsciiDigit13(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u0669'))       // Arabic-Indic digit nine
+    def isAsciiDigit13(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u0669')) // Arabic-Indic digit nine
 
     @Test
-    def isAsciiDigit14(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u0966'))       // Devanagari digit zero
+    def isAsciiDigit14(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u0966')) // Devanagari digit zero
 
     @Test
-    def isAsciiDigit15(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u096F'))       // Devanagari digit nine
+    def isAsciiDigit15(): Unit \ Assert = assertFalse(Char.isAsciiDigit('\u096F')) // Devanagari digit nine
 
     /////////////////////////////////////////////////////////////////////////////
     // isOctDigit                                                              //
@@ -228,10 +228,10 @@ mod TestChar {
     def isOctDigit07(): Unit \ Assert = assertFalse(Char.isOctDigit('†'))
 
     @Test
-    def isOctDigit08(): Unit \ Assert = assertFalse(Char.isOctDigit('\u00FE'))        // lower-case thorn
+    def isOctDigit08(): Unit \ Assert = assertFalse(Char.isOctDigit('\u00FE')) // lower-case thorn
 
     @Test
-    def isOctDigit09(): Unit \ Assert = assertFalse(Char.isOctDigit('\u00B1'))       // plus-minus sign
+    def isOctDigit09(): Unit \ Assert = assertFalse(Char.isOctDigit('\u00B1')) // plus-minus sign
 
     @Test
     def isOctDigit10(): Unit \ Assert = assertFalse(Char.isOctDigit('â'))
@@ -271,10 +271,10 @@ mod TestChar {
     def isHexDigit07(): Unit \ Assert = assertFalse(Char.isHexDigit('†'))
 
     @Test
-    def isHexDigit08(): Unit \ Assert = assertFalse(Char.isHexDigit('\u00FE'))        // lower-case thorn
+    def isHexDigit08(): Unit \ Assert = assertFalse(Char.isHexDigit('\u00FE')) // lower-case thorn
 
     @Test
-    def isHexDigit09(): Unit \ Assert = assertFalse(Char.isHexDigit('\u00B1'))       // plus-minus sign
+    def isHexDigit09(): Unit \ Assert = assertFalse(Char.isHexDigit('\u00B1')) // plus-minus sign
 
     @Test
     def isHexDigit10(): Unit \ Assert = assertFalse(Char.isHexDigit('â'))
@@ -326,10 +326,10 @@ mod TestChar {
     def isLowerCase07(): Unit \ Assert = assertFalse(Char.isLowerCase('†'))
 
     @Test
-    def isLowerCase08(): Unit \ Assert = assertTrue(Char.isLowerCase('\u00FE'))        // lower-case thorn
+    def isLowerCase08(): Unit \ Assert = assertTrue(Char.isLowerCase('\u00FE')) // lower-case thorn
 
     @Test
-    def isLowerCase09(): Unit \ Assert = assertFalse(Char.isLowerCase('\u00B1'))       // plus-minus sign
+    def isLowerCase09(): Unit \ Assert = assertFalse(Char.isLowerCase('\u00B1')) // plus-minus sign
 
     @Test
     def isLowerCase10(): Unit \ Assert = assertTrue(Char.isLowerCase('â'))
@@ -363,10 +363,10 @@ mod TestChar {
     def isUpperCase07(): Unit \ Assert = assertFalse(Char.isUpperCase('†'))
 
     @Test
-    def isUpperCase08(): Unit \ Assert = assertFalse(Char.isUpperCase('\u00FE'))        // lower case thorn
+    def isUpperCase08(): Unit \ Assert = assertFalse(Char.isUpperCase('\u00FE')) // lower case thorn
 
     @Test
-    def isUpperCase09(): Unit \ Assert = assertFalse(Char.isUpperCase('\u00B1'))       // plus-minus sign
+    def isUpperCase09(): Unit \ Assert = assertFalse(Char.isUpperCase('\u00B1')) // plus-minus sign
 
     @Test
     def isUpperCase10(): Unit \ Assert = assertFalse(Char.isUpperCase('â'))
@@ -388,13 +388,13 @@ mod TestChar {
     def isTitleCase03(): Unit \ Assert = assertFalse(Char.isTitleCase(' '))
 
     @Test
-    def isTitleCase04(): Unit \ Assert = assertTrue(Char.isTitleCase('\u01F2'))      // Dz (single char, upper case)
+    def isTitleCase04(): Unit \ Assert = assertTrue(Char.isTitleCase('\u01F2')) // Dz (single char, upper case)
 
     @Test
-    def isTitleCase05(): Unit \ Assert = assertFalse(Char.isTitleCase('\u01F3'))      // dz (single char, lower case)
+    def isTitleCase05(): Unit \ Assert = assertFalse(Char.isTitleCase('\u01F3')) // dz (single char, lower case)
 
     @Test
-    def isTitleCase06(): Unit \ Assert = assertTrue(Char.isTitleCase('\u1F99'))      // Greek Capital Letter Eta with Dasia and Prosgegrammeni
+    def isTitleCase06(): Unit \ Assert = assertTrue(Char.isTitleCase('\u1F99')) // Greek Capital Letter Eta with Dasia and Prosgegrammeni
 
     /////////////////////////////////////////////////////////////////////////////
     // isWhitespace                                                            //
@@ -422,10 +422,10 @@ mod TestChar {
     def isWhitespace07(): Unit \ Assert = assertFalse(Char.isWhitespace('†'))
 
     @Test
-    def isWhitespace08(): Unit \ Assert = assertFalse(Char.isWhitespace('\u00FE'))     // lower-case thorn
+    def isWhitespace08(): Unit \ Assert = assertFalse(Char.isWhitespace('\u00FE')) // lower-case thorn
 
     @Test
-    def isWhitespace09(): Unit \ Assert = assertFalse(Char.isWhitespace('\u00B1'))     // plus-minus sign
+    def isWhitespace09(): Unit \ Assert = assertFalse(Char.isWhitespace('\u00B1')) // plus-minus sign
 
     @Test
     def isWhitespace10(): Unit \ Assert = assertFalse(Char.isWhitespace('â'))
@@ -434,22 +434,22 @@ mod TestChar {
     def isWhitespace11(): Unit \ Assert = assertFalse(Char.isWhitespace('Â'))
 
     @Test
-    def isWhitespace12(): Unit \ Assert = assertTrue(Char.isWhitespace('\u0009'))    // tab
+    def isWhitespace12(): Unit \ Assert = assertTrue(Char.isWhitespace('\u0009')) // tab
 
     @Test
-    def isWhitespace13(): Unit \ Assert = assertTrue(Char.isWhitespace('\t'))        // tab
+    def isWhitespace13(): Unit \ Assert = assertTrue(Char.isWhitespace('\t')) // tab
 
     @Test
-    def isWhitespace14(): Unit \ Assert = assertTrue(Char.isWhitespace('\u000A'))    // line-feed
+    def isWhitespace14(): Unit \ Assert = assertTrue(Char.isWhitespace('\u000A')) // line-feed
 
     @Test
-    def isWhitespace15(): Unit \ Assert = assertTrue(Char.isWhitespace('\n'))        // line-feed
+    def isWhitespace15(): Unit \ Assert = assertTrue(Char.isWhitespace('\n')) // line-feed
 
     @Test
-    def isWhitespace16(): Unit \ Assert = assertTrue(Char.isWhitespace('\u000D'))    // carriage-return
+    def isWhitespace16(): Unit \ Assert = assertTrue(Char.isWhitespace('\u000D')) // carriage-return
 
     @Test
-    def isWhitespace17(): Unit \ Assert = assertTrue(Char.isWhitespace('\r'))        // carriage-return
+    def isWhitespace17(): Unit \ Assert = assertTrue(Char.isWhitespace('\r')) // carriage-return
 
     /////////////////////////////////////////////////////////////////////////////
     // isDefined                                                               //
@@ -475,7 +475,7 @@ mod TestChar {
     def isISOControl03(): Unit \ Assert = assertTrue(Char.isISOControl('\u0000'))
 
     @Test
-    def isISOControl04(): Unit \ Assert = assertTrue(Char.isISOControl('\u0015'))        // NAK
+    def isISOControl04(): Unit \ Assert = assertTrue(Char.isISOControl('\u0015')) // NAK
 
     /////////////////////////////////////////////////////////////////////////////
     // isMirrored                                                              //
@@ -545,10 +545,10 @@ mod TestChar {
     def toLowerCase07(): Unit \ Assert = assertEq(expected = '†', Char.toLowerCase('†'))
 
     @Test
-    def toLowerCase08(): Unit \ Assert = assertEq(expected = '\u00FE', Char.toLowerCase('\u00FE'))     // lower-case thorn
+    def toLowerCase08(): Unit \ Assert = assertEq(expected = '\u00FE', Char.toLowerCase('\u00FE')) // lower-case thorn
 
     @Test
-    def toLowerCase09(): Unit \ Assert = assertEq(expected = '\u00B1', Char.toLowerCase('\u00B1'))     // plus-minus sign
+    def toLowerCase09(): Unit \ Assert = assertEq(expected = '\u00B1', Char.toLowerCase('\u00B1')) // plus-minus sign
 
     @Test
     def toLowerCase10(): Unit \ Assert = assertEq(expected = 'â', Char.toLowerCase('â'))
@@ -582,10 +582,10 @@ mod TestChar {
     def toUpperCase07(): Unit \ Assert = assertEq(expected = '†', Char.toUpperCase('†'))
 
     @Test
-    def toUpperCase08(): Unit \ Assert = assertEq(expected = '\u00DE', Char.toUpperCase('\u00FE'))     // thorn (lower to upper)
+    def toUpperCase08(): Unit \ Assert = assertEq(expected = '\u00DE', Char.toUpperCase('\u00FE')) // thorn (lower to upper)
 
     @Test
-    def toUpperCase09(): Unit \ Assert = assertEq(expected = '\u00B1', Char.toUpperCase('\u00B1'))     // plus-minus sign
+    def toUpperCase09(): Unit \ Assert = assertEq(expected = '\u00B1', Char.toUpperCase('\u00B1')) // plus-minus sign
 
     @Test
     def toUpperCase10(): Unit \ Assert = assertEq(expected = 'Â', Char.toUpperCase('â'))
@@ -607,10 +607,10 @@ mod TestChar {
     def toTitleCase03(): Unit \ Assert = assertEq(expected = ' ', Char.toTitleCase(' '))
 
     @Test
-    def toTitleCase04(): Unit \ Assert = assertEq(expected = '\u01F2', Char.toTitleCase('\u01F2'))      // Dz (single char)
+    def toTitleCase04(): Unit \ Assert = assertEq(expected = '\u01F2', Char.toTitleCase('\u01F2')) // Dz (single char)
 
     @Test
-    def toTitleCase05(): Unit \ Assert = assertEq(expected = '\u01F2', Char.toTitleCase('\u01F3'))      // dz (single char)
+    def toTitleCase05(): Unit \ Assert = assertEq(expected = '\u01F2', Char.toTitleCase('\u01F3')) // dz (single char)
 
     /////////////////////////////////////////////////////////////////////////////
     // toBmpCodePoint                                                          //
@@ -626,10 +626,10 @@ mod TestChar {
     def toBmpCodePoint03(): Unit \ Assert = assertEq(expected = 0x0020, Char.toBmpCodePoint(' '))
 
     @Test
-    def toBmpCodePoint04(): Unit \ Assert = assertEq(expected = 0x01F2, Char.toBmpCodePoint('\u01F2'))      // Dz (single char)
+    def toBmpCodePoint04(): Unit \ Assert = assertEq(expected = 0x01F2, Char.toBmpCodePoint('\u01F2')) // Dz (single char)
 
     @Test
-    def toBmpCodePoint05(): Unit \ Assert = assertEq(expected = 0x01F3, Char.toBmpCodePoint('\u01F3'))      // dz (single char)
+    def toBmpCodePoint05(): Unit \ Assert = assertEq(expected = 0x01F3, Char.toBmpCodePoint('\u01F3')) // dz (single char)
 
     /////////////////////////////////////////////////////////////////////////////
     // toSupplementaryCodePoint                                                //
@@ -637,8 +637,7 @@ mod TestChar {
 
     @Test
     def toSupplementaryCodePoint01(): Unit \ Assert =
-        assertEq(expected = 0x1f3dd, Char.toSupplementaryCodePoint(high = '\uD83C', low = '\uDFDD'))      // Desert Island pictogram
-
+        assertEq(expected = 0x1f3dd, Char.toSupplementaryCodePoint(high = '\uD83C', low = '\uDFDD')) // Desert Island pictogram
 
     /////////////////////////////////////////////////////////////////////////////
     // toString                                                                //
@@ -666,10 +665,10 @@ mod TestChar {
     def toString07(): Unit \ Assert = assertEq(expected = "†", Char.toString('†'))
 
     @Test
-    def toString08(): Unit \ Assert = assertEq(expected = "þ", Char.toString('\u00FE'))    // lower-case thorn
+    def toString08(): Unit \ Assert = assertEq(expected = "þ", Char.toString('\u00FE')) // lower-case thorn
 
     @Test
-    def toString09(): Unit \ Assert = assertEq(expected = "±", Char.toString('\u00B1'))     // plus-minus sign
+    def toString09(): Unit \ Assert = assertEq(expected = "±", Char.toString('\u00B1')) // plus-minus sign
 
     @Test
     def toString10(): Unit \ Assert = assertEq(expected = "â", Char.toString('â'))
@@ -780,10 +779,10 @@ mod TestChar {
     def forDigit03(): Unit \ Assert = assertEq(expected = Some('9'), Char.forDigit(radix = 10, 9))
 
     @Test
-    def forDigit04(): Unit \ Assert = assertNone(Char.forDigit(radix = 10, 11))              // 'A'
+    def forDigit04(): Unit \ Assert = assertNone(Char.forDigit(radix = 10, 11)) // 'A'
 
     @Test
-    def forDigit05(): Unit \ Assert = assertNone(Char.forDigit(radix = 10, 15))              // 'F'
+    def forDigit05(): Unit \ Assert = assertNone(Char.forDigit(radix = 10, 15)) // 'F'
 
     @Test
     def forDigit06(): Unit \ Assert = assertNone(Char.forDigit(radix = 10, 256))

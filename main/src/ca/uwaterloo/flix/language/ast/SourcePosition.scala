@@ -36,7 +36,10 @@ object SourcePosition {
     * OBS: Crashes if the column cannot be reduced.
     */
   def moveLeft(pos: SourcePosition): SourcePosition = {
-    if (pos.colOneIndexed <= 1) throw InternalCompilerException(s"Trying to reduce the column of a position out of bounds.", SourceLocation.Unknown)
+    if (pos.colOneIndexed <= 1) throw InternalCompilerException(
+      s"Trying to reduce the column of a position out of bounds.",
+      SourceLocation.Unknown
+    )
     else SourcePosition(pos.lineOneIndexed, (pos.colOneIndexed - 1).toShort)
   }
 

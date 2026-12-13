@@ -40,17 +40,17 @@ sealed trait CodeActionKind {
 object CodeActionKind {
   def parse(json: JValue): Result[CodeActionKind, String] = json match {
     case JString(s) => s match {
-      case "" => Ok(Empty)
-      case "quickfix" => Ok(QuickFix)
-      case "refactor" => Ok(Refactor)
-      case "refactor.extract" => Ok(RefactorExtract)
-      case "refactor.inline" => Ok(RefactorInline)
-      case "refactor.rewrite" => Ok(RefactorRewrite)
-      case "source" => Ok(Source)
-      case "source.organizeImports" => Ok(SourceOrganizeImports)
-      case "source.fixAll" => Ok(SourceFixAll)
-      case v => Err(s"Unexpected code action kind string value: '$v'.")
-    }
+        case "" => Ok(Empty)
+        case "quickfix" => Ok(QuickFix)
+        case "refactor" => Ok(Refactor)
+        case "refactor.extract" => Ok(RefactorExtract)
+        case "refactor.inline" => Ok(RefactorInline)
+        case "refactor.rewrite" => Ok(RefactorRewrite)
+        case "source" => Ok(Source)
+        case "source.organizeImports" => Ok(SourceOrganizeImports)
+        case "source.fixAll" => Ok(SourceFixAll)
+        case v => Err(s"Unexpected code action kind string value: '$v'.")
+      }
     case v => Err(s"Unexpected non-string code action kind: '$v'.")
   }
 

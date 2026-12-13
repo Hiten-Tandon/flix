@@ -4,16 +4,16 @@ mod Test.Eff.Poly.AtomicInteger {
 
     import java.util.concurrent.atomic.AtomicInteger
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -47,7 +47,8 @@ mod Test.Eff.Poly.AtomicInteger {
                 if (toInt(x) == 42) {
                     discard k(newAtomicInteger(43));
                     k(newAtomicInteger(44))
-                } else k(newAtomicInteger(-1))
+                } else
+                    k(newAtomicInteger(-1))
         };
         assertEq(expected = 44, toInt(result))
 
@@ -57,7 +58,7 @@ mod Test.Eff.Poly.AtomicInteger {
             State.put(newAtomicInteger(42));
             State.get()
         } with handler State {
-            def get(k) = k(newAtomicInteger(43))
+            def get(k)     = k(newAtomicInteger(43))
             def put(x, _k) = if (toInt(x) == 42) newAtomicInteger(43) else newAtomicInteger(-1)
         };
         assertEq(expected = 43, toInt(result))
@@ -68,7 +69,7 @@ mod Test.Eff.Poly.AtomicInteger {
             State.put(newAtomicInteger(42));
             State.get()
         } with handler State {
-            def get(k) = k(newAtomicInteger(43))
+            def get(k)    = k(newAtomicInteger(43))
             def put(x, k) = if (toInt(x) == 42) k(()) else newAtomicInteger(-1)
         };
         assertEq(expected = 43, toInt(result))
@@ -84,7 +85,8 @@ mod Test.Eff.Poly.AtomicInteger {
                 if (toInt(x) == 42) {
                     discard k(());
                     k(())
-                } else newAtomicInteger(-1)
+                } else
+                    newAtomicInteger(-1)
         };
         assertEq(expected = 43, toInt(result))
 
@@ -109,7 +111,8 @@ mod Test.Eff.Poly.AtomicInteger {
                 if (error == "boom") {
                     discard k(newAtomicInteger(43));
                     k(newAtomicInteger(44))
-                } else k(newAtomicInteger(-1))
+                } else
+                    k(newAtomicInteger(-1))
         };
         assertEq(expected = 44, toInt(result))
 
@@ -154,9 +157,12 @@ mod Test.Eff.Poly.AtomicInteger {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(newAtomicInteger(42)) with handler AskTell {
             def askTell(x, k) =
-                if (toInt(x) == 42) k(newAtomicInteger(43))
-                else if (toInt(x) == 43) k(newAtomicInteger(44))
-                else k(newAtomicInteger(-1))
+                if (toInt(x) == 42)
+                    k(newAtomicInteger(43))
+                else if (toInt(x) == 43)
+                    k(newAtomicInteger(44))
+                else
+                    k(newAtomicInteger(-1))
         };
         assertEq(expected = 44, toInt(result))
 
@@ -175,8 +181,9 @@ mod Test.Eff.Poly.AtomicInteger {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth(newAtomicInteger(42), "before") with handler AskTell {
             def askTell(x, k) = if (toInt(x) == 42) k(newAtomicInteger(43)) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                                                 with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         let (x, state) = result;

@@ -43,10 +43,14 @@ pub mod Util.Json.JsonPath {
     instance Formattable[JsonPath] {
         pub def format(p: JsonPath): RichString =
             let slash = RichString.gray("/");
-            List.foldLeft((acc, st) -> match st {
-                case JsonStep.Index(i) => acc + slash + RichString.yellow(Int32.toString(i))
-                case JsonStep.Key(k)   => acc + slash + RichString.cyan(escapeReferenceToken(k))
-            }, RichString.empty(), steps(p))
+            List.foldLeft(
+                (acc, st) -> match st {
+                    case JsonStep.Index(i) => acc + slash + RichString.yellow(Int32.toString(i))
+                    case JsonStep.Key(k)   => acc + slash + RichString.cyan(escapeReferenceToken(k))
+                },
+                RichString.empty(),
+                steps(p)
+            )
     }
 
     ///
@@ -118,12 +122,14 @@ pub mod Util.Json.JsonPath {
     /// `fromJsonPointer` yields `Index(123)`.
     ///
     pub def fromJsonPointer(s: String): Option[JsonPath] =
-        if (String.isEmpty(s)) Some(empty())
-        else if (not String.startsWith(prefix = "/", s)) None
+        if (String.isEmpty(s))
+            Some(empty())
+        else if (not String.startsWith(prefix = "/", s))
+            None
         else {
             let segments = String.splitOn(substr = "/", s);
             match segments {
-                case Nil       => None  // unreachable: splitOn always yields >= 1 segment
+                case Nil       => None // unreachable: splitOn always yields >= 1 segment
                 case _ :: rest => parseSegments(rest, Nil)
             }
         }
@@ -138,11 +144,13 @@ pub mod Util.Json.JsonPath {
     /// Recursively descends into `j` step by step.
     ///
     def navigateLoop(xs: List[JsonStep], j: Json): Option[Json] = match xs {
-        case Nil       => Some(j)
+        case Nil => Some(j)
         case st :: rest => match (st, j) {
             case (JsonStep.Index(i), JArray(v)) =>
-                if (i >= 0 and i < Vector.length(v)) navigateLoop(rest, Vector.get(i, v))
-                else None
+                if (i >= 0 and i < Vector.length(v))
+                    navigateLoop(rest, Vector.get(i, v))
+                else
+                    None
             case (JsonStep.Key(k), JObject(m)) => match Map.get(k, m) {
                 case Some(v) => navigateLoop(rest, v)
                 case None    => None
@@ -156,7 +164,7 @@ pub mod Util.Json.JsonPath {
     /// steps in reverse (so `acc` is leaf-to-root). Reverses on success.
     ///
     def parseSegments(xs: List[String], acc: List[JsonStep]): Option[JsonPath] = match xs {
-        case Nil      => Some(JsonPath(List.reverse(acc)))
+        case Nil => Some(JsonPath(List.reverse(acc)))
         case s :: rest => match unescapeReferenceToken(s) {
             case None    => None
             case Some(u) => parseSegments(rest, classifyToken(u) :: acc)
@@ -173,17 +181,22 @@ pub mod Util.Json.JsonPath {
                 case Ok(i)  => JsonStep.Index(i)
                 case Err(_) => JsonStep.Key(s)
             }
-        } else JsonStep.Key(s)
+        } else
+            JsonStep.Key(s)
 
     ///
     /// Returns `true` if `s` is the canonical decimal form of a non-negative
     /// integer: either `"0"` or a sequence of digits with no leading zero.
     ///
     def isArrayIndex(s: String): Bool =
-        if (String.isEmpty(s)) false
-        else if (s == "0") true
-        else if (String.charAt(0, s) == '0') false
-        else String.forAll(Char.isDigit, s)
+        if (String.isEmpty(s))
+            false
+        else if (s == "0")
+            true
+        else if (String.charAt(0, s) == '0')
+            false
+        else
+            String.forAll(Char.isDigit, s)
 
     ///
     /// Appends `k` to `sb`, escaped per RFC 6901: `~` becomes `~0`, `/` becomes
@@ -225,11 +238,13 @@ pub mod Util.Json.JsonPath {
     /// `~0` -> `~` and `~1` -> `/`. Returns `None` on a malformed `~` escape.
     ///
     def unescapeLoop(s: String, i: Int32, n: Int32, sb: StringBuilder[r]): Option[String] \ { Read[r], Write[r] } =
-        if (i >= n) Some(StringBuilder.toString(sb))
+        if (i >= n)
+            Some(StringBuilder.toString(sb))
         else {
             let c = String.charAt(i, s);
             if (c == '~') {
-                if (i + 1 >= n) None
+                if (i + 1 >= n)
+                    None
                 else {
                     let next = String.charAt(i + 1, s);
                     match next {

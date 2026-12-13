@@ -111,7 +111,7 @@ object UllmansAlgorithm {
               changed = true
             }
 
-          case currentEdge@DependencyEdge.Strong(headSym, bodySym, _) =>
+          case currentEdge @ DependencyEdge.Strong(headSym, bodySym, _) =>
             // Case 2: The stratum of the head must be in a strictly higher stratum than the body.
             val headStratum = stratumOf.getOrElseUpdate(headSym, 0)
             val bodyStratum = stratumOf.getOrElseUpdate(bodySym, 0)
@@ -139,7 +139,10 @@ object UllmansAlgorithm {
     * Returns a path that forms a strong cycle, initially attempting to find
     * a cycle around the `firstCheck` edge.
     */
-  private def findStrongCycle(firstCheck: DependencyEdge.Strong, g: DependencyGraph): List[(Name.Pred, SourceLocation)] = {
+  private def findStrongCycle(
+    firstCheck: DependencyEdge.Strong,
+    g: DependencyGraph
+  ): List[(Name.Pred, SourceLocation)] = {
     // Computes a map from predicates to their successors.
     val succ = mutable.Map.empty[Name.Pred, Set[(Name.Pred, SourceLocation)]]
     for (edge <- g) {
@@ -181,7 +184,11 @@ object UllmansAlgorithm {
     }
 
     // Recursively constructs a path from `endPoint` and backwards through the graph.
-    def unroll(from: Name.Pred, to: Name.Pred, pred: mutable.Map[Name.Pred, (Name.Pred, SourceLocation)]): List[(Name.Pred, SourceLocation)] = {
+    def unroll(
+      from: Name.Pred,
+      to: Name.Pred,
+      pred: mutable.Map[Name.Pred, (Name.Pred, SourceLocation)]
+    ): List[(Name.Pred, SourceLocation)] = {
       @tailrec
       def unrollHelper(s: Name.Pred, acc: List[(Name.Pred, SourceLocation)]): List[(Name.Pred, SourceLocation)] = {
         if (s == to) return acc
@@ -199,15 +206,15 @@ object UllmansAlgorithm {
     @tailrec
     def checkCycles(edges: List[DependencyEdge]): List[(Name.Pred, SourceLocation)] = edges match {
       case edge :: next => edge match {
-        case DependencyEdge.Weak(_, _, _) => checkCycles(next)
-        case DependencyEdge.Strong(head, body, loc) =>
-          bfs(head, body) match {
-            case None => checkCycles(next)
-            case Some(pred) =>
-              // we found a cycle and can report it
-              (body, loc) :: unroll(body, head, pred) ::: (body, loc) :: Nil
-          }
-      }
+          case DependencyEdge.Weak(_, _, _) => checkCycles(next)
+          case DependencyEdge.Strong(head, body, loc) =>
+            bfs(head, body) match {
+              case None => checkCycles(next)
+              case Some(pred) =>
+                // we found a cycle and can report it
+                (body, loc) :: unroll(body, head, pred) ::: (body, loc) :: Nil
+            }
+        }
       case Nil => throw InternalCompilerException("Stratification error without a strong cycle", SourceLocation.Unknown)
     }
 

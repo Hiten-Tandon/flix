@@ -49,7 +49,8 @@ object TerminationError {
     * @param caseSym the enum case that contains a recursive occurrence in a negative position.
     * @param loc     the source location of the type.
     */
-  case class NonStrictlyPositiveType(sym: QualifiedSym, caseSym: Symbol.CaseSym, loc: SourceLocation) extends TerminationError {
+  case class NonStrictlyPositiveType(sym: QualifiedSym, caseSym: Symbol.CaseSym, loc: SourceLocation)
+      extends TerminationError {
     def code: ErrorCode = ErrorCode.E9972
 
     def summary: String = s"Non-strictly positive type in '${sym.name}'."
@@ -79,7 +80,8 @@ object TerminationError {
     * @param args per-argument diagnostics explaining why the call is non-structural.
     * @param loc  the source location of the recursive call.
     */
-  case class NonStructuralRecursion(sym: QualifiedSym, args: List[TerminationError.ArgInfo], loc: SourceLocation) extends TerminationError {
+  case class NonStructuralRecursion(sym: QualifiedSym, args: List[TerminationError.ArgInfo], loc: SourceLocation)
+      extends TerminationError {
     def code: ErrorCode = ErrorCode.E9961
 
     def summary: String = s"Non-structural recursion in '${sym.name}'."
@@ -90,11 +92,11 @@ object TerminationError {
       val headers = List("Parameter", "Argument", "Status")
 
       def statusText(info: TerminationError.ArgInfo): String = info.status match {
-        case TerminationError.ArgStatus.Decreasing        => s"strict sub (decreasing)"
-        case TerminationError.ArgStatus.NotAVariable      => s"not a variable"
-        case TerminationError.ArgStatus.Untracked         => s"untracked variable"
-        case TerminationError.ArgStatus.AliasOf(p)        => s"alias of '${p.text}' (not destructured)"
-        case TerminationError.ArgStatus.WrongParam(p)     => s"strict sub of '${p.text}' (wrong position)"
+        case TerminationError.ArgStatus.Decreasing => s"strict sub (decreasing)"
+        case TerminationError.ArgStatus.NotAVariable => s"not a variable"
+        case TerminationError.ArgStatus.Untracked => s"untracked variable"
+        case TerminationError.ArgStatus.AliasOf(p) => s"alias of '${p.text}' (not destructured)"
+        case TerminationError.ArgStatus.WrongParam(p) => s"strict sub of '${p.text}' (wrong position)"
       }
 
       val rows = args.map(a => List(a.paramName, a.argText, statusText(a)))
@@ -152,7 +154,8 @@ object TerminationError {
     * @param calledSym the symbol of the called non-`@Terminates` function.
     * @param loc       the source location of the call.
     */
-  case class NonTerminatingCall(sym: QualifiedSym, calledSym: Symbol.DefnSym, loc: SourceLocation) extends TerminationError {
+  case class NonTerminatingCall(sym: QualifiedSym, calledSym: Symbol.DefnSym, loc: SourceLocation)
+      extends TerminationError {
     def code: ErrorCode = ErrorCode.E9950
 
     def summary: String = s"Call to non-@Terminates function '${calledSym.name}' in @Terminates function '${sym.name}'."
@@ -246,6 +249,7 @@ object TerminationError {
   sealed trait ArgStatus
 
   object ArgStatus {
+
     /** The argument is a strict substructure of the correct formal parameter. */
     case object Decreasing extends ArgStatus
 

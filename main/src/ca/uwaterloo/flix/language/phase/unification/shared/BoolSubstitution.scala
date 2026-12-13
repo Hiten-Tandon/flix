@@ -10,6 +10,7 @@ package ca.uwaterloo.flix.language.phase.unification.shared
  * Companion object for the [[BoolSubstitution]] class.
  */
 object BoolSubstitution {
+
   /**
    * Returns the empty substitution.
    */

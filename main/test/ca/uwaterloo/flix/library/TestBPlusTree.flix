@@ -1,8 +1,10 @@
 mod TestBPlusTree {
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, fail};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, fail}
     use Math.Random
+
     import java.lang.Object
     import java.util.Objects
+
     use Array.sameElements
     use BPlusTree.Node
 
@@ -10,7 +12,7 @@ mod TestBPlusTree {
         List.foldLeft(acc -> p -> let (x, y) = p; Map.insert(x, y, acc), Map#{}, l)
 
     def preferSome(l: Option[Int32], r: Option[Int32]): Option[Int32] = match l {
-        case None => r
+        case None    => r
         case Some(_) => l
     }
 
@@ -23,7 +25,9 @@ mod TestBPlusTree {
     ///
     def repeatN(f: Unit -> Bool \ ef, callNum: Int64): Bool \ ef =
         def repeatNInternal(callNumInternal: Int64, res: Bool): Bool \ ef = {
-            if (callNumInternal <= 0i64) res else {
+            if (callNumInternal <= 0i64)
+                res
+            else {
                 // If the call to f is inlined Flix crashes for some reason.
                 let f_ = f();
                 repeatNInternal(callNumInternal - 1i64, res and f_)
@@ -44,30 +48,51 @@ mod TestBPlusTree {
         let tree: BPlusTree[a, b, rc] = BPlusTree.emptyWithArity(rc, 10); // Small arity to get more splits.
         let seeds = Random.runWithIO(() -> Vector.map(_ -> Random.randomInt64(), gen));
         let _: Unit = region rc2 {
-            Vector.forEach(inputt -> {
-                let (f, seed) = inputt;
-                // Have to remove the effect ef1 and rc as spawn does not accept them
-                spawn unchecked_cast(() -> {
-                    discard Random.runWithSeed(seed, () -> repeatN(() -> {
-                        let (x, y) = f();
-                        BPlusTree.put(x, y, tree);
-                        true
-                    }, numInserts)); ()
-                } as Unit -> Unit \ IO)() @ rc2}
-            , Vector.zip(gen, seeds))
+            Vector.forEach(
+                inputt -> {
+                    let (f, seed) = inputt;
+                    // Have to remove the effect ef1 and rc as spawn does not accept them
+                    spawn unchecked_cast(() -> {
+                        discard Random.runWithSeed(
+                            seed,
+                            () ->
+                                repeatN(
+                                    () -> {
+                                        let (x, y) = f();
+                                        BPlusTree.put(x, y, tree);
+                                        true
+                                    },
+                                    numInserts
+                                )
+                        );
+                        ()
+                    } as Unit -> Unit \ IO)() @ rc2
+                },
+                Vector.zip(gen, seeds)
+            )
         };
         BPlusTree.assertTreeInvariant(tree)
-         and match inserted {
-            case None => true
-            case Some(shouldBeIn) =>
-            Vector.forAll(inputt -> {
-                let (f, seed) = inputt;
-                Random.runWithSeed(seed, () -> repeatN(() -> {
-                    let (x, _) = f();
-                    BPlusTree.memberOf(x, tree)
-                }, numInserts))}
-            , Vector.zip(shouldBeIn, seeds))
-        }
+            and match inserted {
+                case None => true
+                case Some(shouldBeIn) =>
+                    Vector.forAll(
+                        inputt -> {
+                            let (f, seed) = inputt;
+                            Random.runWithSeed(
+                                seed,
+                                () ->
+                                    repeatN(
+                                        () -> {
+                                            let (x, _) = f();
+                                            BPlusTree.memberOf(x, tree)
+                                        },
+                                        numInserts
+                                    )
+                            )
+                        },
+                        Vector.zip(shouldBeIn, seeds)
+                    )
+            }
     }
 
     ///
@@ -81,27 +106,39 @@ mod TestBPlusTree {
         let resultVec = Vector.map(_ -> Ref.fresh(rc, false), Vector.range(0, Vector.length(gen)));
         let insertWithSeed = Vector.map(match (seed, insert) -> Random.handleWithSeed(seed, insert), Vector.zip(seeds, inserted));
         let _: Unit = region rc2 {
-            Vector.forEach(inputt -> {
-                let (((f, seed), insertedFunc), resultRef) = inputt;
-                // Have to remove the effect ef1 and rc as spawn does not accept them
-                spawn unchecked_cast(() -> {
-                    let countRef = Ref.fresh(rc, 0i64);
-                    Random.runWithSeed(seed, () -> Ref.put(repeatN(() -> {
-                        let (x, y) = f();
-                        BPlusTree.put(x, y, tree);
-                        let cur = Ref.get(countRef);
-                        if (cur >= readEvery) {
-                            let (x_, _) = insertedFunc();
-                            Ref.put(0i64, countRef);
-                            BPlusTree.memberOf(x_, tree)
-                        } else {
-                            Ref.put(cur + 1i64, countRef);
-                            true
-                        }
-                    }, numInserts), resultRef))
-                } as Unit -> Unit \ IO)() @ rc2
-                }
-            , Vector.zip(Vector.zip(Vector.zip(gen, seeds), insertWithSeed), resultVec))
+            Vector.forEach(
+                inputt -> {
+                    let (((f, seed), insertedFunc), resultRef) = inputt;
+                    // Have to remove the effect ef1 and rc as spawn does not accept them
+                    spawn unchecked_cast(() -> {
+                        let countRef = Ref.fresh(rc, 0i64);
+                        Random.runWithSeed(
+                            seed,
+                            () ->
+                                Ref.put(
+                                    repeatN(
+                                        () -> {
+                                            let (x, y) = f();
+                                            BPlusTree.put(x, y, tree);
+                                            let cur = Ref.get(countRef);
+                                            if (cur >= readEvery) {
+                                                let (x_, _) = insertedFunc();
+                                                Ref.put(0i64, countRef);
+                                                BPlusTree.memberOf(x_, tree)
+                                            } else {
+                                                Ref.put(cur + 1i64, countRef);
+                                                true
+                                            }
+                                        },
+                                        numInserts
+                                    ),
+                                    resultRef
+                                )
+                        )
+                    } as Unit -> Unit \ IO)() @ rc2
+                },
+                Vector.zip(Vector.zip(Vector.zip(gen, seeds), insertWithSeed), resultVec)
+            )
         };
         Vector.forAll(x -> Ref.get(x), resultVec)
         // res
@@ -128,8 +165,8 @@ mod TestBPlusTree {
     ///
     def concurrencyLockStep(numThreads: Int32, totalInserts: Int64): Bool \ IO = region rc {
         let range = Vector.range(0, numThreads);
-        let generators = Vector.map(reff -> () -> {let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next)}, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
-        let insertions = Vector.map(reff -> () -> {let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next)}, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
+        let generators = Vector.map(reff -> () -> { let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next) }, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
+        let insertions = Vector.map(reff -> () -> { let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next) }, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
         concurrencyWithGenerators(generators, totalInserts, Some(insertions))
     }
 
@@ -154,8 +191,8 @@ mod TestBPlusTree {
     ///
     def concurrencyLockStepIntermittentMemberOf(numThreads: Int32, totalInserts: Int64, readEvery: Int64): Bool \ IO = region rc {
         let range = Vector.range(0, numThreads);
-        let generators = Vector.map(reff -> () -> {let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next)}, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
-        let insertions = Vector.map(reff -> () -> {let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next)}, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
+        let generators = Vector.map(reff -> () -> { let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next) }, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
+        let insertions = Vector.map(reff -> () -> { let next = Ref.get(reff); Ref.put(next + 1i64, reff); (next, next) }, Vector.map(_ -> Ref.fresh(rc, 0i64), range));
         concurrencyWithGeneratorsAndOccasionalTests(generators, totalInserts, insertions, readEvery)
     }
 
@@ -228,7 +265,6 @@ mod TestBPlusTree {
         assertFalse(BPlusTree.memberOfPair(1, 3, tree))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // forEach                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -262,7 +298,8 @@ mod TestBPlusTree {
         let tree = rangeQueryDefaultTree(rc);
         let list = MutList.empty(rc);
         let f = kv -> MutList.push(fst(kv), list);
-        foreach (t <- tree) f(t);
+        foreach (t <- tree)
+            f(t);
         let res = Vector#{0, 1, 2, 3, 4, 5};
         assertTrue(MutList.toVector(list) `Vector.equals` res)
     }
@@ -272,7 +309,8 @@ mod TestBPlusTree {
         let tree = rangeQueryMultipleValues(rc);
         let list = MutList.empty(rc);
         let f = kv -> MutList.push(kv, list);
-        foreach(t <- tree) f(t);
+        foreach (t <- tree)
+            f(t);
         let res = Vector#{(0, 12), (1, 12), (2, 13), (3, 14)};
         assertTrue(MutList.toVector(list) `Vector.equals` res)
     }
@@ -282,7 +320,7 @@ mod TestBPlusTree {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    pub def foldLeft01(): Unit \ Assert = region rc{
+    pub def foldLeft01(): Unit \ Assert = region rc {
         let t = BPlusTree.empty(rc);
         BPlusTree.put(1, "a", t);
         BPlusTree.put(2, "b", t);
@@ -292,7 +330,7 @@ mod TestBPlusTree {
     }
 
     @Test
-    pub def foldLeft02(): Unit \ Assert = region rc{
+    pub def foldLeft02(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         BPlusTree.put(1, 6, t);
         BPlusTree.put(2, 3, t);
@@ -309,14 +347,14 @@ mod TestBPlusTree {
     }
 
     @Test
-    pub def foldLeft03(): Unit \ Assert = region rc{
+    pub def foldLeft03(): Unit \ Assert = region rc {
         let t: BPlusTree[Int32, Int32, rc] = BPlusTree.emptyWithArity(rc, 3);
         let res = BPlusTree.foldLeft(acc -> v -> v :: acc, List.empty(), t);
         Assert.assertEq(expected = List.empty(), res)
     }
 
     @Test
-    pub def foldLeft04(): Unit \ Assert = region rc{
+    pub def foldLeft04(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         BPlusTree.put(1, 1, t);
         BPlusTree.put(2, 2, t);
@@ -326,13 +364,16 @@ mod TestBPlusTree {
     }
 
     @Test
-    pub def foldLeft05(): Unit \ Assert = region rc{
+    pub def foldLeft05(): Unit \ Assert = region rc {
         let t: BPlusTree[Int32, Int32, rc] = BPlusTree.emptyWithArity(rc, 3);
         let list = MutList.empty(rc);
-        let res = (0, t) ||> BPlusTree.foldLeft(acc -> v -> {
-            MutList.push(v, list);
-            v + acc
-        });
+        let res = (0, t)
+            ||> BPlusTree.foldLeft(
+                acc -> v -> {
+                    MutList.push(v, list);
+                    v + acc
+                }
+            );
         Assert.assertEq(expected = 0, res);
         Assert.assertTrue(MutList.isEmpty(list))
     }
@@ -342,7 +383,7 @@ mod TestBPlusTree {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    pub def foldLeftWithKey01(): Unit \ Assert = region rc{
+    pub def foldLeftWithKey01(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         BPlusTree.put(-1, 1, t);
         BPlusTree.put(5, 2, t);
@@ -354,7 +395,7 @@ mod TestBPlusTree {
     }
 
     @Test
-    pub def foldLeftWithKey02(): Unit \ Assert = region rc{
+    pub def foldLeftWithKey02(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         BPlusTree.put(1, "a", t);
         BPlusTree.put(2, "b", t);
@@ -366,7 +407,7 @@ mod TestBPlusTree {
     }
 
     @Test
-    pub def foldLeftWithKey03(): Unit \ Assert = region rc{
+    pub def foldLeftWithKey03(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         BPlusTree.put(1, "a", t);
         BPlusTree.put(2, "b", t);
@@ -376,7 +417,6 @@ mod TestBPlusTree {
         let res = BPlusTree.foldLeftWithKey(acc -> k -> v -> acc + "${(k, v)}", "", t);
         Assert.assertEq(expected = "(1, a)(2, b)(3, c)(4, d)(5, e)", res)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // getWithDefault                                                          //
@@ -514,19 +554,27 @@ mod TestBPlusTree {
 
     @Test
     def parForEach01(): Unit \ Assert + IO = region rc {
-        Random.runWithIO(() -> {
-            let treeFrom = BPlusTree.empty(rc);
-            let treeTo = BPlusTree.empty(rc);
-            List.range(0, 50_000) |> List.forEach(_ -> {
-                let x = Random.randomInt64();
-                let y = Random.randomInt64();
-                BPlusTree.put(x, y, treeFrom)
-            });
-            BPlusTree.parForEach(x -> y -> {
-                BPlusTree.put(x, y, treeTo)
-            }, treeFrom);
-            assertTrue(List.toVector(BPlusTree.toList(treeFrom)) `Vector.equals` List.toVector(BPlusTree.toList(treeTo)))
-        })
+        Random.runWithIO(
+            () -> {
+                let treeFrom = BPlusTree.empty(rc);
+                let treeTo = BPlusTree.empty(rc);
+                List.range(0, 50_000)
+                    |> List.forEach(
+                        _ -> {
+                            let x = Random.randomInt64();
+                            let y = Random.randomInt64();
+                            BPlusTree.put(x, y, treeFrom)
+                        }
+                    );
+                BPlusTree.parForEach(
+                    x -> y -> {
+                        BPlusTree.put(x, y, treeTo)
+                    },
+                    treeFrom
+                );
+                assertTrue(List.toVector(BPlusTree.toList(treeFrom)) `Vector.equals` List.toVector(BPlusTree.toList(treeTo)))
+            }
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -535,19 +583,24 @@ mod TestBPlusTree {
 
     @Test
     def parForEachWhen01(): Unit \ Assert + IO = region rc {
-        Random.runWithIO(() -> {
-            let treeFrom = BPlusTree.empty(rc);
-            let treeTo = BPlusTree.empty(rc);
-            List.range(0, 50_000) |> List.forEach(_ -> {
-                let x = Random.randomInt64();
-                let y = Random.randomInt64();
-                BPlusTree.put(x, y, treeFrom)
-            });
-            let f1 = x -> y -> BPlusTree.put(x, y, treeTo);
-            let f2 = x -> y -> BPlusTree.put(x, y, treeTo);
-            BPlusTree.parForEachWhen(f1, f2, 1000, treeFrom);
-            assertTrue(List.toVector(BPlusTree.toList(treeFrom)) `Vector.equals` List.toVector(BPlusTree.toList(treeTo)))
-        })
+        Random.runWithIO(
+            () -> {
+                let treeFrom = BPlusTree.empty(rc);
+                let treeTo = BPlusTree.empty(rc);
+                List.range(0, 50_000)
+                    |> List.forEach(
+                        _ -> {
+                            let x = Random.randomInt64();
+                            let y = Random.randomInt64();
+                            BPlusTree.put(x, y, treeFrom)
+                        }
+                    );
+                let f1 = x -> y -> BPlusTree.put(x, y, treeTo);
+                let f2 = x -> y -> BPlusTree.put(x, y, treeTo);
+                BPlusTree.parForEachWhen(f1, f2, 1000, treeFrom);
+                assertTrue(List.toVector(BPlusTree.toList(treeFrom)) `Vector.equals` List.toVector(BPlusTree.toList(treeTo)))
+            }
+        )
     }
 
     @Test
@@ -572,9 +625,9 @@ mod TestBPlusTree {
 
     @Test
     def parForEachWhen04(): Unit \ Assert = region rc {
-        let values = List.range(0, 10_000) |> List.map(i -> (i, i+1));
+        let values = List.range(0, 10_000) |> List.map(i -> (i, i + 1));
         let tree = BPlusTree.empty(rc);
-        foreach((k, v) <- values) {
+        foreach ((k, v) <- values) {
             BPlusTree.put(k, v, tree)
         };
         let sequentialCollector = MutList.empty(rc);
@@ -588,9 +641,9 @@ mod TestBPlusTree {
 
     @Test
     def parForEachWhen05(): Unit \ Assert = region rc {
-        let values = List.range(0, 9_999) |> List.map(i -> (i, i+1));
+        let values = List.range(0, 9_999) |> List.map(i -> (i, i + 1));
         let tree = BPlusTree.empty(rc);
-        foreach((k, v) <- values) {
+        foreach ((k, v) <- values) {
             BPlusTree.put(k, v, tree)
         };
         let sequentialCollector = MutList.empty(rc);
@@ -610,7 +663,7 @@ mod TestBPlusTree {
     def put01(): Unit \ Assert = region rc {
         let tree = BPlusTree.emptyWithArity(rc, 3);
         BPlusTree.put(4, 2, tree);
-        assertTrue(BPlusTree.memberOfPair(4, 2 ,tree));
+        assertTrue(BPlusTree.memberOfPair(4, 2, tree));
         assertTrue(BPlusTree.assertTreeInvariant(tree))
     }
 
@@ -647,37 +700,63 @@ mod TestBPlusTree {
     @Test
     def put04(): Unit \ Assert = region rc {
         let tree = BPlusTree.emptyWithArity(rc, 5);
-        let pairs = List.map(p -> {
-            let (x, y) = p;
-            (Int32.modulo(x * 1000, 179), Int32.modulo(y * 1003, 109))
-        }, List.zip(List.range(1, 10_000), List.reverse(List.range(1, 10_000))));
-        List.forEach(p -> {
-            let (x, y) = p;
-            BPlusTree.put(x, y, tree)
-        }, pairs);
-        assertTrue(Map.forAll(x -> y -> {
-            BPlusTree.memberOfPair(x, y, tree)
-        }, listToMap(pairs)));
+        let pairs = List.map(
+            p -> {
+                let (x, y) = p;
+                (Int32.modulo(x * 1000, 179), Int32.modulo(y * 1003, 109))
+            },
+            List.zip(List.range(1, 10_000), List.reverse(List.range(1, 10_000)))
+        );
+        List.forEach(
+            p -> {
+                let (x, y) = p;
+                BPlusTree.put(x, y, tree)
+            },
+            pairs
+        );
+        assertTrue(
+            Map.forAll(
+                x -> y -> {
+                    BPlusTree.memberOfPair(x, y, tree)
+                },
+                listToMap(pairs)
+            )
+        );
         assertTrue(BPlusTree.assertTreeInvariant(tree))
     }
 
     @Test
     def put05(): Unit \ Assert = region rc {
-        let pairs = List.map(p -> {
-            let (x, y) = p;
-            (Int32.modulo(x * 1000, 179), Int32.modulo(y * 1003, 109))
-        }, List.zip(List.range(1, 50_000), List.reverse(List.range(1, 50_000))));
-        let pairsAsMap = listToMap(pairs);
-        assertTrue(List.forAll(arity -> {
-            let tree = BPlusTree.emptyWithArity(rc, arity);
-            List.forEach(p -> {
+        let pairs = List.map(
+            p -> {
                 let (x, y) = p;
-                BPlusTree.put(x, y, tree)
-            }, pairs);
-            Map.forAll((x, y) -> {
-                BPlusTree.memberOfPair(x, y, tree)
-            }, pairsAsMap) and BPlusTree.assertTreeInvariant(tree)
-        }, List.range(3, 10)))
+                (Int32.modulo(x * 1000, 179), Int32.modulo(y * 1003, 109))
+            },
+            List.zip(List.range(1, 50_000), List.reverse(List.range(1, 50_000)))
+        );
+        let pairsAsMap = listToMap(pairs);
+        assertTrue(
+            List.forAll(
+                arity -> {
+                    let tree = BPlusTree.emptyWithArity(rc, arity);
+                    List.forEach(
+                        p -> {
+                            let (x, y) = p;
+                            BPlusTree.put(x, y, tree)
+                        },
+                        pairs
+                    );
+                    Map.forAll(
+                        (x, y) -> {
+                            BPlusTree.memberOfPair(x, y, tree)
+                        },
+                        pairsAsMap
+                    )
+                        and BPlusTree.assertTreeInvariant(tree)
+                },
+                List.range(3, 10)
+            )
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -696,7 +775,7 @@ mod TestBPlusTree {
         BPlusTree.put(0, 1, tree);
         match BPlusTree.get(0, tree) {
             case Some(v) => assertEq(expected = 1, v)
-            case None => fail("Expected Some(1), got None")
+            case None    => fail("Expected Some(1), got None")
         }
     }
 
@@ -723,7 +802,7 @@ mod TestBPlusTree {
         BPlusTree.put(0, 1, tree);
         match BPlusTree.getKeyAndValue(0, tree) {
             case Some(v) => assertEq(expected = (0, 1), v)
-            case None => fail("Expected Some((0, 1)), got None")
+            case None    => fail("Expected Some((0, 1)), got None")
         }
     }
 
@@ -1005,7 +1084,6 @@ mod TestBPlusTree {
         Assert.assertEq(expected = expected, BPlusTree.joinWith(f, ", ", t))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // minimumKey                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -1112,9 +1190,14 @@ mod TestBPlusTree {
         let key1 = PutIfEnum.PutIfEnum(1, 2);
         let key2 = PutIfEnum.PutIfEnum(1, 3);
         BPlusTree.put(key1, 2, tree);
-        BPlusTree.putIf(k1 -> _ -> _ -> _ -> match k1 {
-            case PutIfEnum.PutIfEnum(_, y) => y == 3
-        }, key2, 4, tree);
+        BPlusTree.putIf(
+            k1 -> _ -> _ -> _ -> match k1 {
+                case PutIfEnum.PutIfEnum(_, y) => y == 3
+            },
+            key2,
+            4,
+            tree
+        );
         assertTrue(BPlusTree.memberOfPair(key1, 4, tree))
     }
 
@@ -1124,14 +1207,19 @@ mod TestBPlusTree {
         let key1 = PutIfEnum.PutIfEnum(1, 2);
         let key2 = PutIfEnum.PutIfEnum(1, 3);
         BPlusTree.put(key1, 2, tree);
-        BPlusTree.putIf(_ -> _ -> k2 -> _ -> match k2 {
-            case PutIfEnum.PutIfEnum(_, y) => y == 3
-        }, key2, 4, tree);
+        BPlusTree.putIf(
+            _ -> _ -> k2 -> _ -> match k2 {
+                case PutIfEnum.PutIfEnum(_, y) => y == 3
+            },
+            key2,
+            4,
+            tree
+        );
         assertTrue(BPlusTree.memberOfPair(key1, 2, tree))
     }
 
     def putIfPreferSome(_: PutIfEnum, l: Option[Int32], _: PutIfEnum, _: Option[Int32]): Bool = match l {
-        case None => false
+        case None    => false
         case Some(_) => true
     }
 
@@ -1139,20 +1227,23 @@ mod TestBPlusTree {
     pub def putIf07(): Unit \ Assert + IO = region rc {
         let tree = BPlusTree.empty(rc);
         let _: Unit = region rc2 {
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(i ->
-                        BPlusTree.putIf(putIfPreferSome, PutIfEnum.PutIfEnum(i, 1), None, tree)
-                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2);
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(i ->
-                        BPlusTree.putIf(putIfPreferSome, PutIfEnum.PutIfEnum(i, -1), Some(1), tree)
-            ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2)
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        i ->
+                            BPlusTree.putIf(putIfPreferSome, PutIfEnum.PutIfEnum(i, 1), None, tree)
+                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2
+            );
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        i ->
+                            BPlusTree.putIf(putIfPreferSome, PutIfEnum.PutIfEnum(i, -1), Some(1), tree)
+                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2
+            )
         };
         assertTrue(List.range(0, totalInsertNumInt32()) |> List.forAll(i -> Some((PutIfEnum.PutIfEnum(i, -1), Some(1))) == BPlusTree.getKeyAndValue(PutIfEnum.PutIfEnum(i, 1), tree)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // putWith                                                                 //
@@ -1189,16 +1280,20 @@ mod TestBPlusTree {
     pub def putWith04(): Unit \ Assert + IO = region rc {
         let tree = BPlusTree.empty(rc);
         let _: Unit = region rc2 {
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(i ->
-                        BPlusTree.putWith(preferSome, i, None, tree)
-                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2);
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(i ->
-                        BPlusTree.putWith(preferSome, i, Some(1), tree)
-            ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2)
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        i ->
+                            BPlusTree.putWith(preferSome, i, None, tree)
+                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2
+            );
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        i ->
+                            BPlusTree.putWith(preferSome, i, Some(1), tree)
+                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2
+            )
         };
         assertTrue(List.range(0, totalInsertNumInt32()) |> List.forAll(i -> BPlusTree.memberOfPair(i, Some(1), tree)))
     }
@@ -1251,9 +1346,14 @@ mod TestBPlusTree {
         let key1 = PutIfEnum.PutIfEnum(1, 2);
         let key2 = PutIfEnum.PutIfEnum(1, 7);
         BPlusTree.put(key1, 2, tree);
-        BPlusTree.putWithKey(k -> v1 -> v2 -> match k {
-            case PutIfEnum.PutIfEnum(_, y) => y + v1 + v2
-        }, key2, 4, tree);
+        BPlusTree.putWithKey(
+            k -> v1 -> v2 -> match k {
+                case PutIfEnum.PutIfEnum(_, y) => y + v1 + v2
+            },
+            key2,
+            4,
+            tree
+        );
         assertEq(expected = Some(13), BPlusTree.get(key1, tree))
     }
 
@@ -1263,20 +1363,34 @@ mod TestBPlusTree {
         let keys = List.range(0, totalInsertNumInt32());
         List.forEach(i -> BPlusTree.put(PutIfEnum.PutIfEnum(i, 0), 0, tree), keys);
         let _: Unit = region rc2 {
-            (spawn unchecked_cast((
-                keys |>
-                    List.forEach(i ->
-                        BPlusTree.putWithKey(k -> _ -> old -> match k {
-                            case PutIfEnum.PutIfEnum(x, y) => Int32.max(old, x + y)
-                        }, PutIfEnum.PutIfEnum(i, 1), -1, tree)
-                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2);
-            (spawn unchecked_cast((
-                keys |>
-                    List.forEach(i ->
-                        BPlusTree.putWithKey(k -> _ -> old -> match k {
-                            case PutIfEnum.PutIfEnum(x, y) => Int32.max(old, x + y)
-                        }, PutIfEnum.PutIfEnum(i, 2), -1, tree)
-            ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2)
+            (
+                spawn unchecked_cast((keys
+                    |> List.forEach(
+                        i ->
+                            BPlusTree.putWithKey(
+                                k -> _ -> old -> match k {
+                                    case PutIfEnum.PutIfEnum(x, y) => Int32.max(old, x + y)
+                                },
+                                PutIfEnum.PutIfEnum(i, 1),
+                                -1,
+                                tree
+                            )
+                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2
+            );
+            (
+                spawn unchecked_cast((keys
+                    |> List.forEach(
+                        i ->
+                            BPlusTree.putWithKey(
+                                k -> _ -> old -> match k {
+                                    case PutIfEnum.PutIfEnum(x, y) => Int32.max(old, x + y)
+                                },
+                                PutIfEnum.PutIfEnum(i, 2),
+                                -1,
+                                tree
+                            )
+                    ): _ \ Read[rc] + Write[rc]) as _ \ IO) @ rc2
+            )
         };
         assertTrue((keys |> List.forAll(i -> Some(i + 2) == BPlusTree.get(PutIfEnum.PutIfEnum(i, 0), tree))) and BPlusTree.assertTreeInvariant(tree))
     }
@@ -1420,26 +1534,34 @@ mod TestBPlusTree {
     def size12(): Unit \ Assert + IO = region rc {
         let tree: BPlusTree[Int32, Int32, rc] = BPlusTree.empty(rc);
         let _: Unit = region rc2 {
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(_ ->
-                        Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
-            ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2);
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(_ ->
-                        Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
-            ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2);
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(_ ->
-                        Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
-            ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2);
-            (spawn unchecked_cast((
-                List.range(0, totalInsertNumInt32()) |>
-                    List.forEach(_ ->
-                        Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
-            ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2)
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        _ ->
+                            Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
+                    ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2
+            );
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        _ ->
+                            Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
+                    ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2
+            );
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        _ ->
+                            Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
+                    ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2
+            );
+            (
+                spawn unchecked_cast((List.range(0, totalInsertNumInt32())
+                    |> List.forEach(
+                        _ ->
+                            Random.runWithIO(() -> BPlusTree.put(randomInt32(), randomInt32(), tree))
+                    ): _ \ Read[rc] + Write[rc] + IO) as _ \ IO) @ rc2
+            )
         };
         assertEq(expected = BPlusTree.size(tree), BPlusTree.toList(tree) |> List.size)
     }
@@ -1576,7 +1698,7 @@ mod TestBPlusTree {
         let list = MutList.empty(rc);
         let f = k -> _ -> MutList.push(k, list);
         BPlusTree.rangeQueryWith(f, -2, -2, tree);
-        let res = Vector#{ };
+        let res = Vector#{};
         assertTrue(MutList.toVector(list) `Vector.equals` res)
     }
 
@@ -1586,7 +1708,7 @@ mod TestBPlusTree {
         let list = MutList.empty(rc);
         let f = k -> _ -> MutList.push(k, list);
         BPlusTree.rangeQueryWith(f, 7, 7, tree);
-        let res = Vector#{ };
+        let res = Vector#{};
         assertTrue(MutList.toVector(list) `Vector.equals` res)
     }
 
@@ -1651,7 +1773,6 @@ mod TestBPlusTree {
             BPlusTree.put(k, k + 1, t);
         Assert.assertEq(expected = Some((0, 1)), BPlusTree.find(k -> v -> k < v, t))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // nonEmpty                                                                //
@@ -1732,7 +1853,6 @@ mod TestBPlusTree {
         Assert.assertFalse(BPlusTree.exists(_ -> _ -> false, t))
     }
 
-
     @Test
     def exists03(): Unit \ Assert = region rc {
         let t = BPlusTree.empty(rc) !> BPlusTree.put(10, 5);
@@ -1786,7 +1906,7 @@ mod TestBPlusTree {
         BPlusTree.put(3, 30, t);
         let it = BPlusTree.iterator(rc, t);
 
-        Assert.assertEq(expected = Vector#{(1,10), (2,20), (3,30)}, Iterator.toVector(it))
+        Assert.assertEq(expected = Vector#{(1, 10), (2, 20), (3, 30)}, Iterator.toVector(it))
     }
 
     @Test
@@ -1847,19 +1967,18 @@ mod TestBPlusTree {
         let t2 = BPlusTree.map(rc, v -> Int32.modulo(v, 2), t);
 
         let expected = Map#{
-            1 => Int32.modulo(222, 2),
-            2 => Int32.modulo(888, 2),
-            3 => Int32.modulo(501, 2),
-            4 => Int32.modulo(1001, 2),
-            6 => Int32.modulo(777, 2),
-            7 => Int32.modulo(1234, 2),
-            9 => Int32.modulo(42, 2),
+            1  => Int32.modulo(222, 2),
+            2  => Int32.modulo(888, 2),
+            3  => Int32.modulo(501, 2),
+            4  => Int32.modulo(1001, 2),
+            6  => Int32.modulo(777, 2),
+            7  => Int32.modulo(1234, 2),
+            9  => Int32.modulo(42, 2),
             10 => Int32.modulo(999, 2)
         };
 
         Assert.assertEq(expected = expected, BPlusTree.toMap(t2))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // mapWithKey                                                               //
@@ -1891,20 +2010,36 @@ mod TestBPlusTree {
         def fizzBuzz(n, _) = {
             let divBy3 = Int32.modulo(n, 3) == 0;
             let divBy5 = Int32.modulo(n, 5) == 0;
-            if (divBy3 and divBy5) "FizzBuzz"
-            else if (divBy3) "Fizz"
-            else if (divBy5) "Buzz"
-            else Int32.toString(n)
+            if (divBy3 and divBy5)
+                "FizzBuzz"
+            else if (divBy3)
+                "Fizz"
+            else if (divBy5)
+                "Buzz"
+            else
+                Int32.toString(n)
         };
 
         let t2 = BPlusTree.mapWithKey(rc, fizzBuzz, t);
         let expected = Map#{
-            1 => "1", 2 => "2", 3 => "Fizz", 4 => "4", 5 => "Buzz", 6 => "Fizz", 7 => "7", 8 => "8",
-            9 => "Fizz", 10 => "Buzz", 11 => "11", 12 => "Fizz", 13 => "13", 14 => "14", 15 => "FizzBuzz"
+            1  => "1",
+            2  => "2",
+            3  => "Fizz",
+            4  => "4",
+            5  => "Buzz",
+            6  => "Fizz",
+            7  => "7",
+            8  => "8",
+            9  => "Fizz",
+            10 => "Buzz",
+            11 => "11",
+            12 => "Fizz",
+            13 => "13",
+            14 => "14",
+            15 => "FizzBuzz"
         };
         Assert.assertEq(expected = expected, BPlusTree.toMap(t2))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toMap                                                                   //
@@ -1929,10 +2064,10 @@ mod TestBPlusTree {
     def toMap03(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 7))
-            BPlusTree.put(i, i*10, t);
+            BPlusTree.put(i, i * 10, t);
 
         Assert.assertEq(
-            expected = Map#{1 => 10, 2 => 20, 3 => 30, 4 => 40, 5 => 50, 6 => 60 },
+            expected = Map#{1 => 10, 2 => 20, 3 => 30, 4 => 40, 5 => 50, 6 => 60},
             BPlusTree.toMap(t)
         )
     }
@@ -1944,8 +2079,8 @@ mod TestBPlusTree {
     @Test
     def toSet01(): Unit \ Assert = region rc {
         let t = BPlusTree.empty(rc);
-        BPlusTree.put(1, "x",t);
-        BPlusTree.put(2, "y",t);
+        BPlusTree.put(1, "x", t);
+        BPlusTree.put(2, "y", t);
         Assert.assertEq(expected = Set#{(1, "x"), (2, "y")}, BPlusTree.toSet(t))
     }
 
@@ -1959,9 +2094,9 @@ mod TestBPlusTree {
     def toSet03(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 5)) {
-            BPlusTree.put(i, i*2, t)
+            BPlusTree.put(i, i * 2, t)
         };
-        Assert.assertEq(expected = Set#{(1,2),(2,4),(3,6),(4,8)}, BPlusTree.toSet(t))
+        Assert.assertEq(expected = Set#{(1, 2), (2, 4), (3, 6), (4, 8)}, BPlusTree.toSet(t))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1975,7 +2110,7 @@ mod TestBPlusTree {
         BPlusTree.put(1, 10, t);
         BPlusTree.put(2, 20, t);
 
-        Assert.assertEq(expected = Vector#{(1,10), (2,20), (3,30)}, BPlusTree.toVector(t))
+        Assert.assertEq(expected = Vector#{(1, 10), (2, 20), (3, 30)}, BPlusTree.toVector(t))
     }
 
     @Test
@@ -2020,12 +2155,12 @@ mod TestBPlusTree {
     def transform04(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 50)) {
-            BPlusTree.put(i, i*2, t)
+            BPlusTree.put(i, i * 2, t)
         };
         let s1 = BPlusTree.size(t);
         BPlusTree.transform(v -> v + 1, t);
         foreach (i <- Range.Range(1, 50)) {
-            assertEq(expected = BPlusTree.get(i, t), Some(i*2 + 1))
+            assertEq(expected = BPlusTree.get(i, t), Some(i * 2 + 1))
         };
         let s2 = BPlusTree.size(t);
         assertEq(expected = s1, s2)
@@ -2051,12 +2186,12 @@ mod TestBPlusTree {
     def transformWithKey02(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 50)) {
-            BPlusTree.put(i, i*2, t)
+            BPlusTree.put(i, i * 2, t)
         };
         let s1 = BPlusTree.size(t);
         BPlusTree.transformWithKey((k, v) -> k + v, t);
         foreach (i <- Range.Range(1, 50)) {
-            assertEq(expected = BPlusTree.get(i, t), Some(i*2 + i))
+            assertEq(expected = BPlusTree.get(i, t), Some(i * 2 + i))
         };
         let s2 = BPlusTree.size(t);
         assertEq(expected = s1, s2)
@@ -2078,8 +2213,8 @@ mod TestBPlusTree {
         let t1 = BPlusTree.emptyWithArity(rc, 3);
         let t2 = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 20)) {
-            BPlusTree.put(i, i*2, t1);
-            BPlusTree.put(i, i*2, t2)
+            BPlusTree.put(i, i * 2, t1);
+            BPlusTree.put(i, i * 2, t2)
         };
         assertTrue(BPlusTree.sameElements(t1, t2))
     }
@@ -2089,8 +2224,8 @@ mod TestBPlusTree {
         let t1 = BPlusTree.emptyWithArity(rc, 3);
         let t2 = BPlusTree.emptyWithArity(rc, 4);
         foreach (i <- Range.Range(1, 50)) {
-            BPlusTree.put(i, i*2, t1);
-            BPlusTree.put(i, i*2, t2)
+            BPlusTree.put(i, i * 2, t1);
+            BPlusTree.put(i, i * 2, t2)
         };
         assertTrue(BPlusTree.sameElements(t1, t2))
     }
@@ -2100,8 +2235,8 @@ mod TestBPlusTree {
         let t1 = BPlusTree.emptyWithArity(rc, 3);
         let t2 = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 20)) {
-            BPlusTree.put(i, i*2, t1);
-            BPlusTree.put(i, i*2 + 1, t2)
+            BPlusTree.put(i, i * 2, t1);
+            BPlusTree.put(i, i * 2 + 1, t2)
         };
         assertFalse(BPlusTree.sameElements(t1, t2))
     }
@@ -2387,7 +2522,7 @@ mod TestBPlusTree {
     def count04(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 51)) {
-            BPlusTree.put(i, i*2, t)
+            BPlusTree.put(i, i * 2, t)
         };
         let c = BPlusTree.count((k, v) -> k `Int32.modulo` 2 == 0 and v `Int32.modulo` 4 == 0, t);
         assertEq(expected = 25, c)
@@ -2427,7 +2562,7 @@ mod TestBPlusTree {
     def count08(): Unit \ Assert = region rc {
         let t = BPlusTree.emptyWithArity(rc, 3);
         foreach (i <- Range.Range(1, 50)) {
-            BPlusTree.put(i, i*2, t)
+            BPlusTree.put(i, i * 2, t)
         };
         let c = BPlusTree.count((k, v) -> k == v, t);
         assertEq(expected = 0, c)

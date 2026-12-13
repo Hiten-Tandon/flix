@@ -6,12 +6,12 @@ import org.scalatest.Suites
 
 @DoNotDiscover
 class PackageManagerSuite extends Suites(
-  new TestBootstrap,
-  new TestEffectLock,
-  new TestManifestParser,
-  new TestLockfileParser,
-  new TestPackageSpec,
-  new TestFlixPackageManager,
-  new TestGitHub,
-  new TestJarPackageManager
-)
+      new TestBootstrap,
+      new TestEffectLock,
+      new TestManifestParser,
+      new TestLockfileParser,
+      new TestPackageSpec,
+      new TestFlixPackageManager,
+      new TestGitHub,
+      new TestJarPackageManager
+    )

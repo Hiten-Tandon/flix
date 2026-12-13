@@ -226,7 +226,7 @@ object FileOps {
       is.close()
 
       // Check if the four first bytes match CAFE BABE.
-      return b1 == 0xCA && b2 == 0xFE && b3 == 0xBA && b4 == 0xBE
+      return b1 == 0xca && b2 == 0xfe && b3 == 0xba && b4 == 0xbe
     }
     false
   }

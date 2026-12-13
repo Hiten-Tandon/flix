@@ -40,7 +40,15 @@ import scala.jdk.CollectionConverters.SeqHasAsJava
   *                     background color of the hint itself. That means padding can be used
   *                     to visually align/separate an inlay hint.
   */
-case class InlayHint(position: Position, label: String, kind: Option[InlayHintKind], textEdits: List[TextEdit], tooltip: String, paddingLeft: Boolean = true, paddingRight: Boolean = true) {
+case class InlayHint(
+  position: Position,
+  label: String,
+  kind: Option[InlayHintKind],
+  textEdits: List[TextEdit],
+  tooltip: String,
+  paddingLeft: Boolean = true,
+  paddingRight: Boolean = true
+) {
   def toJSON: JValue =
     ("position" -> position.toJSON) ~
       ("label" -> label) ~

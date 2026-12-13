@@ -31,16 +31,18 @@ object flix extends ScalaModule with NativeImageModule {
     mvn"org.commonmark:commonmark-ext-gfm-tables:0.24.0",
     mvn"com.github.scopt::scopt:4.1.0",
     mvn"io.get-coursier::coursier:2.1.24",
-    mvn"org.tomlj:tomlj:1.1.1",            // determines antlr version
+    mvn"org.tomlj:tomlj:1.1.1", // determines antlr version
     mvn"org.antlr:antlr4-runtime:4.11.1",
-    mvn"org.slf4j:slf4j-nop:2.0.17",       // silence JLine logger
+    mvn"org.slf4j:slf4j-nop:2.0.17", // silence JLine logger
     mvn"org.eclipse.lsp4j:org.eclipse.lsp4j:1.0.0"
   )
 
   def scalacOptions = Seq(
     "-Xfatal-warnings",
-    "-Ypatmat-exhaust-depth", "400",
-    "-release", "21",
+    "-Ypatmat-exhaust-depth",
+    "400",
+    "-release",
+    "21",
     "-opt:inline:ca.uwaterloo.**",
     "-Xmixin-force-forwarders:false",
     "-Xsource:3",
@@ -113,7 +115,7 @@ object flix extends ScalaModule with NativeImageModule {
 
     def mvnDeps = Seq(
       mvn"org.scalatest::scalatest:3.2.20",
-      mvn"org.scala-lang.modules::scala-xml:2.4.0",
+      mvn"org.scala-lang.modules::scala-xml:2.4.0"
     )
 
     def forkArgs = Seq("-Xmx3g")
@@ -147,37 +149,57 @@ object flix extends ScalaModule with NativeImageModule {
 
   /** Run: ./mill flix.testExamples */
   def testExamples = Task {
-    os.proc("java", "-Xmx3g",
-      "-cp", test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
+    os.proc(
+      "java",
+      "-Xmx3g",
+      "-cp",
+      test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
       "org.scalatest.tools.Runner",
-      "-s", "ca.uwaterloo.flix.ExampleSuite", "-o"
+      "-s",
+      "ca.uwaterloo.flix.ExampleSuite",
+      "-o"
     ).call(stdout = os.Inherit, stderr = os.Inherit, stdin = os.Inherit, cwd = root, env = Task.env)
   }
 
   /** Run: ./mill flix.testFormatter */
   def testFormatter = Task {
-    os.proc("java", "-Xmx3g",
-      "-cp", test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
+    os.proc(
+      "java",
+      "-Xmx3g",
+      "-cp",
+      test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
       "org.scalatest.tools.Runner",
-      "-s", "ca.uwaterloo.flix.tools.fmt.TestFormatterCorrectness", "-o"
+      "-s",
+      "ca.uwaterloo.flix.tools.fmt.TestFormatterCorrectness",
+      "-o"
     ).call(stdout = os.Inherit, stderr = os.Inherit, stdin = os.Inherit, cwd = root, env = Task.env)
   }
 
   /** Run: ./mill flix.testIDECompletion */
   def testIDECompletion = Task {
-    os.proc("java", "-Xmx3g",
-      "-cp", test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
+    os.proc(
+      "java",
+      "-Xmx3g",
+      "-cp",
+      test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
       "org.scalatest.tools.Runner",
-      "-s", "ca.uwaterloo.flix.api.lsp.TestCompletionProvider", "-o"
+      "-s",
+      "ca.uwaterloo.flix.api.lsp.TestCompletionProvider",
+      "-o"
     ).call(stdout = os.Inherit, stderr = os.Inherit, stdin = os.Inherit, cwd = root, env = Task.env)
   }
 
   /** Run: ./mill flix.testPackageManager */
   def testPackageManager = Task {
-    os.proc("java", "-Xmx3g",
-      "-cp", test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
+    os.proc(
+      "java",
+      "-Xmx3g",
+      "-cp",
+      test.runClasspath().map(_.path).mkString(java.io.File.pathSeparator),
       "org.scalatest.tools.Runner",
-      "-s", "ca.uwaterloo.flix.tools.pkg.PackageManagerSuite", "-o"
+      "-s",
+      "ca.uwaterloo.flix.tools.pkg.PackageManagerSuite",
+      "-o"
     ).call(stdout = os.Inherit, stderr = os.Inherit, stdin = os.Inherit, cwd = root, env = Task.env)
   }
 
@@ -191,8 +213,9 @@ object flix extends ScalaModule with NativeImageModule {
       .map(_.trim)
       .filter(_.nonEmpty)
       .filterNot(_.startsWith("#"))
-      .collectFirst { case s if s.startsWith("VSCODE_PATH=") =>
-        s.stripPrefix("VSCODE_PATH=").trim
+      .collectFirst {
+        case s if s.startsWith("VSCODE_PATH=") =>
+          s.stripPrefix("VSCODE_PATH=").trim
       }
       .getOrElse(throw new Exception(".env must contain: VSCODE_PATH=/path/to/vscode/project"))
     val jar = assembly().path
@@ -244,7 +267,7 @@ object ClassFile {
     */
   def methodCodeSizes(bytes: Array[Byte]): Seq[Method] = {
     val in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes))
-    in.readInt()           // magic
+    in.readInt() // magic
     in.readUnsignedShort() // minor_version
     in.readUnsignedShort() // major_version
 
@@ -255,12 +278,13 @@ object ClassFile {
     var i = 1
     while (i < cpCount) {
       in.readUnsignedByte() match {
-        case 1 => utf8(i) = in.readUTF()                         // Utf8
-        case 3 | 4 => in.readInt()                               // Integer, Float
-        case 5 | 6 => in.readLong(); i += 1                      // Long, Double
-        case 7 => classNameIndex(i) = in.readUnsignedShort()     // Class
-        case 8 | 16 | 19 | 20 => in.readUnsignedShort()          // String, MethodType, Module, Package
-        case 9 | 10 | 11 | 12 | 17 | 18 => in.readInt()          // Fieldref, Methodref, InterfaceMethodref, NameAndType, Dynamic, InvokeDynamic
+        case 1 => utf8(i) = in.readUTF() // Utf8
+        case 3 | 4 => in.readInt() // Integer, Float
+        case 5 | 6 => in.readLong(); i += 1 // Long, Double
+        case 7 => classNameIndex(i) = in.readUnsignedShort() // Class
+        case 8 | 16 | 19 | 20 => in.readUnsignedShort() // String, MethodType, Module, Package
+        case 9 | 10 | 11 | 12 | 17 | 18 =>
+          in.readInt() // Fieldref, Methodref, InterfaceMethodref, NameAndType, Dynamic, InvokeDynamic
         case 15 => in.readUnsignedByte(); in.readUnsignedShort() // MethodHandle
         case tag => throw new IllegalArgumentException(s"Unknown constant pool tag: $tag")
       }

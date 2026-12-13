@@ -40,7 +40,8 @@ object JvmLoader {
   def load(result: CompilationResult): LoadedProgram = {
     // A native image refuses ClassLoader.defineClass, so bail out before the crash handler below.
     if (NativeImage.GraalEnabled) {
-      val msg = "Loading a compiled program is not supported in the native image. You must run the flix.jar in the JVM for this action."
+      val msg =
+        "Loading a compiled program is not supported in the native image. You must run the flix.jar in the JVM for this action."
       throw new UnsupportedOperationException(msg)
     }
 
@@ -74,7 +75,7 @@ object JvmLoader {
   /** Invokes the static `method` with `args`, rethrowing any exception the program itself throws. */
   private def invoke(method: Method, args: AnyRef*): Unit = {
     try {
-      method.invoke(null, args *)
+      method.invoke(null, args*)
       ()
     } catch {
       case e: InvocationTargetException =>
@@ -84,9 +85,20 @@ object JvmLoader {
   }
 
   /** Returns the [[Method]] object for `className.methodName`. */
-  private def loadMethod(className: ClassDesc, methodName: String)(implicit loadedClasses: Map[ClassDesc, Class[?]]): Method = {
-    val mainClass = loadedClasses.getOrElse(className, throw InternalCompilerException(s"Cannot find class '${ClassDescs.binaryNameOf(className)}'.", SourceLocation.Unknown))
-    findMethod(mainClass, methodName).getOrElse(throw InternalCompilerException(s"Cannot find '$methodName' method of '${ClassDescs.binaryNameOf(className)}'.", SourceLocation.Unknown))
+  private def loadMethod(className: ClassDesc, methodName: String)(implicit
+    loadedClasses: Map[ClassDesc, Class[?]]
+  ): Method = {
+    val mainClass = loadedClasses.getOrElse(
+      className,
+      throw InternalCompilerException(
+        s"Cannot find class '${ClassDescs.binaryNameOf(className)}'.",
+        SourceLocation.Unknown
+      )
+    )
+    findMethod(mainClass, methodName).getOrElse(throw InternalCompilerException(
+      s"Cannot find '$methodName' method of '${ClassDescs.binaryNameOf(className)}'.",
+      SourceLocation.Unknown
+    ))
   }
 
   /** Returns a Method for `clazz.methodName` if possible. */

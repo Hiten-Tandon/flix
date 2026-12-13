@@ -25,7 +25,10 @@ private object AtomBimap {
     * runs since it determines the solving order in
     * [[ca.uwaterloo.flix.language.phase.unification.set.SetUnification]].
     */
-  def fromConstraints(eqs: List[TypeConstraint.Equality], subs: List[TypeConstraint.SubEff])(implicit scope: RegionScope, renv: RigidityEnv): AtomBimap = {
+  def fromConstraints(eqs: List[TypeConstraint.Equality], subs: List[TypeConstraint.SubEff])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): AtomBimap = {
     // The distinct effect atoms that occur in the constraints.
     val buf = mutable.HashSet.empty[EffAtom]
 
@@ -67,7 +70,11 @@ private object AtomBimap {
   * index assignment itself must be deterministic; it is always derived from atoms in
   * sorted order.
   */
-private final class AtomBimap(forward: Map[EffAtom, Int], backward: Array[EffAtom], effectArgs: Map[Symbol.EffSym, Nel[Type]]) {
+private final class AtomBimap(
+  forward: Map[EffAtom, Int],
+  backward: Array[EffAtom],
+  effectArgs: Map[Symbol.EffSym, Nel[Type]]
+) {
 
   /** Returns the index of `a`, or -1 if absent (allocation-free). */
   def getForwardIndex(a: EffAtom): Int = forward.getOrElse(a, -1)

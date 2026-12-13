@@ -16,6 +16,7 @@ import ca.uwaterloo.flix.language.phase.Lexer
 sealed trait Category
 
 object Category {
+
   /**
     * Represents source code that is a declaration.
     */
@@ -35,7 +36,12 @@ object Category {
     * Returns the syntactic category of the given source code string `s`.
     */
   def categoryOf(s: String): Category = {
-    val source = Source.fromString(SourceName.PathName(CompilerConstants.VirtualShellFile), Origin.User, SecurityContext.Unrestricted, s)
+    val source = Source.fromString(
+      SourceName.PathName(CompilerConstants.VirtualShellFile),
+      Origin.User,
+      SecurityContext.Unrestricted,
+      s
+    )
 
     // Tokenize the input and check if the first token looks like the start of a declaration or an expression.
     val (tokens, errors) = Lexer.lex(source)

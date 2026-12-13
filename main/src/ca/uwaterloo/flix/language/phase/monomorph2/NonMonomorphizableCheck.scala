@@ -74,10 +74,10 @@ private[monomorph2] object NonMonomorphizableCheck {
       case Some(edge) =>
         throw InternalCompilerException(
           s"Program is not monomorphizable: found an infinitely-growing recursive type " +
-          s"involving ${edge.src.mvar}. This indicates polymorphic recursion " +
-          s"(e.g. `def f(x: a): List[a] = ...f(lst)...`) or a genuinely non-regular recursive " +
-          s"enum/struct (e.g. `enum T[a] { ...case Recurse(T[List[a]])... }`) — Flix " +
-          s"cannot generate a finite number of monomorphized copies for this definition.",
+            s"involving ${edge.src.mvar}. This indicates polymorphic recursion " +
+            s"(e.g. `def f(x: a): List[a] = ...f(lst)...`) or a genuinely non-regular recursive " +
+            s"enum/struct (e.g. `enum T[a] { ...case Recurse(T[List[a]])... }`) — Flix " +
+            s"cannot generate a finite number of monomorphized copies for this definition.",
           monoVarLoc(edge.src.mvar)
         )
 
@@ -90,28 +90,28 @@ private[monomorph2] object NonMonomorphizableCheck {
     */
   private def isGrowingHead(arg: MonoArg): Boolean = arg match {
     // a direct copy, never growth
-    case MonoArg.Param(_, _)                => false
+    case MonoArg.Param(_, _) => false
 
     // set algebra doesn't count as nesting
     case MonoArg.App(MonoArg.Const(tpe), _) =>
       Kind.resultKind(tpe.kind) match {
-        case Kind.Eff        => false
-        case Kind.Bool       => false
+        case Kind.Eff => false
+        case Kind.Bool => false
         case Kind.CaseSet(_) => false
-        case _               => true
+        case _ => true
       }
 
-    case MonoArg.App(_, _)                  => true
-    case MonoArg.Const(_)                   => true
-    case MonoArg.Assoc(_, _, _, _)          => true
+    case MonoArg.App(_, _) => true
+    case MonoArg.Const(_) => true
+    case MonoArg.Assoc(_, _, _, _) => true
   }
 
   /** Returns the source location of `mvar`'s declaration. */
   private def monoVarLoc(mvar: MonoVar): SourceLocation = mvar match {
-    case MonoVar.Def(sym)              => sym.loc
-    case MonoVar.Enum(sym)             => sym.loc
-    case MonoVar.Sig(sym)              => sym.loc
+    case MonoVar.Def(sym) => sym.loc
+    case MonoVar.Enum(sym) => sym.loc
+    case MonoVar.Sig(sym) => sym.loc
     case MonoVar.RestrictableEnum(sym) => sym.loc
-    case MonoVar.Struct(sym)           => sym.loc
+    case MonoVar.Struct(sym) => sym.loc
   }
 }

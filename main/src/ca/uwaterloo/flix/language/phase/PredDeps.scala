@@ -29,17 +29,24 @@ import scala.jdk.CollectionConverters.CollectionHasAsScala
   */
 object PredDeps {
 
-  def run(root: Root, oldRoot: Root, changeSet: ChangeSet)(implicit flix: Flix): (Root, List[CompilationMessage]) = flix.phase("PredDeps") {
-    // Compute an over-approximation of the dependency graph for all constraints in the program.
-    implicit val sctx: SharedContext = SharedContext.mk()
+  def run(root: Root, oldRoot: Root, changeSet: ChangeSet)(implicit flix: Flix): (Root, List[CompilationMessage]) =
+    flix.phase("PredDeps") {
+      // Compute an over-approximation of the dependency graph for all constraints in the program.
+      implicit val sctx: SharedContext = SharedContext.mk()
 
-    val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn))))
-    val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
-    val instances = changeSet.updateStaleValueLists(root.instances, oldRoot.instances, (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor)(ParOps.parMapValueList(_)(visitInstance))
+      val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn =>
+        flix.profile(defn.sym, defn.loc)(visitDef(defn))
+      ))
+      val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait))
+      val instances = changeSet.updateStaleValueLists(
+        root.instances,
+        oldRoot.instances,
+        (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor
+      )(ParOps.parMapValueList(_)(visitInstance))
 
-    val g = LabelledPrecedenceGraph(sctx.edges.asScala.toVector)
-    (root.copy(defs = defs, traits = traits, instances = instances, precedenceGraph = g), List.empty)
-  }
+      val g = LabelledPrecedenceGraph(sctx.edges.asScala.toVector)
+      (root.copy(defs = defs, traits = traits, instances = instances, precedenceGraph = g), List.empty)
+    }
 
   private def visitDef(defn: Def)(implicit sctx: SharedContext): Def = {
     visitExp(defn.exp)
@@ -253,7 +260,6 @@ object PredDeps {
     case Expr.Unsafe(exp, _, _, _, _, _) =>
       visitExp(exp)
 
-
     case Expr.TryCatch(exp, rules, _, _, _) =>
       visitExp(exp)
       rules.foreach { case CatchRule(_, _, e, _) => visitExp(e) }
@@ -375,11 +381,11 @@ object PredDeps {
 
       body0.foreach {
         case body => body match {
-          case Body.Atom(bodyPred, _, p, f, _, _, bodyLoc) =>
-            sctx.edges.add(LabelledEdge(headPred, p, f, labels, bodyPred, bodyLoc))
-          case Body.Functional(_, _, _) => ()
-          case Body.Guard(_, _) => ()
-        }
+            case Body.Atom(bodyPred, _, p, f, _, _, bodyLoc) =>
+              sctx.edges.add(LabelledEdge(headPred, p, f, labels, bodyPred, bodyLoc))
+            case Body.Functional(_, _, _) => ()
+            case Body.Guard(_, _) => ()
+          }
       }
   }
 

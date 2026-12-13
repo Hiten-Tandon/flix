@@ -43,6 +43,7 @@ object Parser2 {
   private sealed trait Event
 
   private object Event {
+
     /** Opens a grouping of tokens with the [[TreeKind]] kind. */
     case class Open(kind: TreeKind) extends Event
 
@@ -54,11 +55,13 @@ object Parser2 {
   }
 
   private object State {
+
     /** The reset value of [[State.fuel]]. */
     val FuelReset: Int = CompilerConstants.MaxParserFuel
   }
 
   private class State(val tokens: Array[Token], val src: Source) {
+
     /** The visible tokens, i.e. the tokens the grammar sees (see [[VisibleTokens]]). */
     val visible: VisibleTokens = new VisibleTokens(tokens)
 
@@ -100,6 +103,7 @@ object Parser2 {
     * and only their first `length` entries are in use.
     */
   private final class VisibleTokens(tokens: Array[Token]) {
+
     /** The index into `tokens` of every visible token. */
     private val indices: Array[Int] = new Array(tokens.length)
 
@@ -158,7 +162,9 @@ object Parser2 {
     case class Closed(index: Int) extends Mark
   }
 
-  def run(tokens0: Map[Source, SourceTokens], oldRoot: SyntaxTree.Root, changeSet: ChangeSet)(implicit flix: Flix): (SyntaxTree.Root, List[CompilationMessage]) = flix.phase("Parser2") {
+  def run(tokens0: Map[Source, SourceTokens], oldRoot: SyntaxTree.Root, changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): (SyntaxTree.Root, List[CompilationMessage]) = flix.phase("Parser2") {
     // Compute the stale and fresh sources.
     val (stale, fresh) = changeSet.partition(tokens0, oldRoot.units)
 
@@ -199,6 +205,7 @@ object Parser2 {
     * closing a node is a matter of popping that suffix. See [[buildTree]].
     */
   private final class WorkStack {
+
     /** The children on the stack, in `items(0)` to `items(size - 1)`. */
     private var items: Array[SyntaxTree.Child] = new Array(64)
 
@@ -565,7 +572,9 @@ object Parser2 {
     s.position += 1
   }
 
-  private def closeWithError(mark: Mark.Opened, error: CompilationMessage, token: Option[TokenKind] = None)(implicit s: State): Mark.Closed = {
+  private def closeWithError(mark: Mark.Opened, error: CompilationMessage, token: Option[TokenKind] = None)(implicit
+    s: State
+  ): Mark.Closed = {
     token.getOrElse(nth(0)) match {
       // Avoid double reporting lexer errors.
       case TokenKind.Err(_) =>
@@ -575,7 +584,9 @@ object Parser2 {
   }
 
   /** Wrap the next token in an error. */
-  private def advanceWithError(error: CompilationMessage, mark: Option[Mark.Opened] = None)(implicit s: State): Mark.Closed = {
+  private def advanceWithError(error: CompilationMessage, mark: Option[Mark.Opened] = None)(implicit
+    s: State
+  ): Mark.Closed = {
     val m = mark.getOrElse(open())
     nth(0) match {
       // Avoid double reporting lexer errors.
@@ -675,7 +686,7 @@ object Parser2 {
     */
   private def eatAnyOpt(kinds: Set[TokenKind])(implicit s: State): Option[TokenKind] = {
     atAnyOpt(kinds) match {
-      case some@Some(_) =>
+      case some @ Some(_) =>
         advance()
         some
       case None =>
@@ -691,7 +702,13 @@ object Parser2 {
 
     val mark = open()
     val error = nth(0) match {
-      case at => UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(kind)), actual = Some(at), sctx, hint = hint, loc = currentSourceLocation())
+      case at => UnexpectedToken(
+          expected = NamedTokenSet.FromKinds(Set(kind)),
+          actual = Some(at),
+          sctx,
+          hint = hint,
+          loc = currentSourceLocation()
+        )
     }
     closeWithError(mark, error)
   }
@@ -701,13 +718,22 @@ object Parser2 {
     * Returns true if it successfully advances.
     * Returns false otherwise.
     */
-  private def expectAny(kinds: Set[TokenKind], hint: Option[String] = None)(implicit sctx: SyntacticContext, s: State): Boolean = {
+  private def expectAny(kinds: Set[TokenKind], hint: Option[String] = None)(implicit
+    sctx: SyntacticContext,
+    s: State
+  ): Boolean = {
     if (eatAny(kinds)) {
       return true
     }
     val mark = open()
     val error = nth(0) match {
-      case at => UnexpectedToken(expected = NamedTokenSet.FromKinds(kinds), actual = Some(at), sctx, hint = hint, loc = currentSourceLocation())
+      case at => UnexpectedToken(
+          expected = NamedTokenSet.FromKinds(kinds),
+          actual = Some(at),
+          sctx,
+          hint = hint,
+          loc = currentSourceLocation()
+        )
     }
     closeWithError(mark, error)
     false
@@ -717,14 +743,23 @@ object Parser2 {
     * Advance past current token if it is of kind in `kinds`. Otherwise wrap it in an error.
     * Returns the found token if applicable.
     */
-  private def expectAnyOpt(kinds: Set[TokenKind], hint: Option[String] = None)(implicit sctx: SyntacticContext, s: State): Option[TokenKind] = {
+  private def expectAnyOpt(kinds: Set[TokenKind], hint: Option[String] = None)(implicit
+    sctx: SyntacticContext,
+    s: State
+  ): Option[TokenKind] = {
     eatAnyOpt(kinds) match {
-      case some@Some(_) => return some
+      case some @ Some(_) => return some
       case None => ()
     }
     val mark = open()
     val error = nth(0) match {
-      case at => UnexpectedToken(expected = NamedTokenSet.FromKinds(kinds), actual = Some(at), sctx, hint = hint, loc = currentSourceLocation())
+      case at => UnexpectedToken(
+          expected = NamedTokenSet.FromKinds(kinds),
+          actual = Some(at),
+          sctx,
+          hint = hint,
+          loc = currentSourceLocation()
+        )
     }
     closeWithError(mark, error)
     None
@@ -754,6 +789,7 @@ object Parser2 {
   sealed trait Separation
 
   private object Separation {
+
     /**
       * Separator is required and will report an error if missing.
       *
@@ -804,15 +840,15 @@ object Parser2 {
     * @return The number of items successfully parsed.
     */
   private def zeroOrMore(
-                          namedTokenSet: NamedTokenSet,
-                          getItem: () => Mark.Closed,
-                          checkForItem: TokenKind => Boolean,
-                          breakWhen: TokenKind => Boolean,
-                          separation: Separation = Separation.Required(TokenKind.Comma),
-                          delimiterL: TokenKind = TokenKind.ParenL,
-                          delimiterR: TokenKind = TokenKind.ParenR,
-                          optionallyWith: Option[(TokenKind, () => Unit)] = None
-                        )(implicit sctx: SyntacticContext, s: State): Int = {
+    namedTokenSet: NamedTokenSet,
+    getItem: () => Mark.Closed,
+    checkForItem: TokenKind => Boolean,
+    breakWhen: TokenKind => Boolean,
+    separation: Separation = Separation.Required(TokenKind.Comma),
+    delimiterL: TokenKind = TokenKind.ParenL,
+    delimiterR: TokenKind = TokenKind.ParenR,
+    optionallyWith: Option[(TokenKind, () => Unit)] = None
+  )(implicit sctx: SyntacticContext, s: State): Int = {
     def atEnd(): Boolean = at(delimiterR) || optionallyWith.exists { case (indicator, _) => at(indicator) }
 
     if (!at(delimiterL)) {
@@ -837,8 +873,10 @@ object Parser2 {
           // Check for trailing separator if needed.
           if (atEnd()) {
             separation match {
-              case Separation.Required(separator, false) => closeWithError(open(), TrailingSeparator(separator, sctx, previousSourceLocation()))
-              case Separation.Optional(separator, false) => closeWithError(open(), TrailingSeparator(separator, sctx, previousSourceLocation()))
+              case Separation.Required(separator, false) =>
+                closeWithError(open(), TrailingSeparator(separator, sctx, previousSourceLocation()))
+              case Separation.Optional(separator, false) =>
+                closeWithError(open(), TrailingSeparator(separator, sctx, previousSourceLocation()))
               case _ =>
             }
           }
@@ -850,15 +888,16 @@ object Parser2 {
           continue = false
         } else {
           // Otherwise eat one token and continue parsing next item.
-          val error = UnexpectedToken(expected = namedTokenSet, actual = Some(nth(0)), sctx, loc = currentSourceLocation())
+          val error =
+            UnexpectedToken(expected = namedTokenSet, actual = Some(nth(0)), sctx, loc = currentSourceLocation())
           advanceWithError(error)
         }
       }
     }
     optionallyWith match {
       case Some((indicator, rule)) => if (eat(indicator)) {
-        rule()
-      }
+          rule()
+        }
       case None =>
     }
     expect(delimiterR)
@@ -871,14 +910,18 @@ object Parser2 {
     *
     * Use these together with [[nameUnqualified]] and [[nameAllowQualified]].
     */
-  private val NAME_LIKE: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameUppercase, TokenKind.NameMath, TokenKind.Underscore)
-  private val NAME_DEFINITION: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameUppercase, TokenKind.NameMath, TokenKind.GenericOperator)
-  private val NAME_FUNCTION: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameMath, TokenKind.GenericOperator)
+  private val NAME_LIKE: Set[TokenKind] =
+    Set(TokenKind.NameLowercase, TokenKind.NameUppercase, TokenKind.NameMath, TokenKind.Underscore)
+  private val NAME_DEFINITION: Set[TokenKind] =
+    Set(TokenKind.NameLowercase, TokenKind.NameUppercase, TokenKind.NameMath, TokenKind.GenericOperator)
+  private val NAME_FUNCTION: Set[TokenKind] =
+    Set(TokenKind.NameLowercase, TokenKind.NameMath, TokenKind.GenericOperator)
   private val NAME_PARAMETER: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameMath, TokenKind.Underscore)
   private val NAME_VARIABLE: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameMath, TokenKind.Underscore)
   private val NAME_JAVA: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameUppercase)
   private val NAME_QNAME: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameUppercase)
-  private val NAME_USE: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameUppercase, TokenKind.NameMath, TokenKind.GenericOperator)
+  private val NAME_USE: Set[TokenKind] =
+    Set(TokenKind.NameLowercase, TokenKind.NameUppercase, TokenKind.NameMath, TokenKind.GenericOperator)
   private val NAME_PACKAGE: Set[TokenKind] = Set(TokenKind.NameLowercase, TokenKind.NameUppercase)
   private val NAME_FIELD: Set[TokenKind] = Set(TokenKind.NameLowercase)
   private val NAME_LOWERCASE: Set[TokenKind] = Set(TokenKind.NameLowercase)
@@ -903,13 +946,16 @@ object Parser2 {
       if (!current.isFirstInDecl) {
         advance()
       }
-      return closeWithError(mark, UnexpectedToken(
-        NamedTokenSet.FromKinds(kinds),
-        actual = Some(current),
-        sctx = sctx,
-        hint = Some(s"${current.display} is a keyword."),
-        loc = previousSourceLocation()
-      ))
+      return closeWithError(
+        mark,
+        UnexpectedToken(
+          NamedTokenSet.FromKinds(kinds),
+          actual = Some(current),
+          sctx = sctx,
+          hint = Some(s"${current.display} is a keyword."),
+          loc = previousSourceLocation()
+        )
+      )
     }
 
     if (!expectAny(kinds)) {
@@ -927,7 +973,11 @@ object Parser2 {
     *             consumed.
     * @param allowTrailingDot If this is `false`, a trailing `.` will result in a parser error.
     */
-  private def nameAllowQualified(kinds: Set[TokenKind], allowTrailingDot: Boolean = false, tail: Set[TokenKind] = NAME_LOWERCASE)(implicit sctx: SyntacticContext, s: State): Mark.Closed = {
+  private def nameAllowQualified(
+    kinds: Set[TokenKind],
+    allowTrailingDot: Boolean = false,
+    tail: Set[TokenKind] = NAME_LOWERCASE
+  )(implicit sctx: SyntacticContext, s: State): Mark.Closed = {
     val mark = open()
 
     // Check if we are at a keyword and emit nice error if so.
@@ -937,13 +987,16 @@ object Parser2 {
       if (!current.isFirstInDecl) {
         advance()
       }
-      return closeWithError(mark, UnexpectedToken(
-        NamedTokenSet.FromKinds(kinds),
-        actual = Some(current),
-        sctx = sctx,
-        hint = Some(s"${current.display} is a keyword."),
-        loc = previousSourceLocation()
-      ))
+      return closeWithError(
+        mark,
+        UnexpectedToken(
+          NamedTokenSet.FromKinds(kinds),
+          actual = Some(current),
+          sctx = sctx,
+          hint = Some(s"${current.display} is a keyword."),
+          loc = previousSourceLocation()
+        )
+      )
     }
 
     val foundToken = expectAnyOpt(kinds)
@@ -1038,7 +1091,8 @@ object Parser2 {
     // Handle the package case: `use flixball::Game.Board`.
     // A `::` with whitespace around it cannot otherwise occur in a use, so it is taken as the separator too.
     // That is also what a dangling `use flixball::` at the end of a line lexes as.
-    val hasPackage = NAME_PACKAGE.contains(nth(0)) && (nth(1) == TokenKind.ColonColonTight || nth(1) == TokenKind.ColonColon)
+    val hasPackage = NAME_PACKAGE.contains(nth(0)) &&
+      (nth(1) == TokenKind.ColonColonTight || nth(1) == TokenKind.ColonColon)
     if (hasPackage) {
       val markPackage = open()
       nameUnqualified(NAME_PACKAGE)
@@ -1047,7 +1101,9 @@ object Parser2 {
         val error = Malformed(
           namedTokenSet = NamedTokenSet.FromKinds(Set(TokenKind.ColonColonTight)),
           sctx = sctx,
-          hint = Some(s"Write ${TokenKind.ColonColonTight.display} without whitespace on either side, e.g. 'flixball::Game.Board'."),
+          hint = Some(
+            s"Write ${TokenKind.ColonColonTight.display} without whitespace on either side, e.g. 'flixball::Game.Board'."
+          ),
           loc = currentSourceLocation()
         )
         advanceWithError(error)
@@ -1082,7 +1138,7 @@ object Parser2 {
       checkForItem = NAME_USE.contains,
       breakWhen = _.isRecoverInUseOrImport,
       delimiterL = TokenKind.CurlyL,
-      delimiterR = TokenKind.CurlyR,
+      delimiterR = TokenKind.CurlyR
     )
     close(mark, TreeKind.UsesOrImports.UseMany)
   }
@@ -1103,7 +1159,7 @@ object Parser2 {
           checkForItem = NAME_JAVA.contains,
           breakWhen = _.isRecoverInUseOrImport,
           delimiterL = TokenKind.CurlyL,
-          delimiterR = TokenKind.CurlyR,
+          delimiterR = TokenKind.CurlyR
         )
         close(mark, TreeKind.UsesOrImports.ImportMany)
       } else {
@@ -1210,7 +1266,12 @@ object Parser2 {
               while (!nth(0).isFirstInTraitDecl && !eat(TokenKind.CurlyR) && !eof()) {
                 advance()
               }
-              val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordType, TokenKind.KeywordDef)), actual = Some(at), sctx, loc = loc)
+              val error = UnexpectedToken(
+                expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordType, TokenKind.KeywordDef)),
+                actual = Some(at),
+                sctx,
+                loc = loc
+              )
               closeWithError(errMark, error, Some(at))
           }
         }
@@ -1255,7 +1316,12 @@ object Parser2 {
               while (!nth(0).isFirstInInstanceDecl && !eat(TokenKind.CurlyR) && !eof()) {
                 advance()
               }
-              val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordType, TokenKind.KeywordDef)), actual = Some(at), sctx, loc = loc)
+              val error = UnexpectedToken(
+                expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordType, TokenKind.KeywordDef)),
+                actual = Some(at),
+                sctx,
+                loc = loc
+              )
               closeWithError(errMark, error, Some(at))
           }
         }
@@ -1288,7 +1354,9 @@ object Parser2 {
       close(mark, TreeKind.Decl.Signature)
     }
 
-    private def definitionDecl(mark: Mark.Opened, declKind: TokenKind = TokenKind.KeywordDef)(implicit s: State): Mark.Closed = {
+    private def definitionDecl(mark: Mark.Opened, declKind: TokenKind = TokenKind.KeywordDef)(implicit
+      s: State
+    ): Mark.Closed = {
       implicit val sctx: SyntacticContext = SyntacticContext.Decl.Module
       assert(at(declKind))
       expect(declKind)
@@ -1364,7 +1432,7 @@ object Parser2 {
           namedTokenSet = NamedTokenSet.Type,
           getItem = () => Type.ttype(),
           checkForItem = _.isFirstInType,
-          breakWhen = _.isRecoverInType,
+          breakWhen = _.isRecoverInType
         )
         close(markBody, TreeKind.CaseBody)
       }
@@ -1512,7 +1580,12 @@ object Parser2 {
               while (!nth(0).isFirstInEffDecl && !eat(TokenKind.CurlyR) && !eof()) {
                 advance()
               }
-              val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordDef)), actual = Some(at), sctx, loc = loc)
+              val error = UnexpectedToken(
+                expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordDef)),
+                actual = Some(at),
+                sctx,
+                loc = loc
+              )
               closeWithError(errMark, error, Some(at))
           }
         }
@@ -1579,7 +1652,13 @@ object Parser2 {
           // The argument is not an integer. Skip ahead until we hit the closing parenthesis or a declaration.
           val errMark = open()
           val actual = nth(0)
-          val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.LiteralInt)), actual = Some(actual), sctx, hint = Some("an annotation argument must be an integer literal."), loc = currentSourceLocation())
+          val error = UnexpectedToken(
+            expected = NamedTokenSet.FromKinds(Set(TokenKind.LiteralInt)),
+            actual = Some(actual),
+            sctx,
+            hint = Some("an annotation argument must be an integer literal."),
+            loc = currentSourceLocation()
+          )
           while (!at(TokenKind.ParenR) && !nth(0).isFirstInDecl && !eof()) {
             advance()
           }
@@ -1654,12 +1733,12 @@ object Parser2 {
           val errorLoc = SourceLocation.point(isReal, s.src, previousSourceLocation().end)
           closeWithError(open(), ParseError.ExpectedSemicolon(sctx, errorLoc, nth(0)))
           exprMarks.addOne(expression())
-        // Error recovery: if the next token can follow a binary operator and we are inside
-        // a block expression, we assume an operator or semicolon was accidentally omitted.
-        // Examples:
-        //   x y      // same line: infer a missing binary operator (e.g. `x + y`)
-        //   x
-        //   y        // different lines: infer a missing semicolon
+          // Error recovery: if the next token can follow a binary operator and we are inside
+          // a block expression, we assume an operator or semicolon was accidentally omitted.
+          // Examples:
+          //   x y      // same line: infer a missing binary operator (e.g. `x + y`)
+          //   x
+          //   y        // different lines: infer a missing semicolon
         } else if (nth(0).canFollowBinaryOperator && s.inBlock) {
           val isNewLine = previousSourceLocation().end.lineOneIndexed != currentSourceLocation().start.lineOneIndexed
           if (isNewLine) {
@@ -1823,9 +1902,9 @@ object Parser2 {
       // tokens.
       (nth(1), nth(2)) match {
         case (TokenKind.CurlyR, _)
-             | (TokenKind.NameLowercase, TokenKind.Equal)
-             | (TokenKind.Plus, TokenKind.NameLowercase)
-             | (TokenKind.Minus, TokenKind.NameLowercase) =>
+            | (TokenKind.NameLowercase, TokenKind.Equal)
+            | (TokenKind.Plus, TokenKind.NameLowercase)
+            | (TokenKind.Minus, TokenKind.NameLowercase) =>
           // Either `{ +y = expr | expr }` or `{ x = expr }`.
           // Both are parsed the same and the difference is handled in Weeder.
           false
@@ -1882,7 +1961,7 @@ object Parser2 {
       TokenKind.Plus,
       TokenKind.Slash,
       TokenKind.Star,
-      TokenKind.Tick,
+      TokenKind.Tick
     )
 
     private def binaryOp()(implicit s: State): Mark.Closed = {
@@ -1897,7 +1976,13 @@ object Parser2 {
           close(markOp, TreeKind.Operator)
         case None =>
           val markOp = open()
-          val error = ParseError.UnexpectedToken(NamedTokenSet.FromKinds(FIRST_BINARY_OP), Some(nth(0)), sctx, None, currentSourceLocation())
+          val error = ParseError.UnexpectedToken(
+            NamedTokenSet.FromKinds(FIRST_BINARY_OP),
+            Some(nth(0)),
+            sctx,
+            None,
+            currentSourceLocation()
+          )
           closeWithError(markOp, error, Some(nth(0)))
       }
     }
@@ -2070,44 +2155,46 @@ object Parser2 {
         case TokenKind.KeywordOpenVariant => openVariantExpr()
         case TokenKind.KeywordOpenVariantAs => openVariantAsExpr()
         case TokenKind.HoleNamed
-             | TokenKind.HoleAnonymous => holeExpr()
+            | TokenKind.HoleAnonymous => holeExpr()
         case TokenKind.HoleVariable => holeVariableExpr()
         case TokenKind.KeywordUse => useExpr()
         case TokenKind.LiteralString
-             | TokenKind.LiteralChar
-             | TokenKind.LiteralFloat
-             | TokenKind.LiteralFloat32
-             | TokenKind.LiteralFloat64
-             | TokenKind.LiteralBigDecimal
-             | TokenKind.LiteralInt
-             | TokenKind.LiteralInt8
-             | TokenKind.LiteralInt16
-             | TokenKind.LiteralInt32
-             | TokenKind.LiteralInt64
-             | TokenKind.LiteralBigInt
-             | TokenKind.KeywordTrue
-             | TokenKind.KeywordFalse
-             | TokenKind.KeywordNull
-             | TokenKind.LiteralRegex => literalExpr()
+            | TokenKind.LiteralChar
+            | TokenKind.LiteralFloat
+            | TokenKind.LiteralFloat32
+            | TokenKind.LiteralFloat64
+            | TokenKind.LiteralBigDecimal
+            | TokenKind.LiteralInt
+            | TokenKind.LiteralInt8
+            | TokenKind.LiteralInt16
+            | TokenKind.LiteralInt32
+            | TokenKind.LiteralInt64
+            | TokenKind.LiteralBigInt
+            | TokenKind.KeywordTrue
+            | TokenKind.KeywordFalse
+            | TokenKind.KeywordNull
+            | TokenKind.LiteralRegex => literalExpr()
         case TokenKind.ParenL => parenOrTupleOrLambdaExpr()
-        case TokenKind.Underscore => if (nth(1) == TokenKind.ArrowThinRWhitespace) unaryLambdaExpr() else nameUnqualified(NAME_VARIABLE)
+        case TokenKind.Underscore =>
+          if (nth(1) == TokenKind.ArrowThinRWhitespace) unaryLambdaExpr() else nameUnqualified(NAME_VARIABLE)
         case TokenKind.NameLowercase if nth(1) == TokenKind.ArrowThinRWhitespace => unaryLambdaExpr()
         case TokenKind.NameLowercase => nameAllowQualified(NAME_FIELD)
         case TokenKind.NameUppercase
-             | TokenKind.NameMath => if (nth(1) == TokenKind.ArrowThinRWhitespace) unaryLambdaExpr() else nameAllowQualified(NAME_DEFINITION)
+            | TokenKind.NameMath =>
+          if (nth(1) == TokenKind.ArrowThinRWhitespace) unaryLambdaExpr() else nameAllowQualified(NAME_DEFINITION)
         case TokenKind.Minus
-             | TokenKind.KeywordNot
-             | TokenKind.Plus
-             | TokenKind.KeywordLazy
-             | TokenKind.KeywordForce
-             | TokenKind.KeywordDiscard => unaryExpr()
+            | TokenKind.KeywordNot
+            | TokenKind.Plus
+            | TokenKind.KeywordLazy
+            | TokenKind.KeywordForce
+            | TokenKind.KeywordDiscard => unaryExpr()
         case TokenKind.KeywordIf => ifThenElseExpr()
         case TokenKind.KeywordLet => letMatchExpr()
         case TokenKind.Annotation | TokenKind.KeywordDef => localDefExpr()
         case TokenKind.KeywordRegion => regionExpr()
         case TokenKind.KeywordMatch => matchOrMatchLambdaExpr()
         case TokenKind.KeywordChoose
-             | TokenKind.KeywordChooseStar => restrictableChooseExpr()
+            | TokenKind.KeywordChooseStar => restrictableChooseExpr()
         case TokenKind.KeywordForA => forApplicativeExpr()
         case TokenKind.KeywordForeach => foreachExpr()
         case TokenKind.KeywordForM => forMonadicExpr()
@@ -2144,7 +2231,8 @@ object Parser2 {
         case TokenKind.KeywordXvar => extTagExpr()
         case t =>
           val mark = open()
-          val error = UnexpectedToken(expected = NamedTokenSet.Expression, actual = Some(t), sctx, loc = currentSourceLocation())
+          val error =
+            UnexpectedToken(expected = NamedTokenSet.Expression, actual = Some(t), sctx, loc = currentSourceLocation())
           advance()
           closeWithError(mark, error)
       }
@@ -2254,7 +2342,8 @@ object Parser2 {
                   } else {
                     curlyLevel -= 1
                   }
-                case TokenKind.Eof => return advanceWithError(Malformed(NamedTokenSet.Tuple, sctx, loc = currentSourceLocation()))
+                case TokenKind.Eof =>
+                  return advanceWithError(Malformed(NamedTokenSet.Tuple, sctx, loc = currentSourceLocation()))
                 case _ =>
               }
             }
@@ -2268,7 +2357,12 @@ object Parser2 {
           }
 
         case (t, _, _) =>
-          val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.ParenL)), actual = Some(t), sctx, loc = currentSourceLocation())
+          val error = UnexpectedToken(
+            expected = NamedTokenSet.FromKinds(Set(TokenKind.ParenL)),
+            actual = Some(t),
+            sctx,
+            loc = currentSourceLocation()
+          )
           advanceWithError(error)
       }
     }
@@ -2336,7 +2430,7 @@ object Parser2 {
           separation = Separation.Optional(TokenKind.Comma)
         )(SyntacticContext.Expr.MatchBody, s)
         close(mark, TreeKind.Expr.ExtMatch)
-      }  
+      }
     }
 
     private def extTagExpr()(implicit s: State): Mark.Closed = {
@@ -2401,7 +2495,13 @@ object Parser2 {
         expression()
       } else if (!thenIsBlockish) {
         // `if (exp1) exp2` is illegal, but `if (exp1) { exp2 }` is not
-        val error = UnexpectedToken(NamedTokenSet.FromKinds(Set(TokenKind.KeywordElse)), actual = None, sctx, hint = Some("an if expression without an else branch must be enclosed in braces."), currentSourceLocation())
+        val error = UnexpectedToken(
+          NamedTokenSet.FromKinds(Set(TokenKind.KeywordElse)),
+          actual = None,
+          sctx,
+          hint = Some("an if expression without an else branch must be enclosed in braces."),
+          currentSourceLocation()
+        )
         closeWithError(open(), error)
       }
       close(mark, TreeKind.Expr.IfThenElse)
@@ -2475,7 +2575,7 @@ object Parser2 {
         expression()
         close(mark, TreeKind.Expr.LambdaMatch)
       } else {
-      expression()
+        expression()
         zeroOrMore(
           namedTokenSet = NamedTokenSet.MatchRule,
           checkForItem = _ == TokenKind.KeywordCase,
@@ -2505,8 +2605,14 @@ object Parser2 {
       * @param keyword the keyword to expect at the start of the expression. Will be consumed by this function.
       *                Must be either [[TokenKind.KeywordMatch]] or [[TokenKind.KeywordEMatch]].
       */
-    private def detectMatchLambda(keyword: TokenKind)(implicit sctx: SyntacticContext, s: State): (Boolean, Mark.Opened) = {
-      assert(TokenKind.KeywordMatch == keyword || TokenKind.KeywordEMatch == keyword, "expected 'match' or 'ematch' keyword as start of match-lambda")
+    private def detectMatchLambda(keyword: TokenKind)(implicit
+      sctx: SyntacticContext,
+      s: State
+    ): (Boolean, Mark.Opened) = {
+      assert(
+        TokenKind.KeywordMatch == keyword || TokenKind.KeywordEMatch == keyword,
+        "expected 'match' or 'ematch' keyword as start of match-lambda"
+      )
       assert(at(keyword))
       val mark = open()
       expect(keyword)
@@ -2660,11 +2766,14 @@ object Parser2 {
         expect(TokenKind.Equal)
       }
       expression()
-      close(mark, if (isGenerator) {
-        TreeKind.Expr.ForFragmentGenerator
-      } else {
-        TreeKind.Expr.ForFragmentLet
-      })
+      close(
+        mark,
+        if (isGenerator) {
+          TreeKind.Expr.ForFragmentGenerator
+        } else {
+          TreeKind.Expr.ForFragmentLet
+        }
+      )
     }
 
     private def blockOrRecordExpr()(implicit s: State): Mark.Closed = {
@@ -2711,7 +2820,12 @@ object Parser2 {
           expression()
           close(mark, TreeKind.Expr.RecordOpUpdate)
         case at =>
-          val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.Plus, TokenKind.Minus, TokenKind.NameLowercase)), actual = Some(at), sctx, loc = currentSourceLocation())
+          val error = UnexpectedToken(
+            expected = NamedTokenSet.FromKinds(Set(TokenKind.Plus, TokenKind.Minus, TokenKind.NameLowercase)),
+            actual = Some(at),
+            sctx,
+            loc = currentSourceLocation()
+          )
           advanceWithError(error, Some(mark))
       }
     }
@@ -2926,7 +3040,12 @@ object Parser2 {
           delimiterR = TokenKind.CurlyR
         )
       } else {
-        s.errors.append(ParseError.UnexpectedToken(expected = NamedTokenSet.FromKinds(Set(TokenKind.CurlyL)), actual = Some(nth(0)), sctx = sctx, loc = currentSourceLocation()))
+        s.errors.append(ParseError.UnexpectedToken(
+          expected = NamedTokenSet.FromKinds(Set(TokenKind.CurlyL)),
+          actual = Some(nth(0)),
+          sctx = sctx,
+          loc = currentSourceLocation()
+        ))
       }
       close(mark, TreeKind.Expr.Handler)
     }
@@ -2971,8 +3090,7 @@ object Parser2 {
         closeWithError(open(), ParseError.ExpectedArrowThickRGotEqual(sctx, previousSourceLocation()))
       } else if (eat(TokenKind.ArrowThinRTight) || eat(TokenKind.ArrowThinRWhitespace)) {
         closeWithError(open(), ParseError.ExpectedArrowThickRGotArrowThinR(sctx, previousSourceLocation()))
-      }
-      else {
+      } else {
         expect(TokenKind.ArrowThickR)
       }
       statement()
@@ -3064,7 +3182,10 @@ object Parser2 {
             var defOffset = 0
             while (nth(defOffset) == TokenKind.Annotation) {
               defOffset += 1
-              if (nth(defOffset) == TokenKind.ParenL && nth(defOffset + 1) == TokenKind.LiteralInt && nth(defOffset + 2) == TokenKind.ParenR) {
+              if (
+                nth(defOffset) == TokenKind.ParenL && nth(defOffset + 1) == TokenKind.LiteralInt &&
+                nth(defOffset + 2) == TokenKind.ParenR
+              ) {
                 defOffset += 3
               }
             }
@@ -3221,7 +3342,7 @@ object Parser2 {
         delimiterL = TokenKind.HashCurlyL,
         delimiterR = TokenKind.CurlyR,
         separation = Separation.None,
-        breakWhen = _.isRecoverInExpr,
+        breakWhen = _.isRecoverInExpr
       )
       close(mark, TreeKind.Expr.FixpointConstraintSet)
     }
@@ -3318,20 +3439,23 @@ object Parser2 {
       expect(TokenKind.KeywordWith)
       nth(0) match {
         case TokenKind.CurlyL => zeroOrMore(
-          namedTokenSet = NamedTokenSet.FromKinds(NAME_PREDICATE),
-          getItem = () => nameUnqualified(NAME_PREDICATE),
-          checkForItem = NAME_PREDICATE.contains,
-          breakWhen = _.isRecoverInExpr,
-          delimiterL = TokenKind.CurlyL,
-          delimiterR = TokenKind.CurlyR
-        )
-        case t => closeWithError(open(), UnexpectedToken(
-          expected = NamedTokenSet.FromKinds(Set(TokenKind.CurlyL)),
-          actual = Some(t),
-          sctx,
-          hint = Some("provide a list of predicates"),
-          loc = currentSourceLocation()
-        ))
+            namedTokenSet = NamedTokenSet.FromKinds(NAME_PREDICATE),
+            getItem = () => nameUnqualified(NAME_PREDICATE),
+            checkForItem = NAME_PREDICATE.contains,
+            breakWhen = _.isRecoverInExpr,
+            delimiterL = TokenKind.CurlyL,
+            delimiterR = TokenKind.CurlyR
+          )
+        case t => closeWithError(
+            open(),
+            UnexpectedToken(
+              expected = NamedTokenSet.FromKinds(Set(TokenKind.CurlyL)),
+              actual = Some(t),
+              sctx,
+              hint = Some("provide a list of predicates"),
+              loc = currentSourceLocation()
+            )
+          )
       }
       close(mark, TreeKind.Expr.FixpointWith)
     }
@@ -3365,11 +3489,11 @@ object Parser2 {
       (nth(0), nth(1)) match {
         case (TokenKind.ParenL, TokenKind.ParenR) => expression()
         case (TokenKind.ParenL, _) => zeroOrMore(
-          namedTokenSet = NamedTokenSet.Expression,
-          getItem = () => expression(),
-          checkForItem = _.isFirstInExp,
-          breakWhen = _.isRecoverInExpr
-        )
+            namedTokenSet = NamedTokenSet.Expression,
+            getItem = () => expression(),
+            checkForItem = _.isFirstInExp,
+            breakWhen = _.isRecoverInExpr
+          )
         case _ => expression()
       }
       close(mark, TreeKind.Expr.FixpointSelect)
@@ -3469,25 +3593,25 @@ object Parser2 {
       val mark = open()
       var lhs = nth(0) match {
         case TokenKind.NameLowercase
-             | TokenKind.NameMath
-             | TokenKind.Underscore
-             | TokenKind.KeywordQuery => variablePat()
+            | TokenKind.NameMath
+            | TokenKind.Underscore
+            | TokenKind.KeywordQuery => variablePat()
         case TokenKind.LiteralString
-             | TokenKind.LiteralChar
-             | TokenKind.LiteralFloat
-             | TokenKind.LiteralFloat32
-             | TokenKind.LiteralFloat64
-             | TokenKind.LiteralBigDecimal
-             | TokenKind.LiteralInt
-             | TokenKind.LiteralInt8
-             | TokenKind.LiteralInt16
-             | TokenKind.LiteralInt32
-             | TokenKind.LiteralInt64
-             | TokenKind.LiteralBigInt
-             | TokenKind.KeywordTrue
-             | TokenKind.KeywordFalse
-             | TokenKind.LiteralRegex
-             | TokenKind.KeywordNull => literalPat()
+            | TokenKind.LiteralChar
+            | TokenKind.LiteralFloat
+            | TokenKind.LiteralFloat32
+            | TokenKind.LiteralFloat64
+            | TokenKind.LiteralBigDecimal
+            | TokenKind.LiteralInt
+            | TokenKind.LiteralInt8
+            | TokenKind.LiteralInt16
+            | TokenKind.LiteralInt32
+            | TokenKind.LiteralInt64
+            | TokenKind.LiteralBigInt
+            | TokenKind.KeywordTrue
+            | TokenKind.KeywordFalse
+            | TokenKind.LiteralRegex
+            | TokenKind.KeywordNull => literalPat()
         case TokenKind.NameUppercase => tagPat()
         case TokenKind.ParenL => tuplePat()
         case TokenKind.CurlyL => recordPat()
@@ -3537,7 +3661,7 @@ object Parser2 {
         namedTokenSet = NamedTokenSet.Pattern,
         getItem = pattern,
         checkForItem = _.isFirstInPattern,
-        breakWhen = _.isRecoverInExpr,
+        breakWhen = _.isRecoverInExpr
       )
       close(mark, TreeKind.Pattern.TagBody)
     }
@@ -3550,7 +3674,7 @@ object Parser2 {
         namedTokenSet = NamedTokenSet.Pattern,
         getItem = pattern,
         checkForItem = _.isFirstInPattern,
-        breakWhen = _.isRecoverInExpr,
+        breakWhen = _.isRecoverInExpr
       )
       close(mark, TreeKind.Pattern.Tuple)
     }
@@ -3566,7 +3690,7 @@ object Parser2 {
         delimiterL = TokenKind.CurlyL,
         delimiterR = TokenKind.CurlyR,
         optionallyWith = Some((TokenKind.Bar, () => pattern())),
-        breakWhen = _.isRecoverInExpr,
+        breakWhen = _.isRecoverInExpr
       )
       close(mark, TreeKind.Pattern.Record)
     }
@@ -3690,7 +3814,7 @@ object Parser2 {
         checkForItem = _.isFirstInType,
         delimiterL = TokenKind.BracketL,
         delimiterR = TokenKind.BracketR,
-        breakWhen = _.isRecoverInType,
+        breakWhen = _.isRecoverInType
       )
       close(mark, TreeKind.Type.ArgumentList)
     }
@@ -3710,7 +3834,7 @@ object Parser2 {
         checkForItem = kind => NAME_VARIABLE.contains(kind),
         delimiterL = TokenKind.BracketL,
         delimiterR = TokenKind.BracketR,
-        breakWhen = _.isRecoverInType,
+        breakWhen = _.isRecoverInType
       )
       close(mark, TreeKind.TypeParameterList)
     }
@@ -3737,7 +3861,11 @@ object Parser2 {
         if (atAny(NAME_DEFINITION)) {
           constraint()
         } else {
-          val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(NAME_DEFINITION), actual = Some(nth(0)), loc = currentSourceLocation())
+          val error = UnexpectedToken(
+            expected = NamedTokenSet.FromKinds(NAME_DEFINITION),
+            actual = Some(nth(0)),
+            loc = currentSourceLocation()
+          )
           closeWithError(open(), error)
           continue = false
         }
@@ -3769,7 +3897,11 @@ object Parser2 {
         if (atAny(NAME_QNAME)) {
           nameAllowQualified(NAME_QNAME)
         } else {
-          val error = UnexpectedToken(expected = NamedTokenSet.FromKinds(NAME_QNAME), actual = Some(nth(0)), loc = currentSourceLocation())
+          val error = UnexpectedToken(
+            expected = NamedTokenSet.FromKinds(NAME_QNAME),
+            actual = Some(nth(0)),
+            loc = currentSourceLocation()
+          )
           closeWithError(open(), error)
           continue = false
         }
@@ -3787,11 +3919,11 @@ object Parser2 {
       nth(0) match {
         case TokenKind.NameUppercase => nameAllowQualified(NAME_TYPE)
         case TokenKind.NameMath
-             | TokenKind.Underscore => nameUnqualified(NAME_VARIABLE)
+            | TokenKind.Underscore => nameUnqualified(NAME_VARIABLE)
         case TokenKind.NameLowercase => variableType()
         case TokenKind.KeywordUniv
-             | TokenKind.KeywordFalse
-             | TokenKind.KeywordTrue => constantType()
+            | TokenKind.KeywordFalse
+            | TokenKind.KeywordTrue => constantType()
         case TokenKind.ParenL => tupleOrRecordRowType()
         case TokenKind.CurlyL => recordOrEffectSetType()
         case TokenKind.HashBar => extensibleType()
@@ -3799,8 +3931,8 @@ object Parser2 {
         case TokenKind.HashParenL => schemaRowType()
         case TokenKind.AngleL => caseSetType()
         case TokenKind.KeywordNot
-             | TokenKind.Tilde
-             | TokenKind.KeywordRvnot => unaryType()
+            | TokenKind.Tilde
+            | TokenKind.KeywordRvnot => unaryType()
         // TODO: Static is used as a type name in Prelude.flix. That requires special handling here.
         // If this rule is removed, remove KeywordStaticUppercase from FIRST_TYPE too.
         case TokenKind.KeywordStaticUppercase => nameUnqualified(Set(TokenKind.KeywordStaticUppercase))
@@ -3821,7 +3953,8 @@ object Parser2 {
       close(mark, TreeKind.Type.Variable)
     }
 
-    private val TYPE_CONSTANT: Set[TokenKind] = Set(TokenKind.KeywordUniv, TokenKind.KeywordFalse, TokenKind.KeywordTrue)
+    private val TYPE_CONSTANT: Set[TokenKind] =
+      Set(TokenKind.KeywordUniv, TokenKind.KeywordFalse, TokenKind.KeywordTrue)
 
     private def constantType()(implicit s: State): Mark.Closed = {
       implicit val sctx: SyntacticContext = SyntacticContext.Unknown
@@ -3836,7 +3969,8 @@ object Parser2 {
       // The prefix is always `( name '='" or "'|'`.
       val next = nth(1)
       val nextnext = nth(2)
-      val isRecordRow = next == TokenKind.Bar || next == TokenKind.NameLowercase && nextnext == TokenKind.Equal || next == TokenKind.ParenR
+      val isRecordRow = next == TokenKind.Bar || next == TokenKind.NameLowercase && nextnext == TokenKind.Equal ||
+        next == TokenKind.ParenR
       if (isRecordRow) {
         recordRow()
       } else {
@@ -3853,7 +3987,7 @@ object Parser2 {
         getItem = recordField,
         checkForItem = NAME_FIELD.contains,
         breakWhen = _.isRecoverInType,
-        optionallyWith = Some((TokenKind.Bar, () => ttype())),
+        optionallyWith = Some((TokenKind.Bar, () => ttype()))
       )
       close(mark, TreeKind.Type.RecordRow)
     }
@@ -3866,7 +4000,7 @@ object Parser2 {
         namedTokenSet = NamedTokenSet.Type,
         getItem = () => ttype(),
         checkForItem = _.isFirstInType,
-        breakWhen = _.isRecoverInType,
+        breakWhen = _.isRecoverInType
       )
       close(mark, TreeKind.Type.Tuple)
     }
@@ -3876,8 +4010,8 @@ object Parser2 {
       val isRecord = (nth(1), nth(2)) match {
         case (TokenKind.CurlyR, _) => false
         case (TokenKind.Bar, _)
-             | (_, TokenKind.Bar)
-             | (_, TokenKind.Equal) => true
+            | (_, TokenKind.Bar)
+            | (_, TokenKind.Equal) => true
         case _ => false
       }
       if (isRecord) record() else effectSet()
@@ -3902,7 +4036,7 @@ object Parser2 {
             breakWhen = _.isRecoverInType,
             delimiterL = TokenKind.CurlyL,
             delimiterR = TokenKind.CurlyR,
-            optionallyWith = Some((TokenKind.Bar, () => ttype())),
+            optionallyWith = Some((TokenKind.Bar, () => ttype()))
           )
           close(mark, TreeKind.Type.Record)
       }
@@ -3926,7 +4060,7 @@ object Parser2 {
         checkForItem = _.isFirstInType,
         breakWhen = _.isRecoverInType,
         delimiterL = TokenKind.CurlyL,
-        delimiterR = TokenKind.CurlyR,
+        delimiterR = TokenKind.CurlyR
       )
       close(mark, TreeKind.Type.EffectSet)
     }
@@ -3942,7 +4076,7 @@ object Parser2 {
         delimiterL = TokenKind.HashBar,
         delimiterR = TokenKind.BarHash,
         breakWhen = _.isRecoverInType,
-        optionallyWith = Some((TokenKind.Bar, () => ttype())),
+        optionallyWith = Some((TokenKind.Bar, () => ttype()))
       )
       close(mark, TreeKind.Type.Extensible)
     }
@@ -3958,7 +4092,7 @@ object Parser2 {
         delimiterL = TokenKind.HashCurlyL,
         delimiterR = TokenKind.CurlyR,
         breakWhen = _.isRecoverInType,
-        optionallyWith = Some((TokenKind.Bar, () => ttype())),
+        optionallyWith = Some((TokenKind.Bar, () => ttype()))
       )
       close(mark, TreeKind.Type.Schema)
     }
@@ -3973,7 +4107,7 @@ object Parser2 {
         checkForItem = NAME_PREDICATE.contains,
         delimiterL = TokenKind.HashParenL,
         breakWhen = _.isRecoverInType,
-        optionallyWith = Some((TokenKind.Bar, () => ttype())),
+        optionallyWith = Some((TokenKind.Bar, () => ttype()))
       )
       close(mark, TreeKind.Type.SchemaRow)
     }
@@ -3992,11 +4126,14 @@ object Parser2 {
             getItem = () => ttype(),
             checkForItem = _.isFirstInType,
             breakWhen = _.isRecoverInType,
-            optionallyWith = Some((TokenKind.Semi, () => {
-              val mark = open()
-              ttype()
-              close(mark, TreeKind.Predicate.LatticeTerm)
-            }))
+            optionallyWith = Some((
+              TokenKind.Semi,
+              () => {
+                val mark = open()
+                ttype()
+                close(mark, TreeKind.Predicate.LatticeTerm)
+              }
+            ))
           )
         }
         close(mark, TreeKind.Type.PredicateWithTypes)
@@ -4013,7 +4150,7 @@ object Parser2 {
         checkForItem = NAME_DEFINITION.contains,
         breakWhen = _.isRecoverInType,
         delimiterL = TokenKind.AngleL,
-        delimiterR = TokenKind.AngleR,
+        delimiterR = TokenKind.AngleR
       )
       close(mark, TreeKind.Type.CaseSet)
     }
@@ -4074,11 +4211,14 @@ object Parser2 {
         getItem = () => Expr.expression(),
         checkForItem = _.isFirstInExp,
         breakWhen = _.isRecoverInExpr,
-        optionallyWith = Some((TokenKind.Semi, () => {
-          val mark = open()
-          Expr.expression()
-          close(mark, TreeKind.Predicate.LatticeTerm)
-        }))
+        optionallyWith = Some((
+          TokenKind.Semi,
+          () => {
+            val mark = open()
+            Expr.expression()
+            close(mark, TreeKind.Predicate.LatticeTerm)
+          }
+        ))
       )
       close(mark, TreeKind.Predicate.TermList)
     }
@@ -4091,11 +4231,14 @@ object Parser2 {
         getItem = Pattern.pattern,
         checkForItem = _.isFirstInPattern,
         breakWhen = _.isRecoverInPattern,
-        optionallyWith = Some((TokenKind.Semi, () => {
-          val mark = open()
-          Pattern.pattern()
-          close(mark, TreeKind.Predicate.LatticeTerm)
-        }))
+        optionallyWith = Some((
+          TokenKind.Semi,
+          () => {
+            val mark = open()
+            Pattern.pattern()
+            close(mark, TreeKind.Predicate.LatticeTerm)
+          }
+        ))
       )
       close(mark, TreeKind.Predicate.PatternList)
     }
@@ -4142,17 +4285,22 @@ object Parser2 {
       expect(TokenKind.KeywordLet)
       nth(0) match {
         case TokenKind.ParenL => zeroOrMore(
-          namedTokenSet = NamedTokenSet.FromKinds(NAME_VARIABLE),
-          getItem = () => nameUnqualified(NAME_VARIABLE),
-          checkForItem = NAME_VARIABLE.contains,
-          breakWhen = kind => kind == TokenKind.Equal || kind.isFirstInExp
-        )
+            namedTokenSet = NamedTokenSet.FromKinds(NAME_VARIABLE),
+            getItem = () => nameUnqualified(NAME_VARIABLE),
+            checkForItem = NAME_VARIABLE.contains,
+            breakWhen = kind => kind == TokenKind.Equal || kind.isFirstInExp
+          )
         case TokenKind.NameLowercase
-             | TokenKind.NameMath
-             | TokenKind.Underscore => nameUnqualified(NAME_VARIABLE)
+            | TokenKind.NameMath
+            | TokenKind.Underscore => nameUnqualified(NAME_VARIABLE)
         case at =>
           val error = UnexpectedToken(
-            expected = NamedTokenSet.FromKinds(Set(TokenKind.ParenL, TokenKind.NameLowercase, TokenKind.NameMath, TokenKind.Underscore)),
+            expected = NamedTokenSet.FromKinds(Set(
+              TokenKind.ParenL,
+              TokenKind.NameLowercase,
+              TokenKind.NameMath,
+              TokenKind.Underscore
+            )),
             actual = Some(at),
             sctx,
             loc = currentSourceLocation()
@@ -4202,11 +4350,14 @@ object Parser2 {
           getItem = () => Type.ttype(),
           checkForItem = _.isFirstInType,
           breakWhen = _.isRecoverInType,
-          optionallyWith = Some((TokenKind.Semi, () => {
-            val mark = open()
-            Type.ttype()
-            close(mark, TreeKind.Predicate.LatticeTerm)
-          }))
+          optionallyWith = Some((
+            TokenKind.Semi,
+            () => {
+              val mark = open()
+              Type.ttype()
+              close(mark, TreeKind.Predicate.LatticeTerm)
+            }
+          ))
         )
       }
       close(mark, kind)

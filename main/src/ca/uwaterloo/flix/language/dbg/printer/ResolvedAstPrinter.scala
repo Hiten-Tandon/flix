@@ -12,7 +12,6 @@ import ca.uwaterloo.flix.language.ast.shared.SymUse.{DefSymUse, LocalDefSymUse, 
 import ca.uwaterloo.flix.language.ast.{ResolvedAst, Symbol}
 import ca.uwaterloo.flix.language.dbg.DocAst
 
-
 object ResolvedAstPrinter {
 
   /** Returns the [[DocAst.Program]] representation of `root`. */
@@ -53,11 +52,21 @@ object ResolvedAstPrinter {
     case Expr.Stm(exps, exp, _) => exps.foldRight(print(exp))((e, acc) => DocAst.Expr.Stm(print(e), acc))
     case Expr.Discard(exp, _) => DocAst.Expr.Discard(print(exp))
     case Expr.Let(sym, exp1, exp2, _) => DocAst.Expr.Let(printVarSym(sym), None, print(exp1), print(exp2))
-    case Expr.LocalDef(_, sym, fparams, exp1, exp2, _) => DocAst.Expr.LocalDef(DocAst.Expr.Var(sym), fparams.toList.map(printFormalParam), None, None, print(exp1), print(exp2))
+    case Expr.LocalDef(_, sym, fparams, exp1, exp2, _) => DocAst.Expr.LocalDef(
+        DocAst.Expr.Var(sym),
+        fparams.toList.map(printFormalParam),
+        None,
+        None,
+        print(exp1),
+        print(exp2)
+      )
     case Expr.Region(sym, _, exp, _) => DocAst.Expr.Region(printVarSym(sym), print(exp))
-    case Expr.Match(exp, rules, _) => DocAst.Expr.Match(print(exp), rules.map {
-      case ResolvedAst.MatchRule(pat, guard, body, _) => (printPattern(pat), guard.map(print), print(body))
-    })
+    case Expr.Match(exp, rules, _) => DocAst.Expr.Match(
+        print(exp),
+        rules.map {
+          case ResolvedAst.MatchRule(pat, guard, body, _) => (printPattern(pat), guard.map(print), print(body))
+        }
+      )
     case Expr.RestrictableChoose(_, _, _, _) => DocAst.Expr.Unknown
     case Expr.ExtMatch(exp, rules, _) => DocAst.Expr.ExtMatch(print(exp), rules.map(printExtMatchRule))
     case Expr.Tag(symUse, exps, _) => DocAst.Expr.Tag(symUse.sym, exps.map(print))
@@ -68,33 +77,49 @@ object ResolvedAstPrinter {
     case Expr.RecordExtend(label, value, rest, _) => DocAst.Expr.RecordExtend(label, print(value), print(rest))
     case Expr.RecordRestrict(label, rest, _) => DocAst.Expr.RecordRestrict(label, print(rest))
     case Expr.ArrayLit(exps, exp, _) => DocAst.Expr.InRegion(DocAst.Expr.ArrayLit(exps.map(print)), print(exp))
-    case Expr.ArrayNew(exp1, exp2, exp3, _) => DocAst.Expr.InRegion(DocAst.Expr.ArrayNew(print(exp1), print(exp2)), print(exp3))
+    case Expr.ArrayNew(exp1, exp2, exp3, _) =>
+      DocAst.Expr.InRegion(DocAst.Expr.ArrayNew(print(exp1), print(exp2)), print(exp3))
     case Expr.ArrayLoad(base, index, _) => DocAst.Expr.ArrayLoad(print(base), print(index))
     case Expr.ArrayStore(base, index, elm, _) => DocAst.Expr.ArrayStore(print(base), print(index), print(elm))
     case Expr.ArrayLength(base, _) => DocAst.Expr.ArrayLength(print(base))
-    case Expr.ArraySlice(exp1, exp2, exp3, exp4, _) => DocAst.Expr.InRegion(DocAst.Expr.ArraySlice(print(exp2), print(exp3), print(exp4)), print(exp1))
+    case Expr.ArraySlice(exp1, exp2, exp3, exp4, _) =>
+      DocAst.Expr.InRegion(DocAst.Expr.ArraySlice(print(exp2), print(exp3), print(exp4)), print(exp1))
     case Expr.StructNew(sym, exps, regionOpt, _) =>
-      DocAst.Expr.StructNew(sym, exps.map {
-        case (symUse, exp) => (symUse.sym, print(exp))
-      }, regionOpt.map(print))
+      DocAst.Expr.StructNew(
+        sym,
+        exps.map {
+          case (symUse, exp) => (symUse.sym, print(exp))
+        },
+        regionOpt.map(print)
+      )
     case Expr.StructGet(exp, symUse, _) => DocAst.Expr.StructGet(print(exp), symUse.sym)
     case Expr.StructPut(exp1, symUse, exp2, _) => DocAst.Expr.StructPut(print(exp1), symUse.sym, print(exp2))
     case Expr.VectorLit(exps, _) => DocAst.Expr.VectorLit(exps.map(print))
     case Expr.VectorLoad(exp1, exp2, _) => DocAst.Expr.VectorLoad(print(exp1), print(exp2))
     case Expr.VectorLength(exp, _) => DocAst.Expr.VectorLength(print(exp))
-    case Expr.Ascribe(exp, tpe, eff, _) => DocAst.Expr.AscriptionEff(print(exp), tpe.map(UnkindedTypePrinter.print), eff.map(UnkindedTypePrinter.print))
+    case Expr.Ascribe(exp, tpe, eff, _) =>
+      DocAst.Expr.AscriptionEff(print(exp), tpe.map(UnkindedTypePrinter.print), eff.map(UnkindedTypePrinter.print))
     case Expr.InstanceOf(exp, clazz, _) => DocAst.Expr.InstanceOf(print(exp), clazz)
     case Expr.CheckedCast(cast, exp, _) => DocAst.Expr.CheckedCast(cast, print(exp))
-    case Expr.UncheckedCast(exp, tpe, eff, _) => DocAst.Expr.UncheckedCast(print(exp), tpe.map(UnkindedTypePrinter.print), eff.map(UnkindedTypePrinter.print))
-    case Expr.Unsafe(exp, runEff, asEff, _) => DocAst.Expr.Unsafe(print(exp), UnkindedTypePrinter.print(runEff), asEff.map(UnkindedTypePrinter.print))
+    case Expr.UncheckedCast(exp, tpe, eff, _) =>
+      DocAst.Expr.UncheckedCast(print(exp), tpe.map(UnkindedTypePrinter.print), eff.map(UnkindedTypePrinter.print))
+    case Expr.Unsafe(exp, runEff, asEff, _) =>
+      DocAst.Expr.Unsafe(print(exp), UnkindedTypePrinter.print(runEff), asEff.map(UnkindedTypePrinter.print))
 
-    case Expr.TryCatch(exp, rules, _) => DocAst.Expr.TryCatch(print(exp), rules.map {
-      case ResolvedAst.CatchRule(sym, clazz, body, _) => (sym, DocAst.Expr.javaClassName(clazz), print(body))
-    })
+    case Expr.TryCatch(exp, rules, _) => DocAst.Expr.TryCatch(
+        print(exp),
+        rules.map {
+          case ResolvedAst.CatchRule(sym, clazz, body, _) => (sym, DocAst.Expr.javaClassName(clazz), print(body))
+        }
+      )
     case Expr.Throw(exp, _) => DocAst.Expr.Throw(print(exp))
-    case Expr.Handler(symUse, rules, _) => DocAst.Expr.Handler(symUse.sym, rules.map {
-      case ResolvedAst.HandlerRule(opSymUse, fparams, exp, _) => (opSymUse.sym, fparams.toList.map(printFormalParam), print(exp))
-    })
+    case Expr.Handler(symUse, rules, _) => DocAst.Expr.Handler(
+        symUse.sym,
+        rules.map {
+          case ResolvedAst.HandlerRule(opSymUse, fparams, exp, _) =>
+            (opSymUse.sym, fparams.toList.map(printFormalParam), print(exp))
+        }
+      )
     case Expr.RunWith(exp1, exp2, _) => DocAst.Expr.RunWith(print(exp1), print(exp2))
     case Expr.InvokeConstructor(_, _, _) => DocAst.Expr.Unknown
     case Expr.InvokeSuperConstructor(_, _, _) => DocAst.Expr.Unknown
@@ -173,6 +198,5 @@ object ResolvedAstPrinter {
   /** Returns the [[DocAst.Expr]] representation of `sym`. */
   private def printVarSym(sym: Symbol.VarSym): DocAst.Expr =
     DocAst.Expr.Var(sym)
-
 
 }

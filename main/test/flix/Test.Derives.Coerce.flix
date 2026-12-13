@@ -1,6 +1,6 @@
 mod Test.Derives.Coerce {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     enum UnitEnum with Coerce {
         case UnitEnum

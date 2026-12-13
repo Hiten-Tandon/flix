@@ -1,8 +1,8 @@
 struct Person[r] {
     mut fstName: String,
     mut lstName: String,
-    mut age: Int32,
-    mut cowboy: Bool
+    mut age:     Int32,
+    mut cowboy:  Bool
 }
 mod Person {
 
@@ -11,7 +11,7 @@ mod Person {
     @Test
     def testStructPut01(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->fstName = "Unlucky";
             assertEq(expected = "Unlucky", s->fstName)
         }
@@ -19,7 +19,7 @@ mod Person {
     @Test
     def testStructPut02(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->lstName = "Uriel";
             assertEq(expected = "Uriel", s->lstName)
         }
@@ -27,7 +27,7 @@ mod Person {
     @Test
     def testStructPut03(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->age = 23;
             assertEq(expected = 23, s->age)
         }
@@ -35,7 +35,7 @@ mod Person {
     @Test
     def testStructPut04(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->cowboy = false;
             assertFalse(s->cowboy);
             assertEq(expected = "Lucky", s->fstName);
@@ -46,7 +46,7 @@ mod Person {
     @Test
     def testStructPut05(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { age = 42, cowboy = true, fstName = "Lucky", lstName = "Luke" };
+            let s = new Person @ rc {age = 42, cowboy = true, fstName = "Lucky", lstName = "Luke"};
             s->cowboy = false;
             assertFalse(s->cowboy);
             assertEq(expected = "Lucky", s->fstName);
@@ -57,7 +57,7 @@ mod Person {
     @Test
     def testStructMultiPut01(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->fstName = "Unlucky";
             s->lstName = "Uriel";
             s->age = 23;
@@ -71,7 +71,7 @@ mod Person {
     @Test
     def testStructMultiPut02(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->cowboy = false;
             s->age = 23;
             s->lstName = "Uriel";
@@ -85,7 +85,7 @@ mod Person {
     @Test
     def testStructMultiPut03(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->fstName = "Unlucky";
             s->fstName = "Lucky";
             s->lstName = "Uriel";
@@ -99,7 +99,7 @@ mod Person {
     @Test
     def testStructMultiPut04(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+            let s = new Person @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
             s->lstName = "Uriel";
             s->fstName = "Unlucky";
             s->lstName = "Luke";
@@ -113,7 +113,7 @@ mod Person {
     @Test
     def testStructMultiPut05(): Unit \ Assert =
         region rc {
-            let s = new Person @ rc { cowboy = true, fstName = "Lucky", age = 42, lstName = "Luke" };
+            let s = new Person @ rc {cowboy = true, fstName = "Lucky", age = 42, lstName = "Luke"};
             s->lstName = "Uriel";
             s->fstName = "Unlucky";
             s->lstName = "Luke";
@@ -127,8 +127,8 @@ mod Person {
 }
 
 struct BinaryTree[t, r] {
-    mut left: Option[BinaryTree[t, r]],
-    mut right: Option[BinaryTree[t, r]],
+    mut left:       Option[BinaryTree[t, r]],
+    mut right:      Option[BinaryTree[t, r]],
     mut node_value: t
 }
 
@@ -138,7 +138,7 @@ mod BinaryTree {
 
     def binaryTreeSum(tree: Option[BinaryTree[Int32, r]]): Int32 \ Read[r] =
         match tree {
-            case None => 0
+            case None    => 0
             case Some(t) => t->node_value + binaryTreeSum(t->left) + binaryTreeSum(t->right)
         }
 
@@ -237,7 +237,7 @@ mod BinaryTree {
 
 }
 struct Nested[t, r] {
-    mut v : t
+    mut v: t
 }
 
 mod Nested {
@@ -246,7 +246,7 @@ mod Nested {
     @Test
     def nestedPut01(): Unit \ Assert =
         region rc {
-            let nested = new Nested @ rc { v = new Nested @ rc { v = new Nested @ rc {v = new Nested @ rc {v = 15} }} };
+            let nested = new Nested @ rc {v = new Nested @ rc {v = new Nested @ rc {v = new Nested @ rc {v = 15}}}};
             let before = nested->v->v->v->v;
             nested->v->v->v->v = 37;
             let after = nested->v->v->v->v;
@@ -257,27 +257,29 @@ mod Nested {
 
 struct Lst[t, r] {
     mut value: t,
-    mut next: Option[Lst[t, r]]
+    mut next:  Option[Lst[t, r]]
 }
 mod Lst {
     use Assert.assertEq
 
     def listAppend(list: Lst[t, r], rc: Region[r], value: t): Unit \ Read[r] + Write[r] = match list->next {
         case Some(l) => listAppend(l, rc, value)
-        case None => list->next = Some(new Lst @ rc {value = value, next = None})
+        case None    => list->next = Some(new Lst @ rc {value = value, next = None})
     }
 
     def listSum(list: Lst[Int32, r]): Int32 \ Read[r] =
-        list->value + match list->next {
-            case Some(l) => listSum(l)
-            case None => 0
-        }
+        list->value
+            + match list->next {
+                case Some(l) => listSum(l)
+                case None    => 0
+            }
 
     def listDifference(list: Lst[Int32, r]): Int32 \ Read[r] =
-        list->value - match list->next {
-            case Some(l) => listSum(l)
-            case None => 0
-        }
+        list->value
+            - match list->next {
+                case Some(l) => listSum(l)
+                case None    => 0
+            }
 
     def listReverse(list: Lst[Int32, r], rc: Region[r]): Lst[Int32, r] \ Read[r] + Write[r] =
         match list->next {
@@ -291,7 +293,7 @@ mod Lst {
     @Test
     def testLst01(): Unit \ Assert =
         region rc {
-            let list = new Lst @ rc { value = 1, next = None };
+            let list = new Lst @ rc {value = 1, next = None};
             listAppend(list, rc, 2);
             listAppend(list, rc, 3);
             listAppend(list, rc, 4);
@@ -307,7 +309,7 @@ mod Lst {
     @Test
     def testLst02(): Unit \ Assert =
         region rc {
-            let list = new Lst @ rc { value = 1, next = None };
+            let list = new Lst @ rc {value = 1, next = None};
             listAppend(list, rc, 2);
             listAppend(list, rc, 3);
             listAppend(list, rc, 4);
@@ -323,7 +325,7 @@ mod Lst {
     @Test
     def testLst03(): Unit \ Assert =
         region rc {
-            let list = new Lst @ rc { value = 1, next = None };
+            let list = new Lst @ rc {value = 1, next = None};
             listAppend(list, rc, 2);
             listAppend(list, rc, 3);
             listAppend(list, rc, 4);
@@ -340,7 +342,7 @@ mod Lst {
     @Test
     def testLst04(): Unit \ Assert =
         region rc {
-            let list = new Lst @ rc { value = 1, next = None };
+            let list = new Lst @ rc {value = 1, next = None};
             listAppend(list, rc, 2);
             listAppend(list, rc, 3);
             listAppend(list, rc, 4);

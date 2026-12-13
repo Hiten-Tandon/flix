@@ -56,11 +56,11 @@ object GenArrow {
       throw InternalCompilerException(s"Unexpected type: '$tpe'.", SourceLocation.Unknown)
   }
 
-
   /**
     * Represents a function interface from `java.util.function`.
     */
   private sealed trait FunctionInterface {
+
     /**
       * The [[ClassDesc]] of the interface.
       */
@@ -87,36 +87,81 @@ object GenArrow {
       * These methods should do the same as a non-tail call in genExpression.
       */
     def functionMethod: InstanceMethod = this match {
-      case ObjFunction => InstanceMethod(this.desc, "apply",
-        mkDescriptor(JavaClasses.Object)(JavaClasses.Object))
-      case ObjConsumer => InstanceMethod(this.desc, "accept",
-        mkVoidDescriptor(JavaClasses.Object))
-      case ObjPredicate => InstanceMethod(this.desc, "test",
-        mkDescriptor(JavaClasses.Object)(CD_boolean))
-      case IntFunction => InstanceMethod(this.desc, "apply",
-        mkDescriptor(CD_int)(JavaClasses.Object))
-      case IntConsumer => InstanceMethod(this.desc, "accept",
-        mkVoidDescriptor(CD_int))
-      case IntPredicate => InstanceMethod(this.desc, "test",
-        mkDescriptor(CD_int)(CD_boolean))
-      case IntUnaryOperator => InstanceMethod(this.desc, "applyAsInt",
-        mkDescriptor(CD_int)(CD_int))
-      case LongFunction => InstanceMethod(this.desc, "apply",
-        mkDescriptor(CD_long)(JavaClasses.Object))
-      case LongConsumer => InstanceMethod(this.desc, "accept",
-        mkVoidDescriptor(CD_long))
-      case LongPredicate => InstanceMethod(this.desc, "test",
-        mkDescriptor(CD_long)(CD_boolean))
-      case LongUnaryOperator => InstanceMethod(this.desc, "applyAsLong",
-        mkDescriptor(CD_long)(CD_long))
-      case DoubleFunction => InstanceMethod(this.desc, "apply",
-        mkDescriptor(CD_double)(JavaClasses.Object))
-      case DoubleConsumer => InstanceMethod(this.desc, "accept",
-        mkVoidDescriptor(CD_double))
-      case DoublePredicate => InstanceMethod(this.desc, "test",
-        mkDescriptor(CD_double)(CD_boolean))
-      case DoubleUnaryOperator => InstanceMethod(this.desc, "applyAsDouble",
-        mkDescriptor(CD_double)(CD_double))
+      case ObjFunction => InstanceMethod(
+          this.desc,
+          "apply",
+          mkDescriptor(JavaClasses.Object)(JavaClasses.Object)
+        )
+      case ObjConsumer => InstanceMethod(
+          this.desc,
+          "accept",
+          mkVoidDescriptor(JavaClasses.Object)
+        )
+      case ObjPredicate => InstanceMethod(
+          this.desc,
+          "test",
+          mkDescriptor(JavaClasses.Object)(CD_boolean)
+        )
+      case IntFunction => InstanceMethod(
+          this.desc,
+          "apply",
+          mkDescriptor(CD_int)(JavaClasses.Object)
+        )
+      case IntConsumer => InstanceMethod(
+          this.desc,
+          "accept",
+          mkVoidDescriptor(CD_int)
+        )
+      case IntPredicate => InstanceMethod(
+          this.desc,
+          "test",
+          mkDescriptor(CD_int)(CD_boolean)
+        )
+      case IntUnaryOperator => InstanceMethod(
+          this.desc,
+          "applyAsInt",
+          mkDescriptor(CD_int)(CD_int)
+        )
+      case LongFunction => InstanceMethod(
+          this.desc,
+          "apply",
+          mkDescriptor(CD_long)(JavaClasses.Object)
+        )
+      case LongConsumer => InstanceMethod(
+          this.desc,
+          "accept",
+          mkVoidDescriptor(CD_long)
+        )
+      case LongPredicate => InstanceMethod(
+          this.desc,
+          "test",
+          mkDescriptor(CD_long)(CD_boolean)
+        )
+      case LongUnaryOperator => InstanceMethod(
+          this.desc,
+          "applyAsLong",
+          mkDescriptor(CD_long)(CD_long)
+        )
+      case DoubleFunction => InstanceMethod(
+          this.desc,
+          "apply",
+          mkDescriptor(CD_double)(JavaClasses.Object)
+        )
+      case DoubleConsumer => InstanceMethod(
+          this.desc,
+          "accept",
+          mkVoidDescriptor(CD_double)
+        )
+      case DoublePredicate => InstanceMethod(
+          this.desc,
+          "test",
+          mkDescriptor(CD_double)(CD_boolean)
+        )
+      case DoubleUnaryOperator => InstanceMethod(
+          this.desc,
+          "applyAsDouble",
+          mkDescriptor(CD_double)(CD_double)
+        )
     }
 
     /**
@@ -129,105 +174,165 @@ object GenArrow {
         DUP()
         ALOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         ARETURN()
       case ObjConsumer =>
         thisLoad()
         DUP()
         ALOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         RETURN()
       case ObjPredicate =>
         thisLoad()
         DUP()
         ALOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_boolean, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_boolean,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         IRETURN()
       case IntFunction =>
         thisLoad()
         DUP()
         ILOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         ARETURN()
       case IntConsumer =>
         thisLoad()
         DUP()
         ILOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         RETURN()
       case IntPredicate =>
         thisLoad()
         DUP()
         ILOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_boolean, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_boolean,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         IRETURN()
       case IntUnaryOperator =>
         thisLoad()
         DUP()
         ILOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_int, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_int,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         IRETURN()
       case LongFunction =>
         thisLoad()
         DUP()
         LLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         ARETURN()
       case LongConsumer =>
         thisLoad()
         DUP()
         LLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         RETURN()
       case LongPredicate =>
         thisLoad()
         DUP()
         LLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_boolean, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_boolean,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         IRETURN()
       case LongUnaryOperator =>
         thisLoad()
         DUP()
         LLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_long, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_long,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         LRETURN()
       case DoubleFunction =>
         thisLoad()
         DUP()
         DLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         ARETURN()
       case DoubleConsumer =>
         thisLoad()
         DUP()
         DLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_Object, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_Object,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         RETURN()
       case DoublePredicate =>
         thisLoad()
         DUP()
         DLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_boolean, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_boolean,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         IRETURN()
       case DoubleUnaryOperator =>
         thisLoad()
         DUP()
         DLOAD(1)
         PUTFIELD(argField)
-        GenResult.unwindSuspensionFreeThunkToType(CD_double, s"in ${ClassDescs.binaryNameOf(desc)}", SourceLocation.Unknown)
+        GenResult.unwindSuspensionFreeThunkToType(
+          CD_double,
+          s"in ${ClassDescs.binaryNameOf(desc)}",
+          SourceLocation.Unknown
+        )
         DRETURN()
     }
   }
@@ -302,12 +407,15 @@ object GenArrow {
 
     cm.mkConstructor(Constructor(args, result), IsPublic, nullarySuperConstructor(ClassConstants.Object.Constructor)(_))
     args.indices.foreach(argIndex => cm.mkField(ArgField(args, result, argIndex), IsPublic, NotFinal, NotVolatile))
-    specializedInterface.foreach(i => cm.mkMethod(i.functionMethod, IsPublic, NotFinal, i.functionIns(ArgField(args, result, 0))(_)))
+    specializedInterface.foreach(i =>
+      cm.mkMethod(i.functionMethod, IsPublic, NotFinal, i.functionIns(ArgField(args, result, 0))(_))
+    )
 
     cm.closeClassMaker()
   }
 
-  def Constructor(args: List[ClassDesc], result: ClassDesc): ConstructorMethod = ConstructorMethod(desc(args, result), Nil)
+  def Constructor(args: List[ClassDesc], result: ClassDesc): ConstructorMethod =
+    ConstructorMethod(desc(args, result), Nil)
 
   def ArgField(args: List[ClassDesc], result: ClassDesc, index: Int): InstanceField =
     InstanceField(desc(args, result), s"arg$index", args(index))

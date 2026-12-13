@@ -54,7 +54,8 @@ sealed trait Type {
     case Type.JvmToType(tpe, _) => tpe.typeVars
     case Type.JvmToEff(tpe, _) => tpe.typeVars
 
-    case Type.UnresolvedJvmType(member, _) => member.getTypeArguments.foldLeft(SortedSet.empty[Type.Var])((acc, t) => acc ++ t.typeVars)
+    case Type.UnresolvedJvmType(member, _) =>
+      member.getTypeArguments.foldLeft(SortedSet.empty[Type.Var])((acc, t) => acc ++ t.typeVars)
   }
 
   /**
@@ -73,7 +74,8 @@ sealed trait Type {
     case Type.JvmToType(tpe, _) => tpe.effects
     case Type.JvmToEff(tpe, _) => tpe.effects
 
-    case Type.UnresolvedJvmType(member, _) => member.getTypeArguments.foldLeft(SortedSet.empty[Symbol.EffSym])((acc, t) => acc ++ t.effects)
+    case Type.UnresolvedJvmType(member, _) =>
+      member.getTypeArguments.foldLeft(SortedSet.empty[Symbol.EffSym])((acc, t) => acc ++ t.effects)
   }
 
   /**
@@ -91,7 +93,8 @@ sealed trait Type {
 
     case Type.JvmToType(tpe, _) => tpe.cases
     case Type.JvmToEff(tpe, _) => tpe.cases
-    case Type.UnresolvedJvmType(member, _) => member.getTypeArguments.foldLeft(SortedSet.empty[Symbol.RestrictableCaseSym])((acc, t) => acc ++ t.cases)
+    case Type.UnresolvedJvmType(member, _) =>
+      member.getTypeArguments.foldLeft(SortedSet.empty[Symbol.RestrictableCaseSym])((acc, t) => acc ++ t.cases)
   }
 
   /**
@@ -185,7 +188,7 @@ sealed trait Type {
 
     case Type.Cst(_, _) => this
 
-    case app@Type.Apply(tpe1, tpe2, loc) =>
+    case app @ Type.Apply(tpe1, tpe2, loc) =>
       val t1 = tpe1.map(f)
       val t2 = tpe2.map(f)
       // Performance: Reuse this, if possible.
@@ -363,7 +366,8 @@ object Type {
     * The union of the primitive effects.
     */
   def PrimitiveEffs: Type = Type.mkUnion(
-    Symbol.PrimitiveEffs.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), SourceLocation.Unknown)), SourceLocation.Unknown
+    Symbol.PrimitiveEffs.toList.map(sym => Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), SourceLocation.Unknown)),
+    SourceLocation.Unknown
   )
 
   /**
@@ -519,6 +523,7 @@ object Type {
     * A type expression that a represents a type application tpe1[tpe2].
     */
   case class Apply(tpe1: Type, tpe2: Type, loc: SourceLocation) extends Type {
+
     /**
       * Returns the kind of `this` type.
       *
@@ -656,16 +661,17 @@ object Type {
     * - Returns `Err[()]` otherwise.
     */
   def eval(eff: Type): Result[CofiniteSet[Symbol.EffSym], Unit] = {
+
     /** Thrown by `visit` when the effect does not reduce to a set of effect symbols. Never escapes `eval`. */
     case object NonGroundEffect extends RuntimeException
 
     def visit(t: Type): CofiniteSet[Symbol.EffSym] = t match {
       case Type.Cst(tc, _) => tc match {
-        case TypeConstructor.Pure => CofiniteSet.empty
-        case TypeConstructor.Univ => CofiniteSet.universe
-        case TypeConstructor.Effect(sym, _) => CofiniteSet.mkSet(sym)
-        case _ => throw NonGroundEffect
-      }
+          case TypeConstructor.Pure => CofiniteSet.empty
+          case TypeConstructor.Univ => CofiniteSet.universe
+          case TypeConstructor.Effect(sym, _) => CofiniteSet.mkSet(sym)
+          case _ => throw NonGroundEffect
+        }
       case Type.Apply(Type.Cst(TypeConstructor.Complement, _), x, _) =>
         CofiniteSet.complement(visit(x))
       case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), x, _), y, _) =>
@@ -676,7 +682,8 @@ object Type {
         CofiniteSet.difference(visit(x), visit(y))
       case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), x, _), y, _) =>
         CofiniteSet.xor(visit(x), visit(y))
-      case app@Type.Apply(_, _, _) if app.kind == Kind.Eff && app.typeVars.isEmpty && !Type.hasAssocType(app) && !Type.hasError(app) =>
+      case app @ Type.Apply(_, _, _)
+          if app.kind == Kind.Eff && app.typeVars.isEmpty && !Type.hasAssocType(app) && !Type.hasError(app) =>
         app.baseType match {
           case Type.Cst(TypeConstructor.Effect(sym, _), _) => CofiniteSet.mkSet(sym)
           case _ => throw NonGroundEffect
@@ -685,7 +692,8 @@ object Type {
       case _ => throw NonGroundEffect
     }
 
-    try Result.Ok(visit(eff)) catch {
+    try Result.Ok(visit(eff))
+    catch {
       case NonGroundEffect => Result.Err(())
     }
   }
@@ -703,25 +711,26 @@ object Type {
     *     atomic effect `F[E[Int32]]`, not a member of the surrounding effect formula.
     */
   def findEffect(sym: Symbol.EffSym, eff: Type): Option[Type] = eff match {
-    case tpe@Type.Cst(TypeConstructor.Effect(otherSym, Kind.Eff), _) =>
+    case tpe @ Type.Cst(TypeConstructor.Effect(otherSym, Kind.Eff), _) =>
       Option.when(sym == otherSym)(tpe)
-    case app@Type.Apply(_, _, _) if app.kind == Kind.Eff => app.baseType match {
-      case Type.Cst(TypeConstructor.Effect(otherSym, _), _) =>
-        Option.when(sym == otherSym)(app)
-      case _ => app match {
-        case Type.Apply(Type.Cst(TypeConstructor.Complement, _), x, _) =>
-          findEffect(sym, x)
-        case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), x, _), y, _) =>
-          findEffect(sym, x).orElse(findEffect(sym, y))
-        case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Intersection, _), x, _), y, _) =>
-          findEffect(sym, x).orElse(findEffect(sym, y))
-        case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Difference, _), x, _), y, _) =>
-          findEffect(sym, x).orElse(findEffect(sym, y))
-        case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), x, _), y, _) =>
-          findEffect(sym, x).orElse(findEffect(sym, y))
-        case _ => None
+    case app @ Type.Apply(_, _, _) if app.kind == Kind.Eff =>
+      app.baseType match {
+        case Type.Cst(TypeConstructor.Effect(otherSym, _), _) =>
+          Option.when(sym == otherSym)(app)
+        case _ => app match {
+            case Type.Apply(Type.Cst(TypeConstructor.Complement, _), x, _) =>
+              findEffect(sym, x)
+            case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), x, _), y, _) =>
+              findEffect(sym, x).orElse(findEffect(sym, y))
+            case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Intersection, _), x, _), y, _) =>
+              findEffect(sym, x).orElse(findEffect(sym, y))
+            case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Difference, _), x, _), y, _) =>
+              findEffect(sym, x).orElse(findEffect(sym, y))
+            case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), x, _), y, _) =>
+              findEffect(sym, x).orElse(findEffect(sym, y))
+            case _ => None
+          }
       }
-    }
     case Type.Alias(_, _, tpe, _) => findEffect(sym, tpe)
     case _ => None
   }
@@ -729,7 +738,10 @@ object Type {
   /**
     * Returns a fresh type variable of the given kind `k` and rigidity `r`.
     */
-  def freshVar(k: Kind, loc: SourceLocation, text: VarText = VarText.Absent)(implicit scope: RegionScope, flix: Flix): Type.Var = {
+  def freshVar(k: Kind, loc: SourceLocation, text: VarText = VarText.Absent)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): Type.Var = {
     val sym = Symbol.freshKindedTypeVarSym(text, k, loc)
     Type.Var(sym, loc)
   }
@@ -880,7 +892,8 @@ object Type {
   /**
     * Constructs the arrow type A -> B \ p.
     */
-  def mkArrowWithEffect(a: Type, p: Type, b: Type, loc: SourceLocation): Type = mkApply(Type.Cst(TypeConstructor.Arrow(2), loc), List(p, a, b), loc)
+  def mkArrowWithEffect(a: Type, p: Type, b: Type, loc: SourceLocation): Type =
+    mkApply(Type.Cst(TypeConstructor.Arrow(2), loc), List(p, a, b), loc)
 
   /**
     * Constructs the pure curried arrow type A_1 -> (A_2  -> ... -> A_n) -> B.
@@ -899,7 +912,8 @@ object Type {
   /**
     * Constructs the pure uncurried arrow type (A_1, ..., A_n) -> B.
     */
-  def mkPureUncurriedArrow(as: Nel[Type], b: Type, loc: SourceLocation): Type = mkUncurriedArrowWithEffect(as, Pure, b, loc)
+  def mkPureUncurriedArrow(as: Nel[Type], b: Type, loc: SourceLocation): Type =
+    mkUncurriedArrowWithEffect(as, Pure, b, loc)
 
   /**
     * Constructs the IO uncurried arrow type (A_1, ..., A_n) -> B \ IO.
@@ -943,7 +957,8 @@ object Type {
   /**
     * Construct the enum type `Sym[ts]`.
     */
-  def mkEnum(sym: Symbol.EnumSym, ts: List[Type], loc: SourceLocation): Type = mkApply(Type.Cst(TypeConstructor.Enum(sym, Kind.mkArrow(ts.map(_.kind))), loc), ts, loc)
+  def mkEnum(sym: Symbol.EnumSym, ts: List[Type], loc: SourceLocation): Type =
+    mkApply(Type.Cst(TypeConstructor.Enum(sym, Kind.mkArrow(ts.map(_.kind))), loc), ts, loc)
 
   /**
     * Construct the struct type `Sym[ts]`
@@ -990,7 +1005,8 @@ object Type {
   /**
     * Constructs the native type of the class `desc` with `arity` type parameters.
     */
-  def mkNative(desc: ClassDesc, arity: Int, loc: SourceLocation): Type = Type.Cst(TypeConstructor.Native(desc, arity), loc)
+  def mkNative(desc: ClassDesc, arity: Int, loc: SourceLocation): Type =
+    Type.Cst(TypeConstructor.Native(desc, arity), loc)
 
   /**
     * Returns the `java.lang.Object` type.
@@ -1224,40 +1240,45 @@ object Type {
   /**
     * Returns the type `tpe1 + tpe2`
     */
-  def mkCaseUnion(tpe1: Type, tpe2: Type, sym: Symbol.RestrictableEnumSym, loc: SourceLocation): Type = (tpe1, tpe2) match {
-    case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) =>
-      Type.Cst(TypeConstructor.CaseSet(syms1 ++ syms2, sym), loc)
-    case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), t) if syms1.isEmpty => t
-    case (t, Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) if syms2.isEmpty => t
-    // TODO RESTR-VARS ALL case: universe
-    case _ => mkApply(Type.Cst(TypeConstructor.CaseUnion(sym), loc), List(tpe1, tpe2), loc)
-  }
+  def mkCaseUnion(tpe1: Type, tpe2: Type, sym: Symbol.RestrictableEnumSym, loc: SourceLocation): Type =
+    (tpe1, tpe2) match {
+      case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) =>
+        Type.Cst(TypeConstructor.CaseSet(syms1 ++ syms2, sym), loc)
+      case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), t) if syms1.isEmpty => t
+      case (t, Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) if syms2.isEmpty => t
+      // TODO RESTR-VARS ALL case: universe
+      case _ => mkApply(Type.Cst(TypeConstructor.CaseUnion(sym), loc), List(tpe1, tpe2), loc)
+    }
 
   /**
     * Returns the type `tpe1 & tpe2`
     */
-  def mkCaseIntersection(tpe1: Type, tpe2: Type, sym: Symbol.RestrictableEnumSym, loc: SourceLocation): Type = (tpe1, tpe2) match {
-    case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) =>
-      Type.Cst(TypeConstructor.CaseSet(syms1 & syms2, sym), loc)
-    case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), _) if syms1.isEmpty => Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, sym), loc)
-    case (_, Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) if syms2.isEmpty => Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, sym), loc)
-    // TODO RESTR-VARS ALL case: universe
-    case _ => mkApply(Type.Cst(TypeConstructor.CaseIntersection(sym), loc), List(tpe1, tpe2), loc)
-  }
+  def mkCaseIntersection(tpe1: Type, tpe2: Type, sym: Symbol.RestrictableEnumSym, loc: SourceLocation): Type =
+    (tpe1, tpe2) match {
+      case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) =>
+        Type.Cst(TypeConstructor.CaseSet(syms1 & syms2, sym), loc)
+      case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), _) if syms1.isEmpty =>
+        Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, sym), loc)
+      case (_, Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) if syms2.isEmpty =>
+        Type.Cst(TypeConstructor.CaseSet(SortedSet.empty, sym), loc)
+      // TODO RESTR-VARS ALL case: universe
+      case _ => mkApply(Type.Cst(TypeConstructor.CaseIntersection(sym), loc), List(tpe1, tpe2), loc)
+    }
 
   /**
     * Returns the type `tpe1 ⊕ tpe2`
     */
-  def mkCaseXor(tpe1: Type, tpe2: Type, sym: Symbol.RestrictableEnumSym, loc: SourceLocation): Type = (tpe1, tpe2) match {
-    case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) =>
-      // a ⊕ b = (a ∪ b) - (a ∩ b)
-      val syms = syms1.union(syms2).diff(syms1.intersect(syms2))
-      Type.Cst(TypeConstructor.CaseSet(syms, sym), loc)
-    case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), t) if syms1.isEmpty => t
-    case (t, Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) if syms2.isEmpty => t
-    // TODO RESTR-VARS ALL case: universe
-    case _ => mkApply(Type.Cst(TypeConstructor.CaseSymmetricDiff(sym), loc), List(tpe1, tpe2), loc)
-  }
+  def mkCaseXor(tpe1: Type, tpe2: Type, sym: Symbol.RestrictableEnumSym, loc: SourceLocation): Type =
+    (tpe1, tpe2) match {
+      case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) =>
+        // a ⊕ b = (a ∪ b) - (a ∩ b)
+        val syms = syms1.union(syms2).diff(syms1.intersect(syms2))
+        Type.Cst(TypeConstructor.CaseSet(syms, sym), loc)
+      case (Type.Cst(TypeConstructor.CaseSet(syms1, _), _), t) if syms1.isEmpty => t
+      case (t, Type.Cst(TypeConstructor.CaseSet(syms2, _), _)) if syms2.isEmpty => t
+      // TODO RESTR-VARS ALL case: universe
+      case _ => mkApply(Type.Cst(TypeConstructor.CaseSymmetricDiff(sym), loc), List(tpe1, tpe2), loc)
+    }
 
   /**
     * Returns the difference of the given types.
@@ -1304,7 +1325,10 @@ object Type {
     *   - `flexibleHeapEffects(Read[r] + Write[Global] + IO)` returns nothing, because no region
     *     is a flexible variable.
     */
-  def flexibleHeapEffects(tpe: Type)(implicit scope: RegionScope, renv: RigidityEnv): List[(Symbol.KindedTypeVarSym, Type)] = tpe match {
+  def flexibleHeapEffects(tpe: Type)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): List[(Symbol.KindedTypeVarSym, Type)] = tpe match {
     case Type.Var(_, _) => Nil
     case Type.Cst(_, _) => Nil
     case Type.Apply(Type.Cst(TypeConstructor.Effect(sym, _), _), r, _) if Symbol.isHeapEff(sym) =>
@@ -1333,7 +1357,7 @@ object Type {
     case Type.Cst(_, _) => t
     case Type.Apply(Type.Cst(TypeConstructor.Effect(sym, _), loc), _, _) if Symbol.isHeapEff(sym) =>
       Type.Cst(TypeConstructor.Effect(Symbol.IO, Kind.Eff), loc)
-    case app@Type.Apply(tpe1, tpe2, loc) =>
+    case app @ Type.Apply(tpe1, tpe2, loc) =>
       app.renew(eraseHeapEffects(tpe1), eraseHeapEffects(tpe2), loc)
     case Type.Alias(cst, args, tpe, loc) =>
       val as = ListOps.mapWithReuse(args)(eraseHeapEffects)
@@ -1412,9 +1436,9 @@ object Type {
   def hasError(tpe: Type): Boolean = tpe match {
     case Type.Var(_, _) => false
     case Type.Cst(tc, _) => tc match {
-      case TypeConstructor.Error(_, _) => true
-      case _ => false
-    }
+        case TypeConstructor.Error(_, _) => true
+        case _ => false
+      }
     case Type.Apply(tpe1, tpe2, _) => hasError(tpe1) || hasError(tpe2)
     case Type.Alias(_, _, t, _) => hasError(t)
     case Type.AssocType(_, arg, _, _) => hasError(arg)
@@ -1442,7 +1466,8 @@ object Type {
     case Constant.Str(_) => Type.Str
     case Constant.Regex(_) => Type.Regex
     case Constant.RecordEmpty => Type.mkRecord(Type.RecordRowEmpty, SourceLocation.Unknown)
-    case Constant.Static => Type.Apply(Type.Cst(TypeConstructor.RegionToStar, SourceLocation.Unknown), Type.Global, SourceLocation.Unknown)
+    case Constant.Static =>
+      Type.Apply(Type.Cst(TypeConstructor.RegionToStar, SourceLocation.Unknown), Type.Global, SourceLocation.Unknown)
   }
 
   /**

@@ -43,11 +43,15 @@ pub mod Location {
         } with handler Location {
             def getLocation(resume) =
                 let url = "http://ip-api.com/json";
-                let loc = Fetch.getJson(url) |> Result.flatMap ( resJson ->
-                    FromJson.fromJson(resJson) |> Result.mapErr( err ->
-                        WeatherError.JsonError(err)
-                    )
-                );
+                let loc = Fetch.getJson(url)
+                    |> Result.flatMap(
+                        resJson ->
+                            FromJson.fromJson(resJson)
+                                |> Result.mapErr(
+                                    err ->
+                                        WeatherError.JsonError(err)
+                                )
+                    );
                 resume(loc)
         }
     }

@@ -37,8 +37,12 @@ mod Test.Term.Apply {
     @Test
     def testTermApply04(): Unit \ Assert =
         let p = solve #{
-            A(0). A(1). A(3).
-            B(1). B(2). B(3).
+            A(0).
+            A(1).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
 
             R(inc(x)) :- A(x).
             R(dec(x)) :- B(x).
@@ -52,8 +56,12 @@ mod Test.Term.Apply {
     @Test
     def testTermApply05(): Unit \ Assert =
         let p = solve #{
-            A(0). A(1). A(3).
-            B(1). B(2). B(3).
+            A(0).
+            A(1).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
 
             R(inc(dec(x))) :- A(x), B(x).
         };
@@ -64,8 +72,12 @@ mod Test.Term.Apply {
     @Test
     def testTermApply06(): Unit \ Assert =
         let p = solve #{
-            A(0). A(1). A(3).
-            B(1). B(2). B(3).
+            A(0).
+            A(1).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
 
             R(add(x, y)) :- A(x), B(y).
         };
@@ -75,8 +87,12 @@ mod Test.Term.Apply {
     @Test
     def testTermApply07(): Unit \ Assert =
         let p = solve #{
-            A(0). A(1). A(3).
-            B(1). B(2). B(3).
+            A(0).
+            A(1).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
 
             R(add(x)(y)) :- A(x), B(y).
         };
@@ -86,8 +102,12 @@ mod Test.Term.Apply {
     @Test
     def testTermApply08(): Unit \ Assert =
         let p = solve #{
-            A(0). A(1). A(3).
-            B(1). B(2). B(3).
+            A(0).
+            A(1).
+            A(3).
+            B(1).
+            B(2).
+            B(3).
 
             R(add(inc(x), dec(y))) :- A(x), B(y).
         };
@@ -143,7 +163,9 @@ mod Test.Term.Apply {
     def testTermApply14(): Unit \ Assert =
         let f = inc;
         let p = #{
-            A(1). A(2). A(3).
+            A(1).
+            A(2).
+            A(3).
             R(f(x)) :- A(x).
         };
         let m = query p select x from R(x);
@@ -153,7 +175,9 @@ mod Test.Term.Apply {
     def testTermApply15(): Unit \ Assert =
         let f = dec;
         let p = #{
-            A(1). A(2). A(3).
+            A(1).
+            A(2).
+            A(3).
             R(f(x)) :- A(x).
         };
         let m = query p select x from R(x);
@@ -163,7 +187,9 @@ mod Test.Term.Apply {
     def testTermApply16(): Unit \ Assert =
         let f = add;
         let p = solve #{
-            A(1). A(2). A(3).
+            A(1).
+            A(2).
+            A(3).
             R(f(x, y)) :- A(x), A(y).
         };
         let m = query p select x from R(x);
@@ -215,18 +241,24 @@ mod Test.Term.Apply {
     pub def fst(p: (a, b)): a = let (x, _) = p; x
     pub def snd(p: (a, b)): b = let (_, y) = p; y
 
-    pub def ho1(f: Int32 -> Int32): #{A(Int32), R(Int32) | r} = #{
-        A(1). A(2). A(3).
+    pub def ho1(f: Int32 -> Int32): #{ A(Int32), R(Int32) | r } = #{
+        A(1).
+        A(2).
+        A(3).
         R(f(x)) :- A(x), A(_y).
     }
 
-    pub def ho2(f: (Int32, Int32) -> Int32): #{A(Int32), R(Int32) | r} = #{
-        A(1). A(2). A(3).
+    pub def ho2(f: (Int32, Int32) -> Int32): #{ A(Int32), R(Int32) | r } = #{
+        A(1).
+        A(2).
+        A(3).
         R(f(x, y)) :- A(x), A(y).
     }
 
-    pub def ho3(f: Int32 -> a): #{A(Int32), P(a) | r} with Order[a] = #{
-        A(1). A(2). A(3).
+    pub def ho3(f: Int32 -> a): #{ A(Int32), P(a) | r } with Order[a] = #{
+        A(1).
+        A(2).
+        A(3).
         P(f(x)) :- A(x).
     }
 

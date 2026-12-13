@@ -33,21 +33,24 @@ class ZhegalkinCache[T] {
     *
     * Note: initial size and load factor determined by profiling.
     */
-  private val cachedUnion: ConcurrentMap[(ZhegalkinExpr[T], ZhegalkinExpr[T]), ZhegalkinExpr[T]] = new ConcurrentHashMap(1024, 0.5f)
+  private val cachedUnion: ConcurrentMap[(ZhegalkinExpr[T], ZhegalkinExpr[T]), ZhegalkinExpr[T]] =
+    new ConcurrentHashMap(1024, 0.5f)
 
   /**
     * A cache that represents the intersection of the two given Zhegalkin expressions.
     *
     * Note: initial size and load factor determined by profiling.
     */
-  private val cachedInter: ConcurrentMap[(ZhegalkinExpr[T], ZhegalkinExpr[T]), ZhegalkinExpr[T]] = new ConcurrentHashMap(2048, 0.5f)
+  private val cachedInter: ConcurrentMap[(ZhegalkinExpr[T], ZhegalkinExpr[T]), ZhegalkinExpr[T]] =
+    new ConcurrentHashMap(2048, 0.5f)
 
   /**
     * A cache that represents the exclusive-or of the two given Zhegalkin expressions.
     *
     * Note: initial size and load factor determined by profiling.
     */
-  private val cachedXor: ConcurrentMap[(ZhegalkinExpr[T], ZhegalkinExpr[T]), ZhegalkinExpr[T]] = new ConcurrentHashMap(8192, 0.5f)
+  private val cachedXor: ConcurrentMap[(ZhegalkinExpr[T], ZhegalkinExpr[T]), ZhegalkinExpr[T]] =
+    new ConcurrentHashMap(8192, 0.5f)
 
   /**
     * A cache of SVE queries: a map from the query to its MGU (if it exists).
@@ -59,7 +62,11 @@ class ZhegalkinCache[T] {
    *
    * Performs a lookup in the cache or computes the result.
    */
-  def lookupOrComputeInterCst(c: T, e: ZhegalkinExpr[T], mkInter: (T, ZhegalkinExpr[T]) => ZhegalkinExpr[T]): ZhegalkinExpr[T] = {
+  def lookupOrComputeInterCst(
+    c: T,
+    e: ZhegalkinExpr[T],
+    mkInter: (T, ZhegalkinExpr[T]) => ZhegalkinExpr[T]
+  ): ZhegalkinExpr[T] = {
     if (!EnableInterCstCache) {
       return mkInter(c, e)
     }
@@ -71,7 +78,11 @@ class ZhegalkinCache[T] {
     *
     * Performs a lookup in the cache or computes the result.
     */
-  def lookupOrComputeUnion(e1: ZhegalkinExpr[T], e2: ZhegalkinExpr[T], mkUnion: (ZhegalkinExpr[T], ZhegalkinExpr[T]) => ZhegalkinExpr[T]): ZhegalkinExpr[T] = {
+  def lookupOrComputeUnion(
+    e1: ZhegalkinExpr[T],
+    e2: ZhegalkinExpr[T],
+    mkUnion: (ZhegalkinExpr[T], ZhegalkinExpr[T]) => ZhegalkinExpr[T]
+  ): ZhegalkinExpr[T] = {
     if (!EnableUnionCache) {
       return mkUnion(e1, e2)
     }
@@ -83,7 +94,11 @@ class ZhegalkinCache[T] {
     *
     * Performs a lookup in the cache or computes the result.
     */
-  def lookupOrComputeInter(e1: ZhegalkinExpr[T], e2: ZhegalkinExpr[T], mkInter: (ZhegalkinExpr[T], ZhegalkinExpr[T]) => ZhegalkinExpr[T]): ZhegalkinExpr[T] = {
+  def lookupOrComputeInter(
+    e1: ZhegalkinExpr[T],
+    e2: ZhegalkinExpr[T],
+    mkInter: (ZhegalkinExpr[T], ZhegalkinExpr[T]) => ZhegalkinExpr[T]
+  ): ZhegalkinExpr[T] = {
     if (!EnableInterCache) {
       return mkInter(e1, e2)
     }
@@ -95,7 +110,11 @@ class ZhegalkinCache[T] {
     *
     * Performs a lookup in the cache or computes the result.
     */
-  def lookupOrComputeXor(e1: ZhegalkinExpr[T], e2: ZhegalkinExpr[T], mkXor: (ZhegalkinExpr[T], ZhegalkinExpr[T]) => ZhegalkinExpr[T]): ZhegalkinExpr[T] = {
+  def lookupOrComputeXor(
+    e1: ZhegalkinExpr[T],
+    e2: ZhegalkinExpr[T],
+    mkXor: (ZhegalkinExpr[T], ZhegalkinExpr[T]) => ZhegalkinExpr[T]
+  ): ZhegalkinExpr[T] = {
     if (!EnableXorCache) {
       return mkXor(e1, e2)
     }
@@ -108,7 +127,10 @@ class ZhegalkinCache[T] {
     *
     * Performs a lookup in the cache or computes the result.
     */
-  def lookupOrComputeSVE(q: ZhegalkinExpr[T], sve: ZhegalkinExpr[T] => BoolSubstitution[ZhegalkinExpr[T]]): BoolSubstitution[ZhegalkinExpr[T]] = {
+  def lookupOrComputeSVE(
+    q: ZhegalkinExpr[T],
+    sve: ZhegalkinExpr[T] => BoolSubstitution[ZhegalkinExpr[T]]
+  ): BoolSubstitution[ZhegalkinExpr[T]] = {
     if (!EnableSVECache) {
       return sve(q)
     }

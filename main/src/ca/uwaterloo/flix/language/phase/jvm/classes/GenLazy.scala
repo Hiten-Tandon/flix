@@ -29,7 +29,6 @@ object GenLazy {
   def desc(tpe: ClassDesc): ClassDesc =
     mkDesc(RootPackage, Mangle.mkClassName("Lazy", Mangle.erasedName(tpe)))
 
-
   def gen(tpe: ClassDesc)(implicit flix: Flix): JvmClass = {
     val cm = ClassMaker.mkClass(desc(tpe), IsFinal)
 

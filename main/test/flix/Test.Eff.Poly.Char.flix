@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Char {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.Char {
                 if (x == 'a') {
                     discard k('b');
                     k('c')
-                } else k('?')
+                } else
+                    k('?')
         };
         assertEq(expected = 'c', result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.Char {
             State.put('a');
             State.get()
         } with handler State {
-            def get(k) = k('b')
+            def get(k)     = k('b')
             def put(x, _k) = if (x == 'a') 'b' else '?'
         };
         assertEq(expected = 'b', result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.Char {
             State.put('a');
             State.get()
         } with handler State {
-            def get(k) = k('b')
+            def get(k)    = k('b')
             def put(x, k) = if (x == 'a') k(()) else '?'
         };
         assertEq(expected = 'b', result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.Char {
                 if (x == 'a') {
                     discard k(());
                     k(())
-                } else '?'
+                } else
+                    '?'
         };
         assertEq(expected = 'b', result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.Char {
                 if (error == "boom") {
                     discard k('b');
                     k('c')
-                } else k('?')
+                } else
+                    k('?')
         };
         assertEq(expected = 'c', result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.Char {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice('a') with handler AskTell {
             def askTell(x, k) =
-                if (x == 'a') k('b')
-                else if (x == 'b') k('c')
-                else k('?')
+                if (x == 'a')
+                    k('b')
+                else if (x == 'b')
+                    k('c')
+                else
+                    k('?')
         };
         assertEq(expected = 'c', result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.Char {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth('a', "before") with handler AskTell {
             def askTell(x, k) = if (x == 'a') k('b') else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                                with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = ('b', "after"), result)

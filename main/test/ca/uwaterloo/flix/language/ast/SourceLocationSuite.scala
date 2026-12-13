@@ -6,7 +6,8 @@ import org.scalatest.funsuite.AnyFunSuite
 
 class SourceLocationSuite extends AnyFunSuite {
 
-  private val Src = Source.empty(SourceName.PathName(CompilerConstants.VirtualTestFile), Origin.User, SecurityContext.Unrestricted)
+  private val Src =
+    Source.empty(SourceName.PathName(CompilerConstants.VirtualTestFile), Origin.User, SecurityContext.Unrestricted)
 
   test("l1 contains l2 when l1 starts on earlier line and ends on later") {
     val l1 = SourceLocation(
@@ -172,7 +173,9 @@ class SourceLocationSuite extends AnyFunSuite {
     assert(!l1.contains(l2))
   }
 
-  test("l1 doesn't contain l2 when it starts on earlier line and they end on the same line but l1 ends on earlier col") {
+  test(
+    "l1 doesn't contain l2 when it starts on earlier line and they end on the same line but l1 ends on earlier col"
+  ) {
     val l1 = SourceLocation(
       isReal = true,
       Src,

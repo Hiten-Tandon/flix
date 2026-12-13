@@ -107,7 +107,13 @@ object WeederError {
     * @param field2Loc  the location of the second field
     * @param loc        the location of the struct declaration
     */
-  case class DuplicateStructField(structName: String, fieldName: String, field1Loc: SourceLocation, field2Loc: SourceLocation, loc: SourceLocation) extends WeederError {
+  case class DuplicateStructField(
+    structName: String,
+    fieldName: String,
+    field1Loc: SourceLocation,
+    field2Loc: SourceLocation,
+    loc: SourceLocation
+  ) extends WeederError {
     def code: ErrorCode = ErrorCode.E8798
 
     def summary: String = s"Duplicate struct field: '$fieldName'."
@@ -643,7 +649,9 @@ object WeederError {
          |
          |${src(loc, "qualified pattern not allowed")}
          |
-         |${underline("Explanation:")} Extensible variants cannot be qualified. Use '${cyan("B")}' instead of '${red("A.B")}'.
+         |${underline("Explanation:")} Extensible variants cannot be qualified. Use '${cyan("B")}' instead of '${red(
+          "A.B"
+        )}'.
          |""".stripMargin
     }
 
@@ -838,7 +846,8 @@ object WeederError {
     * @param hint          Optional hint with more details about the error.
     * @param loc           The source location.
     */
-  case class Malformed(namedTokenSet: NamedTokenSet, hint: Option[String] = None, loc: SourceLocation) extends WeederError {
+  case class Malformed(namedTokenSet: NamedTokenSet, hint: Option[String] = None, loc: SourceLocation)
+      extends WeederError {
     def code: ErrorCode = ErrorCode.E6067
 
     def summary: String = s"Malformed ${namedTokenSet.display(Formatter.NoFormatter)}."
@@ -1136,7 +1145,8 @@ object WeederError {
     * @param hint     Optional hint with more details about the error
     * @param loc      The source location.
     */
-  case class NeedAtleastOne(expected: NamedTokenSet, hint: Option[String] = None, loc: SourceLocation) extends WeederError {
+  case class NeedAtleastOne(expected: NamedTokenSet, hint: Option[String] = None, loc: SourceLocation)
+      extends WeederError {
     def code: ErrorCode = ErrorCode.E6405
 
     def summary: String = s"Expected at least one ${expected.display(Formatter.NoFormatter)}."

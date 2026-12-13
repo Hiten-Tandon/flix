@@ -1,6 +1,6 @@
 mod Test.Exp.Lambda.Op {
 
-    use Assert.{assertEq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertTrue, assertFalse}
 
     //
     // Arithmetic Operators
@@ -134,8 +134,10 @@ mod Test.Exp.Lambda.Op {
 
     @Test
     def testLambdaOpAppend02(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: Nil,
-                 List.foldLeft((:::), Nil, (1 :: 2 :: Nil) :: (3 :: 4 :: Nil) :: (5 :: 6 :: Nil) :: Nil))
+        assertEq(
+            expected = 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: Nil,
+            List.foldLeft((:::), Nil, (1 :: 2 :: Nil) :: (3 :: 4 :: Nil) :: (5 :: 6 :: Nil) :: Nil)
+        )
 
     @Test
     def testLambdaOpAppend03(): Unit \ Assert =

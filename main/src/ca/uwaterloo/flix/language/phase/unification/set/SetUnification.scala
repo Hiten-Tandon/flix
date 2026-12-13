@@ -10,7 +10,9 @@ package ca.uwaterloo.flix.language.phase.unification.set
 import ca.uwaterloo.flix.language.ast.SourceLocation
 import ca.uwaterloo.flix.language.phase.unification.EffUnification3
 import ca.uwaterloo.flix.language.phase.unification.set.SetFormula.*
-import ca.uwaterloo.flix.language.phase.unification.shared.{BoolUnificationException, CofiniteIntSet, SveAlgorithm, SveMode}
+import ca.uwaterloo.flix.language.phase.unification.shared.{
+  BoolUnificationException, CofiniteIntSet, SveAlgorithm, SveMode
+}
 import ca.uwaterloo.flix.language.phase.unification.zhegalkin.{Zhegalkin, ZhegalkinAlgebra}
 import ca.uwaterloo.flix.util.Result
 import ca.uwaterloo.flix.util.collection.TwoList
@@ -74,8 +76,10 @@ object SetUnification {
 
   /** Represents the running mutable state of the solver. */
   final class State(initialEquations: List[Equation]) {
+
     /** The remaining equations to solve. */
     var eqs: List[Equation] = initialEquations
+
     /** The current substitution, which has already been applied to `eqs`. */
     var subst: SetSubstitution = SetSubstitution.empty
 
@@ -102,8 +106,7 @@ object SetUnification {
     }
 
     /** Returns `true` if binding `x -> f` would create a dependency cycle through another variable. */
-    def wouldCycle(x: Int, f: SetFormula): Boolean =
-      (f.varsOf - x).exists(v => reaches(v, x))
+    def wouldCycle(x: Int, f: SetFormula): Boolean = (f.varsOf - x).exists(v => reaches(v, x))
 
     /** Records the binding `x -> f` in the dependency graph. */
     def addBinding(x: Int, f: SetFormula): Unit = {
@@ -201,7 +204,11 @@ object SetUnification {
   /**
     * Runs the given equation system solver `phase` on `state`.
     */
-  private def runWithState(state: State, f: List[Equation] => Option[(List[Equation], SetSubstitution)], phase: Phase): Unit = {
+  private def runWithState(
+    state: State,
+    f: List[Equation] => Option[(List[Equation], SetSubstitution)],
+    phase: Phase
+  ): Unit = {
     var numberOfVars: Int = 0
     if (EnableStats) {
       numberOfVars = state.eqs.map(_.varsOf.size).sum
@@ -223,7 +230,7 @@ object SetUnification {
               // Eliminated Vars
               val count = VarElimPerRule.getOrElse(phase, 0)
               val delta = numberOfVars - eqs.map(_.varsOf.size).sum
-              VarElimPerRule.put(phase,  count + delta)
+              VarElimPerRule.put(phase, count + delta)
             }
           }
         }
@@ -264,7 +271,10 @@ object SetUnification {
   }
 
   /** Run a unification rule on an equation system in a fixpoint. */
-  private def runRule(state: State, rule: Equation => Option[(List[Equation], SetSubstitution)])(eqs: List[Equation]): Option[(List[Equation], SetSubstitution)] = {
+  private def runRule(
+    state: State,
+    rule: Equation => Option[(List[Equation], SetSubstitution)]
+  )(eqs: List[Equation]): Option[(List[Equation], SetSubstitution)] = {
     // Procedure:
     //   - Run the `rule` on all the (pending) equations in `iterationWorkList`, building
     //     `overallSubst` and producing `iterationOutput`.
@@ -439,7 +449,10 @@ object SetUnification {
     * read as `(e1 ∪ e2 ∪ ..) ∩ ¬t ~ empty` and would otherwise collect the variables of every
     * member in a single equation.
     */
-  private def distributeUnionOverEmptyInter(l: TwoList[SetFormula], loc: SourceLocation): Option[(List[Equation], SetSubstitution)] = {
+  private def distributeUnionOverEmptyInter(
+    l: TwoList[SetFormula],
+    loc: SourceLocation
+  ): Option[(List[Equation], SetSubstitution)] = {
     val members = l.toList
     members.collectFirst { case u: Union => u } match {
       case None => None
@@ -477,7 +490,7 @@ object SetUnification {
       // ---
       // {},
       // [x1 -> x2]
-      case (x0@Var(_), y0@Var(_)) =>
+      case (x0 @ Var(_), y0 @ Var(_)) =>
         val (x, y) = if (x0.x > y0.x) (y0, x0) else (x0, y0)
         Some((Nil, SetSubstitution.singleton(x.x, y)))
 
@@ -503,11 +516,11 @@ object SetUnification {
       // ---
       // {},
       // [x -> f]
-      case (v@Var(x), f) if !f.contains(v) =>
+      case (v @ Var(x), f) if !f.contains(v) =>
         Some((Nil, SetSubstitution.singleton(x, f)))
 
       // Symmetric case.
-      case (f, v@Var(x)) if !f.contains(v) =>
+      case (f, v @ Var(x)) if !f.contains(v) =>
         Some((Nil, SetSubstitution.singleton(x, f)))
 
       case _ =>
@@ -547,32 +560,33 @@ object SetUnification {
     *
     * Returns [[None]] if there is no such member.
     */
-  private def boundAssignmentOf(state: State, f: SetFormula): Option[(List[Equation], SetSubstitution)] = simplify(f) match {
-    // The intersection is empty under every assignment (e.g. `e ∩ !x ∩ !e`), so the equation holds.
-    case Empty => Some((Nil, SetSubstitution.empty))
+  private def boundAssignmentOf(state: State, f: SetFormula): Option[(List[Equation], SetSubstitution)] =
+    simplify(f) match {
+      // The intersection is empty under every assignment (e.g. `e ∩ !x ∩ !e`), so the equation holds.
+      case Empty => Some((Nil, SetSubstitution.empty))
 
-    case Inter(l) =>
-      // The members are flat and distinct, so a variable nested in a member intersection is visible.
-      val members = l.toList
-      val candidates = members.iterator.flatMap {
-        // x ∩ g ~ empty, where g does not contain x.
-        case v: Var if !members.exists(m => !(m eq v) && m.contains(v)) =>
-          val g = members.filterNot(_ eq v).foldLeft(Univ: SetFormula)(mkInter)
-          Some((v.x, simplify(mkInter(v, mkCompl(g)))))
+      case Inter(l) =>
+        // The members are flat and distinct, so a variable nested in a member intersection is visible.
+        val members = l.toList
+        val candidates = members.iterator.flatMap {
+          // x ∩ g ~ empty, where g does not contain x.
+          case v: Var if !members.exists(m => !(m eq v) && m.contains(v)) =>
+            val g = members.filterNot(_ eq v).foldLeft(Univ: SetFormula)(mkInter)
+            Some((v.x, simplify(mkInter(v, mkCompl(g)))))
 
-        // ¬x ∩ g ~ empty, where g does not contain x.
-        case c@Compl(v: Var) if !members.exists(m => !(m eq c) && m.contains(v)) =>
-          val g = members.filterNot(_ eq c).foldLeft(Univ: SetFormula)(mkInter)
-          Some((v.x, simplify(mkUnion2(v, g))))
+          // ¬x ∩ g ~ empty, where g does not contain x.
+          case c @ Compl(v: Var) if !members.exists(m => !(m eq c) && m.contains(v)) =>
+            val g = members.filterNot(_ eq c).foldLeft(Univ: SetFormula)(mkInter)
+            Some((v.x, simplify(mkUnion2(v, g))))
 
-        case _ => None
-      }
-      candidates.find { case (x, range) => !state.wouldCycle(x, range) }.map {
-        case (x, range) => (Nil, SetSubstitution.singleton(x, range))
-      }
+          case _ => None
+        }
+        candidates.find { case (x, range) => !state.wouldCycle(x, range) }.map {
+          case (x, range) => (Nil, SetSubstitution.singleton(x, range))
+        }
 
-    case _ => None
-  }
+      case _ => None
+    }
 
   /**
     * Solves equations between a ground formula and a union of ground formulas and variables (e.g.
@@ -611,7 +625,12 @@ object SetUnification {
     *
     * Returns [[None]] otherwise.
     */
-  private def unionAssignmentOf(state: State, g: SetFormula, members: List[SetFormula], loc: SourceLocation): Option[(List[Equation], SetSubstitution)] = {
+  private def unionAssignmentOf(
+    state: State,
+    g: SetFormula,
+    members: List[SetFormula],
+    loc: SourceLocation
+  ): Option[(List[Equation], SetSubstitution)] = {
     val xs = members.collect { case v: Var => v }.distinct
     val grounds = members.filterNot(_.isInstanceOf[Var])
     if (xs.isEmpty || !grounds.forall(_.isGround)) {
@@ -667,7 +686,11 @@ object SetUnification {
     *
     * Returns [[None]] if the union does not contain `g`.
     */
-  private def coverAssignmentOf(g: SetFormula, members: List[SetFormula], loc: SourceLocation): Option[(List[Equation], SetSubstitution)] = {
+  private def coverAssignmentOf(
+    g: SetFormula,
+    members: List[SetFormula],
+    loc: SourceLocation
+  ): Option[(List[Equation], SetSubstitution)] = {
     val gs = g match {
       case Union(l) => flattenUnions(l.toList)
       case _ => g :: Nil
@@ -710,7 +733,11 @@ object SetUnification {
     *
     * Returns [[None]] otherwise.
     */
-  private def interAssignmentOf(g: SetFormula, members: List[SetFormula], loc: SourceLocation): Option[(List[Equation], SetSubstitution)] = {
+  private def interAssignmentOf(
+    g: SetFormula,
+    members: List[SetFormula],
+    loc: SourceLocation
+  ): Option[(List[Equation], SetSubstitution)] = {
     val (xs, grounds) = members.partition(_.isInstanceOf[Var])
     xs match {
       case List(x: Var) if grounds.forall(_.isGround) =>
@@ -779,6 +806,7 @@ object SetUnification {
   private sealed trait RecursiveAssignment
 
   private object RecursiveAssignment {
+
     /** The rule does not apply. */
     case object None extends RecursiveAssignment
 
@@ -793,10 +821,10 @@ object SetUnification {
   private def recursiveAssignmentOf(eq: Equation): RecursiveAssignment = {
     val Equation(f1, f2, _, _) = eq
     (f1, f2) match {
-      case (v@Var(_), Union(l)) => recursiveAssignmentOf(v, flattenUnions(l.toList), Empty, mkUnion2)
-      case (Union(l), v@Var(_)) => recursiveAssignmentOf(v, flattenUnions(l.toList), Empty, mkUnion2)
-      case (v@Var(_), Inter(l)) => recursiveAssignmentOf(v, flattenInters(l.toList), Univ, mkInter)
-      case (Inter(l), v@Var(_)) => recursiveAssignmentOf(v, flattenInters(l.toList), Univ, mkInter)
+      case (v @ Var(_), Union(l)) => recursiveAssignmentOf(v, flattenUnions(l.toList), Empty, mkUnion2)
+      case (Union(l), v @ Var(_)) => recursiveAssignmentOf(v, flattenUnions(l.toList), Empty, mkUnion2)
+      case (v @ Var(_), Inter(l)) => recursiveAssignmentOf(v, flattenInters(l.toList), Univ, mkInter)
+      case (Inter(l), v @ Var(_)) => recursiveAssignmentOf(v, flattenInters(l.toList), Univ, mkInter)
       case _ => RecursiveAssignment.None
     }
   }
@@ -806,7 +834,12 @@ object SetUnification {
     * unit `unit` and binary constructor `mk`. The rule applies if `v` is a member and no other
     * member contains `v`.
     */
-  private def recursiveAssignmentOf(v: Var, members: List[SetFormula], unit: SetFormula, mk: (SetFormula, SetFormula) => SetFormula): RecursiveAssignment = {
+  private def recursiveAssignmentOf(
+    v: Var,
+    members: List[SetFormula],
+    unit: SetFormula,
+    mk: (SetFormula, SetFormula) => SetFormula
+  ): RecursiveAssignment = {
     val (self, others) = members.partition(_ == v)
     if (self.isEmpty || others.exists(_.contains(v))) {
       RecursiveAssignment.None
@@ -852,14 +885,16 @@ object SetUnification {
       // Eliminated Vars
       val count = VarElimPerRule.getOrElse(Phase.SuccessiveVariableElimination, 0)
       val delta = eqs.map(_.varsOf.size).sum
-      VarElimPerRule.put(Phase.SuccessiveVariableElimination,  count + delta)
+      VarElimPerRule.put(Phase.SuccessiveVariableElimination, count + delta)
     }
 
     // Return immediately if there is an equation that has too many variables.
     for (eq <- eqs) {
       val allVars = eq.f1.varsOf ++ eq.f2.varsOf
       if (allVars.size > maxVars) {
-        return Result.Err(List(eq.toTimeout(s"Unification too complex: The equation contains ${allVars.size} variables which exceeds the limit of $maxVars")))
+        return Result.Err(List(eq.toTimeout(
+          s"Unification too complex: The equation contains ${allVars.size} variables which exceeds the limit of $maxVars"
+        )))
       }
     }
 

@@ -29,7 +29,10 @@ object MavenPackageManager {
     * dependencies using coursier in the /lib/cache directory of `path`.
     * Returns a list of paths to the downloaded .jars.
     */
-  def installAll(manifests: List[Manifest], path: Path)(implicit formatter: Formatter, out: PrintStream): Result[List[Path], PackageError] = {
+  def installAll(manifests: List[Manifest], path: Path)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[List[Path], PackageError] = {
     out.println("Resolving Maven dependencies...")
 
     val depStrings = manifests.flatMap(manifest => getMavenDependencyStrings(manifest))
@@ -45,10 +48,9 @@ object MavenPackageManager {
         val res = deps.foldLeft(Resolve())((res, dep) => res.addDependencies(dep))
         val resolution = res.withCache(cache).run()
 
-        val fetch = resolution.dependencies.foldLeft(Fetch())(
-          (f, dep) => {
-            out.println(s"  Adding `${formatter.blue(dep.module.toString)}' (${formatter.cyan(s"v${dep.version}")}).")
-            f.addDependencies(dep)
+        val fetch = resolution.dependencies.foldLeft(Fetch())((f, dep) => {
+          out.println(s"  Adding `${formatter.blue(dep.module.toString)}' (${formatter.cyan(s"v${dep.version}")}).")
+          f.addDependencies(dep)
         })
         out.println("  Running Maven dependency resolver.")
         val paths = fetch.withCache(cache).run()
@@ -56,7 +58,7 @@ object MavenPackageManager {
       } catch {
         case e: Exception =>
           out.println(e.getMessage)
-          //Shortens the error message to just give the name of the dependency
+          // Shortens the error message to just give the name of the dependency
           val message = e.getMessage.replaceAll("[^a-zA-Z0-9:. ]", "/").split('/').apply(0)
           return Err(PackageError.CoursierError(message))
       }

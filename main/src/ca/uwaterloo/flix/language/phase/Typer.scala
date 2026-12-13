@@ -27,7 +27,9 @@ object Typer {
   /**
     * Type checks the given AST root.
     */
-  def run(root: KindedAst.Root, oldRoot: TypedAst.Root, changeSet: ChangeSet)(implicit flix: Flix): (TypedAst.Root, List[CompilationMessage]) = flix.phase("Typer") {
+  def run(root: KindedAst.Root, oldRoot: TypedAst.Root, changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): (TypedAst.Root, List[CompilationMessage]) = flix.phase("Typer") {
     implicit val sctx: SharedContext = SharedContext.mk()
 
     val traitEnv = mkTraitEnv(root.traits, root.instances)
@@ -46,7 +48,29 @@ object Typer {
     val sigs = traits.values.flatMap(_.sigs).map(sig => sig.sym -> sig).toMap
     val modules = collectModules(root)
     val (defaultHandlers, defaultHandlerErrors) = DefaultHandlers.visitDefaultHandlers(root)(eqEnv, flix)
-    val result = TypedAst.Root(modules, traits, instances, sigs, defs, vals, enums, structs, restrictableEnums, effs, typeAliases, root.uses, root.mainEntryPoint, Set.empty, defaultHandlers, root.sources, traitEnv, eqEnv, precedenceGraph, DependencyGraph.empty, root.tokens)
+    val result = TypedAst.Root(
+      modules,
+      traits,
+      instances,
+      sigs,
+      defs,
+      vals,
+      enums,
+      structs,
+      restrictableEnums,
+      effs,
+      typeAliases,
+      root.uses,
+      root.mainEntryPoint,
+      Set.empty,
+      defaultHandlers,
+      root.sources,
+      traitEnv,
+      eqEnv,
+      precedenceGraph,
+      DependencyGraph.empty,
+      root.tokens
+    )
 
     (result, sctx.errors.asScala.toList ++ defaultHandlerErrors)
 
@@ -128,7 +152,14 @@ object Typer {
         val children = groups.getOrElse(sym, Set.empty).toList
         val mod = modules.get(sym) match {
           case Some(m) => TypedAst.Mod(m.doc, m.ann, m.mod, sym, children, m.loc)
-          case None => TypedAst.Mod(Doc(Nil, SourceLocation.Unknown), Annotations.Empty, Modifiers.Empty, sym, children, SourceLocation.Unknown)
+          case None => TypedAst.Mod(
+              Doc(Nil, SourceLocation.Unknown),
+              Annotations.Empty,
+              Modifiers.Empty,
+              sym,
+              children,
+              SourceLocation.Unknown
+            )
         }
         sym -> mod
       }.toMap
@@ -137,7 +168,10 @@ object Typer {
   /**
     * Creates a trait environment from the traits and instances in the root.
     */
-  private def mkTraitEnv(traits0: Map[Symbol.TraitSym, KindedAst.Trait], instances0: ListMap[Symbol.TraitSym, KindedAst.Instance]): TraitEnv = {
+  private def mkTraitEnv(
+    traits0: Map[Symbol.TraitSym, KindedAst.Trait],
+    instances0: ListMap[Symbol.TraitSym, KindedAst.Instance]
+  ): TraitEnv = {
     val m = traits0.map {
       case (traitSym, trt) =>
         val instances = instances0.get(traitSym)
@@ -157,7 +191,10 @@ object Typer {
   /**
     * Creates an equality environment from the traits and instances in the root.
     */
-  private def mkEqualityEnv(traits0: Map[Symbol.TraitSym, KindedAst.Trait], instances0: ListMap[Symbol.TraitSym, KindedAst.Instance]): EqualityEnv = {
+  private def mkEqualityEnv(
+    traits0: Map[Symbol.TraitSym, KindedAst.Trait],
+    instances0: ListMap[Symbol.TraitSym, KindedAst.Instance]
+  ): EqualityEnv = {
     val assocs = for {
       (traitSym, trt) <- traits0.iterator
       inst <- instances0.get(traitSym)
@@ -184,21 +221,35 @@ object Typer {
   /**
     * Reconstructs types in the given defs.
     */
-  private def visitDefs(root: KindedAst.Root, oldRoot: TypedAst.Root, changeSet: ChangeSet, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): Map[Symbol.DefnSym, TypedAst.Def] = {
+  private def visitDefs(
+    root: KindedAst.Root,
+    oldRoot: TypedAst.Root,
+    changeSet: ChangeSet,
+    traitEnv: TraitEnv,
+    eqEnv: EqualityEnv
+  )(implicit sctx: SharedContext, flix: Flix): Map[Symbol.DefnSym, TypedAst.Def] = {
     // Schedule the biggest defs first to increase throughput.
     def priorityOf(defn: KindedAst.Def): Int = defn.loc.startLine - defn.loc.endLine
 
     changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValuesWithPriority(_, priorityOf) {
       case defn => flix.profile(defn.sym, defn.loc) {
-        visitDef(defn, tconstrs0 = Nil, econstrs0 = Nil, RigidityEnv.empty, root, traitEnv, eqEnv)
-      }
+          visitDef(defn, tconstrs0 = Nil, econstrs0 = Nil, RigidityEnv.empty, root, traitEnv, eqEnv)
+        }
     })
   }
 
   /**
     * Reconstructs types in the given def.
     */
-  private def visitDef(defn: KindedAst.Def, tconstrs0: List[TraitConstraint], econstrs0: List[EqualityConstraint], renv0: RigidityEnv, root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): TypedAst.Def = {
+  private def visitDef(
+    defn: KindedAst.Def,
+    tconstrs0: List[TraitConstraint],
+    econstrs0: List[EqualityConstraint],
+    renv0: RigidityEnv,
+    root: KindedAst.Root,
+    traitEnv: TraitEnv,
+    eqEnv: EqualityEnv
+  )(implicit sctx: SharedContext, flix: Flix): TypedAst.Def = {
     implicit val scope: RegionScope = RegionScope.Top
     implicit val r: KindedAst.Root = root
     implicit val context: TypeContext = new TypeContext(subEffecting = !defn.spec.ann.isNoSubEff)
@@ -210,7 +261,8 @@ object Typer {
     flix.emitEvent(FlixEvent.NewConstraintsDef(defn.sym, infTconstrs))
 
     val infResult = InfResult(infTconstrs, tpe, eff0)
-    val (subst, constraintErrors) = ConstraintSolverInterface.visitDef(defn, infResult, renv0, tconstrs0, econstrs0, traitEnv, eqEnv, root)
+    val (subst, constraintErrors) =
+      ConstraintSolverInterface.visitDef(defn, infResult, renv0, tconstrs0, econstrs0, traitEnv, eqEnv, root)
     constraintErrors.foreach(sctx.errors.add)
     checkSpecAssocTypes(defn.spec, tconstrs0, traitEnv)
     TypeReconstruction.visitDef(defn, exp, subst)
@@ -219,7 +271,10 @@ object Typer {
   /**
     * Reconstructs types in the given vals.
     */
-  private def visitVals(root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): Map[Symbol.ValSym, TypedAst.Val] = {
+  private def visitVals(root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.ValSym, TypedAst.Val] = {
     ParOps.parMapValues(root.vals)(visitVal(_, root, traitEnv, eqEnv))
   }
 
@@ -230,7 +285,10 @@ object Typer {
     * type, the same way a def's body is checked against its declared return type, but with
     * nothing left to generalize into a scheme afterwards.
     */
-  private def visitVal(v: KindedAst.Val, root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): TypedAst.Val = {
+  private def visitVal(v: KindedAst.Val, root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): TypedAst.Val = {
     implicit val scope: RegionScope = RegionScope.Top
     implicit val r: KindedAst.Root = root
     implicit val context: TypeContext = new TypeContext
@@ -248,7 +306,13 @@ object Typer {
   /**
     * Performs type inference and reassembly on all traits in the given AST root.
     */
-  private def visitTraits(root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv, oldRoot: TypedAst.Root, changeSet: ChangeSet)(implicit sctx: SharedContext, flix: Flix): Map[Symbol.TraitSym, TypedAst.Trait] = {
+  private def visitTraits(
+    root: KindedAst.Root,
+    traitEnv: TraitEnv,
+    eqEnv: EqualityEnv,
+    oldRoot: TypedAst.Root,
+    changeSet: ChangeSet
+  )(implicit sctx: SharedContext, flix: Flix): Map[Symbol.TraitSym, TypedAst.Trait] = {
     changeSet.updateStaleValues(root.traits, oldRoot.traits) { staleTraits =>
       // Performance: We check the signatures of all the traits in parallel and then reassemble the
       // traits. If we checked the traits in parallel, the signatures of each trait would be checked
@@ -270,32 +334,47 @@ object Typer {
   /**
     * Reassembles a single trait from its signatures in `typedSigs`.
     */
-  private def visitTrait(trt: KindedAst.Trait, typedSigs: Map[Symbol.SigSym, TypedAst.Sig]): TypedAst.Trait = trt match {
-    case KindedAst.Trait(doc, ann, mod, sym, tparam0, superTraits0, assocs0, sigs0, loc) =>
-      val tparam = visitTypeParam(tparam0)
-      val superTraits = superTraits0 // no subst to be done
-      val assocs = assocs0.map {
-        case KindedAst.AssocTypeSig(sigDoc, sigMod, sigSym, tp0, kind, tpe, sigLoc) =>
-          val tp = visitTypeParam(tp0)
-          TypedAst.AssocTypeSig(sigDoc, sigMod, sigSym, tp, kind, tpe, sigLoc)
-      }
-      val sigs = sigs0.values.map(sig => typedSigs(sig.sym)).toList
-      TypedAst.Trait(doc, ann, mod, sym, tparam, superTraits, assocs, sigs, loc)
-  }
+  private def visitTrait(trt: KindedAst.Trait, typedSigs: Map[Symbol.SigSym, TypedAst.Sig]): TypedAst.Trait =
+    trt match {
+      case KindedAst.Trait(doc, ann, mod, sym, tparam0, superTraits0, assocs0, sigs0, loc) =>
+        val tparam = visitTypeParam(tparam0)
+        val superTraits = superTraits0 // no subst to be done
+        val assocs = assocs0.map {
+          case KindedAst.AssocTypeSig(sigDoc, sigMod, sigSym, tp0, kind, tpe, sigLoc) =>
+            val tp = visitTypeParam(tp0)
+            TypedAst.AssocTypeSig(sigDoc, sigMod, sigSym, tp, kind, tpe, sigLoc)
+        }
+        val sigs = sigs0.values.map(sig => typedSigs(sig.sym)).toList
+        TypedAst.Trait(doc, ann, mod, sym, tparam, superTraits, assocs, sigs, loc)
+    }
 
   /**
     * Performs type inference and reassembly on the signature `sig` of the trait `trt`.
     */
-  private def visitTraitSig(trt: KindedAst.Trait, sig: KindedAst.Sig, root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): TypedAst.Sig = {
+  private def visitTraitSig(
+    trt: KindedAst.Trait,
+    sig: KindedAst.Sig,
+    root: KindedAst.Root,
+    traitEnv: TraitEnv,
+    eqEnv: EqualityEnv
+  )(implicit sctx: SharedContext, flix: Flix): TypedAst.Sig = {
     val renv = RigidityEnv.empty.markRigid(trt.tparam.sym)
-    val tconstr = TraitConstraint(TraitSymUse(trt.sym, trt.sym.loc), Type.Var(trt.tparam.sym, trt.tparam.loc), trt.sym.loc)
+    val tconstr =
+      TraitConstraint(TraitSymUse(trt.sym, trt.sym.loc), Type.Var(trt.tparam.sym, trt.tparam.loc), trt.sym.loc)
     visitSig(sig, renv, List(tconstr), root, traitEnv, eqEnv)
   }
 
   /**
     * Performs type inference and reassembly on the given signature `sig`.
     */
-  private def visitSig(sig: KindedAst.Sig, renv0: RigidityEnv, tconstrs0: List[TraitConstraint], root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): TypedAst.Sig = {
+  private def visitSig(
+    sig: KindedAst.Sig,
+    renv0: RigidityEnv,
+    tconstrs0: List[TraitConstraint],
+    root: KindedAst.Root,
+    traitEnv: TraitEnv,
+    eqEnv: EqualityEnv
+  )(implicit sctx: SharedContext, flix: Flix): TypedAst.Sig = {
     implicit val scope: RegionScope = RegionScope.Top
     implicit val r: KindedAst.Root = root
     implicit val context: TypeContext = new TypeContext(subEffecting = !sig.spec.ann.isNoSubEff)
@@ -308,7 +387,8 @@ object Typer {
         val constrs = context.getTypeConstraints
 
         val infResult = InfResult(constrs, tpe, eff0)
-        val (subst, constraintErrors) = ConstraintSolverInterface.visitSig(sig, infResult, renv0, tconstrs0, traitEnv, eqEnv, root)
+        val (subst, constraintErrors) =
+          ConstraintSolverInterface.visitSig(sig, infResult, renv0, tconstrs0, traitEnv, eqEnv, root)
         constraintErrors.foreach(sctx.errors.add)
         TypeReconstruction.visitSig(sig, Some(exp), subst)
     }
@@ -317,7 +397,10 @@ object Typer {
   /**
     * Performs type inference and reassembly on all instances in the given AST root.
     */
-  private def visitInstances(root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): ListMap[Symbol.TraitSym, TypedAst.Instance] = {
+  private def visitInstances(root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): ListMap[Symbol.TraitSym, TypedAst.Instance] = {
     val instances0 = root.instances.values
 
     // Schedule the biggest instances first to increase throughput.
@@ -333,7 +416,11 @@ object Typer {
   /**
     * Reassembles a single instance.
     */
-  private def visitInstance(inst: KindedAst.Instance, root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): TypedAst.Instance = inst match {
+  private def visitInstance(inst: KindedAst.Instance, root: KindedAst.Root, traitEnv: TraitEnv, eqEnv: EqualityEnv)(
+    implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): TypedAst.Instance = inst match {
     case KindedAst.Instance(doc, ann, mod, symUse, tparams0, tpe, tconstrs0, econstrs0, assocs0, defs0, ns, loc) =>
       val renv = tparams0.map(_.sym).foldLeft(RigidityEnv.empty)(_.markRigid(_))
       val tparams = tparams0.map(visitTypeParam)
@@ -351,7 +438,9 @@ object Typer {
             visitDef(defn, tconstrs, econstrs, renv, root, traitEnv, eqEnv)
           }
       }
-      val typedEconstrs = econstrs.map(ec => TypedAst.EqualityConstraint(Type.AssocType(ec.symUse, ec.tpe1, ec.tpe2.kind, ec.loc), ec.tpe2, ec.loc))
+      val typedEconstrs = econstrs.map(ec =>
+        TypedAst.EqualityConstraint(Type.AssocType(ec.symUse, ec.tpe1, ec.tpe2.kind, ec.loc), ec.tpe2, ec.loc)
+      )
       TypedAst.Instance(doc, ann, mod, symUse, tparams, tpe, tconstrs, typedEconstrs, assocs, defs, ns, loc)
   }
 
@@ -385,7 +474,9 @@ object Typer {
   /**
     * Reconstructs types in the given structs.
     */
-  private def visitStructs(root: KindedAst.Root)(implicit sctx: SharedContext): Map[Symbol.StructSym, TypedAst.Struct] = {
+  private def visitStructs(root: KindedAst.Root)(implicit
+    sctx: SharedContext
+  ): Map[Symbol.StructSym, TypedAst.Struct] = {
     MapOps.mapValues(root.structs)(visitStruct)
   }
 
@@ -403,23 +494,28 @@ object Typer {
   /**
     * Reconstructs types in the given struct field.
     */
-  private def visitStructField(field: KindedAst.StructField)(implicit sctx: SharedContext): TypedAst.StructField = field match {
-    case KindedAst.StructField(doc, mod, sym, tpe, loc) =>
-      checkNoAssocTypes(tpe)
-      TypedAst.StructField(doc, sym, mod, tpe, loc)
-  }
+  private def visitStructField(field: KindedAst.StructField)(implicit sctx: SharedContext): TypedAst.StructField =
+    field match {
+      case KindedAst.StructField(doc, mod, sym, tpe, loc) =>
+        checkNoAssocTypes(tpe)
+        TypedAst.StructField(doc, sym, mod, tpe, loc)
+    }
 
   /**
     * Reconstructs types in the given restrictable enums.
     */
-  private def visitRestrictableEnums(root: KindedAst.Root)(implicit sctx: SharedContext): Map[Symbol.RestrictableEnumSym, TypedAst.RestrictableEnum] = {
+  private def visitRestrictableEnums(root: KindedAst.Root)(implicit
+    sctx: SharedContext
+  ): Map[Symbol.RestrictableEnumSym, TypedAst.RestrictableEnum] = {
     MapOps.mapValues(root.restrictableEnums)(visitRestrictableEnum)
   }
 
   /**
     * Reconstructs types in the given restrictable enum.
     */
-  private def visitRestrictableEnum(enum0: KindedAst.RestrictableEnum)(implicit sctx: SharedContext): TypedAst.RestrictableEnum = enum0 match {
+  private def visitRestrictableEnum(enum0: KindedAst.RestrictableEnum)(implicit
+    sctx: SharedContext
+  ): TypedAst.RestrictableEnum = enum0 match {
     case KindedAst.RestrictableEnum(doc, ann, mod, enumSym, index0, tparams0, derives, cases0, _, loc) =>
       val index = TypedAst.TypeParam(index0.name, index0.sym, index0.loc)
       val tparams = tparams0.map(visitTypeParam)
@@ -431,7 +527,9 @@ object Typer {
   /**
     * Reconstructs types in the given restrictable case.
     */
-  private def visitRestrictableCase(caze: KindedAst.RestrictableCase)(implicit sctx: SharedContext): TypedAst.RestrictableCase = caze match {
+  private def visitRestrictableCase(caze: KindedAst.RestrictableCase)(implicit
+    sctx: SharedContext
+  ): TypedAst.RestrictableCase = caze match {
     case KindedAst.RestrictableCase(caseSym, tagTypes, sc, caseLoc) =>
       tagTypes.foreach(checkNoAssocTypes)
       TypedAst.RestrictableCase(caseSym, tagTypes, sc, caseLoc)
@@ -457,19 +555,22 @@ object Typer {
   /**
     * Reconstructs types in the given type aliases.
     */
-  private def visitTypeAliases(root: KindedAst.Root)(implicit sctx: SharedContext): Map[Symbol.TypeAliasSym, TypedAst.TypeAlias] = {
+  private def visitTypeAliases(root: KindedAst.Root)(implicit
+    sctx: SharedContext
+  ): Map[Symbol.TypeAliasSym, TypedAst.TypeAlias] = {
     MapOps.mapValues(root.typeAliases)(visitTypeAlias)
   }
 
   /**
     * Reconstructs types in the given type alias.
     */
-  private def visitTypeAlias(alias: KindedAst.TypeAlias)(implicit sctx: SharedContext): TypedAst.TypeAlias = alias match {
-    case KindedAst.TypeAlias(doc, ann, mod, sym, tparams0, tpe, loc) =>
-      checkNoAssocTypes(tpe)
-      val tparams = tparams0.map(visitTypeParam)
-      TypedAst.TypeAlias(doc, ann, mod, sym, tparams, tpe, loc)
-  }
+  private def visitTypeAlias(alias: KindedAst.TypeAlias)(implicit sctx: SharedContext): TypedAst.TypeAlias =
+    alias match {
+      case KindedAst.TypeAlias(doc, ann, mod, sym, tparams0, tpe, loc) =>
+        checkNoAssocTypes(tpe)
+        val tparams = tparams0.map(visitTypeParam)
+        TypedAst.TypeAlias(doc, ann, mod, sym, tparams, tpe, loc)
+    }
 
   /**
     * Reconstructs types in the given tparams.
@@ -478,11 +579,12 @@ object Typer {
     case KindedAst.TypeParam(name, sym, loc) => TypedAst.TypeParam(name, sym, loc)
   }
 
-
   /**
     * Verifies that all the associated types in the spec are resolvable, according to the declared type constraints.
     */
-  private def checkSpecAssocTypes(spec0: KindedAst.Spec, extraTconstrs: List[TraitConstraint], tenv: TraitEnv)(implicit sctx: SharedContext): Unit = spec0 match {
+  private def checkSpecAssocTypes(spec0: KindedAst.Spec, extraTconstrs: List[TraitConstraint], tenv: TraitEnv)(implicit
+    sctx: SharedContext
+  ): Unit = spec0 match {
     case KindedAst.Spec(_, _, _, _, fparams, _, tpe, eff, tconstrs, econstrs) =>
       // get all the associated types in the spec
       val tpes = fparams.toList.map(_.tpe) ::: tpe :: eff.getOrElse(Type.Pure) :: econstrs.flatMap(getTypes)
@@ -499,19 +601,20 @@ object Typer {
   /**
     * Verifies that all the associated types in the instance are resolvable, according to the declared type constraints.
     */
-  private def checkInstAssocTypes(inst: KindedAst.Instance, tenv: TraitEnv)(implicit sctx: SharedContext): Unit = inst match {
-    case KindedAst.Instance(_, _, _, _, _, tpe, tconstrs, econstrs, _, _, _, _) =>
-      // get all the associated types in the instance
-      val tpes = tpe :: econstrs.flatMap(getTypes)
+  private def checkInstAssocTypes(inst: KindedAst.Instance, tenv: TraitEnv)(implicit sctx: SharedContext): Unit =
+    inst match {
+      case KindedAst.Instance(_, _, _, _, _, tpe, tconstrs, econstrs, _, _, _, _) =>
+        // get all the associated types in the instance
+        val tpes = tpe :: econstrs.flatMap(getTypes)
 
-      // check that they are all covered by the type constraints
-      for {
-        t <- tpes
-        assoc <- getAssocTypes(t)
-      } {
-        checkAssocType(assoc, tconstrs, tenv)
-      }
-  }
+        // check that they are all covered by the type constraints
+        for {
+          t <- tpes
+          assoc <- getAssocTypes(t)
+        } {
+          checkAssocType(assoc, tconstrs, tenv)
+        }
+    }
 
   /**
     * Issues an error for each associated type found in the given type.
@@ -548,8 +651,10 @@ object Typer {
   /**
     * Verifies that the associated type is resolvable, according to the declared type constraints.
     */
-  private def checkAssocType(assocType: Type.AssocType, tconstrs: List[TraitConstraint], tenv: TraitEnv)(implicit sctx: SharedContext): Unit = assocType match {
-    case Type.AssocType(AssocTypeSymUse(assocSym, _), arg@Type.Var(tvarSym1, _), _, loc) =>
+  private def checkAssocType(assocType: Type.AssocType, tconstrs: List[TraitConstraint], tenv: TraitEnv)(implicit
+    sctx: SharedContext
+  ): Unit = assocType match {
+    case Type.AssocType(AssocTypeSymUse(assocSym, _), arg @ Type.Var(tvarSym1, _), _, loc) =>
       val trtSym = assocSym.trt
       val matches = tconstrs.flatMap(withSupers(_, tenv)).exists {
         case TraitConstraint(TraitSymUse(tconstrSym, _), Type.Var(tvarSym2, _), _) =>
@@ -583,11 +688,11 @@ object Typer {
     tconstr :: allSupers
   }
 
-
   /**
     * Companion object for [[SharedContext]]
     */
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */

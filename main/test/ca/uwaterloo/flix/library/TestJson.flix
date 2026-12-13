@@ -1,6 +1,6 @@
 mod TestJson {
 
-    use Assert.{assertEq, assertErr};
+    use Assert.{assertEq, assertErr}
     use Util.Json
     use Util.Json.Json.{JArray, JBool, JNull, JNumber, JObject, JString}
     use Util.Json.JsonError.JsonError
@@ -158,7 +158,8 @@ mod TestJson {
     def toCompactStringHigh5(): Unit \ Assert =
         assertEq(
             expected = (Ok(JString("耀")): Result[JsonError, Json.Json]),
-            Json.parse(Json.toCompactString(JString("耀"))))
+            Json.parse(Json.toCompactString(JString("耀")))
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // toCompactString — arrays                                                //
@@ -297,23 +298,29 @@ mod TestJson {
     @Test
     def toPrettyString12(): Unit \ Assert =
         assertEq(
-            expected =
-                "{\n" +
-                "  \"users\": [\n" +
-                "    {\n" +
-                "      \"name\": \"alice\"\n" +
-                "    },\n" +
-                "    {\n" +
-                "      \"name\": \"bob\"\n" +
-                "    }\n" +
-                "  ]\n" +
-                "}",
-            Json.toPrettyString(2, JObject(Map#{
-                "users" => JArray(Vector#{
-                    JObject(Map#{"name" => JString("alice")}),
-                    JObject(Map#{"name" => JString("bob")})
-                })
-            }))
+            expected = "{\n"
+                + "  \"users\": [\n"
+                + "    {\n"
+                + "      \"name\": \"alice\"\n"
+                + "    },\n"
+                + "    {\n"
+                + "      \"name\": \"bob\"\n"
+                + "    }\n"
+                + "  ]\n"
+                + "}",
+            Json.toPrettyString(
+                2,
+                JObject(
+                    Map#{
+                        "users" => JArray(
+                            Vector#{
+                                JObject(Map#{"name" => JString("alice")}),
+                                JObject(Map#{"name" => JString("bob")})
+                            }
+                        )
+                    }
+                )
+            )
         )
 
     /////////////////////////////////////////////////////////////////////////////
@@ -382,12 +389,16 @@ mod TestJson {
 
     @Test
     def toRichString11(): Unit \ Assert =
-        let j = JObject(Map#{
-            "users" => JArray(Vector#{
-                JObject(Map#{"name" => JString("alice")}),
-                JObject(Map#{"name" => JString("bob")})
-            })
-        });
+        let j = JObject(
+            Map#{
+                "users" => JArray(
+                    Vector#{
+                        JObject(Map#{"name" => JString("alice")}),
+                        JObject(Map#{"name" => JString("bob")})
+                    }
+                )
+            }
+        );
         assertEq(expected = Json.toPrettyString(2, j), RichString.toPlainString(Json.toRichString(2, j)))
 
     /////////////////////////////////////////////////////////////////////////////
@@ -397,11 +408,11 @@ mod TestJson {
     @Test
     def toRichString12(): Unit \ Assert =
         let expected =
-            RichString.fromString("{\n  ") +
-            RichString.cyan("\"a\"") +
-            RichString.fromString(": ") +
-            RichString.yellow("1") +
-            RichString.fromString("\n}");
+            RichString.fromString("{\n  ")
+                + RichString.cyan("\"a\"")
+                + RichString.fromString(": ")
+                + RichString.yellow("1")
+                + RichString.fromString("\n}");
         assertEq(expected = expected, Json.toRichString(2, JObject(Map#{"a" => num(1)})))
 
     /////////////////////////////////////////////////////////////////////////////
@@ -492,19 +503,22 @@ mod TestJson {
     def parseUnicodeNeg(): Unit \ Assert =
         assertEq(
             expected = (Err(Parse(3, InvalidUnicode("-100"))): Result[JsonError, Json.Json]),
-            Json.parse("\"\\u-100\""))
+            Json.parse("\"\\u-100\"")
+        )
 
     @Test
     def parseUnicodePlus(): Unit \ Assert =
         assertEq(
             expected = (Err(Parse(3, InvalidUnicode("+041"))): Result[JsonError, Json.Json]),
-            Json.parse("\"\\u+041\""))
+            Json.parse("\"\\u+041\"")
+        )
 
     @Test
     def parseUnicodeSpace(): Unit \ Assert =
         assertEq(
             expected = (Err(Parse(3, InvalidUnicode(" 041"))): Result[JsonError, Json.Json]),
-            Json.parse("\"\\u 041\""))
+            Json.parse("\"\\u 041\"")
+        )
 
     @Test
     def parseUnicodeValid(): Unit \ Assert =
@@ -600,12 +614,18 @@ mod TestJson {
     @Test
     def parse27(): Unit \ Assert =
         assertEq(
-            expected = Ok(JObject(Map#{
-                "users" => JArray(Vector#{
-                    JObject(Map#{"name" => JString("alice")}),
-                    JObject(Map#{"name" => JString("bob")})
-                })
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "users" => JArray(
+                            Vector#{
+                                JObject(Map#{"name" => JString("alice")}),
+                                JObject(Map#{"name" => JString("bob")})
+                            }
+                        )
+                    }
+                )
+            ),
             Json.parse("{\"users\":[{\"name\":\"alice\"},{\"name\":\"bob\"}]}")
         )
 
@@ -679,15 +699,25 @@ mod TestJson {
     def parse40(): Unit \ Assert =
         // 4-level deep object
         assertEq(
-            expected = Ok(JObject(Map#{
-                "a" => JObject(Map#{
-                    "b" => JObject(Map#{
-                        "c" => JObject(Map#{
-                            "d" => num(1)
-                        })
-                    })
-                })
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "a" => JObject(
+                            Map#{
+                                "b" => JObject(
+                                    Map#{
+                                        "c" => JObject(
+                                            Map#{
+                                                "d" => num(1)
+                                            }
+                                        )
+                                    }
+                                )
+                            }
+                        )
+                    }
+                )
+            ),
             Json.parse("{\"a\":{\"b\":{\"c\":{\"d\":1}}}}")
         )
 
@@ -695,12 +725,18 @@ mod TestJson {
     def parse41(): Unit \ Assert =
         // Object with array of objects
         assertEq(
-            expected = Ok(JObject(Map#{
-                "items" => JArray(Vector#{
-                    JObject(Map#{"id" => num(1), "name" => JString("a")}),
-                    JObject(Map#{"id" => num(2), "name" => JString("b")})
-                })
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "items" => JArray(
+                            Vector#{
+                                JObject(Map#{"id" => num(1), "name" => JString("a")}),
+                                JObject(Map#{"id" => num(2), "name" => JString("b")})
+                            }
+                        )
+                    }
+                )
+            ),
             Json.parse("{\"items\":[{\"id\":1,\"name\":\"a\"},{\"id\":2,\"name\":\"b\"}]}")
         )
 
@@ -708,15 +744,23 @@ mod TestJson {
     def parse42(): Unit \ Assert =
         // Arrays nested 3 deep
         assertEq(
-            expected = Ok(JArray(Vector#{
-                JArray(Vector#{
-                    JArray(Vector#{num(1), num(2)}),
-                    JArray(Vector#{num(3), num(4)})
-                }),
-                JArray(Vector#{
-                    JArray(Vector#{num(5), num(6)})
-                })
-            })),
+            expected = Ok(
+                JArray(
+                    Vector#{
+                        JArray(
+                            Vector#{
+                                JArray(Vector#{num(1), num(2)}),
+                                JArray(Vector#{num(3), num(4)})
+                            }
+                        ),
+                        JArray(
+                            Vector#{
+                                JArray(Vector#{num(5), num(6)})
+                            }
+                        )
+                    }
+                )
+            ),
             Json.parse("[[[1,2],[3,4]],[[5,6]]]")
         )
 
@@ -724,13 +768,17 @@ mod TestJson {
     def parse43(): Unit \ Assert =
         // Object mixing all primitive value types
         assertEq(
-            expected = Ok(JObject(Map#{
-                "s" => JString("x"),
-                "n" => num(1),
-                "f" => JNumber(1.5ff),
-                "b" => JBool(true),
-                "z" => JNull
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "s" => JString("x"),
+                        "n" => num(1),
+                        "f" => JNumber(1.5ff),
+                        "b" => JBool(true),
+                        "z" => JNull
+                    }
+                )
+            ),
             Json.parse("{\"s\":\"x\",\"n\":1,\"f\":1.5,\"b\":true,\"z\":null}")
         )
 
@@ -738,10 +786,14 @@ mod TestJson {
     def parse44(): Unit \ Assert =
         // Object with array and object as values
         assertEq(
-            expected = Ok(JObject(Map#{
-                "tags" => JArray(Vector#{JString("a"), JString("b")}),
-                "meta" => JObject(Map#{"k" => JString("v")})
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "tags" => JArray(Vector#{JString("a"), JString("b")}),
+                        "meta" => JObject(Map#{"k" => JString("v")})
+                    }
+                )
+            ),
             Json.parse("{\"tags\":[\"a\",\"b\"],\"meta\":{\"k\":\"v\"}}")
         )
 
@@ -749,11 +801,15 @@ mod TestJson {
     def parse45(): Unit \ Assert =
         // Object with empty containers as values
         assertEq(
-            expected = Ok(JObject(Map#{
-                "arr" => JArray(Vector#{}),
-                "obj" => JObject(Map#{}),
-                "val" => num(42)
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "arr" => JArray(Vector#{}),
+                        "obj" => JObject(Map#{}),
+                        "val" => num(42)
+                    }
+                )
+            ),
             Json.parse("{\"arr\":[],\"obj\":{},\"val\":42}")
         )
 
@@ -761,11 +817,17 @@ mod TestJson {
     def parse46(): Unit \ Assert =
         // Whitespace at every position in a nested structure
         assertEq(
-            expected = Ok(JObject(Map#{
-                "outer" => JObject(Map#{
-                    "inner" => JArray(Vector#{num(1), num(2)})
-                })
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "outer" => JObject(
+                            Map#{
+                                "inner" => JArray(Vector#{num(1), num(2)})
+                            }
+                        )
+                    }
+                )
+            ),
             Json.parse("{ \"outer\" : { \"inner\" : [ 1 , 2 ] } }")
         )
 
@@ -773,11 +835,15 @@ mod TestJson {
     def parse47(): Unit \ Assert =
         // Array with strings containing escapes
         assertEq(
-            expected = Ok(JArray(Vector#{
-                JString("plain"),
-                JString("with\nnewline"),
-                JString("with\\backslash")
-            })),
+            expected = Ok(
+                JArray(
+                    Vector#{
+                        JString("plain"),
+                        JString("with\nnewline"),
+                        JString("with\\backslash")
+                    }
+                )
+            ),
             Json.parse("[\"plain\",\"with\\nnewline\",\"with\\\\backslash\"]")
         )
 
@@ -785,13 +851,19 @@ mod TestJson {
     def parse48(): Unit \ Assert =
         // Realistic API-shaped payload
         assertEq(
-            expected = Ok(JObject(Map#{
-                "user" => JObject(Map#{
-                    "id" => num(42),
-                    "name" => JString("alice"),
-                    "emails" => JArray(Vector#{JString("a@x.com"), JString("b@y.com")})
-                })
-            })),
+            expected = Ok(
+                JObject(
+                    Map#{
+                        "user" => JObject(
+                            Map#{
+                                "id"     => num(42),
+                                "name"   => JString("alice"),
+                                "emails" => JArray(Vector#{JString("a@x.com"), JString("b@y.com")})
+                            }
+                        )
+                    }
+                )
+            ),
             Json.parse("{\"user\":{\"id\":42,\"name\":\"alice\",\"emails\":[\"a@x.com\",\"b@y.com\"]}}")
         )
 
@@ -799,11 +871,15 @@ mod TestJson {
     def parse49(): Unit \ Assert =
         // Heterogeneous array with empty object at the end
         assertEq(
-            expected = Ok(JArray(Vector#{
-                JObject(Map#{"a" => num(1)}),
-                JObject(Map#{"b" => JArray(Vector#{JBool(true), JNull})}),
-                JObject(Map#{})
-            })),
+            expected = Ok(
+                JArray(
+                    Vector#{
+                        JObject(Map#{"a" => num(1)}),
+                        JObject(Map#{"b" => JArray(Vector#{JBool(true), JNull})}),
+                        JObject(Map#{})
+                    }
+                )
+            ),
             Json.parse("[{\"a\":1},{\"b\":[true,null]},{}]")
         )
 
@@ -999,10 +1075,20 @@ mod TestJson {
     @Test
     def toJson34(): Unit \ Assert =
         assertEq(
-            expected = JArray(Vector#{
-                num(1), num(2), num(3), num(4), num(5),
-                num(6), num(7), num(8), num(9), num(10)
-            }),
+            expected = JArray(
+                Vector#{
+                    num(1),
+                    num(2),
+                    num(3),
+                    num(4),
+                    num(5),
+                    num(6),
+                    num(7),
+                    num(8),
+                    num(9),
+                    num(10)
+                }
+            ),
             ToJson.toJson((1, 2, 3, 4, 5, 6, 7, 8, 9, 10))
         )
 
@@ -1022,9 +1108,11 @@ mod TestJson {
     def toJson36(): Unit \ Assert =
         // Map of String to List[Bool]
         assertEq(
-            expected = JObject(Map#{
-                "flags" => JArray(Vector#{JBool(true), JBool(false)})
-            }),
+            expected = JObject(
+                Map#{
+                    "flags" => JArray(Vector#{JBool(true), JBool(false)})
+                }
+            ),
             ToJson.toJson(Map#{"flags" => true :: false :: Nil})
         )
 
@@ -1033,10 +1121,14 @@ mod TestJson {
         // Round-trip toJson then toCompactString
         assertEq(
             expected = "{\"a\":1,\"b\":[true,null]}",
-            Json.toCompactString(ToJson.toJson(Map#{
-                "a" => num(1),
-                "b" => JArray(Vector#{JBool(true), JNull})
-            }))
+            Json.toCompactString(
+                ToJson.toJson(
+                    Map#{
+                        "a" => num(1),
+                        "b" => JArray(Vector#{JBool(true), JNull})
+                    }
+                )
+            )
         )
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1483,9 +1575,15 @@ mod TestJson {
     @Test
     def jsonPath23(): Unit \ Assert =
         // Nested traversal.
-        let j = JObject(Map#{"users" => JArray(Vector#{
-            JObject(Map#{"name" => JString("alice")})
-        })});
+        let j = JObject(
+            Map#{
+                "users" => JArray(
+                    Vector#{
+                        JObject(Map#{"name" => JString("alice")})
+                    }
+                )
+            }
+        );
         assertEq(
             expected = Some(JString("alice")),
             JsonPath.navigate(JsonPath.fromList(Key("users") :: Index(0) :: Key("name") :: Nil), j)
@@ -1581,9 +1679,14 @@ mod TestJson {
         // Path threads: Key("a") :: Key("x").
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("a") :: Key("x") :: Nil), TypeMismatch("Int32"))): Result[JsonError, Map[String, Int32]]),
-            decodeAtKey("a", JObject(Map#{
-                "a" => JObject(Map#{"x" => JBool(true)})
-            }))
+            decodeAtKey(
+                "a",
+                JObject(
+                    Map#{
+                        "a" => JObject(Map#{"x" => JBool(true)})
+                    }
+                )
+            )
         )
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1676,9 +1779,14 @@ mod TestJson {
         // Path threads through the recursive instances: Key("xs") :: Index(2).
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("xs") :: Index(2) :: Nil), TypeMismatch("Int32"))): Result[JsonError, Vector[Int32]]),
-            decodeAtKey("xs", JObject(Map#{
-                "xs" => JArray(Vector#{num(1), num(2), JBool(true)})
-            }))
+            decodeAtKey(
+                "xs",
+                JObject(
+                    Map#{
+                        "xs" => JArray(Vector#{num(1), num(2), JBool(true)})
+                    }
+                )
+            )
         )
 
     @Test
@@ -1687,9 +1795,14 @@ mod TestJson {
         // Path: Key("pair") :: Index(1).
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("pair") :: Index(1) :: Nil), TypeMismatch("String"))): Result[JsonError, (Int32, String)]),
-            decodeAtKey("pair", JObject(Map#{
-                "pair" => JArray(Vector#{num(1), num(2)})
-            }))
+            decodeAtKey(
+                "pair",
+                JObject(
+                    Map#{
+                        "pair" => JArray(Vector#{num(1), num(2)})
+                    }
+                )
+            )
         )
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1701,7 +1814,7 @@ mod TestJson {
         // A parser failure produces a Parse(...) error, not Decode.
         match Json.parse("{") {
             case Err(Parse(_, _)) => assertEq(expected = true, true)
-            case _             => assertEq(expected = true, false)
+            case _                => assertEq(expected = true, false)
         }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1728,7 +1841,7 @@ mod TestJson {
         // Parse failure surfaces as Err(Parse(...)).
         match (Json.decode("{"): Result[JsonError, Json.Json]) {
             case Err(Parse(_, _)) => assertEq(expected = true, true)
-            case _             => assertEq(expected = true, false)
+            case _                => assertEq(expected = true, false)
         }
 
     @Test
@@ -1972,12 +2085,16 @@ mod TestJson {
     def getAtPath02(): Unit \ Assert =
         // Happy path through nested objects and arrays.
         let p = JsonPath.fromList(Key("a") :: Index(1) :: Key("b") :: Nil);
-        let j = JObject(Map#{
-            "a" => JArray(Vector#{
-                num(0),
-                JObject(Map#{"b" => JString("hit")})
-            })
-        });
+        let j = JObject(
+            Map#{
+                "a" => JArray(
+                    Vector#{
+                        num(0),
+                        JObject(Map#{"b" => JString("hit")})
+                    }
+                )
+            }
+        );
         assertEq(
             expected = (Ok(JString("hit")): Result[JsonError, Json.Json]),
             getAtPath(p, j)
@@ -1988,9 +2105,11 @@ mod TestJson {
         // Missing key in the middle: path points to the parent (everything
         // we successfully consumed), kind carries the missing key.
         let p = JsonPath.fromList(Key("a") :: Key("b") :: Key("missing") :: Nil);
-        let j = JObject(Map#{
-            "a" => JObject(Map#{"b" => JObject(Map#{})})
-        });
+        let j = JObject(
+            Map#{
+                "a" => JObject(Map#{"b" => JObject(Map#{})})
+            }
+        );
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("a") :: Key("b") :: Nil), MissingKey("missing"))): Result[JsonError, Json.Json]),
             getAtPath(p, j)
@@ -2042,9 +2161,11 @@ mod TestJson {
     def decodeAtPath01(): Unit \ Assert =
         // Happy path with mixed Key/Index steps.
         let p = JsonPath.fromList(Key("a") :: Index(1) :: Key("b") :: Nil);
-        let j = JObject(Map#{
-            "a" => JArray(Vector#{num(0), JObject(Map#{"b" => num(42)})})
-        });
+        let j = JObject(
+            Map#{
+                "a" => JArray(Vector#{num(0), JObject(Map#{"b" => num(42)})})
+            }
+        );
         assertEq(
             expected = (Ok(42i32): Result[JsonError, Int32]),
             decodeAtPath(p, j)
@@ -2062,9 +2183,11 @@ mod TestJson {
     def decodeAtPath03(): Unit \ Assert =
         // Leaf decode failure: full p-prefixed path is reported.
         let p = JsonPath.fromList(Key("a") :: Key("b") :: Key("c") :: Nil);
-        let j = JObject(Map#{
-            "a" => JObject(Map#{"b" => JObject(Map#{"c" => num(5)})})
-        });
+        let j = JObject(
+            Map#{
+                "a" => JObject(Map#{"b" => JObject(Map#{"c" => num(5)})})
+            }
+        );
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("a") :: Key("b") :: Key("c") :: Nil), TypeMismatch("String"))): Result[JsonError, String]),
             decodeAtPath(p, j)
@@ -2074,9 +2197,11 @@ mod TestJson {
     def decodeAtPath04(): Unit \ Assert =
         // Missing key mid-path: error at the parent, kind = MissingKey.
         let p = JsonPath.fromList(Key("a") :: Key("b") :: Key("missing") :: Nil);
-        let j = JObject(Map#{
-            "a" => JObject(Map#{"b" => JObject(Map#{})})
-        });
+        let j = JObject(
+            Map#{
+                "a" => JObject(Map#{"b" => JObject(Map#{})})
+            }
+        );
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("a") :: Key("b") :: Nil), MissingKey("missing"))): Result[JsonError, Int32]),
             decodeAtPath(p, j)
@@ -2097,9 +2222,11 @@ mod TestJson {
         // Leaf decoder is itself a Vector decoder; its inner /0 is stitched
         // onto the navigation path /users.
         let p = JsonPath.fromList(Key("users") :: Nil);
-        let j = JObject(Map#{
-            "users" => JArray(Vector#{JBool(true), num(2)})
-        });
+        let j = JObject(
+            Map#{
+                "users" => JArray(Vector#{JBool(true), num(2)})
+            }
+        );
         assertEq(
             expected = (Err(Decode(JsonPath.fromList(Key("users") :: Index(0) :: Nil), TypeMismatch("Int32"))): Result[JsonError, Vector[Int32]]),
             decodeAtPath(p, j)

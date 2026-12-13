@@ -51,18 +51,21 @@ object CodeLensProvider {
   /**
     * Returns all entry points in the given `name`.
     */
-  private def getEntryPoints(name: SourceName)(implicit root: Root): List[Symbol.DefnSym] = root.defs.foldLeft(List.empty[Symbol.DefnSym]) {
-    case (acc, (sym, defn)) if matchesSource(name, sym.loc) && isEntryPoint(defn.spec) => defn.sym :: acc
-    case (acc, _) => acc
-  }
+  private def getEntryPoints(name: SourceName)(implicit root: Root): List[Symbol.DefnSym] =
+    root.defs.foldLeft(List.empty[Symbol.DefnSym]) {
+      case (acc, (sym, defn)) if matchesSource(name, sym.loc) && isEntryPoint(defn.spec) => defn.sym :: acc
+      case (acc, _) => acc
+    }
 
   /**
     * Returns all tests in the given `name`.
     */
-  private def getTests(name: SourceName)(implicit root: Root): List[Symbol.DefnSym] = root.defs.foldLeft(List.empty[Symbol.DefnSym]) {
-    case (acc, (sym, defn)) if matchesSource(name, sym.loc) && isEntryPoint(defn.spec) && isTest(defn.spec) => defn.sym :: acc
-    case (acc, _) => acc
-  }
+  private def getTests(name: SourceName)(implicit root: Root): List[Symbol.DefnSym] =
+    root.defs.foldLeft(List.empty[Symbol.DefnSym]) {
+      case (acc, (sym, defn)) if matchesSource(name, sym.loc) && isEntryPoint(defn.spec) && isTest(defn.spec) =>
+        defn.sym :: acc
+      case (acc, _) => acc
+    }
 
   /**
     * Returns `true` if the given `spec` is an entry point.

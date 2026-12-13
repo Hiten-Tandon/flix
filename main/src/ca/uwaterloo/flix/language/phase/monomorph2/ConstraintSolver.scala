@@ -38,11 +38,11 @@ private[monomorph2] object ConstraintSolver {
     */
   private[monomorph2] def solve(flows: List[FlowConstraint], root: TypedAst.Root)(implicit flix: Flix): Solution = {
     val instanceMap = MonomorphHelpers.mkInstanceMap(root.instances)
-    val dependents  = buildDependents(flows)
+    val dependents = buildDependents(flows)
 
-    val solution  = mutable.Map.empty[MonoVar, mutable.ListBuffer[GroundInstantiation]]
-    val worklist  = mutable.Queue.empty[(MonoVar, GroundInstantiation)]
-    val enqueued  = mutable.HashSet.empty[(MonoVar, GroundInstantiation)]
+    val solution = mutable.Map.empty[MonoVar, mutable.ListBuffer[GroundInstantiation]]
+    val worklist = mutable.Queue.empty[(MonoVar, GroundInstantiation)]
+    val enqueued = mutable.HashSet.empty[(MonoVar, GroundInstantiation)]
 
     def enqueue(dst: MonoVar, inst0: GroundInstantiation): Unit = {
       val inst = dst match {
@@ -53,10 +53,10 @@ private[monomorph2] object ConstraintSolver {
             inst0
           }
 
-        case MonoVar.Enum(_)              => inst0
-        case MonoVar.Sig(_)               => inst0
-        case MonoVar.RestrictableEnum(_)  => inst0
-        case MonoVar.Struct(_)            => inst0
+        case MonoVar.Enum(_) => inst0
+        case MonoVar.Sig(_) => inst0
+        case MonoVar.RestrictableEnum(_) => inst0
+        case MonoVar.Struct(_) => inst0
       }
       // Only add genuinely new instantiations, i.e. ones not already in the solution nor in the worklist.
       if (enqueued.add((dst, inst))) {
@@ -84,10 +84,10 @@ private[monomorph2] object ConstraintSolver {
             enqueue(MonoVar.Def(implSym), implArgs)
           }
 
-        case MonoVar.Def(_)              => ()
-        case MonoVar.Enum(_)             => ()
+        case MonoVar.Def(_) => ()
+        case MonoVar.Enum(_) => ()
         case MonoVar.RestrictableEnum(_) => ()
-        case MonoVar.Struct(_)           => ()
+        case MonoVar.Struct(_) => ()
       }
 
       // Propagate: substitute this MonoVar's new instantiation into all dependent flows.
@@ -114,7 +114,7 @@ private[monomorph2] object ConstraintSolver {
   private def buildDependents(flows: List[FlowConstraint]): Map[MonoVar, List[FlowConstraint]] = {
     val edges = for {
       fc <- flows
-      v  <- paramVars(fc)
+      v <- paramVars(fc)
     } yield v -> fc
 
     edges.groupMap(_._1)(_._2)
@@ -130,12 +130,12 @@ private[monomorph2] object ConstraintSolver {
     case MonoArg.Param(v, i) =>
       for {
         inst <- bindings.get(v)
-        tpe  <- Some(inst.args(i))
+        tpe <- Some(inst.args(i))
       } yield tpe
 
     case MonoArg.App(head, args) =>
       for {
-        h  <- substArg(head, bindings)
+        h <- substArg(head, bindings)
         as <- ListOps.traverse(args)(substArg(_, bindings))
       } yield Type.mkApply(h, as, h.loc)
 
@@ -147,15 +147,17 @@ private[monomorph2] object ConstraintSolver {
   }
 
   /** Grounds `fc`'s args to a ground instantiation, or `None` if any position is not ready. */
-  private def groundArgs(fc: FlowConstraint, bindings: Map[MonoVar, GroundInstantiation], root: TypedAst.Root)
-                         (implicit flix: Flix): Option[GroundInstantiation] =
+  private def groundArgs(fc: FlowConstraint, bindings: Map[MonoVar, GroundInstantiation], root: TypedAst.Root)(implicit
+    flix: Flix
+  ): Option[GroundInstantiation] =
     ListOps.traverse(fc.args.args)(groundArg(_, bindings, root)).map(GroundInstantiation(_))
 
   /**
     * Grounds `arg` via [[substArg]] and the shared [[Canonicalization]] pipeline.
     */
-  private def groundArg(arg: MonoArg, bindings: Map[MonoVar, GroundInstantiation], root: TypedAst.Root)
-                          (implicit flix: Flix): Option[Type] =
+  private def groundArg(arg: MonoArg, bindings: Map[MonoVar, GroundInstantiation], root: TypedAst.Root)(implicit
+    flix: Flix
+  ): Option[Type] =
     substArg(arg, bindings).map {
       raw =>
         val result = MonomorphHelpers.groundType(raw)(root, flix)
@@ -177,9 +179,9 @@ private[monomorph2] object ConstraintSolver {
   )(implicit flix: Flix): Option[(Symbol.DefnSym, GroundInstantiation)] = {
     val traitType = instantiation.args.head
     for {
-      tyCon    <- traitType.typeConstructor
+      tyCon <- traitType.typeConstructor
       instance <- instanceMap.get((sigSym.trt, tyCon))
-      result   <- instance.defs.find(_.sym.text == sigSym.name) match {
+      result <- instance.defs.find(_.sym.text == sigSym.name) match {
         case Some(implDef) =>
           val implOwnArgs = dropEconstrArgs(sigSym, instantiation, root)
           Some((implDef.sym, GroundInstantiation(instanceArgsFor(instance, traitType, root) ++ implOwnArgs)))
@@ -197,7 +199,11 @@ private[monomorph2] object ConstraintSolver {
   }
 
   /** Drops `sigSym`'s own args that equality constraints introduced, leaving the impl def's. */
-  private def dropEconstrArgs(sigSym: Symbol.SigSym, instantiation: GroundInstantiation, root: TypedAst.Root): List[Type] = {
+  private def dropEconstrArgs(
+    sigSym: Symbol.SigSym,
+    instantiation: GroundInstantiation,
+    root: TypedAst.Root
+  ): List[Type] = {
     val sigSpec = root.sigs(sigSym).spec
     val econstrVars = sigSpec.econstrs.flatMap(ec => ec.tpe1.typeVars ++ ec.tpe2.typeVars).map(_.sym).toSet
     ListOps.zip(sigSpec.tparams.map(_.sym), instantiation.args.tail).collect {
@@ -206,9 +212,11 @@ private[monomorph2] object ConstraintSolver {
   }
 
   /** Unifies `instance`'s type against `traitType`, returning its tparams' values in order. */
-  private def instanceArgsFor(instance: TypedAst.Instance, traitType: Type, root: TypedAst.Root)
-                              (implicit flix: Flix): List[Type] = {
-    val subst = ConstraintSolver2.fullyUnify(instance.tpe, traitType, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix).get
+  private def instanceArgsFor(instance: TypedAst.Instance, traitType: Type, root: TypedAst.Root)(implicit
+    flix: Flix
+  ): List[Type] = {
+    val subst =
+      ConstraintSolver2.fullyUnify(instance.tpe, traitType, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix).get
     instance.tparams.map(tp => subst.m(tp.sym))
   }
 }

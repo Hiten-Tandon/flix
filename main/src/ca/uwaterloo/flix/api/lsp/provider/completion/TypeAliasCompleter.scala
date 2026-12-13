@@ -14,20 +14,27 @@ import ca.uwaterloo.flix.language.ast.shared.{AnchorPosition, LocalScope, Resolu
 import ca.uwaterloo.flix.language.ast.{Kind, Name, TypedAst}
 
 object TypeAliasCompleter {
+
   /**
     * Returns a List of Completion for type aliases.
     * Whether the returned completions are qualified is based on whether the name in the error is qualified.
     * When providing completions for unqualified enums that is not in scope, we will also automatically use the enum.
     */
-  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     if (qn.namespace.nonEmpty)
       root.typeAliases.values.collect {
-        case typeAlias if isStarKind(typeAlias) && CompletionUtils.isAvailable(typeAlias) && CompletionUtils.matchesName(typeAlias.sym, qn, qualified = true) =>
+        case typeAlias
+            if isStarKind(typeAlias) && CompletionUtils.isAvailable(typeAlias) &&
+              CompletionUtils.matchesName(typeAlias.sym, qn, qualified = true) =>
           TypeAliasCompletion(typeAlias, range, Priority.High(0), ap, qualified = true, inScope = true)
       }
     else
       root.typeAliases.values.collect({
-        case typeAlias if isStarKind(typeAlias) && CompletionUtils.isAvailable(typeAlias) && CompletionUtils.matchesName(typeAlias.sym, qn, qualified = false) =>
+        case typeAlias
+            if isStarKind(typeAlias) && CompletionUtils.isAvailable(typeAlias) &&
+              CompletionUtils.matchesName(typeAlias.sym, qn, qualified = false) =>
           val s = inScope(typeAlias, scp)
           val priority: Priority = if (s) Priority.High(0) else Priority.Lower(0)
           TypeAliasCompletion(typeAlias, range, priority, ap, qualified = false, inScope = s)

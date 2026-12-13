@@ -423,327 +423,331 @@ object DisplayType {
         mkApply(DisplayType.JvmToEff(visit(tpe)), t.typeArguments.map(visit))
       case Type.UnresolvedJvmType(member, _) =>
         val base = member match {
-          case JvmMember.JvmConstructor(clazz, tpes) => DisplayType.JvmUnresolvedConstructor(ClassDescs.simpleNameOf(clazz), tpes.map(visit))
-          case JvmMember.JvmMethod(tpe, name, tpes) => DisplayType.JvmUnresolvedMethod(visit(tpe), name.name, tpes.map(visit))
+          case JvmMember.JvmConstructor(clazz, tpes) =>
+            DisplayType.JvmUnresolvedConstructor(ClassDescs.simpleNameOf(clazz), tpes.map(visit))
+          case JvmMember.JvmMethod(tpe, name, tpes) =>
+            DisplayType.JvmUnresolvedMethod(visit(tpe), name.name, tpes.map(visit))
           case JvmMember.JvmField(_, tpe, name) => DisplayType.JvmUnresolvedField(visit(tpe), name.name)
-          case JvmMember.JvmStaticMethod(clazz, name, tpes) => DisplayType.JvmUnresolvedStaticMethod(ClassDescs.simpleNameOf(clazz), name.name, tpes.map(visit))
+          case JvmMember.JvmStaticMethod(clazz, name, tpes) =>
+            DisplayType.JvmUnresolvedStaticMethod(ClassDescs.simpleNameOf(clazz), name.name, tpes.map(visit))
         }
         mkApply(base, t.typeArguments.map(visit))
       case Type.Cst(tc, _) => tc match {
-        case TypeConstructor.Void => mkApply(Void, t.typeArguments.map(visit))
-        case TypeConstructor.AnyType => mkApply(AnyType, t.typeArguments.map(visit))
-        case TypeConstructor.Unit => mkApply(Unit, t.typeArguments.map(visit))
-        case TypeConstructor.Null => mkApply(Null, t.typeArguments.map(visit))
-        case TypeConstructor.Bool => mkApply(Bool, t.typeArguments.map(visit))
-        case TypeConstructor.Char => mkApply(Char, t.typeArguments.map(visit))
-        case TypeConstructor.Float32 => mkApply(Float32, t.typeArguments.map(visit))
-        case TypeConstructor.Float64 => mkApply(Float64, t.typeArguments.map(visit))
-        case TypeConstructor.BigDecimal => mkApply(BigDecimal, t.typeArguments.map(visit))
-        case TypeConstructor.Int8 => mkApply(Int8, t.typeArguments.map(visit))
-        case TypeConstructor.Int16 => mkApply(Int16, t.typeArguments.map(visit))
-        case TypeConstructor.Int32 => mkApply(Int32, t.typeArguments.map(visit))
-        case TypeConstructor.Int64 => mkApply(Int64, t.typeArguments.map(visit))
-        case TypeConstructor.BigInt => mkApply(BigInt, t.typeArguments.map(visit))
-        case TypeConstructor.Str => mkApply(Str, t.typeArguments.map(visit))
-        case TypeConstructor.Regex => mkApply(Regex, t.typeArguments.map(visit))
+          case TypeConstructor.Void => mkApply(Void, t.typeArguments.map(visit))
+          case TypeConstructor.AnyType => mkApply(AnyType, t.typeArguments.map(visit))
+          case TypeConstructor.Unit => mkApply(Unit, t.typeArguments.map(visit))
+          case TypeConstructor.Null => mkApply(Null, t.typeArguments.map(visit))
+          case TypeConstructor.Bool => mkApply(Bool, t.typeArguments.map(visit))
+          case TypeConstructor.Char => mkApply(Char, t.typeArguments.map(visit))
+          case TypeConstructor.Float32 => mkApply(Float32, t.typeArguments.map(visit))
+          case TypeConstructor.Float64 => mkApply(Float64, t.typeArguments.map(visit))
+          case TypeConstructor.BigDecimal => mkApply(BigDecimal, t.typeArguments.map(visit))
+          case TypeConstructor.Int8 => mkApply(Int8, t.typeArguments.map(visit))
+          case TypeConstructor.Int16 => mkApply(Int16, t.typeArguments.map(visit))
+          case TypeConstructor.Int32 => mkApply(Int32, t.typeArguments.map(visit))
+          case TypeConstructor.Int64 => mkApply(Int64, t.typeArguments.map(visit))
+          case TypeConstructor.BigInt => mkApply(BigInt, t.typeArguments.map(visit))
+          case TypeConstructor.Str => mkApply(Str, t.typeArguments.map(visit))
+          case TypeConstructor.Regex => mkApply(Regex, t.typeArguments.map(visit))
 
-        case TypeConstructor.Arrow(arity) =>
-          val args = t.typeArguments.map(visit)
-          args match {
-            // Case 1: No args. Fill everything with a hole.
-            case Nil =>
-              val lastArrow: DisplayType = PolyArrow(Hole, Hole, Hole)
-              // NB: an arity below 2 gives no further holes
-              List.fill(arity - 2)(Hole).foldRight(lastArrow)(PureArrow.apply)
+          case TypeConstructor.Arrow(arity) =>
+            val args = t.typeArguments.map(visit)
+            args match {
+              // Case 1: No args. Fill everything with a hole.
+              case Nil =>
+                val lastArrow: DisplayType = PolyArrow(Hole, Hole, Hole)
+                // NB: an arity below 2 gives no further holes
+                List.fill(arity - 2)(Hole).foldRight(lastArrow)(PureArrow.apply)
 
-            // Case 2: Too many args. Apply the type to the rest.
-            case _ :: tpes if tpes.lengthIs > arity => overApplied(t, arity + 1)
+              // Case 2: Too many args. Apply the type to the rest.
+              case _ :: tpes if tpes.lengthIs > arity => overApplied(t, arity + 1)
 
-            // Case 3: Pure function.
-            case eff :: tpes if eff == Pure =>
-              // NB: safe to reduce because there are at least 2 types
-              arrowTypes(tpes, arity).reduceRight(PureArrow.apply)
+              // Case 3: Pure function.
+              case eff :: tpes if eff == Pure =>
+                // NB: safe to reduce because there are at least 2 types
+                arrowTypes(tpes, arity).reduceRight(PureArrow.apply)
 
-            // Case 4: Impure function.
-            case eff :: tpes =>
-              // NB: safe to take last 2 because there are at least 2 types
-              val allTpes = arrowTypes(tpes, arity)
-              val List(lastArg, ret) = allTpes.takeRight(2)
-              val lastArrow: DisplayType = PolyArrow(lastArg, eff, ret)
-              allTpes.dropRight(2).foldRight(lastArrow)(PureArrow.apply)
-          }
-
-        case TypeConstructor.ArrowWithoutEffect(arity) =>
-          t.typeArguments.map(visit) match {
-            // Case 1: Too many args. Apply the type to the rest.
-            case args if args.lengthIs > arity => overApplied(t, arity)
-            // Case 2: Fill the missing args with holes.
-            case args => arrowTypes(args, arity).reduceRight(ArrowWithoutEffect.apply)
-          }
-
-        case TypeConstructor.RecordRowEmpty => mkApply(RecordRow(Nil), t.typeArguments.map(visit))
-
-        case TypeConstructor.RecordRowExtend(label) =>
-          val args = t.typeArguments.map(visit)
-          args match {
-            // Case 1: No args. ( name: ? | ? )
-            case Nil => RecordRowExtend(RecordLabelType(label.name, Hole) :: Nil, Hole)
-            // Case 2: One arg. ( name: tpe | ? )
-            case tpe :: Nil => RecordRowExtend(RecordLabelType(label.name, tpe) :: Nil, Hole)
-            // Case 3: Fully applied. Dispatch to proper record handler.
-            case _ :: _ :: Nil => fromRecordRow(t)
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
-
-        case TypeConstructor.Record =>
-          val args = t.typeArguments.map(visit)
-          args match {
-            // Case 1: No args. { ? }
-            case Nil => RecordConstructor(Hole)
-            // Case 2: One row argument. Extract its values.
-            case tpe :: Nil => tpe match {
-              case RecordRow(labels) => Record(labels)
-              case RecordRowExtend(labels, rest) => RecordExtend(labels, rest)
-              case nonRecord => RecordConstructor(nonRecord)
+              // Case 4: Impure function.
+              case eff :: tpes =>
+                // NB: safe to take last 2 because there are at least 2 types
+                val allTpes = arrowTypes(tpes, arity)
+                val List(lastArg, ret) = allTpes.takeRight(2)
+                val lastArrow: DisplayType = PolyArrow(lastArg, eff, ret)
+                allTpes.dropRight(2).foldRight(lastArrow)(PureArrow.apply)
             }
-            // Case 3: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ => overApplied(t, 1)
-          }
 
-        case TypeConstructor.Extensible =>
-          val args = t.typeArguments.map(visit)
-          args match {
-            // Case 1: No args. { ? }
-            case Nil => ExtensibleUnknown(Hole)
-            // Case 2: One row argument. Extract its values.
-            case tpe :: Nil => tpe match {
-              case SchemaRow(fields) => Extensible(fields)
-              case SchemaRowExtend(fields, rest) => ExtensibleExtend(fields, rest)
-              case nonSchema => ExtensibleUnknown(nonSchema)
+          case TypeConstructor.ArrowWithoutEffect(arity) =>
+            t.typeArguments.map(visit) match {
+              // Case 1: Too many args. Apply the type to the rest.
+              case args if args.lengthIs > arity => overApplied(t, arity)
+              // Case 2: Fill the missing args with holes.
+              case args => arrowTypes(args, arity).reduceRight(ArrowWithoutEffect.apply)
             }
-            // Case 3: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ => overApplied(t, 1)
-          }
 
-        case TypeConstructor.SchemaRowEmpty => mkApply(SchemaRow(Nil), t.typeArguments.map(visit))
+          case TypeConstructor.RecordRowEmpty => mkApply(RecordRow(Nil), t.typeArguments.map(visit))
 
-        case TypeConstructor.SchemaRowExtend(pred) =>
-          // erase aliases over the Schema/Relation
-          val args = mapHead(t.typeArguments, Type.eraseTopAliases).map(visit)
-          args match {
-            // Case 1: No args. #( Name(?) | ? )
-            case Nil => SchemaRowExtend(RelationFieldType(pred.name, Hole :: Nil) :: Nil, Hole)
-            // Case 2: One relation arg. #( Name(tpe1, tpe2) | ? )
-            case Relation(tpes) :: Nil => SchemaRowExtend(RelationFieldType(pred.name, tpes) :: Nil, Hole)
-            // Case 3: One lattice arg. #( Name(tpe1; tpe2) | ? )
-            case Lattice(tpes, lat) :: Nil => SchemaRowExtend(LatticeFieldType(pred.name, tpes, lat) :: Nil, Hole)
-            // Case 4: Some non-predicate type.
-            case _ :: Nil => SchemaRowExtend(NonPredFieldType(pred.name, args.head) :: Nil, Hole)
-            // Case 5: Fully applied. Dispatch to proper schema handler.
-            case _ :: _ :: Nil => fromSchemaRow(t)
-            // Case 6: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
-
-        case TypeConstructor.Schema =>
-          val args = t.typeArguments.map(visit)
-          args match {
-            // Case 1: No args. { ? }
-            case Nil => SchemaConstructor(Hole)
-            // Case 2: One row argument. Extract its values.
-            case tpe :: Nil => tpe match {
-              case SchemaRow(fields) => Schema(fields)
-              case SchemaRowExtend(fields, rest) => SchemaExtend(fields, rest)
-              case nonSchema => SchemaConstructor(nonSchema)
+          case TypeConstructor.RecordRowExtend(label) =>
+            val args = t.typeArguments.map(visit)
+            args match {
+              // Case 1: No args. ( name: ? | ? )
+              case Nil => RecordRowExtend(RecordLabelType(label.name, Hole) :: Nil, Hole)
+              // Case 2: One arg. ( name: tpe | ? )
+              case tpe :: Nil => RecordRowExtend(RecordLabelType(label.name, tpe) :: Nil, Hole)
+              // Case 3: Fully applied. Dispatch to proper record handler.
+              case _ :: _ :: Nil => fromRecordRow(t)
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
             }
-            // Case 3: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ => overApplied(t, 1)
-          }
 
-        case TypeConstructor.Array => mkApply(Array, t.typeArguments.map(visit))
-        case TypeConstructor.ArrayWithoutRegion => mkApply(ArrayWithoutRegion, t.typeArguments.map(visit))
-        case TypeConstructor.Vector => mkApply(Vector, t.typeArguments.map(visit))
-        case TypeConstructor.Sender => mkApply(Sender, t.typeArguments.map(visit))
-        case TypeConstructor.Receiver => mkApply(Receiver, t.typeArguments.map(visit))
-        case TypeConstructor.Lazy => mkApply(Lazy, t.typeArguments.map(visit))
-        case TypeConstructor.Enum(sym, _) => mkApply(Enum(sym), t.typeArguments.map(visit))
-        case TypeConstructor.Struct(sym, _) => mkApply(Struct(sym), t.typeArguments.map(visit))
-        case TypeConstructor.RestrictableEnum(sym, _) => mkApply(RestrictableEnum(sym), t.typeArguments.map(visit))
-        case TypeConstructor.Native(desc, _) => mkApply(Native(desc), t.typeArguments.map(visit))
-        case TypeConstructor.JvmConstructor(constructor) => mkApply(JvmConstructor(constructor), t.typeArguments.map(visit))
-        case TypeConstructor.JvmMethod(method, _) => mkApply(JvmMethod(method), t.typeArguments.map(visit))
-        case TypeConstructor.JvmField(field) => mkApply(JvmField(field), t.typeArguments.map(visit))
-        case TypeConstructor.Tuple(l) =>
-          t.typeArguments.map(visit) match {
-            // Case 1: Too many args. Apply the type to the rest.
-            case tpes if tpes.lengthIs > l => overApplied(t, l)
-            // Case 2: Fill the missing args with holes.
-            case tpes => Tuple(tpes.padTo(l, Hole))
-          }
-        case TypeConstructor.Relation(l) =>
-          t.typeArguments.map(visit) match {
-            // Case 1: Too many args. Apply the type to the rest.
-            case tpes if tpes.lengthIs > l => overApplied(t, l)
-            // Case 2: Fill the missing args with holes.
-            case tpes => Relation(tpes.padTo(l, Hole))
-          }
-        case TypeConstructor.Lattice(l) =>
-          t.typeArguments.map(visit) match {
-            // Case 1: Too many args. Apply the type to the rest.
-            case tpes if tpes.lengthIs > l => overApplied(t, l)
-            // Case 2: A lattice of no types has no lattice type to show.
-            case _ if l == 0 => LatticeConstructor
-            // Case 3: Fill the missing args with holes.
-            case tpes =>
-              val tpesAndLat = tpes.padTo(l, Hole)
-              Lattice(tpesAndLat.init, tpesAndLat.last)
-          }
-        case TypeConstructor.Pure => mkApply(Pure, t.typeArguments.map(visit))
-        case TypeConstructor.Univ => mkApply(Univ, t.typeArguments.map(visit))
+          case TypeConstructor.Record =>
+            val args = t.typeArguments.map(visit)
+            args match {
+              // Case 1: No args. { ? }
+              case Nil => RecordConstructor(Hole)
+              // Case 2: One row argument. Extract its values.
+              case tpe :: Nil => tpe match {
+                  case RecordRow(labels) => Record(labels)
+                  case RecordRowExtend(labels, rest) => RecordExtend(labels, rest)
+                  case nonRecord => RecordConstructor(nonRecord)
+                }
+              // Case 3: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ => overApplied(t, 1)
+            }
 
-        case TypeConstructor.True => mkApply(True, t.typeArguments.map(visit))
-        case TypeConstructor.False => mkApply(False, t.typeArguments.map(visit))
+          case TypeConstructor.Extensible =>
+            val args = t.typeArguments.map(visit)
+            args match {
+              // Case 1: No args. { ? }
+              case Nil => ExtensibleUnknown(Hole)
+              // Case 2: One row argument. Extract its values.
+              case tpe :: Nil => tpe match {
+                  case SchemaRow(fields) => Extensible(fields)
+                  case SchemaRowExtend(fields, rest) => ExtensibleExtend(fields, rest)
+                  case nonSchema => ExtensibleUnknown(nonSchema)
+                }
+              // Case 3: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ => overApplied(t, 1)
+            }
 
-        case TypeConstructor.And =>
-          // collapse into a chain of ands
-          t.typeArguments.map(visit).map(splitAnds) match {
-            // Case 1: No args. ? and ?
-            case Nil => And(Hole :: Hole :: Nil)
-            // Case 2: One arg. Take the left and put a hole at the end: tpe1 and tpe2 and ?
-            case args :: Nil => And(args :+ Hole)
-            // Case 3: Multiple args. Concatenate them: tpe1 and tpe2 and tpe3 and tpe4
-            case args1 :: args2 :: Nil => And(args1 ++ args2)
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
+          case TypeConstructor.SchemaRowEmpty => mkApply(SchemaRow(Nil), t.typeArguments.map(visit))
 
-        case TypeConstructor.Or =>
-          // collapse into a chain of ors
-          t.typeArguments.map(visit).map(splitOrs) match {
-            // Case 1: No args. ? or ?
-            case Nil => Or(Hole :: Hole :: Nil)
-            // Case 2: One arg. Take the left and put a hole at the end: tpe1 or tpe2 or ?
-            case args :: Nil => Or(args :+ Hole)
-            // Case 3: Multiple args. Concatenate them: tpe1 or tpe2 or tpe3 or tpe4
-            case args1 :: args2 :: Nil => Or(args1 ++ args2)
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
+          case TypeConstructor.SchemaRowExtend(pred) =>
+            // erase aliases over the Schema/Relation
+            val args = mapHead(t.typeArguments, Type.eraseTopAliases).map(visit)
+            args match {
+              // Case 1: No args. #( Name(?) | ? )
+              case Nil => SchemaRowExtend(RelationFieldType(pred.name, Hole :: Nil) :: Nil, Hole)
+              // Case 2: One relation arg. #( Name(tpe1, tpe2) | ? )
+              case Relation(tpes) :: Nil => SchemaRowExtend(RelationFieldType(pred.name, tpes) :: Nil, Hole)
+              // Case 3: One lattice arg. #( Name(tpe1; tpe2) | ? )
+              case Lattice(tpes, lat) :: Nil => SchemaRowExtend(LatticeFieldType(pred.name, tpes, lat) :: Nil, Hole)
+              // Case 4: Some non-predicate type.
+              case _ :: Nil => SchemaRowExtend(NonPredFieldType(pred.name, args.head) :: Nil, Hole)
+              // Case 5: Fully applied. Dispatch to proper schema handler.
+              case _ :: _ :: Nil => fromSchemaRow(t)
+              // Case 6: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.Not =>
-          t.typeArguments.map(visit) match {
-            case Nil => DisplayType.Not(Hole)
-            case arg :: Nil => DisplayType.Not(arg)
-            case _ :: _ :: _ => overApplied(t, 1)
-          }
+          case TypeConstructor.Schema =>
+            val args = t.typeArguments.map(visit)
+            args match {
+              // Case 1: No args. { ? }
+              case Nil => SchemaConstructor(Hole)
+              // Case 2: One row argument. Extract its values.
+              case tpe :: Nil => tpe match {
+                  case SchemaRow(fields) => Schema(fields)
+                  case SchemaRowExtend(fields, rest) => SchemaExtend(fields, rest)
+                  case nonSchema => SchemaConstructor(nonSchema)
+                }
+              // Case 3: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ => overApplied(t, 1)
+            }
 
-        case TypeConstructor.Complement =>
-          t.typeArguments.map(visit) match {
-            case Nil => Complement(Hole)
-            case arg :: Nil => Complement(arg)
-            case _ :: _ :: _ => overApplied(t, 1)
-          }
+          case TypeConstructor.Array => mkApply(Array, t.typeArguments.map(visit))
+          case TypeConstructor.ArrayWithoutRegion => mkApply(ArrayWithoutRegion, t.typeArguments.map(visit))
+          case TypeConstructor.Vector => mkApply(Vector, t.typeArguments.map(visit))
+          case TypeConstructor.Sender => mkApply(Sender, t.typeArguments.map(visit))
+          case TypeConstructor.Receiver => mkApply(Receiver, t.typeArguments.map(visit))
+          case TypeConstructor.Lazy => mkApply(Lazy, t.typeArguments.map(visit))
+          case TypeConstructor.Enum(sym, _) => mkApply(Enum(sym), t.typeArguments.map(visit))
+          case TypeConstructor.Struct(sym, _) => mkApply(Struct(sym), t.typeArguments.map(visit))
+          case TypeConstructor.RestrictableEnum(sym, _) => mkApply(RestrictableEnum(sym), t.typeArguments.map(visit))
+          case TypeConstructor.Native(desc, _) => mkApply(Native(desc), t.typeArguments.map(visit))
+          case TypeConstructor.JvmConstructor(constructor) =>
+            mkApply(JvmConstructor(constructor), t.typeArguments.map(visit))
+          case TypeConstructor.JvmMethod(method, _) => mkApply(JvmMethod(method), t.typeArguments.map(visit))
+          case TypeConstructor.JvmField(field) => mkApply(JvmField(field), t.typeArguments.map(visit))
+          case TypeConstructor.Tuple(l) =>
+            t.typeArguments.map(visit) match {
+              // Case 1: Too many args. Apply the type to the rest.
+              case tpes if tpes.lengthIs > l => overApplied(t, l)
+              // Case 2: Fill the missing args with holes.
+              case tpes => Tuple(tpes.padTo(l, Hole))
+            }
+          case TypeConstructor.Relation(l) =>
+            t.typeArguments.map(visit) match {
+              // Case 1: Too many args. Apply the type to the rest.
+              case tpes if tpes.lengthIs > l => overApplied(t, l)
+              // Case 2: Fill the missing args with holes.
+              case tpes => Relation(tpes.padTo(l, Hole))
+            }
+          case TypeConstructor.Lattice(l) =>
+            t.typeArguments.map(visit) match {
+              // Case 1: Too many args. Apply the type to the rest.
+              case tpes if tpes.lengthIs > l => overApplied(t, l)
+              // Case 2: A lattice of no types has no lattice type to show.
+              case _ if l == 0 => LatticeConstructor
+              // Case 3: Fill the missing args with holes.
+              case tpes =>
+                val tpesAndLat = tpes.padTo(l, Hole)
+                Lattice(tpesAndLat.init, tpesAndLat.last)
+            }
+          case TypeConstructor.Pure => mkApply(Pure, t.typeArguments.map(visit))
+          case TypeConstructor.Univ => mkApply(Univ, t.typeArguments.map(visit))
 
-        case TypeConstructor.Union =>
-          // collapse into one union
-          t.typeArguments.map(visit).map(splitUnion) match {
-            // Case 1: No args. { ?, ? }
-            case Nil => mkUnionOf(Hole :: Hole :: Nil)
-            // Case 2: One arg. Take the left and put a hole at the end: { tpe1, tpe2, ? }
-            case args :: Nil => mkUnionOf(args :+ Hole)
-            // Case 3: Multiple args. Concatenate them: { tpe1, tpe2, tpe3, tpe4 }
-            case args1 :: args2 :: Nil => mkUnion(args1 ++ args2)
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
+          case TypeConstructor.True => mkApply(True, t.typeArguments.map(visit))
+          case TypeConstructor.False => mkApply(False, t.typeArguments.map(visit))
 
-        case TypeConstructor.Intersection =>
-          // collapse into a chain of intersections
-          t.typeArguments match {
-            // Case 1: No args. ? & ?
-            case Nil => Intersection(Hole :: Hole :: Nil)
-            // Case 2: One arg. Take the left and put a hole at the end: tpe1 & tpe2 & ?
-            case arg :: Nil => Intersection(splitIntersections(visit(arg)) :+ Hole)
-            // Case 3: Multiple args. Concatenate them: tpe1 & tpe2 & tpe3 & tpe4
-            // The whole chain is collected before any of it is visited, so that a complement is
-            // subtracted from the chain and not from the operand it happens to be nested with.
-            case _ :: _ :: Nil => mkIntersection(intersectionOperands(t).map(visit).flatMap(splitIntersections))
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
+          case TypeConstructor.And =>
+            // collapse into a chain of ands
+            t.typeArguments.map(visit).map(splitAnds) match {
+              // Case 1: No args. ? and ?
+              case Nil => And(Hole :: Hole :: Nil)
+              // Case 2: One arg. Take the left and put a hole at the end: tpe1 and tpe2 and ?
+              case args :: Nil => And(args :+ Hole)
+              // Case 3: Multiple args. Concatenate them: tpe1 and tpe2 and tpe3 and tpe4
+              case args1 :: args2 :: Nil => And(args1 ++ args2)
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.Difference =>
-          // collapse into a chain of differences
-          // take care not to change A - (B - C) into A - B - C
-          t.typeArguments.map(visit) match {
-            // Case 1: No args. ? - ?
-            case Nil => Difference(Hole :: Hole :: Nil)
-            // Case 2: One arg. Take the left and put a hole at the end: tpe1 - tpe2 - ?
-            case arg :: Nil => Difference(splitDifference(arg) :+ Hole)
-            // Case 3: Multiple args. Concatenate the left differences: tpe1 - tpe2 - tpe3 - tpe4
-            case arg1 :: arg2 :: Nil => mkDifference(splitDifference(arg1) :+ arg2)
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
+          case TypeConstructor.Or =>
+            // collapse into a chain of ors
+            t.typeArguments.map(visit).map(splitOrs) match {
+              // Case 1: No args. ? or ?
+              case Nil => Or(Hole :: Hole :: Nil)
+              // Case 2: One arg. Take the left and put a hole at the end: tpe1 or tpe2 or ?
+              case args :: Nil => Or(args :+ Hole)
+              // Case 3: Multiple args. Concatenate them: tpe1 or tpe2 or tpe3 or tpe4
+              case args1 :: args2 :: Nil => Or(args1 ++ args2)
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.SymmetricDiff =>
-          t.typeArguments.map(visit).map(splitSymmetricDiff) match {
-            // Case 1: No args. ? ⊕ ?
-            case Nil => SymmetricDiff(Hole :: Hole :: Nil)
-            // Case 2: One arg. Take the left and put a hole at the end: tpe1 ⊕ ?
-            case arg :: Nil => SymmetricDiff(arg :+ Hole)
-            // Case 3: Multiple args. Concatenate them: tpe1 ⊕ tpe2
-            case arg1 :: arg2 :: Nil => SymmetricDiff(arg1 ++ arg2)
-            // Case 4: Too many args. Apply the type to the rest.
-            case _ :: _ :: _ :: _ => overApplied(t, 2)
-          }
+          case TypeConstructor.Not =>
+            t.typeArguments.map(visit) match {
+              case Nil => DisplayType.Not(Hole)
+              case arg :: Nil => DisplayType.Not(arg)
+              case _ :: _ :: _ => overApplied(t, 1)
+            }
 
-        case TypeConstructor.CaseSet(syms, _) =>
-          val names = syms.toList.map(sym => DisplayType.Case(sym))
-          val set = DisplayType.Union(names)
-          mkApply(set, t.typeArguments.map(visit))
+          case TypeConstructor.Complement =>
+            t.typeArguments.map(visit) match {
+              case Nil => Complement(Hole)
+              case arg :: Nil => Complement(arg)
+              case _ :: _ :: _ => overApplied(t, 1)
+            }
 
-        case TypeConstructor.CaseComplement(_) =>
-          t.typeArguments.map(visit) match {
-            case Nil => Complement(Hole)
-            case arg :: Nil => Complement(arg)
-            case _ :: _ :: _ => overApplied(t, 1)
-          }
+          case TypeConstructor.Union =>
+            // collapse into one union
+            t.typeArguments.map(visit).map(splitUnion) match {
+              // Case 1: No args. { ?, ? }
+              case Nil => mkUnionOf(Hole :: Hole :: Nil)
+              // Case 2: One arg. Take the left and put a hole at the end: { tpe1, tpe2, ? }
+              case args :: Nil => mkUnionOf(args :+ Hole)
+              // Case 3: Multiple args. Concatenate them: { tpe1, tpe2, tpe3, tpe4 }
+              case args1 :: args2 :: Nil => mkUnion(args1 ++ args2)
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.CaseIntersection(_) =>
-          t.typeArguments.map(visit) match {
-            case Nil => Intersection(Hole :: Hole :: Nil)
-            case arg :: Nil => Intersection(arg :: Hole :: Nil)
-            case arg1 :: arg2 :: Nil => Intersection(arg1 :: arg2 :: Nil)
-            case _ => overApplied(t, 2)
-          }
+          case TypeConstructor.Intersection =>
+            // collapse into a chain of intersections
+            t.typeArguments match {
+              // Case 1: No args. ? & ?
+              case Nil => Intersection(Hole :: Hole :: Nil)
+              // Case 2: One arg. Take the left and put a hole at the end: tpe1 & tpe2 & ?
+              case arg :: Nil => Intersection(splitIntersections(visit(arg)) :+ Hole)
+              // Case 3: Multiple args. Concatenate them: tpe1 & tpe2 & tpe3 & tpe4
+              // The whole chain is collected before any of it is visited, so that a complement is
+              // subtracted from the chain and not from the operand it happens to be nested with.
+              case _ :: _ :: Nil => mkIntersection(intersectionOperands(t).map(visit).flatMap(splitIntersections))
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.CaseUnion(_) =>
-          t.typeArguments.map(visit) match {
-            case Nil => Plus(Hole :: Hole :: Nil)
-            case arg :: Nil => Plus(arg :: Hole :: Nil)
-            case arg1 :: arg2 :: Nil => Plus(arg1 :: arg2 :: Nil)
-            case _ => overApplied(t, 2)
-          }
+          case TypeConstructor.Difference =>
+            // collapse into a chain of differences
+            // take care not to change A - (B - C) into A - B - C
+            t.typeArguments.map(visit) match {
+              // Case 1: No args. ? - ?
+              case Nil => Difference(Hole :: Hole :: Nil)
+              // Case 2: One arg. Take the left and put a hole at the end: tpe1 - tpe2 - ?
+              case arg :: Nil => Difference(splitDifference(arg) :+ Hole)
+              // Case 3: Multiple args. Concatenate the left differences: tpe1 - tpe2 - tpe3 - tpe4
+              case arg1 :: arg2 :: Nil => mkDifference(splitDifference(arg1) :+ arg2)
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.CaseSymmetricDiff(_) =>
-          t.typeArguments.map(visit) match {
-            case Nil => SymmetricDiff(Hole :: Hole :: Nil)
-            case arg :: Nil => SymmetricDiff(arg :: Hole :: Nil)
-            case arg1 :: arg2 :: Nil => SymmetricDiff(arg1 :: arg2 :: Nil)
-            case _ => overApplied(t, 2)
-          }
+          case TypeConstructor.SymmetricDiff =>
+            t.typeArguments.map(visit).map(splitSymmetricDiff) match {
+              // Case 1: No args. ? ⊕ ?
+              case Nil => SymmetricDiff(Hole :: Hole :: Nil)
+              // Case 2: One arg. Take the left and put a hole at the end: tpe1 ⊕ ?
+              case arg :: Nil => SymmetricDiff(arg :+ Hole)
+              // Case 3: Multiple args. Concatenate them: tpe1 ⊕ tpe2
+              case arg1 :: arg2 :: Nil => SymmetricDiff(arg1 ++ arg2)
+              // Case 4: Too many args. Apply the type to the rest.
+              case _ :: _ :: _ :: _ => overApplied(t, 2)
+            }
 
-        case TypeConstructor.Effect(sym, _) => mkApply(DisplayType.Effect(sym), t.typeArguments.map(visit))
-        case TypeConstructor.Region(sym) => mkApply(DisplayType.Region(sym), t.typeArguments.map(visit))
-        case TypeConstructor.RegionToStar => mkApply(RegionToStar, t.typeArguments.map(visit))
-        case TypeConstructor.Global => mkApply(Global, t.typeArguments.map(visit))
-        case TypeConstructor.RegionWithoutRegion => mkApply(RegionWithoutRegion, t.typeArguments.map(visit))
+          case TypeConstructor.CaseSet(syms, _) =>
+            val names = syms.toList.map(sym => DisplayType.Case(sym))
+            val set = DisplayType.Union(names)
+            mkApply(set, t.typeArguments.map(visit))
 
-        // NB: An error type can have any kind, so its arguments say nothing and are not shown.
-        case TypeConstructor.Error(_, _) => DisplayType.Error
-      }
+          case TypeConstructor.CaseComplement(_) =>
+            t.typeArguments.map(visit) match {
+              case Nil => Complement(Hole)
+              case arg :: Nil => Complement(arg)
+              case _ :: _ :: _ => overApplied(t, 1)
+            }
+
+          case TypeConstructor.CaseIntersection(_) =>
+            t.typeArguments.map(visit) match {
+              case Nil => Intersection(Hole :: Hole :: Nil)
+              case arg :: Nil => Intersection(arg :: Hole :: Nil)
+              case arg1 :: arg2 :: Nil => Intersection(arg1 :: arg2 :: Nil)
+              case _ => overApplied(t, 2)
+            }
+
+          case TypeConstructor.CaseUnion(_) =>
+            t.typeArguments.map(visit) match {
+              case Nil => Plus(Hole :: Hole :: Nil)
+              case arg :: Nil => Plus(arg :: Hole :: Nil)
+              case arg1 :: arg2 :: Nil => Plus(arg1 :: arg2 :: Nil)
+              case _ => overApplied(t, 2)
+            }
+
+          case TypeConstructor.CaseSymmetricDiff(_) =>
+            t.typeArguments.map(visit) match {
+              case Nil => SymmetricDiff(Hole :: Hole :: Nil)
+              case arg :: Nil => SymmetricDiff(arg :: Hole :: Nil)
+              case arg1 :: arg2 :: Nil => SymmetricDiff(arg1 :: arg2 :: Nil)
+              case _ => overApplied(t, 2)
+            }
+
+          case TypeConstructor.Effect(sym, _) => mkApply(DisplayType.Effect(sym), t.typeArguments.map(visit))
+          case TypeConstructor.Region(sym) => mkApply(DisplayType.Region(sym), t.typeArguments.map(visit))
+          case TypeConstructor.RegionToStar => mkApply(RegionToStar, t.typeArguments.map(visit))
+          case TypeConstructor.Global => mkApply(Global, t.typeArguments.map(visit))
+          case TypeConstructor.RegionWithoutRegion => mkApply(RegionWithoutRegion, t.typeArguments.map(visit))
+
+          // NB: An error type can have any kind, so its arguments say nothing and are not shown.
+          case TypeConstructor.Error(_, _) => DisplayType.Error
+        }
       case Type.Apply(_, _, loc) => throw InternalCompilerException("unexpected Type.Apply", loc)
     }
 
@@ -821,13 +825,14 @@ object DisplayType {
     * It is `false` when the two would have to be compared by what they hold.
     */
   private def liesInside(tpe: DisplayType, members: List[DisplayType]): Boolean =
-    members.contains(tpe) || (tpe match {
-      case EffectSet(tpes) => tpes.forall(liesInside(_, members))
-      case Plus(tpes) => tpes.forall(liesInside(_, members))
-      case Intersection(tpes) => tpes.exists(liesInside(_, members))
-      case Difference(base :: _) => liesInside(base, members)
-      case _ => false
-    })
+    members.contains(tpe) ||
+      (tpe match {
+        case EffectSet(tpes) => tpes.forall(liesInside(_, members))
+        case Plus(tpes) => tpes.forall(liesInside(_, members))
+        case Intersection(tpes) => tpes.exists(liesInside(_, members))
+        case Difference(base :: _) => liesInside(base, members)
+        case _ => false
+      })
 
   /**
     * Returns the operands of the intersection `tpe`, where an operand that is itself an intersection
@@ -940,7 +945,8 @@ object DisplayType {
           // Case 1.1: Unextended row. Put the labels together.
           case DisplayType.RecordRow(labels) => DisplayType.RecordRow(labelType :: labels)
           // Case 1.2: Extended row. Put the labels together.
-          case DisplayType.RecordRowExtend(labels, restOfRest) => DisplayType.RecordRowExtend(labelType :: labels, restOfRest)
+          case DisplayType.RecordRowExtend(labels, restOfRest) =>
+            DisplayType.RecordRowExtend(labelType :: labels, restOfRest)
           // Case 1.3: Non-row. Put it in the "rest" position.
           case nonRecord => DisplayType.RecordRowExtend(labelType :: Nil, nonRecord)
         }
@@ -976,7 +982,8 @@ object DisplayType {
           // Case 1.1: Unextended row. Put the fields together.
           case DisplayType.SchemaRow(fields) => DisplayType.SchemaRow(fieldType :: fields)
           // Case 1.2: Extended row. Put the fields together.
-          case DisplayType.SchemaRowExtend(fields, restOfRest) => DisplayType.SchemaRowExtend(fieldType :: fields, restOfRest)
+          case DisplayType.SchemaRowExtend(fields, restOfRest) =>
+            DisplayType.SchemaRowExtend(fieldType :: fields, restOfRest)
           // Case 1.3: Non-row. Put it in the "rest" position.
           case nonSchema => DisplayType.SchemaRowExtend(fieldType :: Nil, nonSchema)
         }

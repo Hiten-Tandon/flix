@@ -25,7 +25,6 @@ object GenStruct {
   def desc(elms: List[ClassDesc]): ClassDesc =
     mkDesc(RootPackage, Mangle.mkClassName("Struct", elms.map(Mangle.erasedName)))
 
-
   def gen(elms: List[ClassDesc])(implicit flix: Flix): JvmClass = {
     val cm = ClassMaker.mkClass(desc(elms), IsFinal)
 
@@ -56,6 +55,5 @@ object GenStruct {
       RETURN()
     }
   }
-
 
 }

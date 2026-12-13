@@ -66,7 +66,12 @@ object EffectLockfile {
     * no escaping: every part of a [[PackageId]] is alphanumeric, and a symbol is named by
     * identifiers joined by dots.
     */
-  private def appendSignatures(sb: StringBuilder, id: PackageId, table: String, signatures: Map[String, Sha256]): Unit = {
+  private def appendSignatures(
+    sb: StringBuilder,
+    id: PackageId,
+    table: String,
+    signatures: Map[String, Sha256]
+  ): Unit = {
     if (signatures.isEmpty) {
       return
     }

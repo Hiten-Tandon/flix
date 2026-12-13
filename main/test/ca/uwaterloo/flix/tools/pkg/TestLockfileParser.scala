@@ -50,7 +50,8 @@ class TestLockfileParser extends AnyFunSuite {
     */
   private val TwoPackages: Lockfile = Lockfile(Map(
     (pkg("github:flix/museum"), SemVer(1, 2, 3)) -> LockEntry(digestOf("museum.toml"), Some(digestOf("museum.fpkg"))),
-    (pkg("github:flix/museum-clerk"), SemVer(0, 4, 0)) -> LockEntry(digestOf("clerk.toml"), Some(digestOf("clerk.fpkg")))
+    (pkg("github:flix/museum-clerk"), SemVer(0, 4, 0)) ->
+      LockEntry(digestOf("clerk.toml"), Some(digestOf("clerk.fpkg")))
   ))
 
   /**
@@ -58,7 +59,8 @@ class TestLockfileParser extends AnyFunSuite {
     */
   private val TwoVersions: Lockfile = Lockfile(Map(
     (pkg("github:flix/museum-clerk"), SemVer(0, 4, 0)) -> LockEntry(digestOf("clerk-0.4.0.toml"), None),
-    (pkg("github:flix/museum-clerk"), SemVer(0, 4, 1)) -> LockEntry(digestOf("clerk-0.4.1.toml"), Some(digestOf("clerk-0.4.1.fpkg")))
+    (pkg("github:flix/museum-clerk"), SemVer(0, 4, 1)) ->
+      LockEntry(digestOf("clerk-0.4.1.toml"), Some(digestOf("clerk-0.4.1.fpkg")))
   ))
 
   test("parse.empty.01") {
@@ -79,7 +81,8 @@ class TestLockfileParser extends AnyFunSuite {
         |[packages."github:flix/museum"."1.2.3"]
         |toml    = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
         |fpkg    = "sha256:1111111111111111111111111111111111111111111111111111111111111111"
-        |""".stripMargin)
+        |""".stripMargin
+    )
 
     val expected = LockEntry(Sha256("0" * 64), Some(Sha256("1" * 64)))
     assert(lockfile.packages == Map((pkg("github:flix/museum"), SemVer(1, 2, 3)) -> expected))
@@ -102,7 +105,8 @@ class TestLockfileParser extends AnyFunSuite {
         |
         |[packages."github:flix/museum"."1.2.3"]
         |toml    = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-        |""".stripMargin)
+        |""".stripMargin
+    )
 
     assert(lockfile.packages == Map((pkg("github:flix/museum"), SemVer(1, 2, 3)) -> LockEntry(Sha256("0" * 64), None)))
   }
@@ -119,7 +123,8 @@ class TestLockfileParser extends AnyFunSuite {
         |[packages."github:flix/museum"."1.3.0"]
         |toml    = "sha256:1111111111111111111111111111111111111111111111111111111111111111"
         |fpkg    = "sha256:2222222222222222222222222222222222222222222222222222222222222222"
-        |""".stripMargin)
+        |""".stripMargin
+    )
 
     assert(lockfile.packages == Map(
       (pkg("github:flix/museum"), SemVer(1, 2, 3)) -> LockEntry(Sha256("0" * 64), None),
@@ -141,7 +146,8 @@ class TestLockfileParser extends AnyFunSuite {
         |[packages."github:flix/museum"."1.3.0"]
         |toml    = "sha256:2222222222222222222222222222222222222222222222222222222222222222"
         |fpkg    = "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-        |""".stripMargin)
+        |""".stripMargin
+    )
 
     assert(lockfile.packages == Map(
       (pkg("github:flix/museum"), SemVer(1, 2, 3)) -> LockEntry(Sha256("0" * 64), Some(Sha256("1" * 64))),

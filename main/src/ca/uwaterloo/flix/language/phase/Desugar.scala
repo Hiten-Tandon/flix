@@ -23,7 +23,9 @@ object Desugar {
   /**
     * Performs desugaring on `root`.
     */
-  def run(root: WeededAst.Root, oldRoot: DesugaredAst.Root, changeSet: ChangeSet)(implicit flix: Flix): DesugaredAst.Root = flix.phase("Desugar") {
+  def run(root: WeededAst.Root, oldRoot: DesugaredAst.Root, changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): DesugaredAst.Root = flix.phase("Desugar") {
     // Compute the stale and fresh sources.
     val units = changeSet.updateStaleValues(root.units, oldRoot.units)(ParOps.parMapValues(_)(visitUnit))
     DesugaredAst.Root(units, root.mainEntryPoint, root.tokens)
@@ -32,12 +34,13 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.CompilationUnit]] `unit`.
     */
-  private def visitUnit(unit: WeededAst.CompilationUnit)(implicit flix: Flix): DesugaredAst.CompilationUnit = unit match {
-    case WeededAst.CompilationUnit(usesAndImports0, decls0, loc) =>
-      val usesAndImports = usesAndImports0.map(visitUseOrImport)
-      val decls = decls0.map(visitDecl)
-      DesugaredAst.CompilationUnit(usesAndImports, decls, loc)
-  }
+  private def visitUnit(unit: WeededAst.CompilationUnit)(implicit flix: Flix): DesugaredAst.CompilationUnit =
+    unit match {
+      case WeededAst.CompilationUnit(usesAndImports0, decls0, loc) =>
+        val usesAndImports = usesAndImports0.map(visitUseOrImport)
+        val decls = decls0.map(visitDecl)
+        DesugaredAst.CompilationUnit(usesAndImports, decls, loc)
+    }
 
   /**
     * Maps `useOrImport0` to a corresponding [[DesugaredAst.UseOrImport]].
@@ -74,19 +77,22 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Declaration.Trait]] `trait0`.
     */
-  private def visitTrait(trait0: WeededAst.Declaration.Trait)(implicit flix: Flix): DesugaredAst.Declaration.Trait = trait0 match {
-    case WeededAst.Declaration.Trait(doc, ann, mod, ident, tparam0, superTraits0, assocs0, sigs0, loc) =>
-      val tparam = visitTypeParam(tparam0)
-      val superTraits = superTraits0.map(visitTraitConstraint)
-      val assocs = assocs0.map(visitAssocTypeSig)
-      val sigs = sigs0.map(visitSig)
-      DesugaredAst.Declaration.Trait(doc, ann, mod, ident, tparam, superTraits, assocs, sigs, loc)
-  }
+  private def visitTrait(trait0: WeededAst.Declaration.Trait)(implicit flix: Flix): DesugaredAst.Declaration.Trait =
+    trait0 match {
+      case WeededAst.Declaration.Trait(doc, ann, mod, ident, tparam0, superTraits0, assocs0, sigs0, loc) =>
+        val tparam = visitTypeParam(tparam0)
+        val superTraits = superTraits0.map(visitTraitConstraint)
+        val assocs = assocs0.map(visitAssocTypeSig)
+        val sigs = sigs0.map(visitSig)
+        DesugaredAst.Declaration.Trait(doc, ann, mod, ident, tparam, superTraits, assocs, sigs, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Declaration.Instance]] `instance0`.
     */
-  private def visitInstance(instance0: WeededAst.Declaration.Instance)(implicit flix: Flix): DesugaredAst.Declaration.Instance = instance0 match {
+  private def visitInstance(instance0: WeededAst.Declaration.Instance)(implicit
+    flix: Flix
+  ): DesugaredAst.Declaration.Instance = instance0 match {
     case WeededAst.Declaration.Instance(doc, ann, mod, trt, tpe0, tconstrs0, econstrs0, assocs0, defs0, redefs0, loc) =>
       val tpe = visitType(tpe0)
       val tconstrs = tconstrs0.map(visitTraitConstraint)
@@ -101,46 +107,75 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Declaration.Def]] `def0`.
     */
-  private def visitDef(def0: WeededAst.Declaration.Def)(implicit flix: Flix): DesugaredAst.Declaration.Def = def0 match {
-    case WeededAst.Declaration.Def(doc, ann, mod, ident, tparams0, fparams0, exp0, tpe0, eff0, tconstrs0, econstrs0, loc) =>
-      val tparams = tparams0.map(visitTypeParam)
-      val fparams = visitFormalParams(fparams0)
-      val exp = visitExp(exp0)
-      val tpe = visitType(tpe0)
-      val eff = eff0.map(visitType)
-      val tconstrs = tconstrs0.map(visitTraitConstraint)
-      val econstrs = econstrs0.map(visitEqualityConstraint)
-      DesugaredAst.Declaration.Def(doc, ann, mod, ident, tparams, fparams, exp, tpe, eff, tconstrs, econstrs, loc)
-  }
+  private def visitDef(def0: WeededAst.Declaration.Def)(implicit flix: Flix): DesugaredAst.Declaration.Def =
+    def0 match {
+      case WeededAst.Declaration.Def(
+            doc,
+            ann,
+            mod,
+            ident,
+            tparams0,
+            fparams0,
+            exp0,
+            tpe0,
+            eff0,
+            tconstrs0,
+            econstrs0,
+            loc
+          ) =>
+        val tparams = tparams0.map(visitTypeParam)
+        val fparams = visitFormalParams(fparams0)
+        val exp = visitExp(exp0)
+        val tpe = visitType(tpe0)
+        val eff = eff0.map(visitType)
+        val tconstrs = tconstrs0.map(visitTraitConstraint)
+        val econstrs = econstrs0.map(visitEqualityConstraint)
+        DesugaredAst.Declaration.Def(doc, ann, mod, ident, tparams, fparams, exp, tpe, eff, tconstrs, econstrs, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Declaration.Redef]] `def0`.
     */
-  private def visitRedef(def0: WeededAst.Declaration.Redef)(implicit flix: Flix): DesugaredAst.Declaration.Def = def0 match {
-    case WeededAst.Declaration.Redef(doc, ann, mod0, ident, tparams0, fparams0, exp0, tpe0, eff0, tconstrs0, econstrs0, loc) =>
-      val mod = mod0.copy(mod = Modifier.Redef :: mod0.mod)
-      val tparams = tparams0.map(visitTypeParam)
-      val fparams = visitFormalParams(fparams0)
-      val exp = visitExp(exp0)
-      val tpe = visitType(tpe0)
-      val eff = eff0.map(visitType)
-      val tconstrs = tconstrs0.map(visitTraitConstraint)
-      val econstrs = econstrs0.map(visitEqualityConstraint)
-      DesugaredAst.Declaration.Def(doc, ann, mod, ident, tparams, fparams, exp, tpe, eff, tconstrs, econstrs, loc)
-  }
+  private def visitRedef(def0: WeededAst.Declaration.Redef)(implicit flix: Flix): DesugaredAst.Declaration.Def =
+    def0 match {
+      case WeededAst.Declaration.Redef(
+            doc,
+            ann,
+            mod0,
+            ident,
+            tparams0,
+            fparams0,
+            exp0,
+            tpe0,
+            eff0,
+            tconstrs0,
+            econstrs0,
+            loc
+          ) =>
+        val mod = mod0.copy(mod = Modifier.Redef :: mod0.mod)
+        val tparams = tparams0.map(visitTypeParam)
+        val fparams = visitFormalParams(fparams0)
+        val exp = visitExp(exp0)
+        val tpe = visitType(tpe0)
+        val eff = eff0.map(visitType)
+        val tconstrs = tconstrs0.map(visitTraitConstraint)
+        val econstrs = econstrs0.map(visitEqualityConstraint)
+        DesugaredAst.Declaration.Def(doc, ann, mod, ident, tparams, fparams, exp, tpe, eff, tconstrs, econstrs, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Declaration.Val]] `val0`.
     */
-  private def visitVal(val0: WeededAst.Declaration.Val)(implicit flix: Flix): DesugaredAst.Declaration.Val = val0 match {
-    case WeededAst.Declaration.Val(doc, ann, mod, ident, tpe0, _, exp0, loc) =>
-      // The effect annotation, if any, is weeder-only metadata used to raise
-      // WeederError.IllegalEffectfulVal. It is dropped here since a val's
-      // effect is always pure and nothing downstream needs it.
-      val tpe = visitType(tpe0)
-      val exp = visitExp(exp0)
-      DesugaredAst.Declaration.Val(doc, ann, mod, ident, tpe, exp, loc)
-  }
+  private def visitVal(val0: WeededAst.Declaration.Val)(implicit flix: Flix): DesugaredAst.Declaration.Val =
+    val0 match {
+      case WeededAst.Declaration.Val(doc, ann, mod, ident, tpe0, _, exp0, loc) =>
+        // The effect annotation, if any, is weeder-only metadata used to raise
+        // WeederError.IllegalEffectfulVal. It is dropped here since a val's
+        // effect is always pure and nothing downstream needs it.
+        val tpe = visitType(tpe0)
+        val exp = visitExp(exp0)
+        DesugaredAst.Declaration.Val(doc, ann, mod, ident, tpe, exp, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Declaration.Enum]] `enum0`.
@@ -166,7 +201,8 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Declaration.RestrictableEnum]] `restrictableEnum0`.
     */
-  private def visitRestrictableEnum(restrictableEnum0: WeededAst.Declaration.RestrictableEnum): DesugaredAst.Declaration.RestrictableEnum = restrictableEnum0 match {
+  private def visitRestrictableEnum(restrictableEnum0: WeededAst.Declaration.RestrictableEnum)
+    : DesugaredAst.Declaration.RestrictableEnum = restrictableEnum0 match {
     case WeededAst.Declaration.RestrictableEnum(doc, ann, mod, ident, index0, tparams0, derives0, cases0, loc) =>
       val index = visitTypeParam(index0)
       val tparams = tparams0.map(visitTypeParam)
@@ -178,12 +214,13 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Declaration.TypeAlias]] `typeAlias0`.
     */
-  private def visitTypeAlias(typeAlias0: WeededAst.Declaration.TypeAlias): DesugaredAst.Declaration.TypeAlias = typeAlias0 match {
-    case WeededAst.Declaration.TypeAlias(doc, ann, mod, ident, tparams0, tpe0, loc) =>
-      val tparams = tparams0.map(visitTypeParam)
-      val tpe = visitType(tpe0)
-      DesugaredAst.Declaration.TypeAlias(doc, ann, mod, ident, tparams, tpe, loc)
-  }
+  private def visitTypeAlias(typeAlias0: WeededAst.Declaration.TypeAlias): DesugaredAst.Declaration.TypeAlias =
+    typeAlias0 match {
+      case WeededAst.Declaration.TypeAlias(doc, ann, mod, ident, tparams0, tpe0, loc) =>
+        val tparams = tparams0.map(visitTypeParam)
+        val tpe = visitType(tpe0)
+        DesugaredAst.Declaration.TypeAlias(doc, ann, mod, ident, tparams, tpe, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Declaration.Effect]] `eff0`.
@@ -217,28 +254,43 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Declaration.AssocTypeSig]] `assoc0`.
     */
-  private def visitAssocTypeSig(assoc0: WeededAst.Declaration.AssocTypeSig): DesugaredAst.Declaration.AssocTypeSig = assoc0 match {
-    case WeededAst.Declaration.AssocTypeSig(doc, mod, ident, tparam0, kind0, tpe0, loc) =>
-      val tparam = visitTypeParam(tparam0)
-      val kind = visitKind(kind0)
-      val tpe = tpe0.map(visitType)
-      DesugaredAst.Declaration.AssocTypeSig(doc, mod, ident, tparam, kind, tpe, loc)
-  }
+  private def visitAssocTypeSig(assoc0: WeededAst.Declaration.AssocTypeSig): DesugaredAst.Declaration.AssocTypeSig =
+    assoc0 match {
+      case WeededAst.Declaration.AssocTypeSig(doc, mod, ident, tparam0, kind0, tpe0, loc) =>
+        val tparam = visitTypeParam(tparam0)
+        val kind = visitKind(kind0)
+        val tpe = tpe0.map(visitType)
+        DesugaredAst.Declaration.AssocTypeSig(doc, mod, ident, tparam, kind, tpe, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Declaration.Sig]] `sig0`.
     */
-  private def visitSig(sig0: WeededAst.Declaration.Sig)(implicit flix: Flix): DesugaredAst.Declaration.Sig = sig0 match {
-    case WeededAst.Declaration.Sig(doc, ann, mod, ident, tparams0, fparams0, exp0, tpe0, eff0, tconstrs0, econstrs0, loc) =>
-      val tparams = tparams0.map(visitTypeParam)
-      val fparams = visitFormalParams(fparams0)
-      val exp = exp0.map(visitExp)
-      val tpe = visitType(tpe0)
-      val eff = eff0.map(visitType)
-      val tconstrs = tconstrs0.map(visitTraitConstraint)
-      val econstrs = econstrs0.map(visitEqualityConstraint)
-      DesugaredAst.Declaration.Sig(doc, ann, mod, ident, tparams, fparams, exp, tpe, eff, tconstrs, econstrs, loc)
-  }
+  private def visitSig(sig0: WeededAst.Declaration.Sig)(implicit flix: Flix): DesugaredAst.Declaration.Sig =
+    sig0 match {
+      case WeededAst.Declaration.Sig(
+            doc,
+            ann,
+            mod,
+            ident,
+            tparams0,
+            fparams0,
+            exp0,
+            tpe0,
+            eff0,
+            tconstrs0,
+            econstrs0,
+            loc
+          ) =>
+        val tparams = tparams0.map(visitTypeParam)
+        val fparams = visitFormalParams(fparams0)
+        val exp = exp0.map(visitExp)
+        val tpe = visitType(tpe0)
+        val eff = eff0.map(visitType)
+        val tconstrs = tconstrs0.map(visitTraitConstraint)
+        val econstrs = econstrs0.map(visitEqualityConstraint)
+        DesugaredAst.Declaration.Sig(doc, ann, mod, ident, tparams, fparams, exp, tpe, eff, tconstrs, econstrs, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Type]] `tpe0`.
@@ -371,12 +423,13 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Declaration.AssocTypeDef]] `assoc0`.
     */
-  private def visitAssocTypeDef(assoc0: WeededAst.Declaration.AssocTypeDef): DesugaredAst.Declaration.AssocTypeDef = assoc0 match {
-    case WeededAst.Declaration.AssocTypeDef(doc, mod, ident, arg0, tpe0, loc) =>
-      val arg = visitType(arg0)
-      val tpe = visitType(tpe0)
-      DesugaredAst.Declaration.AssocTypeDef(doc, mod, ident, arg, tpe, loc)
-  }
+  private def visitAssocTypeDef(assoc0: WeededAst.Declaration.AssocTypeDef): DesugaredAst.Declaration.AssocTypeDef =
+    assoc0 match {
+      case WeededAst.Declaration.AssocTypeDef(doc, mod, ident, arg0, tpe0, loc) =>
+        val arg = visitType(arg0)
+        val tpe = visitType(tpe0)
+        DesugaredAst.Declaration.AssocTypeDef(doc, mod, ident, arg, tpe, loc)
+    }
 
   /**
     * Desugars the given non-empty list of [[WeededAst.FormalParam]] `fparams0`.
@@ -396,12 +449,13 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.EqualityConstraint]] `econstr0`.
     */
-  private def visitEqualityConstraint(econstr0: WeededAst.EqualityConstraint): DesugaredAst.EqualityConstraint = econstr0 match {
-    case WeededAst.EqualityConstraint(qname, tpe01, tpe02, loc) =>
-      val tpe1 = visitType(tpe01)
-      val tpe2 = visitType(tpe02)
-      DesugaredAst.EqualityConstraint(qname, tpe1, tpe2, loc)
-  }
+  private def visitEqualityConstraint(econstr0: WeededAst.EqualityConstraint): DesugaredAst.EqualityConstraint =
+    econstr0 match {
+      case WeededAst.EqualityConstraint(qname, tpe01, tpe02, loc) =>
+        val tpe1 = visitType(tpe01)
+        val tpe2 = visitType(tpe02)
+        DesugaredAst.EqualityConstraint(qname, tpe1, tpe2, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Derivations]] `derives0`.
@@ -798,37 +852,38 @@ object Desugar {
   }
 
   /** Desugars the Datalog expression `exp0`. */
-  private def visitFixpointExpr(exp0: WeededAst.Expr.FixpointExpr)(implicit flix: Flix): DesugaredAst.Expr = exp0 match {
-    case WeededAst.Expr.FixpointConstraintSet(cs, loc) =>
-      val cs1 = cs.map(visitConstraint)
-      Expr.FixpointConstraintSet(cs1, loc)
+  private def visitFixpointExpr(exp0: WeededAst.Expr.FixpointExpr)(implicit flix: Flix): DesugaredAst.Expr =
+    exp0 match {
+      case WeededAst.Expr.FixpointConstraintSet(cs, loc) =>
+        val cs1 = cs.map(visitConstraint)
+        Expr.FixpointConstraintSet(cs1, loc)
 
-    case WeededAst.Expr.FixpointLambda(pparams, exp, loc) =>
-      val ps = pparams.map(visitPredicateParam)
-      val e = visitExp(exp)
-      Expr.FixpointLambda(ps, e, loc)
+      case WeededAst.Expr.FixpointLambda(pparams, exp, loc) =>
+        val ps = pparams.map(visitPredicateParam)
+        val e = visitExp(exp)
+        Expr.FixpointLambda(ps, e, loc)
 
-    case WeededAst.Expr.FixpointMerge(exp1, exp2, loc) =>
-      val e1 = visitExp(exp1)
-      val e2 = visitExp(exp2)
-      Expr.FixpointMerge(e1, e2, loc)
+      case WeededAst.Expr.FixpointMerge(exp1, exp2, loc) =>
+        val e1 = visitExp(exp1)
+        val e2 = visitExp(exp2)
+        Expr.FixpointMerge(e1, e2, loc)
 
-    case WeededAst.Expr.FixpointInjectInto(exps, predsAndArities, loc) =>
-      val es = visitExps(exps)
-      DesugaredAst.Expr.FixpointInjectInto(es, predsAndArities, loc)
+      case WeededAst.Expr.FixpointInjectInto(exps, predsAndArities, loc) =>
+        val es = visitExps(exps)
+        DesugaredAst.Expr.FixpointInjectInto(es, predsAndArities, loc)
 
-    case WeededAst.Expr.FixpointSolveWithProject(exps, optPreds, mode, loc) =>
-      val es = visitExps(exps)
-      DesugaredAst.Expr.FixpointSolveWithProject(es, optPreds, mode, loc)
+      case WeededAst.Expr.FixpointSolveWithProject(exps, optPreds, mode, loc) =>
+        val es = visitExps(exps)
+        DesugaredAst.Expr.FixpointSolveWithProject(es, optPreds, mode, loc)
 
-    case WeededAst.Expr.FixpointQueryWithProvenance(exps, select, withh, loc) =>
-      val es = visitExps(exps)
-      val s = visitHead(select)
-      DesugaredAst.Expr.FixpointQueryWithProvenance(es, s, withh, loc)
+      case WeededAst.Expr.FixpointQueryWithProvenance(exps, select, withh, loc) =>
+        val es = visitExps(exps)
+        val s = visitHead(select)
+        DesugaredAst.Expr.FixpointQueryWithProvenance(es, s, withh, loc)
 
-    case WeededAst.Expr.FixpointQueryWithSelect(exps, selects, from, where, loc) =>
-      desugarFixpointQueryWithSelect(exps, selects, from, where ,loc)
-  }
+      case WeededAst.Expr.FixpointQueryWithSelect(exps, selects, from, where, loc) =>
+        desugarFixpointQueryWithSelect(exps, selects, from, where, loc)
+    }
 
   /**
     * Desugars the given list of [[WeededAst.Expr]] `exps0`.
@@ -850,12 +905,13 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.MatchRule]] `rule0`.
     */
-  private def visitExtMatchRule(rule0: WeededAst.ExtMatchRule)(implicit flix: Flix): DesugaredAst.ExtMatchRule = rule0 match {
-    case WeededAst.ExtMatchRule(pat, exp, loc) =>
-      val p = visitExtPattern(pat)
-      val e = visitExp(exp)
-      DesugaredAst.ExtMatchRule(p, e, loc)
-  }
+  private def visitExtMatchRule(rule0: WeededAst.ExtMatchRule)(implicit flix: Flix): DesugaredAst.ExtMatchRule =
+    rule0 match {
+      case WeededAst.ExtMatchRule(pat, exp, loc) =>
+        val p = visitExtPattern(pat)
+        val e = visitExp(exp)
+        DesugaredAst.ExtMatchRule(p, e, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Pattern]] `pat0`.
@@ -915,7 +971,9 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.RestrictableChooseRule]] `rule0`.
     */
-  private def visitRestrictableChooseRule(rule0: WeededAst.RestrictableChooseRule)(implicit flix: Flix): DesugaredAst.RestrictableChooseRule = rule0 match {
+  private def visitRestrictableChooseRule(rule0: WeededAst.RestrictableChooseRule)(implicit
+    flix: Flix
+  ): DesugaredAst.RestrictableChooseRule = rule0 match {
     case WeededAst.RestrictableChooseRule(pat, exp) =>
       val p = visitRestrictableChoosePattern(pat)
       val e = visitExp(exp)
@@ -925,8 +983,10 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.RestrictableChoosePattern]] `pat0`.
     */
-  private def visitRestrictableChoosePattern(pat0: WeededAst.RestrictableChoosePattern): DesugaredAst.RestrictableChoosePattern = {
-    def visitVarOrWild(varOrWild0: WeededAst.RestrictableChoosePattern.VarOrWild): DesugaredAst.RestrictableChoosePattern.VarOrWild =
+  private def visitRestrictableChoosePattern(pat0: WeededAst.RestrictableChoosePattern)
+    : DesugaredAst.RestrictableChoosePattern = {
+    def visitVarOrWild(varOrWild0: WeededAst.RestrictableChoosePattern.VarOrWild)
+      : DesugaredAst.RestrictableChoosePattern.VarOrWild =
       varOrWild0 match {
         case WeededAst.RestrictableChoosePattern.Wild(loc) =>
           DesugaredAst.RestrictableChoosePattern.Wild(loc)
@@ -960,25 +1020,27 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.HandlerRule]] `rule0`.
     */
-  private def visitHandlerRule(rule0: WeededAst.HandlerRule)(implicit flix: Flix): DesugaredAst.HandlerRule = rule0 match {
-    case WeededAst.HandlerRule(op, fparams, exp, loc) =>
-      val fps = visitFormalParams(fparams)
-      val e = visitExp(exp)
-      DesugaredAst.HandlerRule(op, fps, e, loc)
-  }
+  private def visitHandlerRule(rule0: WeededAst.HandlerRule)(implicit flix: Flix): DesugaredAst.HandlerRule =
+    rule0 match {
+      case WeededAst.HandlerRule(op, fparams, exp, loc) =>
+        val fps = visitFormalParams(fparams)
+        val e = visitExp(exp)
+        DesugaredAst.HandlerRule(op, fps, e, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.JvmMethod]] `method0`.
     */
-  private def visitJvmMethod(method0: WeededAst.JvmMethod)(implicit flix: Flix): DesugaredAst.JvmMethod = method0 match {
-    case WeededAst.JvmMethod(ann, ident, fparams, exp, tpe, eff, loc) =>
-      val a = ann.map(visitJvmAnnotation)
-      val fps = visitFormalParams(fparams)
-      val e = visitExp(exp)
-      val t = visitType(tpe)
-      val ef = eff.map(visitType)
-      DesugaredAst.JvmMethod(a, ident, fps, e, t, ef, loc)
-  }
+  private def visitJvmMethod(method0: WeededAst.JvmMethod)(implicit flix: Flix): DesugaredAst.JvmMethod =
+    method0 match {
+      case WeededAst.JvmMethod(ann, ident, fparams, exp, tpe, eff, loc) =>
+        val a = ann.map(visitJvmAnnotation)
+        val fps = visitFormalParams(fparams)
+        val e = visitExp(exp)
+        val t = visitType(tpe)
+        val ef = eff.map(visitType)
+        DesugaredAst.JvmMethod(a, ident, fps, e, t, ef, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.JvmAnnotation]] `ann0`.
@@ -989,7 +1051,9 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.JvmConstructor]] `constructor0`.
     */
-  private def visitJvmConstructor(constructor0: WeededAst.JvmConstructor)(implicit flix: Flix): DesugaredAst.JvmConstructor = constructor0 match {
+  private def visitJvmConstructor(constructor0: WeededAst.JvmConstructor)(implicit
+    flix: Flix
+  ): DesugaredAst.JvmConstructor = constructor0 match {
     case WeededAst.JvmConstructor(exp, tpe, eff, loc) =>
       val e = visitExp(exp)
       val t = visitType(tpe)
@@ -1000,7 +1064,9 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.SelectChannelRule]] `rule0`.
     */
-  private def visitSelectChannelRule(rule0: WeededAst.SelectChannelRule)(implicit flix: Flix): DesugaredAst.SelectChannelRule = rule0 match {
+  private def visitSelectChannelRule(rule0: WeededAst.SelectChannelRule)(implicit
+    flix: Flix
+  ): DesugaredAst.SelectChannelRule = rule0 match {
     case WeededAst.SelectChannelRule(ident, exp1, exp2, loc) =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
@@ -1010,7 +1076,9 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.ParYieldFragment]] `frag0`.
     */
-  private def visitParYieldFragment(frag0: WeededAst.ParYieldFragment)(implicit flix: Flix): DesugaredAst.ParYieldFragment = frag0 match {
+  private def visitParYieldFragment(frag0: WeededAst.ParYieldFragment)(implicit
+    flix: Flix
+  ): DesugaredAst.ParYieldFragment = frag0 match {
     case WeededAst.ParYieldFragment(pat, exp, loc) =>
       val p = visitPattern(pat)
       val e = visitExp(exp)
@@ -1020,11 +1088,12 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Predicate.Head]] `frag0`.
     */
-  private def visitHead(head0: WeededAst.Predicate.Head)(implicit flix: Flix): DesugaredAst.Predicate.Head = head0 match {
-    case WeededAst.Predicate.Head.Atom(pred, den, exps, loc) =>
-      val e = visitExps(exps)
-      DesugaredAst.Predicate.Head.Atom(pred, den, e, loc)
-  }
+  private def visitHead(head0: WeededAst.Predicate.Head)(implicit flix: Flix): DesugaredAst.Predicate.Head =
+    head0 match {
+      case WeededAst.Predicate.Head.Atom(pred, den, exps, loc) =>
+        val e = visitExps(exps)
+        DesugaredAst.Predicate.Head.Atom(pred, den, e, loc)
+    }
 
   /**
     * Desugars the given [[WeededAst.Constraint]] `constraint0`.
@@ -1041,24 +1110,27 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Predicate.Body]] `body0`.
     */
-  private def visitPredicateBody(body0: WeededAst.Predicate.Body)(implicit flix: Flix): DesugaredAst.Predicate.Body = body0 match {
-    case WeededAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, loc) =>
-      val ts = terms.map(visitPattern)
-      DesugaredAst.Predicate.Body.Atom(pred, den, polarity, fixity, ts, loc)
+  private def visitPredicateBody(body0: WeededAst.Predicate.Body)(implicit flix: Flix): DesugaredAst.Predicate.Body =
+    body0 match {
+      case WeededAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, loc) =>
+        val ts = terms.map(visitPattern)
+        DesugaredAst.Predicate.Body.Atom(pred, den, polarity, fixity, ts, loc)
 
-    case WeededAst.Predicate.Body.Functional(idents, exp, loc) =>
-      val e = visitExp(exp)
-      DesugaredAst.Predicate.Body.Functional(idents, e, loc)
+      case WeededAst.Predicate.Body.Functional(idents, exp, loc) =>
+        val e = visitExp(exp)
+        DesugaredAst.Predicate.Body.Functional(idents, e, loc)
 
-    case WeededAst.Predicate.Body.Guard(exp, loc) =>
-      val e = visitExp(exp)
-      DesugaredAst.Predicate.Body.Guard(e, loc)
-  }
+      case WeededAst.Predicate.Body.Guard(exp, loc) =>
+        val e = visitExp(exp)
+        DesugaredAst.Predicate.Body.Guard(e, loc)
+    }
 
   /**
     * Desugars the given list of [[WeededAst.Predicate.Body]] `bodies0`.
     */
-  private def visitPredicateBodies(bodies0: List[WeededAst.Predicate.Body])(implicit flix: Flix): List[DesugaredAst.Predicate.Body] =
+  private def visitPredicateBodies(bodies0: List[WeededAst.Predicate.Body])(implicit
+    flix: Flix
+  ): List[DesugaredAst.Predicate.Body] =
     bodies0.map(visitPredicateBody)
 
   /**
@@ -1076,7 +1148,8 @@ object Desugar {
   /**
     * Desugars the given [[WeededAst.Pattern.Record.RecordLabelPattern]] `pat0`.
     */
-  private def visitRecordLabelPattern(pat0: WeededAst.Pattern.Record.RecordLabelPattern): DesugaredAst.Pattern.Record.RecordLabelPattern = pat0 match {
+  private def visitRecordLabelPattern(pat0: WeededAst.Pattern.Record.RecordLabelPattern)
+    : DesugaredAst.Pattern.Record.RecordLabelPattern = pat0 match {
     case WeededAst.Pattern.Record.RecordLabelPattern(label, pat, loc) =>
       val p = pat.map(visitPattern)
       DesugaredAst.Pattern.Record.RecordLabelPattern(label, p, loc)
@@ -1092,7 +1165,12 @@ object Desugar {
     *   f(a, b)
     * }}}
     */
-  private def desugarInfix(exp1: WeededAst.Expr, exp2: WeededAst.Expr, exp3: WeededAst.Expr, loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr.Apply = {
+  private def desugarInfix(
+    exp1: WeededAst.Expr,
+    exp2: WeededAst.Expr,
+    exp3: WeededAst.Expr,
+    loc0: SourceLocation
+  )(implicit flix: Flix): DesugaredAst.Expr.Apply = {
     val e1 = visitExp(exp1)
     val e2 = visitExp(exp2)
     val e3 = visitExp(exp3)
@@ -1114,7 +1192,11 @@ object Desugar {
     * }}}
     *
     */
-  private def desugarApplicativeFor(frags0: List[WeededAst.ForFragment.Generator], exp0: WeededAst.Expr, loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarApplicativeFor(
+    frags0: List[WeededAst.ForFragment.Generator],
+    exp0: WeededAst.Expr,
+    loc0: SourceLocation
+  )(implicit flix: Flix): DesugaredAst.Expr = {
     val fqnAp = "Applicative.ap"
     val fqnMap = "Functor.map"
     val yieldExp = visitExp(exp0)
@@ -1152,7 +1234,9 @@ object Desugar {
     *   ForEach.foreach(x -> if (x > 0) ForEach.foreach(y -> println(x + y), ys) else (), xs)
     * }}}
     */
-  private def desugarForEach(frags0: List[WeededAst.ForFragment], exp0: WeededAst.Expr)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarForEach(frags0: List[WeededAst.ForFragment], exp0: WeededAst.Expr)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     val fqnForEach = "ForEach.forEach"
 
     frags0.foldRight(visitExp(exp0)) {
@@ -1190,7 +1274,11 @@ object Desugar {
     *   Monad.flatMap(x -> if (x > 0) Monad.flatMap(y -> Applicative.point(x + y), ys) else MonadZero.empty(), xs)
     * }}}
     */
-  private def desugarMonadicFor(frags0: List[WeededAst.ForFragment], exp0: WeededAst.Expr, loc0: SourceLocation)(implicit flix: Flix): Expr = {
+  private def desugarMonadicFor(
+    frags0: List[WeededAst.ForFragment],
+    exp0: WeededAst.Expr,
+    loc0: SourceLocation
+  )(implicit flix: Flix): Expr = {
     val fqnFlatMap = "Monad.flatMap"
     val fqnPoint = "Applicative.point"
     val fqnZero = "MonadZero.empty"
@@ -1221,7 +1309,13 @@ object Desugar {
   /**
     * Rewrites a let-match to a regular let-binding or a full pattern match.
     */
-  private def desugarLetMatch(pat0: WeededAst.Pattern, tpe0: Option[WeededAst.Type], exp1: WeededAst.Expr, exp2: WeededAst.Expr, loc0: SourceLocation)(implicit flix: Flix): Expr = {
+  private def desugarLetMatch(
+    pat0: WeededAst.Pattern,
+    tpe0: Option[WeededAst.Type],
+    exp1: WeededAst.Expr,
+    exp2: WeededAst.Expr,
+    loc0: SourceLocation
+  )(implicit flix: Flix): Expr = {
     val p = visitPattern(pat0)
     val t = tpe0.map(visitType)
     val e1 = visitExp(exp1)
@@ -1240,7 +1334,9 @@ object Desugar {
   /**
     * Rewrites empty tuples to [[Constant.Unit]] and eliminate single-element tuples.
     */
-  private def desugarTuple(exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarTuple(exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     val es = visitExps(exps0)
     es match {
       case Nil => DesugaredAst.Expr.Cst(Constant.Unit, loc0)
@@ -1258,7 +1354,9 @@ object Desugar {
     *
     * E.g., `1 :: 2 :: 3 :: ... :: 25 :: xs` is translated to `List.append(Vector.toList(Vector#{1, 2, 3, ..., 25}), xs)`.
     */
-  private def desugarFCons(exp1: WeededAst.Expr, exp2: WeededAst.Expr, loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarFCons(exp1: WeededAst.Expr, exp2: WeededAst.Expr, loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     val (flattened, rest) = flattenFCons(exp1, exp2)
     if (flattened.length > 20) {
       val desugaredFCons = desugarListLit(flattened, loc0)
@@ -1293,14 +1391,20 @@ object Desugar {
     * This function terminates when it encounters anything that is not an FCons expression.
     *
     */
-  private def flattenFCons(exp1: WeededAst.Expr, exp2: WeededAst.Expr): (List[WeededAst.Expr], Option[WeededAst.Expr]) = {
+  private def flattenFCons(
+    exp1: WeededAst.Expr,
+    exp2: WeededAst.Expr
+  ): (List[WeededAst.Expr], Option[WeededAst.Expr]) = {
     @tailrec
-    def flatten(exp: WeededAst.Expr, acc: List[WeededAst.Expr]): (List[WeededAst.Expr], Option[WeededAst.Expr]) = exp match {
-      case WeededAst.Expr.FCons(e1, e2, _) => flatten(e2, e1 :: acc)
-      case WeededAst.Expr.Ambiguous(Name.QName(nname, Name.Ident("Nil", _), _), _) if nname.idents == "List" :: Nil => (acc.reverse, None)
-      case WeededAst.Expr.Ambiguous(Name.QName(nname, Name.Ident("Nil", _), _), _) if nname.idents.isEmpty => (acc.reverse, None)
-      case _ => (acc.reverse, Some(exp))
-    }
+    def flatten(exp: WeededAst.Expr, acc: List[WeededAst.Expr]): (List[WeededAst.Expr], Option[WeededAst.Expr]) =
+      exp match {
+        case WeededAst.Expr.FCons(e1, e2, _) => flatten(e2, e1 :: acc)
+        case WeededAst.Expr.Ambiguous(Name.QName(nname, Name.Ident("Nil", _), _), _) if nname.idents == "List" :: Nil =>
+          (acc.reverse, None)
+        case WeededAst.Expr.Ambiguous(Name.QName(nname, Name.Ident("Nil", _), _), _) if nname.idents.isEmpty =>
+          (acc.reverse, None)
+        case _ => (acc.reverse, Some(exp))
+      }
 
     flatten(exp2, List(exp1))
   }
@@ -1308,14 +1412,18 @@ object Desugar {
   /**
     * Rewrites [[WeededAst.Expr.ListLit]] (`List#{1, 2, 3}`) expression into `Vector.toList(Vector#{1, 2, 3})`.
     */
-  private def desugarListLit(exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarListLit(exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     desugarCollectionLitToVec("Vector.toList", exps0, loc0)
   }
 
   /**
     * Rewrites [[WeededAst.Expr.SetLit]] (`Set#{1, 2}`) into `Vector.toSet(Vector#{1, 2})`.
     */
-  private def desugarSetLit(exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarSetLit(exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     if (exps0.isEmpty) {
       // Vector.toSet requires an instance of Order[a]
       // which we do not have for an empty literal
@@ -1330,7 +1438,9 @@ object Desugar {
   /**
     * Rewrites [[WeededAst.Expr.MapLit]] (`Map#{1 => 2, 2 => 3}`) into `Vector.toMap(Vector#{(1, 2), (2, 3)})`.
     */
-  private def desugarMapLit(exps0: List[(WeededAst.Expr, WeededAst.Expr)], loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarMapLit(exps0: List[(WeededAst.Expr, WeededAst.Expr)], loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     if (exps0.isEmpty) {
       // Vector.toMap requires an instance of Order[a]
       // which we do not have for an empty literal
@@ -1348,7 +1458,9 @@ object Desugar {
     *
     * Conceptually, it returns (in Flix): `fqn(Vector#{exps})`.
     */
-  private def desugarCollectionLitToVec(fqn: String, exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarCollectionLitToVec(fqn: String, exps0: List[WeededAst.Expr], loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr = {
     val es = visitExps(exps0)
     val vectorLit = DesugaredAst.Expr.VectorLit(es, loc0)
     mkApplyFqn(fqn, List(vectorLit), loc0)
@@ -1366,7 +1478,13 @@ object Desugar {
     *   query e1, e2, e3, #{ #Result(x, y, z) :- A(x, y), B(y) if x > 0 } select (x, y, z) from A(x, y), B(z) where x > 0
     * }}}
     */
-  private def desugarFixpointQueryWithSelect(exps0: List[WeededAst.Expr], selects0: List[WeededAst.Expr], from0: List[Predicate.Body], where0: List[WeededAst.Expr], loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr = {
+  private def desugarFixpointQueryWithSelect(
+    exps0: List[WeededAst.Expr],
+    selects0: List[WeededAst.Expr],
+    from0: List[Predicate.Body],
+    where0: List[WeededAst.Expr],
+    loc0: SourceLocation
+  )(implicit flix: Flix): DesugaredAst.Expr = {
     val exps = visitExps(exps0)
     val selects = visitExps(selects0)
     val from = visitPredicateBodies(from0)
@@ -1417,7 +1535,11 @@ object Desugar {
     * @param exp0 the body of the lambda.
     * @param loc0 the location of the entire lambda.
     */
-  private def desugarLambdaExtMatch(pat0: DesugaredAst.ExtPattern, exp0: DesugaredAst.Expr, loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr.Lambda = {
+  private def desugarLambdaExtMatch(
+    pat0: DesugaredAst.ExtPattern,
+    exp0: DesugaredAst.Expr,
+    loc0: SourceLocation
+  )(implicit flix: Flix): DesugaredAst.Expr.Lambda = {
     // The name of the lambda parameter.
     val ident = Name.Ident("matchVar" + Flix.Delimiter + flix.genSym.freshId(), loc0.asSynthetic)
 
@@ -1449,7 +1571,9 @@ object Desugar {
     * @param exp0 the body of the lambda.
     * @param loc0 the location of the entire lambda.
     */
-  private def desugarLambdaMatch(pat0: DesugaredAst.Pattern, exp0: DesugaredAst.Expr, loc0: SourceLocation)(implicit flix: Flix): DesugaredAst.Expr.Lambda = {
+  private def desugarLambdaMatch(pat0: DesugaredAst.Pattern, exp0: DesugaredAst.Expr, loc0: SourceLocation)(implicit
+    flix: Flix
+  ): DesugaredAst.Expr.Lambda = {
     // The name of the lambda parameter.
     val ident = Name.Ident("matchVar" + Flix.Delimiter + flix.genSym.freshId(), loc0.asSynthetic)
 

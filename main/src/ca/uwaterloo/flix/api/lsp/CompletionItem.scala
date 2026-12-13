@@ -16,9 +16,7 @@ import scala.jdk.CollectionConverters.SeqHasAsJava
 /**
   * Companion object of [[CompletionItem]].
   */
-object CompletionItem {
-
-}
+object CompletionItem {}
 
 /**
   * Represents a `CompletionItem` in LSP.
@@ -50,7 +48,8 @@ case class CompletionItem(
   additionalTextEdits: List[TextEdit] = Nil,
   insertTextFormat: InsertTextFormat = InsertTextFormat.PlainText,
   commitCharacters: List[String] = Nil,
-  command: Option[Command] = None) {
+  command: Option[Command] = None
+) {
 
   def toJSON: JValue =
     ("label" -> label) ~

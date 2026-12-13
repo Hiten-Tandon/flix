@@ -18,7 +18,10 @@ object RecordConstraintSolver {
   /**
     * Unifies the two given record row types.
     */
-  def solve(tpe1: Type, tpe2: Type, scope: RegionScope, renv: RigidityEnv, prov: Provenance)(implicit progress: Progress, flix: Flix): (List[TypeConstraint], Substitution) = (tpe1, tpe2) match {
+  def solve(tpe1: Type, tpe2: Type, scope: RegionScope, renv: RigidityEnv, prov: Provenance)(implicit
+    progress: Progress,
+    flix: Flix
+  ): (List[TypeConstraint], Substitution) = (tpe1, tpe2) match {
 
     // ----------
     // ρ ~ ρ => ∅
@@ -47,19 +50,28 @@ object RecordConstraintSolver {
     //
     // -------------------------------------------------------------
     // ( ℓ : τ₁  | ρ₁ ) ~ ( ℓ : τ₂  | ρ₂ )  =>  { τ₁ ~ τ₂, ρ₁ ~ ρ₂ }
-    case (Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label1), _), t1, _), rest1, _), Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label2), _), t2, _), rest2, _)) if label1 == label2 =>
+    case (
+          Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label1), _), t1, _), rest1, _),
+          Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label2), _), t2, _), rest2, _)
+        ) if label1 == label2 =>
       progress.markProgress()
       val labelProv = Provenance.Label(label1, label1.loc, label2.loc, prov)
-      (List(TypeConstraint.Equality(t1, t2, labelProv), TypeConstraint.Equality(rest1, rest2, prov)), Substitution.empty)
+      (
+        List(TypeConstraint.Equality(t1, t2, labelProv), TypeConstraint.Equality(rest1, rest2, prov)),
+        Substitution.empty
+      )
 
     // If labels do not match, then we pivot the right row to make them match.
     //
     //        ρ₂ ~~{ℓ : τ₁}~~> { ℓ : τ₃ | ρ₃ } ; S
     // -------------------------------------------------
     // { ℓ : τ₁ | ρ₁ } ~ ρ₂  => { τ₁ ~ τ₃, ρ₁ ~ ρ₃ } ; S
-    case (r1@Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), _), t1, _), rest1, _), r2) =>
+    case (r1 @ Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), _), t1, _), rest1, _), r2) =>
       pivot(r2, label, t1, r1.typeVars.map(_.sym))(scope, renv, flix) match {
-        case Some((Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label3), _), t3, _), rest3, _), subst)) =>
+        case Some((
+              Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label3), _), t3, _), rest3, _),
+              subst
+            )) =>
           progress.markProgress()
           val labelProv = Provenance.Label(label, label.loc, label3.loc, prov)
           (List(TypeConstraint.Equality(t1, t3, labelProv), TypeConstraint.Equality(rest1, rest3, prov)), subst)
@@ -79,13 +91,18 @@ object RecordConstraintSolver {
     *
     * Returns None if no such pivot is possible.
     */
-  private def pivot(row: Type, hdLabel: Name.Label, hdTpe: Type, tvars: Set[Symbol.KindedTypeVarSym])(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): Option[(Type, Substitution)] = row match {
+  private def pivot(row: Type, hdLabel: Name.Label, hdTpe: Type, tvars: Set[Symbol.KindedTypeVarSym])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): Option[(Type, Substitution)] = row match {
 
     // If head labels match, then there is nothing to do. We return the same row.
     //
     // -------------------------------------------
     // { ℓ : τ₁ | ρ } ~~{ℓ : τ₂}~~> { ℓ : τ₁ | ρ }
-    case r@Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), _), _, _), _, _) if label == hdLabel =>
+    case r @ Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), _), _, _), _, _)
+        if label == hdLabel =>
       Some((r, Substitution.empty))
 
     // If head labels do not match, we need to recurse and bring the selected label to the front.
@@ -98,7 +115,11 @@ object RecordConstraintSolver {
         case (Type.Apply(newHead, newRest, _), subst) =>
           // The new row from the recursive call has the selected label at the head.
           // Now we just swap the new row's head with ours, to keep the selected label on top.
-          val newRow = Type.Apply(newHead, Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), loc), tpe, loc), newRest, loc), loc)
+          val newRow = Type.Apply(
+            newHead,
+            Type.Apply(Type.Apply(Type.Cst(TypeConstructor.RecordRowExtend(label), loc), tpe, loc), newRest, loc),
+            loc
+          )
           (newRow, subst)
 
         case _ => throw InternalCompilerException("unexpected non-row", loc)

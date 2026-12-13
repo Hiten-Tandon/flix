@@ -1,6 +1,6 @@
 mod TestRef {
 
-    use Assert.{assertEq, assertNeq};
+    use Assert.{assertEq, assertNeq}
 
     @Test
     def get01(): Unit \ Assert = region rc {
@@ -60,7 +60,7 @@ mod TestRef {
     @Test
     def transform03(): Unit \ Assert = region rc {
         let rf = Ref.fresh(rc, Ref.fresh(rc, "a"));
-        Ref.transform(rf1 -> { Ref.transform(_ -> "A", rf1) ; rf1 }, rf);
+        Ref.transform(rf1 -> { Ref.transform(_ -> "A", rf1); rf1 }, rf);
         assertEq(expected = "A", Ref.get(Ref.get(rf)))
     }
 

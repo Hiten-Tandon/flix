@@ -134,7 +134,7 @@ mod Test.Exp.Fixpoint.Query {
         let r = query p select x from P(x);
         assertEq(expected = Vector#{(1, 2), (3, 4), (3, 5)}, r)
 
-    def foodDb(): #{Food(String), Fastfood(String), Healthy(String), Snack(String), Vegetable(String) | r} = #{
+    def foodDb(): #{ Food(String), Fastfood(String), Healthy(String), Snack(String), Vegetable(String) | r } = #{
         Fastfood("Banana").
         Fastfood("Burger").
         Fastfood("Pizza").
@@ -156,9 +156,15 @@ mod Test.Exp.Fixpoint.Query {
         Food(x) :- Vegetable(x).
     }
 
-    def pathDb(): #{Edge(Int32, Int32), Path(Int32, Int32) | r} = #{
-        Edge(1, 2). Edge(2, 3). Edge(3, 4). Edge(4, 5).
-        Edge(5, 6). Edge(6, 7). Edge(7, 8). Edge(8, 9).
+    def pathDb(): #{ Edge(Int32, Int32), Path(Int32, Int32) | r } = #{
+        Edge(1, 2).
+        Edge(2, 3).
+        Edge(3, 4).
+        Edge(4, 5).
+        Edge(5, 6).
+        Edge(6, 7).
+        Edge(7, 8).
+        Edge(8, 9).
 
         Path(x, y) :- Edge(x, y).
         Path(x, z) :- Path(x, y), Edge(y, z).

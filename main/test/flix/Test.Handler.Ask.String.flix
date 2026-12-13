@@ -1,6 +1,6 @@
 mod Test.Handler.Ask.String {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: String): Unit
@@ -43,7 +43,7 @@ mod Test.Handler.Ask.String {
         case "x" => "y"
         case "y" => "z"
         case "z" => "a"
-        case _ => unreachable!()
+        case _   => unreachable!()
     }
 
     def range(a: String, b: String): List[String] =

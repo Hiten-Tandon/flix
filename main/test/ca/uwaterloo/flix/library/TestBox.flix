@@ -1,7 +1,8 @@
 mod TestBox {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
     use Box.{box, unbox}
+
     import java.lang.Boolean
     import java.lang.Character
     import java.lang.Float

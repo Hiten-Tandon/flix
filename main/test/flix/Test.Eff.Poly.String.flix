@@ -2,16 +2,16 @@ mod Test.Eff.Poly.String {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.String {
                 if (x == "hello") {
                     discard k("world");
                     k("done")
-                } else k("unexpected")
+                } else
+                    k("unexpected")
         };
         assertEq(expected = "done", result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.String {
             State.put("hello");
             State.get()
         } with handler State {
-            def get(k) = k("world")
+            def get(k)     = k("world")
             def put(x, _k) = if (x == "hello") "world" else "unexpected"
         };
         assertEq(expected = "world", result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.String {
             State.put("hello");
             State.get()
         } with handler State {
-            def get(k) = k("world")
+            def get(k)    = k("world")
             def put(x, k) = if (x == "hello") k(()) else "unexpected"
         };
         assertEq(expected = "world", result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.String {
                 if (x == "hello") {
                     discard k(());
                     k(())
-                } else "unexpected"
+                } else
+                    "unexpected"
         };
         assertEq(expected = "world", result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.String {
                 if (error == 42) {
                     discard k("world");
                     k("done")
-                } else k("unexpected")
+                } else
+                    k("unexpected")
         };
         assertEq(expected = "done", result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.String {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice("hello") with handler AskTell {
             def askTell(x, k) =
-                if (x == "hello") k("world")
-                else if (x == "world") k("done")
-                else k("unexpected")
+                if (x == "hello")
+                    k("world")
+                else if (x == "world")
+                    k("done")
+                else
+                    k("unexpected")
         };
         assertEq(expected = "done", result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.String {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth("hello", 42) with handler AskTell {
             def askTell(x, k) = if (x == "hello") k("world") else unreachable!()
-        } with handler State {
-            def get(k) = k(43)
+        }
+                                              with handler State {
+            def get(k)    = k(43)
             def put(x, k) = if (x == 42) k(()) else unreachable!()
         };
         assertEq(expected = ("world", 43), result)

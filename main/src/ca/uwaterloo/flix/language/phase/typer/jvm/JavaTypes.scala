@@ -170,7 +170,11 @@ object JavaTypes {
     *   - A wildcard `? extends T` resolves to the resolution of `T`.
     *   - A generic array `T[]` resolves to a Flix array of the resolution of `T` in the `Global` region.
     */
-  def flixTypeOf(javaType: JavaType, subst: Map[JavaTypeVariable, Type], loc: SourceLocation)(fallback: => Type)(implicit flix: Flix): Type = javaType match {
+  def flixTypeOf(
+    javaType: JavaType,
+    subst: Map[JavaTypeVariable, Type],
+    loc: SourceLocation
+  )(fallback: => Type)(implicit flix: Flix): Type = javaType match {
     case JavaType.Variable(variable, _) =>
       subst.getOrElse(variable, fallback)
     case JavaType.Parameterized(erasure, arguments) =>
@@ -191,7 +195,7 @@ object JavaTypes {
   /** Applies the Flix type of `desc` to one `mkArg` per type parameter of `desc`. */
   private def instantiate(desc: ClassDesc, loc: SourceLocation)(mkArg: => Type)(implicit flix: Flix): Type =
     flixTypeOf(desc, loc) match {
-      case base@Type.Cst(TypeConstructor.Native(_, arity), _) => Type.mkApply(base, List.fill(arity)(mkArg), loc)
+      case base @ Type.Cst(TypeConstructor.Native(_, arity), _) => Type.mkApply(base, List.fill(arity)(mkArg), loc)
       case base => base // Primitive types, arrays, and the special classes have no type parameters.
     }
 

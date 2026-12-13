@@ -1,6 +1,6 @@
 package dev.flix.test;
 
-abstract public class TestClassWithDefaultConstructor {
+public abstract class TestClassWithDefaultConstructor {
   public int m_x;
   public String m_y;
 
@@ -10,6 +10,7 @@ abstract public class TestClassWithDefaultConstructor {
   }
 
   public abstract int abstractMethod(int x);
+
   public String concreteMethod(String y) {
     return m_y + y;
   }

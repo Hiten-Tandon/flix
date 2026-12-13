@@ -15,31 +15,66 @@ import org.scalatest.funsuite.AnyFunSuite
 class TestSymbolSet extends AnyFunSuite with TestUtils {
   def sameSymbolSet(s1: SymbolSet, s2: SymbolSet): Boolean = {
     s1.enums == s2.enums &&
-      s1.structs == s2.structs &&
-      s1.traits == s2.traits &&
-      s1.effects == s2.effects
+    s1.structs == s2.structs &&
+    s1.traits == s2.traits &&
+    s1.effects == s2.effects
   }
 
   test("`ambiguous` unit test a") {
-    val testSetA = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.c")), Set.empty, Set.empty, Set.empty
+    val testSetA = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.c")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
-    val testSetB = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("A.b"), Symbol.mkEnumSym("C.b")), Set.empty, Set.empty, Set.empty
+    val testSetB = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("A.b"),
+        Symbol.mkEnumSym("C.b")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
     val result = SymbolSet.ambiguous(testSetA, testSetB)
-    val expected = SymbolSet(Set(
-      Symbol.mkEnumSym("A.b"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.b")), Set.empty, Set.empty, Set.empty
+    val expected = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.b"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.b")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
     assert(sameSymbolSet(result, expected))
   }
 
   test("`ambiguous` unit test b") {
-    val testSetA = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.c")), Set.empty, Set.empty, Set.empty
+    val testSetA = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.c")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
-    val testSetB = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.c")), Set.empty, Set.empty, Set.empty
+    val testSetB = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.c")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
     val result = SymbolSet.ambiguous(testSetA, testSetB)
     val expected = SymbolSet(Set.empty, Set.empty, Set.empty, Set.empty)
@@ -47,11 +82,25 @@ class TestSymbolSet extends AnyFunSuite with TestUtils {
   }
 
   test("`ambiguous` unit test c") {
-    val testSetA = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.c")), Set.empty, Set.empty, Set.empty
+    val testSetA = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.c")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
-    val testSetB = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.d")), Set.empty, Set.empty, Set.empty
+    val testSetB = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.d")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
     val result = SymbolSet.ambiguous(testSetA, testSetB)
     val expected = SymbolSet(Set.empty, Set.empty, Set.empty, Set.empty)
@@ -59,11 +108,25 @@ class TestSymbolSet extends AnyFunSuite with TestUtils {
   }
 
   test("`ambiguous` unit test d") {
-    val testSetA = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.c")), Set.empty, Set.empty, Set.empty
+    val testSetA = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.c")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
-    val testSetB = SymbolSet(Set(
-      Symbol.mkEnumSym("A.a"), Symbol.mkEnumSym("B.b"), Symbol.mkEnumSym("C.c")), Set.empty, Set.empty, Set.empty
+    val testSetB = SymbolSet(
+      Set(
+        Symbol.mkEnumSym("A.a"),
+        Symbol.mkEnumSym("B.b"),
+        Symbol.mkEnumSym("C.c")
+      ),
+      Set.empty,
+      Set.empty,
+      Set.empty
     )
     val result = SymbolSet.ambiguous(testSetA, testSetB)
     val expected = SymbolSet(Set.empty, Set.empty, Set.empty, Set.empty)
@@ -74,7 +137,8 @@ class TestSymbolSet extends AnyFunSuite with TestUtils {
     val testSetA = SymbolSet(Set(Symbol.mkEnumSym("A.Color")), Set.empty, Set.empty, Set.empty)
     val testSetB = SymbolSet(Set(Symbol.mkEnumSym("B.Color")), Set.empty, Set.empty, Set.empty)
     val result = SymbolSet.ambiguous(testSetA, testSetB)
-    val expected = SymbolSet(Set(Symbol.mkEnumSym("A.Color"), Symbol.mkEnumSym("B.Color")), Set.empty, Set.empty, Set.empty)
+    val expected =
+      SymbolSet(Set(Symbol.mkEnumSym("A.Color"), Symbol.mkEnumSym("B.Color")), Set.empty, Set.empty, Set.empty)
     assert(sameSymbolSet(result, expected))
   }
 
@@ -90,7 +154,8 @@ class TestSymbolSet extends AnyFunSuite with TestUtils {
     val testSetA = SymbolSet(Set.empty, Set.empty, Set(Symbol.mkTraitSym("A.Show")), Set.empty)
     val testSetB = SymbolSet(Set.empty, Set.empty, Set(Symbol.mkTraitSym("B.Show")), Set.empty)
     val result = SymbolSet.ambiguous(testSetA, testSetB)
-    val expected = SymbolSet(Set.empty, Set.empty, Set(Symbol.mkTraitSym("A.Show"), Symbol.mkTraitSym("B.Show")), Set.empty)
+    val expected =
+      SymbolSet(Set.empty, Set.empty, Set(Symbol.mkTraitSym("A.Show"), Symbol.mkTraitSym("B.Show")), Set.empty)
     assert(sameSymbolSet(result, expected))
   }
 

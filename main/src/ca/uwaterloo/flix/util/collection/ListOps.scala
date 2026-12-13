@@ -23,7 +23,10 @@ object ListOps {
     def loop(l1: List[T1], l2: List[T2], acc: List[(T1, T2)]): List[(T1, T2)] = (l1, l2) match {
       case (x :: xs, y :: ys) => loop(xs, ys, (x, y) :: acc)
       case (Nil, Nil) => acc.reverse
-      case _ => throw InternalCompilerException(s"Zipped lists of length ${list1.length} and ${list2.length}.", SourceLocation.Unknown)
+      case _ => throw InternalCompilerException(
+          s"Zipped lists of length ${list1.length} and ${list2.length}.",
+          SourceLocation.Unknown
+        )
     }
 
     loop(list1, list2, Nil)
@@ -35,7 +38,10 @@ object ListOps {
     def loop(l1: List[T1], l2: List[T2], i: Int, acc: List[(T1, T2, Int)]): List[(T1, T2, Int)] = (l1, l2) match {
       case (x :: xs, y :: ys) => loop(xs, ys, i + 1, (x, y, i) :: acc)
       case (Nil, Nil) => acc.reverse
-      case _ => throw InternalCompilerException(s"Zipped lists of length ${list1.length} and ${list2.length}.", SourceLocation.Unknown)
+      case _ => throw InternalCompilerException(
+          s"Zipped lists of length ${list1.length} and ${list2.length}.",
+          SourceLocation.Unknown
+        )
     }
 
     loop(list1, list2, 0, Nil)
@@ -61,7 +67,6 @@ object ListOps {
   def zipTruncate[T1, T2](list1: List[T1], list2: List[T2]): List[(T1, T2)] = {
     list1.zip(list2)
   }
-
 
   /**
     * Unzips the given list of 4-tuples into 4 lists.
@@ -102,7 +107,7 @@ object ListOps {
     def loop(l: List[A], acc: List[B]): Option[List[B]] = l match {
       case x :: xs =>
         f(x) match {
-          case Some(v) => loop(xs, v::acc)
+          case Some(v) => loop(xs, v :: acc)
           case None => None
         }
       case Nil => Some(acc.reverse)

@@ -21,7 +21,7 @@ mod Test.Exp.Null {
     }
 
     @CompileTest
-    def testNullRecord01(): {|} = unchecked_cast(null as {|})
+    def testNullRecord01(): { | } = unchecked_cast(null as { | })
 
     @CompileTest
     def testNullRecord02(): {name = String} = unchecked_cast(null as {name = String})

@@ -81,62 +81,62 @@ mod Test.Exp.Let.Match {
 
     @Test
     def testLetMatch14(): Unit \ Assert =
-        let { x } = { x = 1 };
+        let {x} = {x = 1};
         assertEq(expected = true, x == 1)
 
     @Test
     def testLetMatch15(): Unit \ Assert =
-        let { x = x } = { x = 1 };
+        let {x = x} = {x = 1};
         assertEq(expected = true, x == 1)
 
     @Test
     def testLetMatch16(): Unit \ Assert =
-        let { x | _ } = { x = 1, y = "" };
+        let {x | _} = {x = 1, y = ""};
         assertEq(expected = true, x == 1)
 
     @Test
     def testLetMatch17(): Unit \ Assert =
-        let { x, y } = { x = 1, y = "" };
+        let {x, y} = {x = 1, y = ""};
         assertEq(expected = true, x == 1 and y == "")
 
     @Test
     def testLetMatch18(): Unit \ Assert =
-        let { y, x } = { x = 1, y = "" };
+        let {y, x} = {x = 1, y = ""};
         assertEq(expected = true, x == 1 and y == "")
 
     @Test
     def testLetMatch19(): Unit \ Assert =
-        let { y, x = a, x} = { x = 1, y = "", x = false};
+        let {y, x = a, x} = {x = 1, y = "", x = false};
         assertEq(expected = true, (a == 1 and y == "") and x == false)
 
     @Test
     def testLetMatch20(): Unit \ Assert =
-        let { y, x = a, x = { x }} = { x = 1, y = "", x = { x = true }};
+        let {y, x = a, x = {x}} = {x = 1, y = "", x = {x = true}};
         assertEq(expected = true, (a == 1 and y == "") and x)
 
     @Test
     def testLetMatch21(): Unit \ Assert =
-        let { x = a, x = { x }, y } = { x = 1, y = "", x = { x = true }};
+        let {x = a, x = {x}, y} = {x = 1, y = "", x = {x = true}};
         assertEq(expected = true, (a == 1 and y == "") and x)
 
     @Test
     def testLetMatch22(): Unit \ Assert =
-        let { x, x = { x = a }, y } = { x = 1, y = "", x = { x = true }};
+        let {x, x = {x = a}, y} = {x = 1, y = "", x = {x = true}};
         assertEq(expected = true, (x == 1 and y == "") and a)
 
     @Test
     def testLetMatch23(): Unit \ Assert =
-        let { x = { x = { x } } | _ } = { x = { x = { x = 42 } } };
+        let {x = {x = {x}} | _} = {x = {x = {x = 42}}};
         assertEq(expected = true, x == 42)
 
     @Test
     def testLetMatch24(): Unit \ Assert =
-        let { x = { x = { x } } | _ } = { x = { x = { x = 42 } }, y = "" };
+        let {x = {x = {x}} | _} = {x = {x = {x = 42}}, y = ""};
         assertEq(expected = true, x == 42)
 
     @Test
     def testLetMatch25(): Unit \ Assert =
-        let { x = { x = { x | _ } } | _ } = { x = { x = { x = 42, y = false } }, y = "" };
+        let {x = {x = {x | _}} | _} = {x = {x = {x = 42, y = false}}, y = ""};
         assertEq(expected = true, x == 42)
 
 }

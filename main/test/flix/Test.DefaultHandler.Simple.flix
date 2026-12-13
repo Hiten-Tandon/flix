@@ -259,7 +259,7 @@ mod Test.DefaultHandler.Simple {
                 f()
             } with handler EArrayList {
                 def op(k) = {
-                    let arr = unsafe Write[Global] as IO { Array#{List#{"a", "b"}, List#{"c"},  Nil} @ Static };
+                    let arr = unsafe Write[Global] as IO { Array#{List#{"a", "b"}, List#{"c"}, Nil} @ Static };
                     k(arr)
                 }
             }
@@ -272,7 +272,7 @@ mod Test.DefaultHandler.Simple {
                 f()
             } with handler EArrayResult {
                 def op(k) = {
-                    let arr = unsafe Write[Global] as IO { Array#{Ok(1), Err("error"),  Ok(2)} @ Static };
+                    let arr = unsafe Write[Global] as IO { Array#{Ok(1), Err("error"), Ok(2)} @ Static };
                     k(arr)
                 }
             }
@@ -316,47 +316,47 @@ mod Test.DefaultHandler.Simple {
 
     @Test
     def testUnitDefaultHandler01(): Unit \ Assert + EUnit =
-        Assert.assertEq(expected=(), EUnit.op())
+        Assert.assertEq(expected = (), EUnit.op())
 
     @Test
     def testBoolDefaultHandler01(): Unit \ Assert + EBool =
-        Assert.assertEq(expected=true, EBool.op())
+        Assert.assertEq(expected = true, EBool.op())
 
     @Test
     def testCharDefaultHandler01(): Unit \ Assert + EChar =
-        Assert.assertEq(expected='X', EChar.op())
+        Assert.assertEq(expected = 'X', EChar.op())
 
     @Test
     def testFloat32DefaultHandler01(): Unit \ Assert + EFloat32 =
-        Assert.assertEq(expected=3.14f32, EFloat32.op())
+        Assert.assertEq(expected = 3.14f32, EFloat32.op())
 
     @Test
     def testFloat64DefaultHandler01(): Unit \ Assert + EFloat64 =
-        Assert.assertEq(expected=2.718281828459045, EFloat64.op())
+        Assert.assertEq(expected = 2.718281828459045, EFloat64.op())
 
     @Test
     def testInt8DefaultHandler01(): Unit \ Assert + EInt8 =
-        Assert.assertEq(expected=42i8, EInt8.op())
+        Assert.assertEq(expected = 42i8, EInt8.op())
 
     @Test
     def testInt16DefaultHandler01(): Unit \ Assert + EInt16 =
-        Assert.assertEq(expected=1000i16, EInt16.op())
+        Assert.assertEq(expected = 1000i16, EInt16.op())
 
     @Test
     def testInt32DefaultHandler01(): Unit \ Assert + EInt32 =
-        Assert.assertEq(expected=5, EInt32.op())
+        Assert.assertEq(expected = 5, EInt32.op())
 
     @Test
     def testInt64DefaultHandler01(): Unit \ Assert + EInt64 =
-        Assert.assertEq(expected=9999999999i64, EInt64.op())
+        Assert.assertEq(expected = 9999999999i64, EInt64.op())
 
     @Test
     def testBigIntDefaultHandler01(): Unit \ Assert + EBigInt =
-        Assert.assertEq(expected=12345678901234567890ii, EBigInt.op())
+        Assert.assertEq(expected = 12345678901234567890ii, EBigInt.op())
 
     @Test
     def testStringDefaultHandler01(): Unit \ Assert + EString =
-        Assert.assertEq(expected="Default string", EString.op())
+        Assert.assertEq(expected = "Default string", EString.op())
 
     @Test
     def testArrayCharDefaultHandler01(): Unit \ Assert + EArrayChar + IO = unsafe { Read[Global], Write[Global] } as IO {
@@ -369,7 +369,7 @@ mod Test.DefaultHandler.Simple {
     @Test
     def testArrayInt32DefaultHandler01(): Unit \ Assert + EArrayInt32 + IO = unsafe { Read[Global], Write[Global] } as IO {
         let result = EArrayInt32.op();
-        let expected = Array#{ 1,  2,  3} @ Static;
+        let expected = Array#{1, 2, 3} @ Static;
         let areEqual = Array.sameElements(expected, result);
         Assert.assertTrue(areEqual)
     }
@@ -385,7 +385,7 @@ mod Test.DefaultHandler.Simple {
     @Test
     def testArrayListDefaultHandler01(): Unit \ Assert + EArrayList + IO = unsafe { Read[Global], Write[Global] } as IO {
         let result = EArrayList.op();
-        let expected = Array#{List#{"a", "b"}, List#{"c"},  Nil} @ Static;
+        let expected = Array#{List#{"a", "b"}, List#{"c"}, Nil} @ Static;
         let areEqual = Array.sameElements(expected, result);
         Assert.assertTrue(areEqual)
     }
@@ -393,25 +393,25 @@ mod Test.DefaultHandler.Simple {
     @Test
     def testArrayResultDefaultHandler01(): Unit \ Assert + EArrayResult + IO = unsafe { Read[Global], Write[Global] } as IO {
         let result = EArrayResult.op();
-        let expected = Array#{Ok(1),  Err("error"), Ok(2)} @ Static;
+        let expected = Array#{Ok(1), Err("error"), Ok(2)} @ Static;
         let areEqual = Array.sameElements(expected, result);
         Assert.assertTrue(areEqual)
     }
 
     @Test
     def testEnumDefaultHandler01(): Unit \ Assert + EEnum =
-        Assert.assertEq(expected=Color.Green, EEnum.op())
+        Assert.assertEq(expected = Color.Green, EEnum.op())
 
     @Test
     def testTupleDefaultHandler01(): Unit \ Assert + ETuple =
-        Assert.assertEq(expected=(true, 'Z', "tuple"), ETuple.op())
+        Assert.assertEq(expected = (true, 'Z', "tuple"), ETuple.op())
 
     @Test
     def testMultipleHandlers01(): Unit \ Assert + EInt32 + EString = {
         let num = EInt32.op();
         let str = EString.op();
         let result = "${str}: ${num}";
-        Assert.assertEq(expected="Default string: 5", result)
+        Assert.assertEq(expected = "Default string: 5", result)
     }
 
     @Test
@@ -434,7 +434,7 @@ mod Test.DefaultHandler.Simple {
         let y = EInt32.op();
         let z = EInt32.op();
         let sum = x + y + z;
-        Assert.assertEq(expected=15, sum)
+        Assert.assertEq(expected = 15, sum)
     }
 
     @Test
@@ -442,20 +442,20 @@ mod Test.DefaultHandler.Simple {
         let s1 = EString.op();
         let s2 = EString.op();
         let combined = "${s1} ${s2}";
-        Assert.assertEq(expected="Default string Default string", combined)
+        Assert.assertEq(expected = "Default string Default string", combined)
     }
 
     @Test
     def testUnrequiredHandler01(): Unit \ Assert + EInt32 + EString = {
         let x = EInt32.op();
         let result = checked_ecast(x * 2);
-        Assert.assertEq(expected=10, result)
+        Assert.assertEq(expected = 10, result)
     }
 
     @Test
     def testDefaultHandlerWithArguments01(): Unit \ Assert + EAdd = {
         let result = EAdd.add(10, 20);
-        Assert.assertEq(expected=30, result)
+        Assert.assertEq(expected = 30, result)
     }
 
     @Test
@@ -463,14 +463,14 @@ mod Test.DefaultHandler.Simple {
         let a = EAdd.add(5, 3);
         let b = EAdd.add(10, 7);
         let c = EAdd.add(a, b);
-        Assert.assertEq(expected=25, c)
+        Assert.assertEq(expected = 25, c)
     }
 
     @Test
     def testDefaultHandlerMixedEffects01(): Unit \ Assert + EAdd + EInt32 = {
         let base = EInt32.op();
         let added = EAdd.add(base, 10);
-        Assert.assertEq(expected=15, added)
+        Assert.assertEq(expected = 15, added)
     }
 
     @Test
@@ -480,6 +480,6 @@ mod Test.DefaultHandler.Simple {
         let sum = EAdd.add(x, y);
         let str = EString.op();
         let result = "${str}: ${sum}";
-        Assert.assertEq(expected="Default string: 10", result)
+        Assert.assertEq(expected = "Default string: 10", result)
     }
 }

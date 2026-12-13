@@ -1,6 +1,6 @@
 mod Test.Handler.Ask.Int64 {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: Int64): Unit

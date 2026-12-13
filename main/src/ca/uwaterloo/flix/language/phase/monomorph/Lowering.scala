@@ -14,8 +14,13 @@ import ca.uwaterloo.flix.language.ast.MonoAst.{DefContext, Occur}
 import ca.uwaterloo.flix.language.ast.ops.TypedAstOps
 import ca.uwaterloo.flix.language.ast.TypedAst.ApplyPosition
 import ca.uwaterloo.flix.language.ast.jvm.JavaMethod
-import ca.uwaterloo.flix.language.ast.shared.{BoundBy, Constant, Decreasing, Denotation, Fixity, JClass, JConstructor, JField, JMethod, Mutability, Polarity, PredicateAndArity, RegionScope, SolveMode, SymUse, TypeSource}
-import ca.uwaterloo.flix.language.ast.{AtomicOp, MonoAst, Name, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor, TypedAst}
+import ca.uwaterloo.flix.language.ast.shared.{
+  BoundBy, Constant, Decreasing, Denotation, Fixity, JClass, JConstructor, JField, JMethod, Mutability, Polarity,
+  PredicateAndArity, RegionScope, SolveMode, SymUse, TypeSource
+}
+import ca.uwaterloo.flix.language.ast.{
+  AtomicOp, MonoAst, Name, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor, TypedAst
+}
 import ca.uwaterloo.flix.language.jvm.{ClassDescs, JavaMemberResolver}
 import ca.uwaterloo.flix.language.phase.monomorph.Specialization.Context
 import ca.uwaterloo.flix.language.phase.monomorph.Symbols.{Defs, Enums, Types}
@@ -93,7 +98,11 @@ object Lowering {
   /**
     * Lowers the given def `defn`.
     */
-  protected[monomorph] def lowerDef(defn0: TypedAst.Def)(implicit ctx: Context, root: TypedAst.Root, flix: Flix): MonoAst.Def = {
+  protected[monomorph] def lowerDef(defn0: TypedAst.Def)(implicit
+    ctx: Context,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Def = {
     implicit val lctx: LocalContext = LocalContext.empty
     /*
      If the definition is an entry point it is wrapped with the required default handlers before the rest of lowering.
@@ -193,7 +202,12 @@ object Lowering {
   /**
     * Lowers `exp0` replacing all types with the lowered types and lowering channels and fixpoint to the primitives.
     */
-  private def lowerExp(exp0: TypedAst.Expr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = exp0 match {
+  private def lowerExp(exp0: TypedAst.Expr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = exp0 match {
     case TypedAst.Expr.Cst(cst, tpe, loc) => MonoAst.Expr.Cst(cst, lowerType(tpe), loc)
 
     case TypedAst.Expr.Var(sym, tpe, loc) => MonoAst.Expr.Var(sym, lowerType(tpe), loc)
@@ -225,13 +239,13 @@ object Lowering {
     case e: TypedAst.Expr.ApplyExpr => lowerApplyExpr(e)
 
     case TypedAst.Expr.Unary(sop, exp, tpe, eff, loc) => sop match {
-      case _: SemanticOp.ReflectOp =>
-        throw InternalCompilerException("ReflectOp should have been resolved in Specialization", loc)
-      case _ =>
-        val e = lowerExp(exp)
-        val t = lowerType(tpe)
-        MonoAst.Expr.ApplyAtomic(AtomicOp.Unary(sop), List(e), t, eff, loc)
-    }
+        case _: SemanticOp.ReflectOp =>
+          throw InternalCompilerException("ReflectOp should have been resolved in Specialization", loc)
+        case _ =>
+          val e = lowerExp(exp)
+          val t = lowerType(tpe)
+          MonoAst.Expr.ApplyAtomic(AtomicOp.Unary(sop), List(e), t, eff, loc)
+      }
 
     case TypedAst.Expr.Binary(sop, exp1, exp2, tpe, eff, loc) =>
       val e1 = lowerExp(exp1)
@@ -349,7 +363,13 @@ object Lowering {
       val t = lowerType(tpe)
       val bodyThunkType = Type.mkArrowWithEffect(Type.Unit, bodyEff, bt, loc.asSynthetic)
       val bodyVar = MonoAst.Expr.Var(bodySym, bodyThunkType, loc.asSynthetic)
-      val body = MonoAst.Expr.ApplyClo(bodyVar, MonoAst.Expr.Cst(Constant.Unit, Type.Unit, loc.asSynthetic), bt, bodyEff, loc.asSynthetic)
+      val body = MonoAst.Expr.ApplyClo(
+        bodyVar,
+        MonoAst.Expr.Cst(Constant.Unit, Type.Unit, loc.asSynthetic),
+        bt,
+        bodyEff,
+        loc.asSynthetic
+      )
       val RunWith = MonoAst.Expr.RunWith(body, symUse, rs, bt, handledEff, loc)
       val param = MonoAst.FormalParam(bodySym, bodyThunkType, Occur.Unknown, loc.asSynthetic)
       MonoAst.Expr.Lambda(param, RunWith, t, loc)
@@ -359,7 +379,12 @@ object Lowering {
       // is lowered to
       // exp2(_runWith -> exp1)
       val e1 = lowerExp(exp1)
-      val unitParam = MonoAst.FormalParam(Symbol.freshVarSym("_runWith", BoundBy.FormalParam, loc.asSynthetic)(RegionScope.Top, flix), Type.Unit, Occur.Unknown, loc.asSynthetic)
+      val unitParam = MonoAst.FormalParam(
+        Symbol.freshVarSym("_runWith", BoundBy.FormalParam, loc.asSynthetic)(RegionScope.Top, flix),
+        Type.Unit,
+        Occur.Unknown,
+        loc.asSynthetic
+      )
       val thunkType = Type.mkArrowWithEffect(Type.Unit, e1.eff, e1.tpe, loc.asSynthetic)
       val thunk = MonoAst.Expr.Lambda(unitParam, e1, thunkType, loc.asSynthetic)
       val t = lowerType(tpe)
@@ -377,7 +402,12 @@ object Lowering {
   }
 
   /** Lowers the application `exp0`. */
-  private def lowerApplyExpr(exp0: TypedAst.Expr.ApplyExpr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = exp0 match {
+  private def lowerApplyExpr(exp0: TypedAst.Expr.ApplyExpr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = exp0 match {
     case TypedAst.Expr.ApplyClo(exp1, exp2, tpe, eff, _, loc) =>
       val e1 = lowerExp(exp1)
       val e2 = lowerExp(exp2)
@@ -405,7 +435,12 @@ object Lowering {
   }
 
   /** Lowers the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def lowerDataExpr(exp0: TypedAst.Expr.DataExpr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = exp0 match {
+  private def lowerDataExpr(exp0: TypedAst.Expr.DataExpr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = exp0 match {
     case TypedAst.Expr.Tag(symUse, exps, tpe, eff, loc) =>
       val es = exps.map(lowerExp)
       val t = lowerType(tpe)
@@ -531,7 +566,12 @@ object Lowering {
   }
 
   /** Lowers the Java interop expression `exp0`. */
-  private def lowerJvmExpr(exp0: TypedAst.Expr.JvmExpr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = exp0 match {
+  private def lowerJvmExpr(exp0: TypedAst.Expr.JvmExpr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = exp0 match {
     case TypedAst.Expr.InvokeConstructor(constructor, exps, tpe, eff, loc) =>
       val es = exps.map(lowerExp)
       val t = lowerType(tpe)
@@ -556,7 +596,8 @@ object Lowering {
       val javaReturnType = method.ref.descriptor.returnType()
       val needsUnbox = JavaBoxing.isPrimitive(t) && !javaReturnType.isPrimitive
       val invokeType = if (needsUnbox) JavaBoxing.boxedType(t, loc) else t
-      val invoke = MonoAst.Expr.ApplyAtomic(AtomicOp.InvokeMethod(JMethod.of(method)), e :: boxedArgs, invokeType, eff, loc)
+      val invoke =
+        MonoAst.Expr.ApplyAtomic(AtomicOp.InvokeMethod(JMethod.of(method)), e :: boxedArgs, invokeType, eff, loc)
       unboxIfNecessary(invoke, t, javaReturnType)
 
     case TypedAst.Expr.InvokeSuperMethod(method, exps, tpe, eff, loc) =>
@@ -578,7 +619,8 @@ object Lowering {
       val javaReturnType = method.ref.descriptor.returnType()
       val needsUnbox = JavaBoxing.isPrimitive(t) && !javaReturnType.isPrimitive
       val invokeType = if (needsUnbox) JavaBoxing.boxedType(t, loc) else t
-      val invoke = MonoAst.Expr.ApplyAtomic(AtomicOp.InvokeStaticMethod(JMethod.of(method)), boxedArgs, invokeType, eff, loc)
+      val invoke =
+        MonoAst.Expr.ApplyAtomic(AtomicOp.InvokeStaticMethod(JMethod.of(method)), boxedArgs, invokeType, eff, loc)
       unboxIfNecessary(invoke, t, javaReturnType)
 
     case TypedAst.Expr.GetField(field, exp, tpe, eff, loc) =>
@@ -615,7 +657,12 @@ object Lowering {
   }
 
   /** Lowers the channel or concurrency expression `exp0`. */
-  private def lowerChannelExpr(exp0: TypedAst.Expr.ChannelExpr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = exp0 match {
+  private def lowerChannelExpr(exp0: TypedAst.Expr.ChannelExpr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = exp0 match {
     case TypedAst.Expr.NewChannel(exp, tpe, eff, loc) =>
       val e = lowerExp(exp)
       lowerNewChannel(e, tpe, eff, loc)
@@ -657,7 +704,12 @@ object Lowering {
   }
 
   /** Lowers the Datalog expression `exp0`. */
-  private def lowerFixpointExpr(exp0: TypedAst.Expr.FixpointExpr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = exp0 match {
+  private def lowerFixpointExpr(exp0: TypedAst.Expr.FixpointExpr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = exp0 match {
     case TypedAst.Expr.FixpointConstraintSet(cs, _, loc) =>
       lowerConstraintSet(cs, loc)
 
@@ -690,7 +742,12 @@ object Lowering {
   /**
     * Lowers the given JvmConstructor `constructor`.
     */
-  private def lowerJvmConstructor(constructor: TypedAst.JvmConstructor)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.JvmConstructor = constructor match {
+  private def lowerJvmConstructor(constructor: TypedAst.JvmConstructor)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.JvmConstructor = constructor match {
     case TypedAst.JvmConstructor(exp, retTpe, eff, loc) =>
       val e = lowerExp(exp)
       val t = lowerType(retTpe)
@@ -700,7 +757,10 @@ object Lowering {
   /**
     * Lowers the given JvmMethod `method`.
     */
-  private def lowerJvmMethod(method: TypedAst.JvmMethod, clazz: ClassDesc)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.JvmMethod = method match {
+  private def lowerJvmMethod(
+    method: TypedAst.JvmMethod,
+    clazz: ClassDesc
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.JvmMethod = method match {
     case TypedAst.JvmMethod(ann, ident, fparams, exp, _, eff, loc) =>
       val fs = fparams.map(lowerFormalParam)
       val e0 = lowerExp(exp)
@@ -727,7 +787,11 @@ object Lowering {
     * unboxes it into the original parameter symbol. The generated method then receives the boxed
     * argument that the erased Java signature promises, and `body` sees the primitive it was typed with.
     */
-  private def unboxParamsIfNecessary(fparams: List[MonoAst.FormalParam], paramTypes: List[ClassDesc], body: MonoAst.Expr)(implicit flix: Flix): (List[MonoAst.FormalParam], MonoAst.Expr) = {
+  private def unboxParamsIfNecessary(
+    fparams: List[MonoAst.FormalParam],
+    paramTypes: List[ClassDesc],
+    body: MonoAst.Expr
+  )(implicit flix: Flix): (List[MonoAst.FormalParam], MonoAst.Expr) = {
     val (ps, unboxings) = ListOps.zip(fparams, paramTypes).map {
       case (fparam, paramType) if JavaBoxing.isPrimitive(fparam.tpe) && !paramType.isPrimitive =>
         val loc = fparam.loc.asSynthetic
@@ -757,16 +821,26 @@ object Lowering {
     * The resolved method's erased signature is carried on the [[MonoAst.JvmMethod]] so the
     * backend can emit matching descriptors.
     */
-  private def overriddenJavaMethod(clazz: ClassDesc, name: String, arity: Int, loc: SourceLocation)(implicit flix: Flix): Option[JavaMethod] =
+  private def overriddenJavaMethod(clazz: ClassDesc, name: String, arity: Int, loc: SourceLocation)(implicit
+    flix: Flix
+  ): Option[JavaMethod] =
     JavaMemberResolver.overridableMethods(clazz) match {
       case Result.Ok(methods) => methods.find(m => m.ref.name == name && m.parameterTypes.length == arity)
-      case Result.Err(error) => throw InternalCompilerException(s"Java method lookup failed for '${ClassDescs.binaryNameOf(clazz)}': $error", loc)
+      case Result.Err(error) => throw InternalCompilerException(
+          s"Java method lookup failed for '${ClassDescs.binaryNameOf(clazz)}': $error",
+          loc
+        )
     }
 
   /**
     * Lowers the given catch rule `rule0`.
     */
-  private def lowerCatchRule(rule: TypedAst.CatchRule)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.CatchRule = rule match {
+  private def lowerCatchRule(rule: TypedAst.CatchRule)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.CatchRule = rule match {
     case TypedAst.CatchRule(bnd, clazz, exp, _) =>
       val e = lowerExp(exp)
       MonoAst.CatchRule(bnd.sym, clazz, e)
@@ -775,7 +849,12 @@ object Lowering {
   /**
     * Lowers the given handler rule `rule0`.
     */
-  private def lowerHandlerRule(rule0: TypedAst.HandlerRule)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.HandlerRule = rule0 match {
+  private def lowerHandlerRule(rule0: TypedAst.HandlerRule)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.HandlerRule = rule0 match {
     case TypedAst.HandlerRule(opSymUse, fparams0, body0, _) =>
       val fparams = fparams0.map(lowerFormalParam)
       val body = lowerExp(body0)
@@ -785,7 +864,12 @@ object Lowering {
   /**
     * Lowers the given match rule `rule0`.
     */
-  private def visitMatchRule(rule0: TypedAst.MatchRule)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.MatchRule = rule0 match {
+  private def visitMatchRule(rule0: TypedAst.MatchRule)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.MatchRule = rule0 match {
     case TypedAst.MatchRule(pat, guard, body, _) =>
       val p = lowerPat(pat)
       val g = guard.map(lowerExp)
@@ -837,20 +921,28 @@ object Lowering {
   /**
     * Lowers the given restrictable choice rule `rule0` to a match rule.
     */
-  private def lowerRestrictableChooseRule(rule0: TypedAst.RestrictableChooseRule)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.MatchRule = rule0 match {
+  private def lowerRestrictableChooseRule(rule0: TypedAst.RestrictableChooseRule)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.MatchRule = rule0 match {
     case TypedAst.RestrictableChooseRule(pat, exp) =>
       val e = lowerExp(exp)
       pat match {
         case TypedAst.RestrictableChoosePattern.Tag(symUse, pat0, tpe, loc) =>
           val termPatterns = pat0.map {
-            case TypedAst.RestrictableChoosePattern.Var(TypedAst.Binder(varSym, _), varTpe, varLoc) => MonoAst.Pattern.Var(varSym, varTpe, Occur.Unknown, varLoc)
+            case TypedAst.RestrictableChoosePattern.Var(TypedAst.Binder(varSym, _), varTpe, varLoc) =>
+              MonoAst.Pattern.Var(varSym, varTpe, Occur.Unknown, varLoc)
             case TypedAst.RestrictableChoosePattern.Wild(wildTpe, wildLoc) => MonoAst.Pattern.Wild(wildTpe, wildLoc)
-            case TypedAst.RestrictableChoosePattern.Error(_, errLoc) => throw InternalCompilerException("unexpected restrictable choose variable", errLoc)
+            case TypedAst.RestrictableChoosePattern.Error(_, errLoc) =>
+              throw InternalCompilerException("unexpected restrictable choose variable", errLoc)
           }
           val tagSymUse = lowerRestrictableCaseSymUse(symUse)
           val p = MonoAst.Pattern.Tag(tagSymUse, termPatterns, lowerType(tpe), loc)
           MonoAst.MatchRule(p, None, e)
-        case TypedAst.RestrictableChoosePattern.Error(_, loc) => throw InternalCompilerException("unexpected error restrictable choose pattern", loc)
+        case TypedAst.RestrictableChoosePattern.Error(_, loc) =>
+          throw InternalCompilerException("unexpected error restrictable choose pattern", loc)
       }
   }
 
@@ -890,7 +982,12 @@ object Lowering {
       throw InternalCompilerException("unexpected error ext pattern", loc)
   }
 
-  private def lowerExtMatch(rule0: TypedAst.ExtMatchRule)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.ExtMatchRule = rule0 match {
+  private def lowerExtMatch(rule0: TypedAst.ExtMatchRule)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.ExtMatchRule = rule0 match {
     case TypedAst.ExtMatchRule(pat, exp, loc) =>
       val p = lowerExtPat(pat)
       val e = lowerExp(exp)
@@ -931,7 +1028,12 @@ object Lowering {
     * @param root       The typed AST root
     * @return The wrapped function definition with all necessary default effect handlers
     */
-  private def wrapDefWithDefaultHandlers(currentDef: TypedAst.Def)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): TypedAst.Def = {
+  private def wrapDefWithDefaultHandlers(currentDef: TypedAst.Def)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Def = {
     // Obtain the concrete effect set of the definition that is going to be wrapped.
     // We are expecting entry points, and all entry points should have a concrete effect set
     // Obtain the concrete effect set of the definition that is going to be wrapped.
@@ -941,7 +1043,8 @@ object Lowering {
       // This means eff is either not well-formed or it has type variables.
       // Either way, in this case we will wrap with all default handlers
       // to make sure that the effects present in the signature that have default handlers are handled
-      case Result.Err(_) => throw InternalCompilerException("Unexpected illegal effect set on entry point", currentDef.spec.eff.loc)
+      case Result.Err(_) =>
+        throw InternalCompilerException("Unexpected illegal effect set on entry point", currentDef.spec.eff.loc)
     }
     // Gather only the default handlers for the effects appearing in the signature of the definition.
     val requiredHandlers = root.defaultHandlers.collect {
@@ -949,7 +1052,10 @@ object Lowering {
         // EntryPoints ensures that every retained entry point has a ground, finite effect set.
         // Hence membership in defEffects implies a corresponding occurrence in the effect formula.
         val handledEff = Type.findEffect(handler.handledSym, currentDef.spec.eff).getOrElse {
-          throw InternalCompilerException(s"Missing concrete effect '${handler.handledSym}' in entry point.", currentDef.spec.eff.loc)
+          throw InternalCompilerException(
+            s"Missing concrete effect '${handler.handledSym}' in entry point.",
+            currentDef.spec.eff.loc
+          )
         }
         (handler, handledEff)
     }
@@ -985,7 +1091,12 @@ object Lowering {
     * @param root           The typed AST root
     * @return The wrapped function definition with updated effect signature
     */
-  private def wrapInHandler(defn: TypedAst.Def, defaultHandler: DefaultHandler, handledEff: Type)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): TypedAst.Def = {
+  private def wrapInHandler(defn: TypedAst.Def, defaultHandler: DefaultHandler, handledEff: Type)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): TypedAst.Def = {
     // Create synthetic locations
     val effLoc = defn.spec.eff.loc.asSynthetic
     val baseTypeLoc = defn.spec.declaredScheme.base.loc.asSynthetic
@@ -1000,7 +1111,7 @@ object Lowering {
     val tpe = Type.mkCurriedArrowWithEffect(defn.spec.fparams.map(_.tpe), eff, defn.spec.retTpe, baseTypeLoc)
     val spec = defn.spec.copy(
       declaredScheme = defn.spec.declaredScheme.copy(base = tpe),
-      eff = eff,
+      eff = eff
     )
     // Create _ -> exp
     val innerLambda =
@@ -1021,7 +1132,16 @@ object Lowering {
     // Create HandledEff.handle(_ -> exp)
     val defnSym = lookup(defaultHandler.handlerSym, handlerArrowType)
     val handlerDefSymUse = SymUse.DefSymUse(defnSym, expLoc)
-    val handlerCall = TypedAst.Expr.ApplyDef(handlerDefSymUse, List(innerLambda), List(innerLambda.tpe), handlerArrowType, defn.spec.retTpe, eff, ApplyPosition.NonTail, expLoc)
+    val handlerCall = TypedAst.Expr.ApplyDef(
+      handlerDefSymUse,
+      List(innerLambda),
+      List(innerLambda.tpe),
+      handlerArrowType,
+      defn.spec.retTpe,
+      eff,
+      ApplyPosition.NonTail,
+      expLoc
+    )
     defn.copy(spec = spec, exp = handlerCall)
   }
 
@@ -1036,7 +1156,10 @@ object Lowering {
     *
     * @param tpe must be specialized. Can be visited, if the underlying function can handle that
     */
-  private def lookup(sym: Symbol.DefnSym, tpe: Type)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): Symbol.DefnSym =
+  private def lookup(
+    sym: Symbol.DefnSym,
+    tpe: Type
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): Symbol.DefnSym =
     Specialization.specializeDefnSym(sym, tpe)
 
   /**
@@ -1111,7 +1234,11 @@ object Lowering {
     * E.g., in `let v: Int32 = m.get("k")` on a `HashMap[String, Int32]`, the expected type is
     * `Int32` but the actual Java return type is `Object` (erased), so the result is unboxed via `intValue()`.
     */
-  private def unboxIfNecessary(expr: MonoAst.Expr, expectedReturnType: Type, actualReturnType: ClassDesc): MonoAst.Expr = {
+  private def unboxIfNecessary(
+    expr: MonoAst.Expr,
+    expectedReturnType: Type,
+    actualReturnType: ClassDesc
+  ): MonoAst.Expr = {
     if (JavaBoxing.isPrimitive(expectedReturnType) && !actualReturnType.isPrimitive) {
       MonoAst.Expr.ApplyAtomic(
         AtomicOp.InvokeMethod(JavaBoxing.unboxMethod(expectedReturnType)),
@@ -1128,15 +1255,16 @@ object Lowering {
     */
   private def stripAutoUnbox(expr: MonoAst.Expr): MonoAst.Expr = expr match {
     case MonoAst.Expr.ApplyAtomic(AtomicOp.InvokeMethod(method), List(inner), _, _, _)
-      if isAutoUnboxMethod(method) => inner
+        if isAutoUnboxMethod(method) => inner
     case _ => expr
   }
 
   /** Returns `true` if `method` is a Java auto-unboxing method (e.g., `intValue`, `booleanValue`). */
   private def isAutoUnboxMethod(method: JMethod): Boolean = {
-    method.descriptor.parameterCount() == 0 && (method.name match {
+    method.descriptor.parameterCount() == 0 &&
+    (method.name match {
       case "booleanValue" | "charValue" | "byteValue" | "shortValue" |
-           "intValue" | "longValue" | "floatValue" | "doubleValue" => true
+          "intValue" | "longValue" | "floatValue" | "doubleValue" => true
       case _ => false
     })
   }
@@ -1161,7 +1289,12 @@ object Lowering {
     *
     * @param tpe The specialized type of the result
     */
-  private def lowerNewChannel(exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerNewChannel(exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val itpe = lowerType(Type.mkIoArrow(exp.tpe, tpe, loc))
     val defnSym = lookup(Defs.ChannelNewTuple, itpe)
     MonoAst.Expr.ApplyDef(defnSym, exp :: Nil, itpe, lowerType(tpe), eff, loc)
@@ -1175,7 +1308,12 @@ object Lowering {
     * becomes a call to the standard library function:
     * {{{ Concurrent/Channel.get(c) }}}
     */
-  private def mkGetChannel(exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkGetChannel(exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val itpe = lowerType(Type.mkIoArrow(exp.tpe, tpe, loc))
     val defnSym = lookup(Defs.ChannelGet, itpe)
     MonoAst.Expr.ApplyDef(defnSym, exp :: Nil, itpe, lowerType(tpe), eff, loc)
@@ -1195,7 +1333,12 @@ object Lowering {
     * argument list does not change their evaluation order. See:
     * https://github.com/flix/flix/issues/10378
     */
-  private def mkPutChannel(exp1: MonoAst.Expr, exp2: MonoAst.Expr, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkPutChannel(exp1: MonoAst.Expr, exp2: MonoAst.Expr, eff: Type, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val chanSym = mkLetSym("chan", loc)
     val valueSym = mkLetSym("value", loc)
     val chanVar = MonoAst.Expr.Var(chanSym, exp1.tpe, loc)
@@ -1235,7 +1378,13 @@ object Lowering {
     * }}}
     * Note: match is not exhaustive: we're relying on the simplifier to handle this for us
     */
-  private def mkSelectChannel(rules: List[(Symbol.VarSym, MonoAst.Expr, MonoAst.Expr)], default: Option[MonoAst.Expr], tpe: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkSelectChannel(
+    rules: List[(Symbol.VarSym, MonoAst.Expr, MonoAst.Expr)],
+    default: Option[MonoAst.Expr],
+    tpe: Type,
+    eff: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val t = lowerType(tpe)
 
     val channels = rules.map { case (_, c, _) => (mkLetSym("chan", loc), c) }
@@ -1258,12 +1407,23 @@ object Lowering {
     * we generate
     * {{{ mpmcAdmin(x) }}}
     */
-  private def mkChannelAdminList(rs: List[(Symbol.VarSym, MonoAst.Expr, MonoAst.Expr)], channels: List[(Symbol.VarSym, MonoAst.Expr)], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkChannelAdminList(
+    rs: List[(Symbol.VarSym, MonoAst.Expr, MonoAst.Expr)],
+    channels: List[(Symbol.VarSym, MonoAst.Expr)],
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val admins = ListOps.zip(rs, channels) map {
       case ((_, c, _), (chanSym, _)) =>
         val itpe = lowerType(Type.mkPureArrow(c.tpe, Types.ChannelMpmcAdmin, loc))
         val defnSym = lookup(Defs.ChannelMpmcAdmin, itpe)
-        MonoAst.Expr.ApplyDef(defnSym, List(MonoAst.Expr.Var(chanSym, lowerType(c.tpe), loc)), itpe, Types.ChannelMpmcAdmin, Type.Pure, loc)
+        MonoAst.Expr.ApplyDef(
+          defnSym,
+          List(MonoAst.Expr.Var(chanSym, lowerType(c.tpe), loc)),
+          itpe,
+          Types.ChannelMpmcAdmin,
+          Type.Pure,
+          loc
+        )
     }
     mkList(admins, Types.ChannelMpmcAdmin, loc)
   }
@@ -1278,7 +1438,12 @@ object Lowering {
     *
     * When `default` is `Some` the second parameter will be `true`.
     */
-  private def mkChannelSelect(admins: MonoAst.Expr, default: Option[MonoAst.Expr], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkChannelSelect(admins: MonoAst.Expr, default: Option[MonoAst.Expr], loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val locksType = Types.mkList(Types.ConcurrentReentrantLock, loc)
 
     val selectRetTpe = Type.mkTuple(List(Type.Int32, locksType), loc)
@@ -1303,13 +1468,24 @@ object Lowering {
     *   ?handlech1
     * }}}
     */
-  private def mkChannelCases(rs: List[(Symbol.VarSym, MonoAst.Expr, MonoAst.Expr)], channels: List[(Symbol.VarSym, MonoAst.Expr)], eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): List[MonoAst.MatchRule] = {
+  private def mkChannelCases(
+    rs: List[(Symbol.VarSym, MonoAst.Expr, MonoAst.Expr)],
+    channels: List[(Symbol.VarSym, MonoAst.Expr)],
+    eff: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): List[MonoAst.MatchRule] = {
     val locksType = Types.mkList(Types.ConcurrentReentrantLock, loc)
 
     ListOps.zip(rs, channels).zipWithIndex map {
       case (((sym, chan, exp), (chSym, _)), i) =>
         val locksSym = mkLetSym("locks", loc)
-        val pat = mkTuplePattern(Nel.of(MonoAst.Pattern.Cst(Constant.Int32(i), Type.Int32, loc), MonoAst.Pattern.Var(locksSym, locksType, Occur.Unknown, loc)), loc)
+        val pat = mkTuplePattern(
+          Nel.of(
+            MonoAst.Pattern.Cst(Constant.Int32(i), Type.Int32, loc),
+            MonoAst.Pattern.Var(locksSym, locksType, Occur.Unknown, loc)
+          ),
+          loc
+        )
         val getTpe = extractChannelTpe(chan.tpe)
         val itpe = lowerType(Type.mkIoUncurriedArrow(Nel.of(chan.tpe, locksType), getTpe, loc))
         val args = List(MonoAst.Expr.Var(chSym, lowerType(chan.tpe), loc), MonoAst.Expr.Var(locksSym, locksType, loc))
@@ -1331,7 +1507,10 @@ object Lowering {
     default match {
       case Some(defaultExp) =>
         val locksType = Types.mkList(Types.ConcurrentReentrantLock, loc)
-        val pat = mkTuplePattern(Nel.of(MonoAst.Pattern.Cst(Constant.Int32(-1), Type.Int32, loc), MonoAst.Pattern.Wild(locksType, loc)), loc)
+        val pat = mkTuplePattern(
+          Nel.of(MonoAst.Pattern.Cst(Constant.Int32(-1), Type.Int32, loc), MonoAst.Pattern.Wild(locksType, loc)),
+          loc
+        )
         val defaultMatch = MonoAst.MatchRule(pat, None, defaultExp)
         List(defaultMatch)
       case _ =>
@@ -1342,7 +1521,13 @@ object Lowering {
   /**
     * Returns a desugared [[TypedAst.Expr.ParYield]] expression as a nested match-expression.
     */
-  private def mkParYield(frags: List[(MonoAst.Pattern, MonoAst.Expr, SourceLocation)], exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkParYield(
+    frags: List[(MonoAst.Pattern, MonoAst.Expr, SourceLocation)],
+    exp: MonoAst.Expr,
+    tpe: Type,
+    eff: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     // Only generate channels for n-1 fragments. We use the current thread for the last fragment.
     val fs = frags.init
     val last = frags.last
@@ -1367,7 +1552,10 @@ object Lowering {
   /**
     * Returns a full `par yield` expression.
     */
-  private def mkParChannels(exp: MonoAst.Expr, chanSymsWithExps: List[(Symbol.VarSym, MonoAst.Expr)])(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkParChannels(
+    exp: MonoAst.Expr,
+    chanSymsWithExps: List[(Symbol.VarSym, MonoAst.Expr)]
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     // Make spawn expressions `spawn ch <- exp`.
     val spawns = chanSymsWithExps.foldRight(exp: MonoAst.Expr) {
       case ((sym, e), acc) =>
@@ -1375,23 +1563,53 @@ object Lowering {
         val e1 = mkChannelExp(sym, e.tpe, loc) // The channel `ch`
         val e2 = mkPutChannel(e1, e, Type.IO, loc) // The put exp: `ch <- exp0`.
         val e3 = MonoAst.Expr.Cst(Constant.Static, Type.mkRegionToStar(Type.Global, loc), loc)
-        val e4 = MonoAst.Expr.ApplyAtomic(AtomicOp.Spawn, List(e2, e3), Type.Unit, Type.IO, loc) // Spawn the put expression from above i.e. `spawn ch <- exp0`.
-        MonoAst.Expr.Stm(List(e4), acc, acc.tpe, Type.mkUnion(e4.eff, acc.eff, loc), loc) // Return a statement expression containing the other spawn expressions along with this one.
+        val e4 = MonoAst.Expr.ApplyAtomic(
+          AtomicOp.Spawn,
+          List(e2, e3),
+          Type.Unit,
+          Type.IO,
+          loc
+        ) // Spawn the put expression from above i.e. `spawn ch <- exp0`.
+        MonoAst.Expr.Stm(
+          List(e4),
+          acc,
+          acc.tpe,
+          Type.mkUnion(e4.eff, acc.eff, loc),
+          loc
+        ) // Return a statement expression containing the other spawn expressions along with this one.
     }
 
     // Make let bindings `let ch = chan 1;`.
     chanSymsWithExps.foldRight(spawns: MonoAst.Expr) {
       case ((sym, e), acc) =>
         val loc = e.loc.asSynthetic
-        val chan = mkNewChannel(MonoAst.Expr.Cst(Constant.Int32(1), Type.Int32, loc), mkChannelTpe(e.tpe, loc), Type.IO, loc) // The channel exp `chan 1`
-        MonoAst.Expr.Let(sym, chan, acc, acc.tpe, Type.mkUnion(e.eff, acc.eff, loc), Occur.Unknown, loc) // The let-binding `let ch = chan 1`
+        val chan = mkNewChannel(
+          MonoAst.Expr.Cst(Constant.Int32(1), Type.Int32, loc),
+          mkChannelTpe(e.tpe, loc),
+          Type.IO,
+          loc
+        ) // The channel exp `chan 1`
+        MonoAst.Expr.Let(
+          sym,
+          chan,
+          acc,
+          acc.tpe,
+          Type.mkUnion(e.eff, acc.eff, loc),
+          Occur.Unknown,
+          loc
+        ) // The let-binding `let ch = chan 1`
     }
   }
 
   /**
     * Make a new channel expression
     */
-  private def mkNewChannel(exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkNewChannel(exp: MonoAst.Expr, tpe: Type, eff: Type, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val itpe = lowerType(Type.mkIoArrow(exp.tpe, tpe, loc))
     val defnSym = lookup(Defs.ChannelNew, itpe)
     MonoAst.Expr.ApplyDef(defnSym, exp :: Nil, itpe, tpe, eff, loc)
@@ -1410,7 +1628,10 @@ object Lowering {
     *   exp
     * }}}
     */
-  private def mkBoundParWaits(patSymExps: List[(MonoAst.Pattern, Symbol.VarSym, MonoAst.Expr)], exp: MonoAst.Expr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr =
+  private def mkBoundParWaits(
+    patSymExps: List[(MonoAst.Pattern, Symbol.VarSym, MonoAst.Expr)],
+    exp: MonoAst.Expr
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr =
     patSymExps.map {
       case (p, sym, e) =>
         val loc = e.loc.asSynthetic
@@ -1452,7 +1673,9 @@ object Lowering {
     *
     * @param elmType is assumed to be specialized and lowered.
     */
-  private def mkList(exps: List[MonoAst.Expr], elmType: Type, loc: SourceLocation)(implicit root: TypedAst.Root): MonoAst.Expr = {
+  private def mkList(exps: List[MonoAst.Expr], elmType: Type, loc: SourceLocation)(implicit
+    root: TypedAst.Root
+  ): MonoAst.Expr = {
     val nil = mkNil(elmType, loc)
     exps.foldRight(nil) {
       case (e, acc) => mkCons(e, acc, loc)
@@ -1471,7 +1694,9 @@ object Lowering {
   /**
     * returns a `Cons(hd, tail)` expression with type `tail.tpe`.
     */
-  private def mkCons(hd: MonoAst.Expr, tail: MonoAst.Expr, loc: SourceLocation)(implicit root: TypedAst.Root): MonoAst.Expr = {
+  private def mkCons(hd: MonoAst.Expr, tail: MonoAst.Expr, loc: SourceLocation)(implicit
+    root: TypedAst.Root
+  ): MonoAst.Expr = {
     mkTag(Enums.FList, "Cons", List(hd, tail), lowerType(tail.tpe), loc)
   }
 
@@ -1480,7 +1705,9 @@ object Lowering {
     *
     * @param tpe is assumed to be specialized and lowered.
     */
-  private def mkTag(sym: Symbol.EnumSym, tag: String, exps: List[MonoAst.Expr], tpe: Type, loc: SourceLocation)(implicit root: TypedAst.Root): MonoAst.Expr = {
+  private def mkTag(sym: Symbol.EnumSym, tag: String, exps: List[MonoAst.Expr], tpe: Type, loc: SourceLocation)(implicit
+    root: TypedAst.Root
+  ): MonoAst.Expr = {
     val caseSym = root.enums(sym).cases.values.find(_.sym.name == tag).get.sym
     MonoAst.Expr.ApplyAtomic(AtomicOp.Tag(caseSym), exps, tpe, Type.Pure, loc)
   }
@@ -1529,13 +1756,16 @@ object Lowering {
   }
 
   /*
-    * Datalog lowering
-    */
+   * Datalog lowering
+   */
 
   /**
     * Constructs a `Fixpoint/Ast/Datalog.Datalog` value from the given list of Datalog constraints `cs`.
     */
-  private def lowerConstraintSet(cs: List[TypedAst.Constraint], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerConstraintSet(
+    cs: List[TypedAst.Constraint],
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val factExps = cs.filter(c => c.body.isEmpty).map(lowerConstraint)
     val ruleExps = cs.filter(c => c.body.nonEmpty).map(lowerConstraint)
 
@@ -1551,7 +1781,14 @@ object Lowering {
     * Create appropriate call to Fixpoint.Solver.provenanceOf. This requires creating a mapping, mkExtVar, from
     * PredSym and terms to an extensible variant.
     */
-  private def lowerQueryWithProvenance(exps: List[TypedAst.Expr], select: Predicate.Head, withh: List[Name.Pred], tpe0: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerQueryWithProvenance(
+    exps: List[TypedAst.Expr],
+    select: Predicate.Head,
+    withh: List[Name.Pred],
+    tpe0: Type,
+    eff: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val tpe = lowerType(tpe0)
     val mergedExp = mergeExps(exps.map(lowerExp), loc)
     val (goalPredSym, goalTerms) = select match {
@@ -1569,7 +1806,15 @@ object Lowering {
     MonoAst.Expr.ApplyDef(defn, argExps, itpe, tpe, eff, loc)
   }
 
-  private def lowerQueryWithSelect(exps: List[TypedAst.Expr], queryExp: TypedAst.Expr, selects: List[TypedAst.Expr], pred: Name.Pred, tpe: Type, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerQueryWithSelect(
+    exps: List[TypedAst.Expr],
+    queryExp: TypedAst.Expr,
+    selects: List[TypedAst.Expr],
+    pred: Name.Pred,
+    tpe: Type,
+    eff: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val loweredExps = exps.map(lowerExp)
     val loweredQueryExp = lowerExp(queryExp)
 
@@ -1601,7 +1846,13 @@ object Lowering {
     *     merge (project P₁ tmp%, project P₂ tmp%, project P₃ tmp%)
     * }}}
     */
-  private def lowerSolveWithProject(exps0: List[TypedAst.Expr], optPreds: Option[List[Name.Pred]], mode: SolveMode, eff: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerSolveWithProject(
+    exps0: List[TypedAst.Expr],
+    optPreds: Option[List[Name.Pred]],
+    mode: SolveMode,
+    eff: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val defn = mode match {
       case SolveMode.Default => lookup(Defs.Solve, Types.Datalog)
       case SolveMode.WithProvenance => lookup(Defs.SolveWithProvenance, Types.Datalog)
@@ -1613,17 +1864,24 @@ object Lowering {
     val tmpVarSym = Symbol.freshVarSym("tmp%", BoundBy.Let, loc)(RegionScope.Top, flix)
     val letBodyExp = optPreds match {
       case Some(preds) =>
-        mergeExps(preds.map(pred => {
-          val varExp = MonoAst.Expr.Var(tmpVarSym, Types.Datalog, loc)
-          projectSym(mkPredSym(pred), varExp, loc)
-        }), loc)
+        mergeExps(
+          preds.map(pred => {
+            val varExp = MonoAst.Expr.Var(tmpVarSym, Types.Datalog, loc)
+            projectSym(mkPredSym(pred), varExp, loc)
+          }),
+          loc
+        )
       case None => MonoAst.Expr.Var(tmpVarSym, Types.Datalog, loc)
     }
     MonoAst.Expr.Let(tmpVarSym, solvedExp, letBodyExp, Types.Datalog, eff, Occur.Unknown, loc)
 
   }
 
-  private def lowerInjectInto(exps: List[TypedAst.Expr], predsAndArities: List[PredicateAndArity], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerInjectInto(
+    exps: List[TypedAst.Expr],
+    predsAndArities: List[PredicateAndArity],
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val loweredExps = exps.zip(predsAndArities).map {
       case (exp, PredicateAndArity(pred, arity)) =>
         // The type of the function.
@@ -1643,7 +1901,12 @@ object Lowering {
   /**
     * Lowers the given constraint `c0`.
     */
-  private def lowerConstraint(c0: TypedAst.Constraint)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = c0 match {
+  private def lowerConstraint(c0: TypedAst.Constraint)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = c0 match {
     case TypedAst.Constraint(cparams, head, body, loc) =>
       val headExp = lowerHeadPred(cparams, head)
       val bodyExp = mkVector(body.map(lowerBodyPred(cparams, _)), Types.BodyPredicate, loc)
@@ -1654,7 +1917,10 @@ object Lowering {
   /**
     * Lowers the given head predicate `p0`.
     */
-  private def lowerHeadPred(cparams0: List[TypedAst.ConstraintParam], p0: TypedAst.Predicate.Head)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = p0 match {
+  private def lowerHeadPred(
+    cparams0: List[TypedAst.ConstraintParam],
+    p0: TypedAst.Predicate.Head
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = p0 match {
     case TypedAst.Predicate.Head.Atom(pred, den, terms, _, loc) =>
       val predSymExp = mkPredSym(pred)
       val denotationExp = mkDenotation(den, terms.lastOption.map(_.tpe), loc)
@@ -1666,7 +1932,10 @@ object Lowering {
   /**
     * Lowers the given body predicate `p0`.
     */
-  private def lowerBodyPred(cparams0: List[TypedAst.ConstraintParam], p0: TypedAst.Predicate.Body)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = p0 match {
+  private def lowerBodyPred(
+    cparams0: List[TypedAst.ConstraintParam],
+    p0: TypedAst.Predicate.Body
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = p0 match {
     case TypedAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, _, loc) =>
       val predSymExp = mkPredSym(pred)
       val denotationExp = mkDenotation(den, terms.lastOption.map(_.tpe), loc)
@@ -1694,7 +1963,10 @@ object Lowering {
   /**
     * Lowers the given head term `exp0`.
     */
-  private def lowerHeadTerm(cparams0: List[TypedAst.ConstraintParam], exp0: TypedAst.Expr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def lowerHeadTerm(
+    cparams0: List[TypedAst.ConstraintParam],
+    exp0: TypedAst.Expr
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     //
     // We need to consider four cases:
     //
@@ -1731,7 +2003,10 @@ object Lowering {
   /**
     * Lowers the given body term `pat0`.
     */
-  private def lowerBodyTerm(cparams0: List[TypedAst.ConstraintParam], pat0: TypedAst.Pattern)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = pat0 match {
+  private def lowerBodyTerm(
+    cparams0: List[TypedAst.ConstraintParam],
+    pat0: TypedAst.Pattern
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = pat0 match {
     case TypedAst.Pattern.Wild(_, loc) =>
       mkBodyTermWild(loc)
 
@@ -1761,7 +2036,10 @@ object Lowering {
   /**
     * Returns an expression merging `exps` using `Defs.Merge`.
     */
-  private def mergeExps(exps: List[MonoAst.Expr], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr =
+  private def mergeExps(
+    exps: List[MonoAst.Expr],
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr =
     exps.reduceRight {
       (exp, acc) =>
         val resultType = Types.Datalog
@@ -1775,7 +2053,12 @@ object Lowering {
     * Returns a new `Datalog` from `datalogExp` containing only facts from the predicate given by the `PredSym` `predSymExp`
     * using `Defs.Filter`.
     */
-  private def projectSym(predSymExp: MonoAst.Expr, datalogExp: MonoAst.Expr, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def projectSym(predSymExp: MonoAst.Expr, datalogExp: MonoAst.Expr, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val resultType = Types.Datalog
     val defn = lookup(Defs.Filter, resultType)
     val argExps = predSymExp :: datalogExp :: Nil
@@ -1788,7 +2071,12 @@ object Lowering {
     *
     * Note: liftX and liftXb are similar and should probably be maintained together.
     */
-  private def liftX(exp0: MonoAst.Expr, argTypes: Nel[Type], resultType: Type)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def liftX(exp0: MonoAst.Expr, argTypes: Nel[Type], resultType: Type)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     //
     // The liftX family of functions are of the form: a -> b -> c -> `resultType` and
     // returns a function of the form Boxed -> Boxed -> Boxed -> Boxed -> Boxed`.
@@ -1814,7 +2102,10 @@ object Lowering {
   /**
     * Lifts the given Boolean-valued lambda expression `exp0` with the given argument types `argTypes`.
     */
-  private def liftXb(exp0: MonoAst.Expr, argTypes: Nel[Type])(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def liftXb(
+    exp0: MonoAst.Expr,
+    argTypes: Nel[Type]
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     //
     // The liftX family of functions are of the form: a -> b -> c -> Bool and
     // returns a function of the form Boxed -> Boxed -> Boxed -> Boxed -> Bool.
@@ -1840,7 +2131,13 @@ object Lowering {
   /**
     * Lifts the given lambda expression `exp0` with the given argument types `argTypes` and `resultType`.
     */
-  private def liftXY(outVars: List[Symbol.VarSym], exp0: MonoAst.Expr, argTypes: List[Type], resultType: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def liftXY(
+    outVars: List[Symbol.VarSym],
+    exp0: MonoAst.Expr,
+    argTypes: List[Type],
+    resultType: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     //
     // The liftXY family of functions are of the form: i1 -> i2 -> i3 -> Vector[(o1, o2, o3, ...)] and
     // returns a function of the form Vector[Boxed] -> Vector[Vector[Boxed]].
@@ -1856,7 +2153,8 @@ object Lowering {
     }
 
     // The type of the returned function, i.e. Vector[Boxed] -> Vector[Vector[Boxed]].
-    val returnType = Type.mkPureArrow(Type.mkVector(Types.Boxed, loc), Type.mkVector(Type.mkVector(Types.Boxed, loc), loc), loc)
+    val returnType =
+      Type.mkPureArrow(Type.mkVector(Types.Boxed, loc), Type.mkVector(Type.mkVector(Types.Boxed, loc), loc), loc)
 
     // The type of the overall liftXY function, i.e. (i1 -> i2 -> i3 -> Vector[(o1, o2, o3, ...)]) -> (Vector[Boxed] -> Vector[Vector[Boxed]]).
     val liftType = Type.mkPureArrow(argType, returnType, loc)
@@ -1867,7 +2165,8 @@ object Lowering {
 
     // Compute the liftXY symbol.
     // For example, lift3X2 is a function from three arguments to a Vector of pairs.
-    val sym = lookup(Symbol.mkDefnSym(s"Fixpoint${Defs.version}.Boxable.lift${numberOfInVars}X$numberOfOutVars"), liftType)
+    val sym =
+      lookup(Symbol.mkDefnSym(s"Fixpoint${Defs.version}.Boxable.lift${numberOfInVars}X$numberOfOutVars"), liftType)
 
     // Construct a call to the liftXY function.
     MonoAst.Expr.ApplyDef(sym, List(exp0), liftType, returnType, Type.Pure, loc)
@@ -1922,7 +2221,12 @@ object Lowering {
     * Constructs a `Fixpoint/Ast/Shared.Denotation` from the given denotation `d` and type `tpeOpt`
     * (which must be the optional type of the last term).
     */
-  private def mkDenotation(d: Denotation, tpeOpt: Option[Type], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = d match {
+  private def mkDenotation(d: Denotation, tpeOpt: Option[Type], loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = d match {
     case Denotation.Relational =>
       mkTag(Enums.Denotation, "Relational", Nil, Types.Denotation, loc)
 
@@ -1938,12 +2242,20 @@ object Lowering {
           val boxedDenotationType = Types.Denotation
 
           val latticeType: Type = Type.mkPureArrow(Type.Unit, unboxedDenotationType, loc)
-          val latticeSym: Symbol.DefnSym = lookup(Symbol.mkDefnSym(s"Fixpoint${Defs.version}.Ast.Shared.lattice"), latticeType)
+          val latticeSym: Symbol.DefnSym =
+            lookup(Symbol.mkDefnSym(s"Fixpoint${Defs.version}.Ast.Shared.lattice"), latticeType)
 
           val boxType: Type = Type.mkPureArrow(unboxedDenotationType, boxedDenotationType, loc)
           val boxSym: Symbol.DefnSym = lookup(Symbol.mkDefnSym(s"Fixpoint${Defs.version}.Ast.Shared.box"), boxType)
 
-          val innerApply = MonoAst.Expr.ApplyDef(latticeSym, List(MonoAst.Expr.Cst(Constant.Unit, Type.Unit, loc)), latticeType, unboxedDenotationType, Type.Pure, loc)
+          val innerApply = MonoAst.Expr.ApplyDef(
+            latticeSym,
+            List(MonoAst.Expr.Cst(Constant.Unit, Type.Unit, loc)),
+            latticeType,
+            unboxedDenotationType,
+            Type.Pure,
+            loc
+          )
           MonoAst.Expr.ApplyDef(boxSym, List(innerApply), boxType, boxedDenotationType, Type.Pure, loc)
       }
   }
@@ -1973,7 +2285,12 @@ object Lowering {
   /**
     * Returns a `Fixpoint/Ast/Datalog.BodyPredicate.GuardX`.
     */
-  private def mkGuard(fvs: List[(Symbol.VarSym, Type)], exp: MonoAst.Expr, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkGuard(fvs: List[(Symbol.VarSym, Type)], exp: MonoAst.Expr, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     // Compute the number of free variables.
     val arity = fvs.length
 
@@ -2021,7 +2338,12 @@ object Lowering {
   /**
     * Returns a `Fixpoint/Ast/Datalog.BodyPredicate.Functional`.
     */
-  private def mkFunctional(outVars: List[Symbol.VarSym], inVars: List[(Symbol.VarSym, Type)], exp: MonoAst.Expr, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkFunctional(
+    outVars: List[Symbol.VarSym],
+    inVars: List[(Symbol.VarSym, Type)],
+    exp: MonoAst.Expr,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     // Compute the number of in and out variables.
     val numberOfInVars = inVars.length
     val numberOfOutVars = outVars.length
@@ -2066,7 +2388,12 @@ object Lowering {
   /**
     * Returns a `Fixpoint/Ast/Datalog.HeadTerm.AppX`.
     */
-  private def mkAppTerm(fvs: List[(Symbol.VarSym, Type)], exp: MonoAst.Expr, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkAppTerm(fvs: List[(Symbol.VarSym, Type)], exp: MonoAst.Expr, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     // Compute the number of free variables.
     val arity = fvs.length
 
@@ -2116,7 +2443,12 @@ object Lowering {
   /**
     * Returns the given expression `exp` in a box.
     */
-  private def box(exp: MonoAst.Expr)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def box(exp: MonoAst.Expr)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val loc = exp.loc
     val tpe = Type.mkPureArrow(exp.tpe, Types.Boxed, loc)
     MonoAst.Expr.ApplyDef(lookup(Defs.Box, tpe), List(exp), tpe, Types.Boxed, Type.Pure, loc)
@@ -2135,7 +2467,10 @@ object Lowering {
     * A variable is quantified (i.e. *NOT* lexically bound) if it occurs in the expression `exp0`
     * but not in the constraint params `cparams0` of the constraint.
     */
-  private def quantifiedVars(cparams0: List[TypedAst.ConstraintParam], exp0: TypedAst.Expr): List[(Symbol.VarSym, Type)] = {
+  private def quantifiedVars(
+    cparams0: List[TypedAst.ConstraintParam],
+    exp0: TypedAst.Expr
+  ): List[(Symbol.VarSym, Type)] = {
     TypedAstOps.freeVars(exp0).toList.filter {
       case (sym, _) => isQuantifiedVar(sym, cparams0)
     }
@@ -2274,7 +2609,10 @@ object Lowering {
   /**
     * Applies the given substitution `subst` to the given formal param `fparam0`.
     */
-  private def substFormalParam(fparam0: MonoAst.FormalParam, subst: Map[Symbol.VarSym, Symbol.VarSym]): MonoAst.FormalParam = fparam0 match {
+  private def substFormalParam(
+    fparam0: MonoAst.FormalParam,
+    subst: Map[Symbol.VarSym, Symbol.VarSym]
+  ): MonoAst.FormalParam = fparam0 match {
     case MonoAst.FormalParam(sym, tpe, occur, loc) =>
       val s = subst.getOrElse(sym, sym)
       MonoAst.FormalParam(s, tpe, occur, loc)
@@ -2283,35 +2621,39 @@ object Lowering {
   /**
     * Applies the given substitution `subst` to the given pattern `pattern0`.
     */
-  private def substPattern(pattern0: MonoAst.Pattern, subst: Map[Symbol.VarSym, Symbol.VarSym]): MonoAst.Pattern = pattern0 match {
-    case MonoAst.Pattern.Wild(tpe, loc) =>
-      MonoAst.Pattern.Wild(tpe, loc)
+  private def substPattern(pattern0: MonoAst.Pattern, subst: Map[Symbol.VarSym, Symbol.VarSym]): MonoAst.Pattern =
+    pattern0 match {
+      case MonoAst.Pattern.Wild(tpe, loc) =>
+        MonoAst.Pattern.Wild(tpe, loc)
 
-    case MonoAst.Pattern.Var(sym, tpe, occur, loc) =>
-      val s = subst.getOrElse(sym, sym)
-      MonoAst.Pattern.Var(s, tpe, occur, loc)
+      case MonoAst.Pattern.Var(sym, tpe, occur, loc) =>
+        val s = subst.getOrElse(sym, sym)
+        MonoAst.Pattern.Var(s, tpe, occur, loc)
 
-    case MonoAst.Pattern.Cst(cst, tpe, loc) =>
-      MonoAst.Pattern.Cst(cst, tpe, loc)
+      case MonoAst.Pattern.Cst(cst, tpe, loc) =>
+        MonoAst.Pattern.Cst(cst, tpe, loc)
 
-    case MonoAst.Pattern.Tag(symUse, pats, tpe, loc) =>
-      val ps = pats.map(substPattern(_, subst))
-      MonoAst.Pattern.Tag(symUse, ps, tpe, loc)
+      case MonoAst.Pattern.Tag(symUse, pats, tpe, loc) =>
+        val ps = pats.map(substPattern(_, subst))
+        MonoAst.Pattern.Tag(symUse, ps, tpe, loc)
 
-    case MonoAst.Pattern.Tuple(pats, tpe, loc) =>
-      val ps = pats.map(substPattern(_, subst))
-      MonoAst.Pattern.Tuple(ps, tpe, loc)
+      case MonoAst.Pattern.Tuple(pats, tpe, loc) =>
+        val ps = pats.map(substPattern(_, subst))
+        MonoAst.Pattern.Tuple(ps, tpe, loc)
 
-    case MonoAst.Pattern.Record(pats, pat, tpe, loc) =>
-      val ps = pats.map(substRecordLabelPattern(_, subst))
-      val p = substPattern(pat, subst)
-      MonoAst.Pattern.Record(ps, p, tpe, loc)
-  }
+      case MonoAst.Pattern.Record(pats, pat, tpe, loc) =>
+        val ps = pats.map(substRecordLabelPattern(_, subst))
+        val p = substPattern(pat, subst)
+        MonoAst.Pattern.Record(ps, p, tpe, loc)
+    }
 
   /**
     * Applies the given substitution `subst` to the given record label pattern `pattern0`.
     */
-  private def substRecordLabelPattern(pattern0: MonoAst.Pattern.Record.RecordLabelPattern, subst: Map[Symbol.VarSym, Symbol.VarSym]): MonoAst.Pattern.Record.RecordLabelPattern = pattern0 match {
+  private def substRecordLabelPattern(
+    pattern0: MonoAst.Pattern.Record.RecordLabelPattern,
+    subst: Map[Symbol.VarSym, Symbol.VarSym]
+  ): MonoAst.Pattern.Record.RecordLabelPattern = pattern0 match {
     case MonoAst.Pattern.Record.RecordLabelPattern(label, pat, tpe, loc) =>
       val p = substPattern(pat, subst)
       MonoAst.Pattern.Record.RecordLabelPattern(label, p, tpe, loc)
@@ -2320,7 +2662,10 @@ object Lowering {
   /**
     * Applies the given substitution `subst` to the given ext pattern `pattern0`.
     */
-  private def substExtPattern(pattern0: MonoAst.ExtPattern, subst: Map[Symbol.VarSym, Symbol.VarSym]): MonoAst.ExtPattern = pattern0 match {
+  private def substExtPattern(
+    pattern0: MonoAst.ExtPattern,
+    subst: Map[Symbol.VarSym, Symbol.VarSym]
+  ): MonoAst.ExtPattern = pattern0 match {
     case MonoAst.ExtPattern.Default(loc) =>
       MonoAst.ExtPattern.Default(loc)
 
@@ -2332,7 +2677,10 @@ object Lowering {
   /**
     * Applies the given substitution `subst` to the given ext tag pattern `pattern0`.
     */
-  private def substVarOrWild(pattern0: MonoAst.ExtTagPattern, subst: Map[Symbol.VarSym, Symbol.VarSym]): MonoAst.ExtTagPattern = pattern0 match {
+  private def substVarOrWild(
+    pattern0: MonoAst.ExtTagPattern,
+    subst: Map[Symbol.VarSym, Symbol.VarSym]
+  ): MonoAst.ExtTagPattern = pattern0 match {
     case MonoAst.ExtTagPattern.Wild(tpe, loc) =>
       MonoAst.ExtTagPattern.Wild(tpe, loc)
 
@@ -2354,9 +2702,9 @@ object Lowering {
   private def unwrapVectorType(tpe: Type, loc: SourceLocation): Type = tpe match {
     case Type.Apply(Type.Cst(TypeConstructor.Vector, _), extType, _) => extType
     case t => throw InternalCompilerException(
-      s"Expected Type.Apply(Type.Cst(TypeConstructor.Vector, _), _, _), but got $t",
-      loc
-    )
+        s"Expected Type.Apply(Type.Cst(TypeConstructor.Vector, _), _, _), but got $t",
+        loc
+      )
   }
 
   /**
@@ -2367,9 +2715,9 @@ object Lowering {
     case Type.Apply(Type.Cst(TypeConstructor.Extensible, _), tpe1, loc1) =>
       predicatesOfSchemaRow(tpe1, loc1)
     case t => throw InternalCompilerException(
-      s"Expected Type.Apply(Type.Cst(TypeConstructor.Extensible, _), _, _), but got $t",
-      loc
-    )
+        s"Expected Type.Apply(Type.Cst(TypeConstructor.Extensible, _), _, _), but got $t",
+        loc
+      )
   }
 
   /**
@@ -2412,15 +2760,28 @@ object Lowering {
     * }}}
     * where `P1, P2, ...` are in `preds` with their respective term types.
     */
-  private def mkExtVarLambda(preds: List[(Name.Pred, List[Type])], tpe: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkExtVarLambda(preds: List[(Name.Pred, List[Type])], tpe: Type, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val predSymVar = Symbol.freshVarSym("predSym", BoundBy.FormalParam, loc)(RegionScope.Top, flix)
     val termsVar = Symbol.freshVarSym("terms", BoundBy.FormalParam, loc)(RegionScope.Top, flix)
-    mkLambdaExp(predSymVar, Types.PredSym,
-      mkLambdaExp(termsVar, Types.VectorOfBoxed,
+    mkLambdaExp(
+      predSymVar,
+      Types.PredSym,
+      mkLambdaExp(
+        termsVar,
+        Types.VectorOfBoxed,
         mkExtVarBody(preds, predSymVar, termsVar, tpe, loc),
-        tpe, Type.Pure, loc
+        tpe,
+        Type.Pure,
+        loc
       ),
-      Type.mkPureArrow(Types.VectorOfBoxed, tpe, loc), Type.Pure, loc
+      Type.mkPureArrow(Types.VectorOfBoxed, tpe, loc),
+      Type.Pure,
+      loc
     )
   }
 
@@ -2431,7 +2792,14 @@ object Lowering {
     * }}}
     * where `"paramName" == param.text` and `exp` has type `expType` and effect `eff`.
     */
-  private def mkLambdaExp(param: Symbol.VarSym, paramTpe: Type, exp: MonoAst.Expr, expTpe: Type, eff: Type, loc: SourceLocation): MonoAst.Expr =
+  private def mkLambdaExp(
+    param: Symbol.VarSym,
+    paramTpe: Type,
+    exp: MonoAst.Expr,
+    expTpe: Type,
+    eff: Type,
+    loc: SourceLocation
+  ): MonoAst.Expr =
     MonoAst.Expr.Lambda(
       MonoAst.FormalParam(param, paramTpe, Occur.Unknown, loc),
       exp,
@@ -2453,19 +2821,27 @@ object Lowering {
     * where `P1, P2, ...` are in `preds` with their respective term types, `"predSym" == predSymVar.text`
     * and `"terms" == termsVar.text`.
     */
-  private def mkExtVarBody(preds: List[(Name.Pred, List[Type])], predSymVar: Symbol.VarSym, termsVar: Symbol.VarSym, tpe: Type, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkExtVarBody(
+    preds: List[(Name.Pred, List[Type])],
+    predSymVar: Symbol.VarSym,
+    termsVar: Symbol.VarSym,
+    tpe: Type,
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
     val nameVar = Symbol.freshVarSym(Name.Ident("name", loc), BoundBy.Pattern)(RegionScope.Top, flix)
     MonoAst.Expr.Match(
       exp = MonoAst.Expr.Var(predSymVar, Types.PredSym, loc),
       rules = List(
         MonoAst.MatchRule(
           pat = MonoAst.Pattern.Tag(
-            symUse = SymUse.CaseSymUse(root.enums(Enums.PredSym).cases.values.find(_.sym.name == "PredSym").get.sym, loc),
+            symUse =
+              SymUse.CaseSymUse(root.enums(Enums.PredSym).cases.values.find(_.sym.name == "PredSym").get.sym, loc),
             pats = List(
               MonoAst.Pattern.Var(nameVar, Type.Str, Occur.Unknown, loc),
               MonoAst.Pattern.Wild(Type.Int64, loc)
             ),
-            tpe = Types.PredSym, loc = loc
+            tpe = Types.PredSym,
+            loc = loc
           ),
           guard = None,
           exp = MonoAst.Expr.Match(
@@ -2473,11 +2849,15 @@ object Lowering {
             rules = preds.map {
               case (p, types) => mkProvenanceMatchRule(termsVar, tpe, p, types, loc)
             },
-            tpe = tpe, eff = Type.Pure, loc = loc
-          ),
+            tpe = tpe,
+            eff = Type.Pure,
+            loc = loc
+          )
         )
       ),
-      tpe = tpe, eff = Type.Pure, loc
+      tpe = tpe,
+      eff = Type.Pure,
+      loc
     )
   }
 
@@ -2488,7 +2868,13 @@ object Lowering {
     * }}}
     * where `"P" == p.name`
     */
-  private def mkProvenanceMatchRule(termsVar: Symbol.VarSym, tpe: Type, p: Name.Pred, types: List[Type], loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.MatchRule = {
+  private def mkProvenanceMatchRule(
+    termsVar: Symbol.VarSym,
+    tpe: Type,
+    p: Name.Pred,
+    types: List[Type],
+    loc: SourceLocation
+  )(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.MatchRule = {
     val termsExps = types.zipWithIndex.map {
       case (tpe1, i) => mkUnboxedTerm(termsVar, tpe1, i, loc)
     }
@@ -2498,7 +2884,9 @@ object Lowering {
       exp = MonoAst.Expr.ApplyAtomic(
         op = AtomicOp.ExtTag(Name.Label(p.name, loc)),
         exps = termsExps,
-        tpe = tpe, eff = Type.Pure, loc = loc
+        tpe = tpe,
+        eff = Type.Pure,
+        loc = loc
       )
     )
   }
@@ -2510,7 +2898,12 @@ object Lowering {
     * }}}
     * where `"terms" == termsVar.text`.
     */
-  private def mkUnboxedTerm(termsVar: Symbol.VarSym, tpe: Type, i: Int, loc: SourceLocation)(implicit ctx: Context, lctx: LocalContext, root: TypedAst.Root, flix: Flix): MonoAst.Expr = {
+  private def mkUnboxedTerm(termsVar: Symbol.VarSym, tpe: Type, i: Int, loc: SourceLocation)(implicit
+    ctx: Context,
+    lctx: LocalContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoAst.Expr = {
     val outerItpe = Type.mkPureUncurriedArrow(Nel.of(Types.Boxed), tpe, loc)
     val innerItpe = Type.mkPureUncurriedArrow(Nel.of(Type.Int32, Types.VectorOfBoxed), Types.Boxed, loc)
     MonoAst.Expr.ApplyDef(
@@ -2523,11 +2916,15 @@ object Lowering {
             MonoAst.Expr.Var(termsVar, Types.VectorOfBoxed, loc)
           ),
           itpe = innerItpe,
-          tpe = Types.Boxed, eff = Type.Pure, loc = loc
+          tpe = Types.Boxed,
+          eff = Type.Pure,
+          loc = loc
         )
       ),
       itpe = outerItpe,
-      tpe = tpe, eff = Type.Pure, loc = loc
+      tpe = tpe,
+      eff = Type.Pure,
+      loc = loc
     )
   }
 

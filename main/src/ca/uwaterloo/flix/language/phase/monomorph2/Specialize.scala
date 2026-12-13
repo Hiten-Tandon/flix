@@ -28,6 +28,7 @@ import ca.uwaterloo.flix.util.{InternalCompilerException, ParOps}
   * `lookupStructSym`/`resolveSigSym`.
   */
 private[monomorph2] object Specialize {
+
   /**
     * Lookup tables mapping each parametric def/enum/struct/restrictable-enum's original sym,
     * at a given ground instantiation, to its fresh specialized sym.
@@ -52,8 +53,11 @@ private[monomorph2] object Specialize {
     * Returns the sym to use for a call to `sym` at ground arrow type `groundArrowTpe` and,
     * when available, explicit ground type arguments `groundTypeArgs`.
     */
-  private[monomorph2] def lookupSym(sym: Symbol.DefnSym, groundArrowTpe: Type, groundTypeArgs: List[Type] = Nil)
-                       (implicit tables: SpecializationTables, root: TypedAst.Root): Symbol.DefnSym =
+  private[monomorph2] def lookupSym(
+    sym: Symbol.DefnSym,
+    groundArrowTpe: Type,
+    groundTypeArgs: List[Type] = Nil
+  )(implicit tables: SpecializationTables, root: TypedAst.Root): Symbol.DefnSym =
     tables.defArgTable.get((sym, groundTypeArgs)).orElse(tables.defTable.get((sym, groundArrowTpe))) match {
       case Some(specializedSym) => specializedSym
 
@@ -68,12 +72,14 @@ private[monomorph2] object Specialize {
   /**
     * Returns the case sym to use for a `Tag`/`Pattern.Tag` at ground enum type `groundEnumTpe`.
     */
-  private[monomorph2] def lookupCaseSym(caseSym: Symbol.CaseSym, groundEnumTpe: Type)(implicit tables: SpecializationTables): Symbol.CaseSym = {
+  private[monomorph2] def lookupCaseSym(caseSym: Symbol.CaseSym, groundEnumTpe: Type)(implicit
+    tables: SpecializationTables
+  ): Symbol.CaseSym = {
     val argTypes = groundEnumTpe.typeArguments
     tables.enumTable.get((caseSym.enumSym, argTypes)) match {
       case Some(freshEnumSym) => new Symbol.CaseSym(freshEnumSym, caseSym.name, caseSym.ordinal, caseSym.loc)
 
-      case None  =>
+      case None =>
         if (argTypes.isEmpty) {
           caseSym
         } else {
@@ -86,13 +92,19 @@ private[monomorph2] object Specialize {
     * Returns the (regular) case sym for a restrictable tag/pattern at ground restrictable-enum
     * type `groundRestrictableEnumTpe`.
     */
-  private[monomorph2] def lookupRestrictableCaseSym(caseSym: Symbol.RestrictableCaseSym, groundRestrictableEnumTpe: Type)(implicit tables: SpecializationTables): Symbol.CaseSym = {
+  private[monomorph2] def lookupRestrictableCaseSym(
+    caseSym: Symbol.RestrictableCaseSym,
+    groundRestrictableEnumTpe: Type
+  )(implicit tables: SpecializationTables): Symbol.CaseSym = {
     val argTypes = groundRestrictableEnumTpe.typeArguments
     tables.restrictableEnumTable.get((caseSym.enumSym, argTypes)) match {
       case Some(freshEnumSym) => new Symbol.CaseSym(freshEnumSym, caseSym.name, Symbol.CaseSym.NoOrdinal, caseSym.loc)
 
       case None =>
-        throw InternalCompilerException(s"No restrictable enum specialization for ${caseSym.enumSym} at $argTypes. ", caseSym.loc)
+        throw InternalCompilerException(
+          s"No restrictable enum specialization for ${caseSym.enumSym} at $argTypes. ",
+          caseSym.loc
+        )
     }
   }
 
@@ -100,7 +112,9 @@ private[monomorph2] object Specialize {
     * Returns the struct sym for a `StructNew`/`StructGet`/`StructPut` at ground type
     * `groundStructTpe`.
     */
-  private[monomorph2] def lookupStructSym(sym: Symbol.StructSym, groundStructTpe: Type)(implicit tables: SpecializationTables): Symbol.StructSym = {
+  private[monomorph2] def lookupStructSym(sym: Symbol.StructSym, groundStructTpe: Type)(implicit
+    tables: SpecializationTables
+  ): Symbol.StructSym = {
     val argTypes = groundStructTpe.typeArguments
     tables.structTable.get((sym, argTypes)) match {
       case Some(freshStructSym) => freshStructSym
@@ -115,6 +129,7 @@ private[monomorph2] object Specialize {
   }
 
   private[monomorph2] object StrictSubstitution {
+
     /** The empty substitution. */
     val empty: StrictSubstitution = StrictSubstitution(Substitution.empty)
 
@@ -128,37 +143,44 @@ private[monomorph2] object Specialize {
   }
 
   private[monomorph2] case class StrictSubstitution(s: Substitution) {
+
     /** Applies this substitution to `tpe0`, defaulting any free type variable to its kind's default type. */
-    def apply(tpe0: Type)(implicit root: TypedAst.Root, flix: Flix): Type = applySubst(MonomorphHelpers.rewriteRegionToIO(tpe0))
+    def apply(tpe0: Type)(implicit root: TypedAst.Root, flix: Flix): Type =
+      applySubst(MonomorphHelpers.rewriteRegionToIO(tpe0))
 
     /** N.B. `tpe0` must already have every `Region` rewritten to `IO`. */
     private def applySubst(tpe0: Type)(implicit root: TypedAst.Root, flix: Flix): Type = tpe0 match {
-      case Type.Var(sym, _)                         => s.m.get(sym) match {
-        case None    => Canonicalization.default(tpe0)
-        case Some(t) => t
-      }
+      case Type.Var(sym, _) => s.m.get(sym) match {
+          case None => Canonicalization.default(tpe0)
+          case Some(t) => t
+        }
 
-      case Type.Cst(TypeConstructor.Region(_), loc) => throw InternalCompilerException("unexpected Region: should have been rewritten to IO already", loc)
-      case Type.Cst(_, _)                           => tpe0
-      case app@Type.Apply(_, _, _)                  => Canonicalization.normalizeApply(applySubst, app, isGround = true)
-      case Type.Alias(_, _, t, _)                   => applySubst(t)
+      case Type.Cst(TypeConstructor.Region(_), loc) =>
+        throw InternalCompilerException("unexpected Region: should have been rewritten to IO already", loc)
+      case Type.Cst(_, _) => tpe0
+      case app @ Type.Apply(_, _, _) => Canonicalization.normalizeApply(applySubst, app, isGround = true)
+      case Type.Alias(_, _, t, _) => applySubst(t)
 
-      case Type.AssocType(symUse, arg0, kind, loc)  =>
+      case Type.AssocType(symUse, arg0, kind, loc) =>
         val arg = applySubst(arg0)
         val assoc = Type.AssocType(symUse, arg, kind, loc)
         val reducedType = Canonicalization.reduceAssocType(assoc)
         Canonicalization.simplify(reducedType, isGround = true)
 
-      case Type.JvmToType(_, loc)                   => throw InternalCompilerException("unexpected JVM type", loc)
-      case Type.JvmToEff(_, loc)                    => throw InternalCompilerException("unexpected JVM eff", loc)
-      case Type.UnresolvedJvmType(_, loc)           => throw InternalCompilerException("unexpected JVM type", loc)
+      case Type.JvmToType(_, loc) => throw InternalCompilerException("unexpected JVM type", loc)
+      case Type.JvmToEff(_, loc) => throw InternalCompilerException("unexpected JVM eff", loc)
+      case Type.UnresolvedJvmType(_, loc) => throw InternalCompilerException("unexpected JVM type", loc)
     }
   }
 
   /** Simplifies the types embedded in `op`. */
   private def visitEffectOp(op: TypedAst.Op)(implicit root: TypedAst.Root, flix: Flix): TypedAst.Op =
     op match {
-      case TypedAst.Op(sym, TypedAst.Spec(doc, ann, mod, tparams, fparams0, declaredScheme, retTpe, eff, tconstrs, econstrs), loc) =>
+      case TypedAst.Op(
+            sym,
+            TypedAst.Spec(doc, ann, mod, tparams, fparams0, declaredScheme, retTpe, eff, tconstrs, econstrs),
+            loc
+          ) =>
         val fparams = fparams0.map {
           case TypedAst.FormalParam(varSym, tpe, src, decreasing, fpLoc) =>
             TypedAst.FormalParam(varSym, MonomorphHelpers.groundType(tpe), src, decreasing, fpLoc)
@@ -166,7 +188,18 @@ private[monomorph2] object Specialize {
         // declaredScheme.base needs the same canonicalization as fparams/retTpe/eff because
         // enumTable/structTable lookups are keyed on canonicalized types.
         val canonScheme = declaredScheme.copy(base = MonomorphHelpers.groundType(declaredScheme.base))
-        val spec = TypedAst.Spec(doc, ann, mod, tparams, fparams, canonScheme, MonomorphHelpers.groundType(retTpe), MonomorphHelpers.groundType(eff), tconstrs, econstrs)
+        val spec = TypedAst.Spec(
+          doc,
+          ann,
+          mod,
+          tparams,
+          fparams,
+          canonScheme,
+          MonomorphHelpers.groundType(retTpe),
+          MonomorphHelpers.groundType(eff),
+          tconstrs,
+          econstrs
+        )
         TypedAst.Op(sym, spec, loc)
     }
 
@@ -174,11 +207,19 @@ private[monomorph2] object Specialize {
     * Returns the def that a call to signature `sym` resolves to at ground arrow type `groundArrowTpe`, i.e. the
     * instance implementation or the trait-level default, together with the sym to use for the call.
     */
-  private[monomorph2] def resolveSigSym(sym: Symbol.SigSym, groundArrowTpe: Type)
-                            (implicit tables: SpecializationTables, root: TypedAst.Root, flix: Flix): (TypedAst.Def, Symbol.DefnSym) = {
+  private[monomorph2] def resolveSigSym(sym: Symbol.SigSym, groundArrowTpe: Type)(implicit
+    tables: SpecializationTables,
+    root: TypedAst.Root,
+    flix: Flix
+  ): (TypedAst.Def, Symbol.DefnSym) = {
     val sig = root.sigs(sym)
     val trt = root.traits(sym.trt)
-    val subst = ConstraintSolver2.fullyUnify(Type.eraseHeapEffects(sig.spec.declaredScheme.base), groundArrowTpe, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix).get
+    val subst = ConstraintSolver2.fullyUnify(
+      Type.eraseHeapEffects(sig.spec.declaredScheme.base),
+      groundArrowTpe,
+      RegionScope.Top,
+      RigidityEnv.empty
+    )(root.eqEnv, flix).get
     val traitType = subst.m(trt.tparam.sym)
     // traitType is ground (groundArrowTpe has no free vars), so it always has a type constructor.
     val tyCon = traitType.typeConstructor.get
@@ -192,29 +233,38 @@ private[monomorph2] object Specialize {
       case (Some(exp), Nil) => (TypedAst.Def(MonomorphHelpers.defaultSigImplSym(sig), sig.spec, exp, sig.sym.loc), true)
 
       // Multiple matching defs. Should have been caught previously.
-      case (_, _ :: _ :: _) => throw InternalCompilerException(s"Expected at most one matching definition for '$sym', but found ${defns.size} signatures.", sym.loc)
+      case (_, _ :: _ :: _) => throw InternalCompilerException(
+          s"Expected at most one matching definition for '$sym', but found ${defns.size} signatures.",
+          sym.loc
+        )
 
       // No matching defs and no default. Should have been caught previously.
-      case (None, Nil)      => throw InternalCompilerException(s"No default or matching definition found for '$sym'.", sym.loc)
+      case (None, Nil) =>
+        throw InternalCompilerException(s"No default or matching definition found for '$sym'.", sym.loc)
     }
     val resolvedSym = resolvedDef.sym
     tables.defTable.get((resolvedSym, groundArrowTpe)) match {
       case Some(specializedSym) => (resolvedDef, specializedSym)
       case None if !isParametric => (resolvedDef, resolvedSym)
-      case None => throw InternalCompilerException(s"No specialization for $resolvedSym at type $groundArrowTpe.", sym.loc)
+      case None =>
+        throw InternalCompilerException(s"No specialization for $resolvedSym at type $groundArrowTpe.", sym.loc)
     }
   }
 
   /** Specializes `fparams0` under `subst0`, returning the fresh params and the old-to-fresh var-sym renaming. */
-  private[monomorph2] def specializeFormalParams(fparams0: Nel[TypedAst.FormalParam], subst0: StrictSubstitution)
-                                     (implicit root: TypedAst.Root, flix: Flix): (Nel[TypedAst.FormalParam], Map[Symbol.VarSym, Symbol.VarSym]) = {
+  private[monomorph2] def specializeFormalParams(
+    fparams0: Nel[TypedAst.FormalParam],
+    subst0: StrictSubstitution
+  )(implicit root: TypedAst.Root, flix: Flix): (Nel[TypedAst.FormalParam], Map[Symbol.VarSym, Symbol.VarSym]) = {
     val (params, pairs) = fparams0.map(specializeFormalParam(_, subst0)).unzip
     (params, pairs.toMap)
   }
 
   /** Specializes `fparam0` under `subst0`, returning the fresh param and its old-to-fresh var-sym binding. */
-  private[monomorph2] def specializeFormalParam(fparam0: TypedAst.FormalParam, subst0: StrictSubstitution)
-                                    (implicit root: TypedAst.Root, flix: Flix): (TypedAst.FormalParam, (Symbol.VarSym, Symbol.VarSym)) = {
+  private[monomorph2] def specializeFormalParam(fparam0: TypedAst.FormalParam, subst0: StrictSubstitution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): (TypedAst.FormalParam, (Symbol.VarSym, Symbol.VarSym)) = {
     val TypedAst.FormalParam(bnd, tpe, src, decreasing, loc) = fparam0
     val freshSym = Symbol.freshVarSym(bnd.sym)
     (TypedAst.FormalParam(Binder(freshSym, subst0(bnd.tpe)), subst0(tpe), src, decreasing, loc), bnd.sym -> freshSym)
@@ -225,9 +275,9 @@ private[monomorph2] object Specialize {
     * `tpe` must already be substituted and lowered (i.e. only ever called via `visitType`/`visitTypeSubstituted`).
     */
   private[monomorph2] def rewriteEnumStructType(tpe: Type)(implicit tables: SpecializationTables): Type = tpe match {
-    case Type.Cst(_, _)                    => tpe
+    case Type.Cst(_, _) => tpe
 
-    case Type.Apply(_, _, loc)             =>
+    case Type.Apply(_, _, loc) =>
       val args = tpe.typeArguments
       tpe.baseType match {
         case Type.Cst(TypeConstructor.Enum(sym, _), _) =>
@@ -245,15 +295,17 @@ private[monomorph2] object Specialize {
     case Type.Alias(sym, args, inner, loc) =>
       Type.Alias(sym, args.map(rewriteEnumStructType), rewriteEnumStructType(inner), loc)
 
-    case Type.Var(_, loc)                  => throw InternalCompilerException("Unexpected type variable", loc)
-    case Type.AssocType(_, _, _, loc)      => throw InternalCompilerException("Unexpected associated type", loc)
-    case Type.JvmToType(_, loc)            => throw InternalCompilerException("Unexpected JVM type", loc)
-    case Type.JvmToEff(_, loc)             => throw InternalCompilerException("Unexpected JVM eff", loc)
-    case Type.UnresolvedJvmType(_, loc)    => throw InternalCompilerException("Unexpected JVM type", loc)
+    case Type.Var(_, loc) => throw InternalCompilerException("Unexpected type variable", loc)
+    case Type.AssocType(_, _, _, loc) => throw InternalCompilerException("Unexpected associated type", loc)
+    case Type.JvmToType(_, loc) => throw InternalCompilerException("Unexpected JVM type", loc)
+    case Type.JvmToEff(_, loc) => throw InternalCompilerException("Unexpected JVM eff", loc)
+    case Type.UnresolvedJvmType(_, loc) => throw InternalCompilerException("Unexpected JVM type", loc)
   }
 
   /** Applies [[rewriteEnumStructType]] to `fp`'s type. */
-  private[monomorph2] def rewriteFormalParam(fp: MonoAst.FormalParam)(implicit tables: SpecializationTables): MonoAst.FormalParam =
+  private[monomorph2] def rewriteFormalParam(fp: MonoAst.FormalParam)(implicit
+    tables: SpecializationTables
+  ): MonoAst.FormalParam =
     fp.copy(tpe = rewriteEnumStructType(fp.tpe))
 
   /** Every def reachable from `root`: top-level, instance, default-sig-impl,
@@ -270,13 +322,13 @@ private[monomorph2] object Specialize {
   private def mkAllDefs(root: TypedAst.Root): AllDefs = {
     val instanceDefPairs = for {
       inst <- root.instances.values
-      d    <- inst.defs
+      d <- inst.defs
     } yield d.sym -> d
     val allInstanceDefs = instanceDefPairs.toMap
 
     val defToInstPairs = for {
       inst <- root.instances.values
-      d    <- inst.defs
+      d <- inst.defs
     } yield d.sym -> inst
     val defToInst = defToInstPairs.toMap
 
@@ -291,7 +343,7 @@ private[monomorph2] object Specialize {
 
     val defaultSigTraitTparamPairs = for {
       sig <- root.sigs.values
-      _   <- sig.exp // Filters out sigs without a default impl.
+      _ <- sig.exp // Filters out sigs without a default impl.
     } yield {
       val defnSym = MonomorphHelpers.defaultSigImplSym(sig)
       defnSym -> List(root.traits(sig.sym.trt).tparam)
@@ -314,14 +366,16 @@ private[monomorph2] object Specialize {
     prefixTparamsMap: Map[Symbol.DefnSym, List[TypedAst.TypeParam]]
   )(implicit root: TypedAst.Root, flix: Flix): List[(Symbol.DefnSym, TypedAst.Def, StrictSubstitution, Type)] =
     for {
-      (sym, instantiations)  <- solution.defs.toList
-      defn                   <- allDefs.get(sym).toList
-      args                   <- instantiations.map(_.args)
-      prefixTparams           = prefixTparamsMap.getOrElse(sym, Nil)
+      (sym, instantiations) <- solution.defs.toList
+      defn <- allDefs.get(sym).toList
+      args <- instantiations.map(_.args)
+      prefixTparams = prefixTparamsMap.getOrElse(sym, Nil)
       if defn.spec.tparams.nonEmpty || prefixTparams.nonEmpty
     } yield {
-      val substMap = (ListOps.zip(prefixTparams, args.take(prefixTparams.length)) ++ ListOps.zip(defn.spec.tparams, args.drop(prefixTparams.length)))
-        .map { case (tp, ty) => tp.sym -> ty }.toMap
+      val substMap =
+        (ListOps.zip(prefixTparams, args.take(prefixTparams.length)) ++
+          ListOps.zip(defn.spec.tparams, args.drop(prefixTparams.length)))
+          .map { case (tp, ty) => tp.sym -> ty }.toMap
       val freshSym = Symbol.freshDefnSym(defn.sym)
       val subst = StrictSubstitution.mk(Substitution(substMap))
       (freshSym, defn, subst, subst(defn.spec.declaredScheme.base))
@@ -331,12 +385,15 @@ private[monomorph2] object Specialize {
     * Returns one `(sym, args, freshSym, newEnum)` entry per solved `GroundInstantiation` of a
     * parametric enum.
     */
-  private def mkEnumEntries(solution: Solution)(implicit root: TypedAst.Root, flix: Flix): List[(Symbol.EnumSym, List[Type], Symbol.EnumSym, TypedAst.Enum)] =
+  private def mkEnumEntries(solution: Solution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): List[(Symbol.EnumSym, List[Type], Symbol.EnumSym, TypedAst.Enum)] =
     for {
       (sym, instantiations) <- solution.enums.toList
-      enm                   <- root.enums.get(sym).toList
+      enm <- root.enums.get(sym).toList
       if enm.tparams.nonEmpty
-      args                  <- instantiations.map(_.args)
+      args <- instantiations.map(_.args)
     } yield {
       val substMap = ListOps.zip(enm.tparams, args).map { case (tp, ty) => tp.sym -> ty }.toMap
       val freshSym = Symbol.freshEnumSym(enm.sym)
@@ -355,11 +412,14 @@ private[monomorph2] object Specialize {
     * restrictable enum. Restrictable enums lower to regular enums, so the result is a plain
     * `TypedAst.Enum`.
     */
-  private def mkRestrictableEnumEntries(solution: Solution)(implicit root: TypedAst.Root, flix: Flix): List[(Symbol.RestrictableEnumSym, List[Type], Symbol.EnumSym, TypedAst.Enum)] =
+  private def mkRestrictableEnumEntries(solution: Solution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): List[(Symbol.RestrictableEnumSym, List[Type], Symbol.EnumSym, TypedAst.Enum)] =
     for {
       (sym, instantiations) <- solution.restrictableEnums.toList
-      enm                   <- root.restrictableEnums.get(sym).toList
-      args                  <- instantiations.map(_.args)
+      enm <- root.restrictableEnums.get(sym).toList
+      args <- instantiations.map(_.args)
     } yield {
       val substMap = ListOps.zip(enm.index :: enm.tparams, args).map { case (tp, ty) => tp.sym -> ty }.toMap
       val freshSym = Symbol.freshEnumSym(SpecializeAndLower.lowerRestrictableEnumSym(sym))
@@ -377,12 +437,15 @@ private[monomorph2] object Specialize {
     * Returns one `(sym, args, freshSym, newEnum)` entry per solved `GroundInstantiation` of a
     * parametric struct.
     */
-  private def mkStructEntries(solution: Solution)(implicit root: TypedAst.Root, flix: Flix): List[(Symbol.StructSym, List[Type], Symbol.StructSym, TypedAst.Struct)] =
+  private def mkStructEntries(solution: Solution)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): List[(Symbol.StructSym, List[Type], Symbol.StructSym, TypedAst.Struct)] =
     for {
       (sym, instantiations) <- solution.structs.toList
-      struct                <- root.structs.get(sym).toList
+      struct <- root.structs.get(sym).toList
       if struct.tparams.nonEmpty
-      args                  <- instantiations.map(_.args)
+      args <- instantiations.map(_.args)
     } yield {
       val substMap = ListOps.zip(struct.tparams, args).map { case (tp, ty) => tp.sym -> ty }.toMap
       val freshSym = Symbol.freshStructSym(struct.sym)
@@ -392,7 +455,8 @@ private[monomorph2] object Specialize {
           val newFieldSym = new Symbol.StructFieldSym(freshSym, fieldSym.name, fieldSym.loc)
           newFieldSym -> TypedAst.StructField(doc, newFieldSym, mod, subst(tpe), floc)
       }
-      val newStruct = TypedAst.Struct(struct.doc, struct.ann, struct.mod, freshSym, Nil, struct.sc, newFields, struct.loc)
+      val newStruct =
+        TypedAst.Struct(struct.doc, struct.ann, struct.mod, freshSym, Nil, struct.sc, newFields, struct.loc)
       (sym, args, freshSym, newStruct)
     }
 
@@ -432,7 +496,8 @@ private[monomorph2] object Specialize {
 
     val is: Map[(Symbol.TraitSym, TypeConstructor), Instance] = MonomorphHelpers.mkInstanceMap(root.instances)
 
-    implicit val tables: SpecializationTables = SpecializationTables(defTableMap, defArgTableMap, enumTableMap, structTableMap, restrictableEnumTableMap, is)
+    implicit val tables: SpecializationTables =
+      SpecializationTables(defTableMap, defArgTableMap, enumTableMap, structTableMap, restrictableEnumTableMap, is)
 
     // Create specialized and lowered versions of the different families of declarations
 
@@ -442,22 +507,33 @@ private[monomorph2] object Specialize {
     val nonParametricDefEntries = allDefs.filter {
       case (sym, defn) =>
         defn.spec.tparams.isEmpty &&
-          defToInst.get(sym).forall(_.tparams.isEmpty) &&
-          !defaultSigDefs.contains(sym)
+        defToInst.get(sym).forall(_.tparams.isEmpty) &&
+        !defaultSigDefs.contains(sym)
     }
     val nonParametricDefs =
-      ParOps.parMapWithPriority(nonParametricDefEntries, priorityOf = ({ case (_, defn) => negativeLineCount(defn) }: ((Symbol.DefnSym, TypedAst.Def)) => Int)) {
+      ParOps.parMapWithPriority(
+        nonParametricDefEntries,
+        priorityOf = ({ case (_, defn) => negativeLineCount(defn) }: ((Symbol.DefnSym, TypedAst.Def)) => Int)
+      ) {
 
         case (sym, defn) => sym -> flix.profile(defn.sym, defn.loc) {
-          SpecializeAndLower.visitDef(sym, defn, StrictSubstitution.empty)
-        }
+            SpecializeAndLower.visitDef(sym, defn, StrictSubstitution.empty)
+          }
       }.toMap
 
     val specializedDefs =
-      ParOps.parMapWithPriority(entries, priorityOf = ({ case (_, defn, _, _) => negativeLineCount(defn) }: ((Symbol.DefnSym, TypedAst.Def, StrictSubstitution, Type)) => Int)) {
+      ParOps.parMapWithPriority(
+        entries,
+        priorityOf = ({ case (_, defn, _, _) => negativeLineCount(defn) }: ((
+          Symbol.DefnSym,
+          TypedAst.Def,
+          StrictSubstitution,
+          Type
+        )) => Int)
+      ) {
         case (freshSym, defn, subst, _) => freshSym -> flix.profile(defn.sym, defn.loc) {
-          SpecializeAndLower.visitDef(freshSym, defn, subst)
-        }
+            SpecializeAndLower.visitDef(freshSym, defn, subst)
+          }
       }.toMap
 
     val nonParametricEnums =

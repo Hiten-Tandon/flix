@@ -5,7 +5,6 @@ mod Test.Term.Lit {
     ///////////////////////////////////////////////////////////////////////////////
     /// Unit                                                                    ///
     ///////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testUnitLit01(): Unit \ Assert =
         let pp = #{
@@ -15,7 +14,7 @@ mod Test.Term.Lit {
 
     @Test
     def testUnitLit02(): Unit \ Assert =
-        let pp = #{ };
+        let pp = #{};
         assertEq(expected = Vector#{}, query pp select 42 from A(()))
 
     @Test
@@ -27,7 +26,7 @@ mod Test.Term.Lit {
 
     @Test
     def testUnitLit04(): Unit \ Assert =
-        let pp = #{ };
+        let pp = #{};
         assertEq(expected = Vector#{}, query pp select 42 from A())
 
     @Test
@@ -124,7 +123,6 @@ mod Test.Term.Lit {
         let x = #{ R(-123i16). };
         solve x
 
-
     ///////////////////////////////////////////////////////////////////////////////
     /// Int32                                                                   ///
     ///////////////////////////////////////////////////////////////////////////////
@@ -197,11 +195,9 @@ mod Test.Term.Lit {
         let x = #{ R("hello world!"). };
         solve x
 
-
     ///////////////////////////////////////////////////////////////////////////////
     /// List                                                                    ///
     ///////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testLitList01(): Unit \ Assert =
         let p = #{
@@ -242,11 +238,9 @@ mod Test.Term.Lit {
         let r = query p select x from R(x);
         assertMemberOf("hello" :: "world" :: Nil, r)
 
-
     ///////////////////////////////////////////////////////////////////////////////
     /// Option                                                                  ///
     ///////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testLitOption01(): Unit \ Assert =
         let p = #{
@@ -290,7 +284,6 @@ mod Test.Term.Lit {
     ///////////////////////////////////////////////////////////////////////////////
     /// Result                                                                  ///
     ///////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testLitResult01(): Unit \ Assert =
         let p = #{
@@ -323,11 +316,9 @@ mod Test.Term.Lit {
         let r = query p select x from R(x);
         assertMemberOf(Ok(123), r)
 
-
     ///////////////////////////////////////////////////////////////////////////////
     /// Set                                                                     ///
     ///////////////////////////////////////////////////////////////////////////////
-
     @Test
     def testLitSet01(): Unit \ Assert =
         let p = #{
@@ -367,6 +358,5 @@ mod Test.Term.Lit {
         };
         let r = query p select x from R(x);
         assertMemberOf(Set#{1, 2, 3}, r)
-
 
 }

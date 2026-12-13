@@ -292,7 +292,7 @@ mod Test.Exp.ArrayLoad {
 
     @Test
     def testArrayLoad49(): Unit \ Assert = region rc {
-        let x = Array#{Array#{1i8, 2i8, 3i8, 4i8} @ rc,Array#{1i8} @ rc} @ rc;
+        let x = Array#{Array#{1i8, 2i8, 3i8, 4i8} @ rc, Array#{1i8} @ rc} @ rc;
         assertEq(expected = 4i8, %%ARRAY_LOAD%%(%%ARRAY_LOAD%%(x, 0), 3))
     }
 

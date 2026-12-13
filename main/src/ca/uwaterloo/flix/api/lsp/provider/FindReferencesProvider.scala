@@ -98,7 +98,8 @@ object FindReferencesProvider {
     * @return The most specific AST node under the [[Position]] to the immediate right of the thin cursor,
     *         if there is one. Otherwise, [[None]].
     */
-  private def searchRightOfCursor(name: SourceName, pos: Position)(implicit root: Root): Option[AnyRef] = search(name, pos)
+  private def searchRightOfCursor(name: SourceName, pos: Position)(implicit root: Root): Option[AnyRef] =
+    search(name, pos)
 
   /**
     * Returns the most specific AST node under the [[Position]] `pos` in the file given by `name`.

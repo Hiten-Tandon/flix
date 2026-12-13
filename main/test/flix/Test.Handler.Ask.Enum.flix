@@ -1,6 +1,6 @@
 mod Test.Handler.Ask.Enum {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: Int32): Unit

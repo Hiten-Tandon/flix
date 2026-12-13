@@ -13,6 +13,7 @@ import ca.uwaterloo.flix.language.ast.{Kind, SourceLocation, Symbol, Type}
 private[monomorph2] sealed trait MonoArg
 
 private[monomorph2] object MonoArg {
+
   /**
     * The i'th type parameter slot belonging to a specific MonoVar.
     */
@@ -39,9 +40,9 @@ private[monomorph2] object MonoArg {
 
   /** Returns every `(MonoVar, index)` pair referenced by a `Param` inside `arg`, however deeply wrapped. */
   private[monomorph2] def collectParams(arg: MonoArg): List[(MonoVar, Int)] = arg match {
-    case MonoArg.Const(_)          => Nil
-    case MonoArg.Param(v, i)       => List((v, i))
-    case MonoArg.App(tycon, args)  => collectParams(tycon) ++ args.flatMap(collectParams)
+    case MonoArg.Const(_) => Nil
+    case MonoArg.Param(v, i) => List((v, i))
+    case MonoArg.App(tycon, args) => collectParams(tycon) ++ args.flatMap(collectParams)
     case MonoArg.Assoc(_, a, _, _) => collectParams(a)
   }
 }

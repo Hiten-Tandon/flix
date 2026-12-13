@@ -14,7 +14,10 @@ object DefaultHandlers {
   /**
     * Returns the valid default handlers in `root` together with the errors of the invalid ones.
     */
-  def visitDefaultHandlers(root: KindedAst.Root)(implicit eqEnv: EqualityEnv, flix: Flix): (List[TypedAst.DefaultHandler], List[DefaultHandlerError]) = {
+  def visitDefaultHandlers(root: KindedAst.Root)(implicit
+    eqEnv: EqualityEnv,
+    flix: Flix
+  ): (List[TypedAst.DefaultHandler], List[DefaultHandlerError]) = {
     val handlerDefs = root.defs.toList.filter {
       case (_, defn) => defn.spec.ann.isDefaultHandler
     }
@@ -67,9 +70,13 @@ object DefaultHandlers {
     *
     * @return [[Result.Ok]] of the [[TypedAst.DefaultHandler]] if the handler is valid, [[Result.Err]] of the errors otherwise.
     */
-  private def checkHandler(handlerSym: Symbol.DefnSym, handlerDef: KindedAst.Def, root: KindedAst.Root)(implicit eqEnv: EqualityEnv, flix: Flix): Result[TypedAst.DefaultHandler, List[DefaultHandlerError]] = {
+  private def checkHandler(handlerSym: Symbol.DefnSym, handlerDef: KindedAst.Def, root: KindedAst.Root)(implicit
+    eqEnv: EqualityEnv,
+    flix: Flix
+  ): Result[TypedAst.DefaultHandler, List[DefaultHandlerError]] = {
     // All default handlers must be public.
-    val pubErrors = if (handlerDef.spec.mod.isPublic) Nil else {
+    val pubErrors = if (handlerDef.spec.mod.isPublic) Nil
+    else {
       List(DefaultHandlerError.NonPublicHandler(handlerSym, handlerSym.loc))
     }
 
@@ -99,7 +106,10 @@ object DefaultHandlers {
     * type and the effect are only checked when the parameter is well-formed, since they refer to the
     * type variables `a` and `ef` of the parameter type `Unit -> a \ ef`.
     */
-  private def checkSignature(handlerSym: Symbol.DefnSym, spec: KindedAst.Spec, effect: KindedAst.Effect)(implicit eqEnv: EqualityEnv, flix: Flix): List[DefaultHandlerError] = {
+  private def checkSignature(handlerSym: Symbol.DefnSym, spec: KindedAst.Spec, effect: KindedAst.Effect)(implicit
+    eqEnv: EqualityEnv,
+    flix: Flix
+  ): List[DefaultHandlerError] = {
     val loc = handlerSym.loc.asSynthetic
 
     // The handled effect applied to its own type parameters, e.g. `E[t]`. Only used in error messages.
@@ -121,7 +131,8 @@ object DefaultHandlers {
       case None =>
         List(DefaultHandlerError.IllegalParameterType(handlerSym, handledEff, fparam.tpe, fparam.tpe.loc))
       case Some((a, ef)) =>
-        checkReturnType(handlerSym, spec, handledEff, a) ++ checkEffect(handlerSym, spec, effect, handledEff, a, ef, loc)
+        checkReturnType(handlerSym, spec, handledEff, a) ++
+          checkEffect(handlerSym, spec, effect, handledEff, a, ef, loc)
     }
 
     constraintErrors ++ arityErrors ++ shapeErrors
@@ -146,7 +157,12 @@ object DefaultHandlers {
   /**
     * Returns an error if the return type of `spec` is not the type variable `a` of the thunk `Unit -> a \ ef`.
     */
-  private def checkReturnType(handlerSym: Symbol.DefnSym, spec: KindedAst.Spec, handledEff: Type, a: Type.Var): List[DefaultHandlerError] = {
+  private def checkReturnType(
+    handlerSym: Symbol.DefnSym,
+    spec: KindedAst.Spec,
+    handledEff: Type,
+    a: Type.Var
+  ): List[DefaultHandlerError] = {
     if (Type.eraseAliases(spec.tpe) == a) {
       Nil
     } else {
@@ -159,7 +175,15 @@ object DefaultHandlers {
     * where `E` is `effect`, `ef` is the effect variable of the thunk, and `t1, ..., tn` are distinct type
     * variables that are different from `a` and `ef`.
     */
-  private def checkEffect(handlerSym: Symbol.DefnSym, spec: KindedAst.Spec, effect: KindedAst.Effect, handledEff: Type, a: Type.Var, ef: Type.Var, loc: SourceLocation)(implicit eqEnv: EqualityEnv, flix: Flix): List[DefaultHandlerError] = {
+  private def checkEffect(
+    handlerSym: Symbol.DefnSym,
+    spec: KindedAst.Spec,
+    effect: KindedAst.Effect,
+    handledEff: Type,
+    a: Type.Var,
+    ef: Type.Var,
+    loc: SourceLocation
+  )(implicit eqEnv: EqualityEnv, flix: Flix): List[DefaultHandlerError] = {
     // A missing effect annotation means the handler is pure.
     val eff = spec.eff.getOrElse(Type.Pure)
     val effLoc = spec.eff.map(_.loc).getOrElse(spec.tpe.loc)
@@ -173,14 +197,17 @@ object DefaultHandlers {
         // The handler must handle `E[t1, ..., tn]` for *all* type arguments. Hence the arguments must be
         // distinct type variables that do not occur elsewhere in the signature.
         val args = handled.typeArguments
-        val argsAreDistinctVars = args.forall(_.isInstanceOf[Type.Var]) && (a :: ef :: args).distinct.size == args.size + 2
-        val argErrors = if (argsAreDistinctVars) Nil else {
+        val argsAreDistinctVars =
+          args.forall(_.isInstanceOf[Type.Var]) && (a :: ef :: args).distinct.size == args.size + 2
+        val argErrors = if (argsAreDistinctVars) Nil
+        else {
           List(DefaultHandlerError.IllegalEffectArguments(handlerSym, handledEff, handled, handled.loc))
         }
 
         // The declared effect must be *equivalent* to `(ef - E[t1, ..., tn]) + IO`, so e.g. `IO + (ef - E)` is fine.
         val expectedEff = Type.mkUnion(Type.mkDifference(ef, handled, loc), Type.IO, loc)
-        val effErrors = if (ConstraintSolver2.isEquivalent(Type.eraseAliases(eff), expectedEff)) Nil else {
+        val effErrors = if (ConstraintSolver2.isEquivalent(Type.eraseAliases(eff), expectedEff)) Nil
+        else {
           List(DefaultHandlerError.IllegalEffect(handlerSym, handledEff, expectedEff, eff, effLoc))
         }
 

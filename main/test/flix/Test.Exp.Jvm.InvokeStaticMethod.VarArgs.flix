@@ -4,7 +4,7 @@ mod Test.Exp.Jvm.InvokeStaticMethod.VarArgs {
     import java.util.Arrays
     import java.util.{List => JList}
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     @Test
     def testInvokeVarArgs01(): Unit \ Assert + IO =

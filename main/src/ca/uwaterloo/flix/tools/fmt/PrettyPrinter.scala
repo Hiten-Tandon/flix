@@ -37,9 +37,9 @@ object PrettyPrinter {
   private def containsErrors(tree: Tree): Boolean = tree.kind match {
     case _: TreeKind.ErrorTree => true
     case _ => tree.children.exists {
-      case t: Tree => containsErrors(t)
-      case _ => false
-    }
+        case t: Tree => containsErrors(t)
+        case _ => false
+      }
   }
 
   private def traverse(tree: Tree): Doc = {
@@ -134,7 +134,8 @@ object PrettyPrinter {
     case TreeKind.Expr.RecordOpExtend => prettyRecordOpExtend(tree)
     case TreeKind.Expr.RecordOpRestrict => prettyRecordOpRestrict(tree)
     case TreeKind.Expr.RecordOpUpdate => prettyRecordFieldAssign(tree)
-    case TreeKind.Expr.RecordOperation => prettyAlignedRecord(tree, Set(TreeKind.Expr.RecordOpExtend, TreeKind.Expr.RecordOpUpdate))
+    case TreeKind.Expr.RecordOperation =>
+      prettyAlignedRecord(tree, Set(TreeKind.Expr.RecordOpExtend, TreeKind.Expr.RecordOpUpdate))
     case TreeKind.Expr.Region => prettyRegion(tree)
     case TreeKind.Expr.RestrictableChoose => prettyRestrictableChoose(tree)
     case TreeKind.Expr.RestrictableChooseStar => prettyRestrictableChoose(tree)
@@ -235,9 +236,11 @@ object PrettyPrinter {
   /** Formatting for struct field writes: `obj->field = value`. */
   private def prettyStructPut(tree: Tree): Doc =
     localLayout(tree) {
-      joinChildren(filterEmpty(tree.children),
+      joinChildren(
+        filterEmpty(tree.children),
         TokenKind.ArrowThinRTight -> text("->"),
-        TokenKind.Equal -> (space <> text("=") <> space))
+        TokenKind.Equal -> (space <> text("=") <> space)
+      )
     }
 
   /** Formatting for struct field reads: `obj->field`. */
@@ -277,10 +280,13 @@ object PrettyPrinter {
     spaceJoin(filterEmpty(tree.children))
 
   private def prettyHandler(tree: Tree): Doc =
-    prettyBracket(tree, filterEmpty(tree.children),
+    prettyBracket(
+      tree,
+      filterEmpty(tree.children),
       headerJoin = children => spaceJoin(children),
       formatBody = alignedHandlerBody,
-      flatPad = space)
+      flatPad = space
+    )
 
   private def runWithRulePreEqualWidth(rule: Tree): Int = {
     val (_, rest) = extractAnnAndDoc(rule)
@@ -307,8 +313,10 @@ object PrettyPrinter {
         val bodyIsPreserved = bodyParts.exists(isPreservedBodyKind)
         val bodyOnSameLine = bodyStartsOnSameLineAs(eqToken, bodyParts)
 
-        val ruleDoc = Doc.setLayout(layoutOfChildren(rest),
-          attachBody(sigPadded <+> text("="), body, bodyIsPreserved, bodyOnSameLine))
+        val ruleDoc = Doc.setLayout(
+          layoutOfChildren(rest),
+          attachBody(sigPadded <+> text("="), body, bodyIsPreserved, bodyOnSameLine)
+        )
 
         prepend(annDoc, ruleDoc)
     }
@@ -408,13 +416,15 @@ object PrettyPrinter {
             layoutOfChildren(body) == Layout.SingleLine
         if (singleLine) {
           val bodyDoc = joinChildren(body, TokenKind.Semi -> (text(";") <> space))
-          Doc.setLayout(Layout.MultiLine,
+          Doc.setLayout(
+            Layout.MultiLine,
             headerDoc <+> text(open) <> bodyDoc <> text(close) <> nest(Indent, hardline <> tailDoc)
           )
         } else {
           val bodyDoc = joinChildren(body, TokenKind.Semi -> (text(";") <> line))
           val tailSuffix = if (tail.nonEmpty) space <> tailDoc else empty
-          Doc.setLayout(Layout.MultiLine,
+          Doc.setLayout(
+            Layout.MultiLine,
             headerDoc <+> text(open) <> nest(Indent, line <> bodyDoc) <> line <> text(close) <> tailSuffix
           )
         }
@@ -425,18 +435,23 @@ object PrettyPrinter {
     prettyComprehension(tree, requireParensSameLine = false)
 
   private def prettyRestrictableChoose(tree: Tree): Doc =
-    prettyBracket(tree, filterEmpty(tree.children),
+    prettyBracket(
+      tree,
+      filterEmpty(tree.children),
       headerJoin = defaultHeaderJoin,
-      formatBody = alignedMatchBody)
+      formatBody = alignedMatchBody
+    )
 
   private def prettyFor(tree: Tree): Doc =
     prettyComprehension(tree, requireParensSameLine = true)
 
   private def prettyForFragment(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.ArrowThinL -> (space <> text("<-") <> space),
       TokenKind.Equal -> (space <> text("=") <> space),
-      TokenKind.KeywordIf -> (text("if") <> space))
+      TokenKind.KeywordIf -> (text("if") <> space)
+    )
 
   private val BracketPairs: List[(TokenKind, TokenKind, String, String)] = List(
     (TokenKind.HashCurlyL, TokenKind.CurlyR, "#{", "}"),
@@ -625,27 +640,37 @@ object PrettyPrinter {
     formatBody: Array[SyntaxTree.Child] => Doc = children => joinWithGap(filterEmpty(children)),
     fallback: Tree => Doc = prettyFallback,
     nestLevel: Int = Indent
-  ): Doc = wrapWithAnn(tree, rest => {
-    val openToken = firstToken(rest, TokenKind.CurlyL)
-    val closeToken = lastToken(rest, TokenKind.CurlyR)
-    val wrappedFormatBody: Array[SyntaxTree.Child] => Doc = bodyChildren => {
-      val base = formatBody(bodyChildren)
-      val filtered = filterEmpty(bodyChildren)
-      val hasLeadingBlank = openToken.flatMap(open =>
-        filtered.headOption.flatMap(leftMostToken).map(first =>
-          first.start.lineOneIndexed - open.end.lineOneIndexed > 1
-        )
-      ).getOrElse(false)
-      val hasTrailingBlank = closeToken.flatMap(close =>
-        filtered.lastOption.flatMap(rightMostToken).map(last =>
-          close.start.lineOneIndexed - last.end.lineOneIndexed > 1
-        )
-      ).getOrElse(false)
-      val withLeading = if (hasLeadingBlank) hardline <> base else base
-      if (hasTrailingBlank) withLeading <> hardline else withLeading
+  ): Doc = wrapWithAnn(
+    tree,
+    rest => {
+      val openToken = firstToken(rest, TokenKind.CurlyL)
+      val closeToken = lastToken(rest, TokenKind.CurlyR)
+      val wrappedFormatBody: Array[SyntaxTree.Child] => Doc = bodyChildren => {
+        val base = formatBody(bodyChildren)
+        val filtered = filterEmpty(bodyChildren)
+        val hasLeadingBlank = openToken.flatMap(open =>
+          filtered.headOption.flatMap(leftMostToken).map(first =>
+            first.start.lineOneIndexed - open.end.lineOneIndexed > 1
+          )
+        ).getOrElse(false)
+        val hasTrailingBlank = closeToken.flatMap(close =>
+          filtered.lastOption.flatMap(rightMostToken).map(last =>
+            close.start.lineOneIndexed - last.end.lineOneIndexed > 1
+          )
+        ).getOrElse(false)
+        val withLeading = if (hasLeadingBlank) hardline <> base else base
+        if (hasTrailingBlank) withLeading <> hardline else withLeading
+      }
+      prettyBracket(
+        tree.copy(children = rest),
+        rest,
+        headerJoin,
+        wrappedFormatBody,
+        fallback = fallback,
+        nestLevel = nestLevel
+      )
     }
-    prettyBracket(tree.copy(children = rest), rest, headerJoin, wrappedFormatBody, fallback = fallback, nestLevel = nestLevel)
-  })
+  )
 
   /**
     * Scans `children` for a bracket pair, formats body and tail with the provided
@@ -681,14 +706,22 @@ object PrettyPrinter {
           val closeChild = if (closeIdx >= 0 && closeIdx < children.length) Some(children(closeIdx)) else None
           bracketTail(closeChild, split.tail.headOption, tailContent)
       }
-      renderBracket(tree, split, headerJoin,
+      renderBracket(
+        tree,
+        split,
+        headerJoin,
         bodyDoc = formatBody(split.body),
         tailDoc = tailDoc,
         flatPad = flatPad,
-        nestLevel = nestLevel)
+        nestLevel = nestLevel
+      )
   }
 
-  private def bracketTail(closeChild: Option[SyntaxTree.Child], firstTail: Option[SyntaxTree.Child], tailDoc: Doc): Doc =
+  private def bracketTail(
+    closeChild: Option[SyntaxTree.Child],
+    firstTail: Option[SyntaxTree.Child],
+    tailDoc: Doc
+  ): Doc =
     closeChild match {
       case Some(closeToken: Token) =>
         firstTail.flatMap(leftMostToken) match {
@@ -721,9 +754,11 @@ object PrettyPrinter {
     prettyBracket(tree, tree.children, formatBody = commaBodyJoin, flatPad = space)
 
   private def prettyRecordOpExtend(tree: Tree): Doc =
-    joinChildren(tree.children,
+    joinChildren(
+      tree.children,
       TokenKind.Plus -> text("+"),
-      TokenKind.Equal -> (space <> text("=") <> space))
+      TokenKind.Equal -> (space <> text("=") <> space)
+    )
 
   private def prettyRecordOpRestrict(tree: Tree): Doc =
     joinChildren(tree.children, TokenKind.Minus -> text("-"))
@@ -732,10 +767,12 @@ object PrettyPrinter {
     joinChildren(tree.children, TokenKind.Equal -> (space <> text("=") <> space))
 
   private def commaBodyJoin(children: Array[SyntaxTree.Child]): Doc =
-    joinChildren(children,
+    joinChildren(
+      children,
       TokenKind.Comma -> (text(",") <> line),
       TokenKind.Semi -> (text(";") <> space),
-      TokenKind.Bar -> (space <> text("|") <> space))
+      TokenKind.Bar -> (space <> text("|") <> space)
+    )
 
   /** The field name appearing before the `=` in a record field fragment. */
   private def recordFieldName(field: Tree): Doc =
@@ -773,9 +810,12 @@ object PrettyPrinter {
       case t: Tree if fieldKinds.contains(t.kind) => alignedRecordField(t, maxWidth)
       case other => prettyChild(other)
     }
-    joinChildrenWith(filtered, render,
+    joinChildrenWith(
+      filtered,
+      render,
       TokenKind.Comma -> (text(",") <> line),
-      TokenKind.Bar -> (space <> text("|") <> space))
+      TokenKind.Bar -> (space <> text("|") <> space)
+    )
   }
 
   private def prettyAlignedRecord(tree: Tree, fieldKinds: Set[TreeKind]): Doc =
@@ -819,22 +859,30 @@ object PrettyPrinter {
   }
 
   /** Formatting for enum and restrictable enum declarations. */
-  private def prettyEnum(tree: Tree): Doc = wrapWithAnn(tree, rest => {
-    val hasBraces = containsToken(rest, TokenKind.CurlyL, TokenKind.CurlyR)
-    val children = filterEmpty(rest)
-    if (!hasBraces)
-      spaceJoin(children, noSpacePairs = Set(
-        (TreeKind.Ident, TreeKind.TypeParameterList),
-        (TreeKind.TypeParameterList, TreeKind.CaseBody),
-        (TreeKind.Ident, TreeKind.CaseBody)
-      ))
-    else
-      prettyBracket(tree.copy(children = rest), children,
-        headerJoin = declHeaderJoin,
-        formatBody = body => joinEnumBody(filterEmpty(body)),
-        flatPad = space
-      )
-  })
+  private def prettyEnum(tree: Tree): Doc = wrapWithAnn(
+    tree,
+    rest => {
+      val hasBraces = containsToken(rest, TokenKind.CurlyL, TokenKind.CurlyR)
+      val children = filterEmpty(rest)
+      if (!hasBraces)
+        spaceJoin(
+          children,
+          noSpacePairs = Set(
+            (TreeKind.Ident, TreeKind.TypeParameterList),
+            (TreeKind.TypeParameterList, TreeKind.CaseBody),
+            (TreeKind.Ident, TreeKind.CaseBody)
+          )
+        )
+      else
+        prettyBracket(
+          tree.copy(children = rest),
+          children,
+          headerJoin = declHeaderJoin,
+          formatBody = body => joinEnumBody(filterEmpty(body)),
+          flatPad = space
+        )
+    }
+  )
 
   /**
     * Joins the cases of an enum. The comma between two cases sits between the case nodes, and a
@@ -852,8 +900,11 @@ object PrettyPrinter {
   }
 
   /** Formatting for enum cases. The `case` keyword may be absent after a comma, as in `case A, B, C`. */
-  private def prettyCase(tree: Tree): Doc = wrapWithAnn(tree, rest =>
-    spaceJoin(rest, noSpacePairs = Set((TreeKind.Ident, TreeKind.CaseBody))))
+  private def prettyCase(tree: Tree): Doc = wrapWithAnn(
+    tree,
+    rest =>
+      spaceJoin(rest, noSpacePairs = Set((TreeKind.Ident, TreeKind.CaseBody)))
+  )
 
   private def prettyCaseBody(tree: Tree): Doc =
     splitAtBracket(tree.children) match {
@@ -896,9 +947,11 @@ object PrettyPrinter {
     prettyDeclBracket(tree, headerJoin = declHeaderJoin)
 
   private def prettyStruct(tree: Tree): Doc =
-    prettyDeclBracket(tree,
+    prettyDeclBracket(
+      tree,
       headerJoin = declHeaderJoin,
-      formatBody = alignedStructBody)
+      formatBody = alignedStructBody
+    )
 
   private def structFieldPreColonWidth(field: Tree): Int =
     splitAtToken(filterEmpty(field.children), TokenKind.Colon) match {
@@ -943,18 +996,23 @@ object PrettyPrinter {
       children => spaceJoin(children, noSpaceBefore = Set(TokenKind.Colon))
     case TreeKind.Expr.SelectRuleFragment =>
       children =>
-        spaceJoin(children,
+        spaceJoin(
+          children,
           noSpaceBefore = Set(TokenKind.ParenL, TokenKind.ParenR),
-          noSpaceAfter = Set(TokenKind.ParenL))
+          noSpaceAfter = Set(TokenKind.ParenL)
+        )
     case _ =>
       defaultHeaderJoin
   }
 
   /** Formatting for match and select expressions. */
   private def prettyMatch(tree: Tree): Doc =
-    prettyBracket(tree, filterEmpty(tree.children),
+    prettyBracket(
+      tree,
+      filterEmpty(tree.children),
       headerJoin = defaultHeaderJoin,
-      formatBody = alignedMatchBody)
+      formatBody = alignedMatchBody
+    )
 
   private def alignedMatchBody(children: Array[SyntaxTree.Child]): Doc = {
     val filtered = filterEmpty(children)
@@ -1001,21 +1059,28 @@ object PrettyPrinter {
     spaceJoin(filterEmpty(tree.children))
 
   private def prettyAscribe(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.Colon -> (text(":") <> space),
-      TokenKind.Backslash -> (space <> text("\\") <> space))
+      TokenKind.Backslash -> (space <> text("\\") <> space)
+    )
 
   private def prettyUncheckedCast(tree: Tree): Doc =
-    prettyKeywordParen(tree,
+    prettyKeywordParen(
+      tree,
       headerReplacements = Seq(TokenKind.KeywordUncheckedCast -> text("unchecked_cast")),
       bodyReplacements = Seq(
         TokenKind.KeywordAs -> (space <> text("as") <> space),
-        TokenKind.Backslash -> (space <> text("\\") <> space)))
+        TokenKind.Backslash -> (space <> text("\\") <> space)
+      )
+    )
 
   private def prettyCheckedCast(tree: Tree, kind: TokenKind, keyword: String): Doc =
-    prettyKeywordParen(tree,
+    prettyKeywordParen(
+      tree,
       headerReplacements = Seq(kind -> text(keyword)),
-      bodyReplacements = Seq(TokenKind.Backslash -> (space <> text("\\") <> space)))
+      bodyReplacements = Seq(TokenKind.Backslash -> (space <> text("\\") <> space))
+    )
 
   private def prettyKeywordParen(
     tree: Tree,
@@ -1032,7 +1097,8 @@ object PrettyPrinter {
         val tailDoc = if (tail.isEmpty) empty else space <> joinWithGap(tail)
         val pad = Doc.layoutChoice(empty, line)
         val bodyStartsWithBracket = body.headOption.exists(c =>
-          leftMostToken(c).exists(tok => tok.kind == TokenKind.CurlyL || tok.kind == TokenKind.ParenL))
+          leftMostToken(c).exists(tok => tok.kind == TokenKind.CurlyL || tok.kind == TokenKind.ParenL)
+        )
         localLayout(tree) {
           bodyDoc match {
             case Doc.Empty => headerDoc <> text(open) <> text(close) <> tailDoc
@@ -1088,9 +1154,11 @@ object PrettyPrinter {
           else afterColon.splitAt(dotIdx + 1)
 
         val headDoc = joinChildren(head)
-        val bodyDoc = joinChildren(body,
+        val bodyDoc = joinChildren(
+          body,
           TokenKind.Comma -> (text(",") <> line),
-          TokenKind.DotWhiteSpace -> text("."))
+          TokenKind.DotWhiteSpace -> text(".")
+        )
 
         // Preserve a user-defined newline after `:-`: only keep the first body
         // atom next to `:-` if the source had it there.
@@ -1127,7 +1195,8 @@ object PrettyPrinter {
     val keywordReplacements: Seq[(TokenKind, Doc)] = Seq(
       TokenKind.KeywordQuery -> (text("query") <> space),
       TokenKind.KeywordPQuery -> (text("pquery") <> space),
-      TokenKind.Comma -> (text(",") <> space))
+      TokenKind.Comma -> (text(",") <> space)
+    )
 
     if (firstSubclauseIdx < 0) return joinChildren(children, keywordReplacements: _*)
 
@@ -1140,40 +1209,54 @@ object PrettyPrinter {
   }
 
   private def prettyFixpointSelect(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.KeywordSelect -> (text("select") <> space),
-      TokenKind.Comma -> (text(",") <> space))
+      TokenKind.Comma -> (text(",") <> space)
+    )
 
   private def prettyFixpointFromFragment(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.KeywordFrom -> (text("from") <> space),
-      TokenKind.Comma -> (text(",") <> space))
+      TokenKind.Comma -> (text(",") <> space)
+    )
 
   private def prettyFixpointWhere(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
-      TokenKind.KeywordWhere -> (text("where") <> space))
+    joinChildren(
+      filterEmpty(tree.children),
+      TokenKind.KeywordWhere -> (text("where") <> space)
+    )
 
   private def prettyFixpointWith(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.KeywordWith -> (text("with") <> space),
-      TokenKind.Comma -> (text(",") <> space))
+      TokenKind.Comma -> (text(",") <> space)
+    )
 
   private def prettyFixpointInject(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.KeywordInject -> (text("inject") <> space),
       TokenKind.KeywordInto -> (space <> text("into") <> space),
-      TokenKind.Comma -> (text(",") <> space))
+      TokenKind.Comma -> (text(",") <> space)
+    )
 
   private def prettyFixpointSolve(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
+    joinChildren(
+      filterEmpty(tree.children),
       TokenKind.KeywordSolve -> (text("solve") <> space),
       TokenKind.KeywordPSolve -> (text("psolve") <> space),
       TokenKind.KeywordProject -> (space <> text("project") <> space),
-      TokenKind.Comma -> (text(",") <> space))
+      TokenKind.Comma -> (text(",") <> space)
+    )
 
   private def prettyFixpointLambda(tree: Tree): Doc =
-    joinChildren(filterEmpty(tree.children),
-      TokenKind.ArrowThinRWhitespace -> (space <> text("->") <> space))
+    joinChildren(
+      filterEmpty(tree.children),
+      TokenKind.ArrowThinRWhitespace -> (space <> text("->") <> space)
+    )
 
   /**
     * Formatting for declaration headers.
@@ -1183,17 +1266,24 @@ object PrettyPrinter {
     * @return the formatted header as Doc
     */
   private def declHeaderJoin(children: Array[SyntaxTree.Child]): Doc =
-    spaceJoin(children,
+    spaceJoin(
+      children,
       noSpacePairs = Set((TreeKind.Ident, TreeKind.TypeParameterList)),
       noSpaceBefore = Set(TokenKind.Colon, TokenKind.BracketL, TokenKind.BracketR),
-      noSpaceAfter = Set(TokenKind.BracketL))
+      noSpaceAfter = Set(TokenKind.BracketL)
+    )
 
   private def instanceHeaderJoin(children: Array[SyntaxTree.Child]): Doc =
-    joinWithConstraintBreak(children, parts =>
-      spaceJoin(parts,
-        noSpacePairs = Set((TreeKind.Ident, TreeKind.TypeParameterList)),
-        noSpaceBefore = Set(TokenKind.BracketL, TokenKind.BracketR),
-        noSpaceAfter = Set(TokenKind.BracketL)))
+    joinWithConstraintBreak(
+      children,
+      parts =>
+        spaceJoin(
+          parts,
+          noSpacePairs = Set((TreeKind.Ident, TreeKind.TypeParameterList)),
+          noSpaceBefore = Set(TokenKind.BracketL, TokenKind.BracketR),
+          noSpaceAfter = Set(TokenKind.BracketL)
+        )
+    )
 
   /**
     * Formatting for module declarations.
@@ -1203,12 +1293,14 @@ object PrettyPrinter {
     * @return the formatted module declaration as Doc
     */
   private def prettyModule(tree: Tree): Doc =
-    prettyDeclBracket(tree,
+    prettyDeclBracket(
+      tree,
       formatBody = children => {
         val filtered = filterEmpty(children)
         if (filtered.isEmpty) empty
         else joinWithPreservedBlanks(filtered, hardline)
-      })
+      }
+    )
 
   /**
     * Joins children separated by `base`, upgrading to a blank line when
@@ -1256,10 +1348,15 @@ object PrettyPrinter {
     }
 
   private def buildSig(parts: Array[SyntaxTree.Child]): Doc =
-    joinWithConstraintBreak(parts, sigParts =>
-      spaceJoin(sigParts,
-        noSpacePairs = Set((TreeKind.Ident, TreeKind.ParameterList)),
-        noSpaceBefore = Set(TokenKind.Colon)))
+    joinWithConstraintBreak(
+      parts,
+      sigParts =>
+        spaceJoin(
+          sigParts,
+          noSpacePairs = Set((TreeKind.Ident, TreeKind.ParameterList)),
+          noSpaceBefore = Set(TokenKind.Colon)
+        )
+    )
 
   /**
     * Formatting for definitions.
@@ -1280,8 +1377,10 @@ object PrettyPrinter {
         val bodyIsPreserved = bodyParts.exists(isPreservedBodyKind)
         val bodyOnSameLine = bodyStartsOnSameLineAs(equalityToken, bodyParts)
 
-        val defDoc = Doc.setLayout(layoutOfChildren(rest),
-          attachBody(sig <+> text("="), body, bodyIsPreserved, bodyOnSameLine))
+        val defDoc = Doc.setLayout(
+          layoutOfChildren(rest),
+          attachBody(sig <+> text("="), body, bodyIsPreserved, bodyOnSameLine)
+        )
 
         prepend(annDoc, defDoc)
     }
@@ -1342,13 +1441,15 @@ object PrettyPrinter {
                 }
                 val bodyOnSameLine = bodyStartsOnSameLineAs(eqToken, bodyExprs)
 
-                val defDoc = Doc.setLayout(defLayout, {
-                  val bodyPart =
-                    if (bodyIsBraced && bodyOnSameLine) sig <+> text("=") <+> bodyDoc
-                    else sig <+> text("=") <> nest(Indent, line <> bodyDoc)
-                  if (contExprs.isEmpty) bodyPart <> text(";")
-                  else bodyPart <> text(";") <> contSep <> contDoc
-                })
+                val defDoc = Doc.setLayout(
+                  defLayout, {
+                    val bodyPart =
+                      if (bodyIsBraced && bodyOnSameLine) sig <+> text("=") <+> bodyDoc
+                      else sig <+> text("=") <> nest(Indent, line <> bodyDoc)
+                    if (contExprs.isEmpty) bodyPart <> text(";")
+                    else bodyPart <> text(";") <> contSep <> contDoc
+                  }
+                )
                 prepend(annDoc, defDoc)
             }
         }
@@ -1369,14 +1470,18 @@ object PrettyPrinter {
     * @param tree the type alias tree
     * @return the formatted type alias as Doc
     */
-  private def prettyTypeAlias(tree: Tree): Doc = wrapWithAnn(tree, rest =>
-    spaceJoin(rest,
-      noSpacePairs = Set(
-        (TreeKind.Ident, TreeKind.TypeParameterList),
-        (TreeKind.Ident, TreeKind.Type.ArgumentList)
-      ),
-      noSpaceBefore = Set(TokenKind.BracketL, TokenKind.BracketR, TokenKind.Colon),
-      noSpaceAfter = Set(TokenKind.BracketL))
+  private def prettyTypeAlias(tree: Tree): Doc = wrapWithAnn(
+    tree,
+    rest =>
+      spaceJoin(
+        rest,
+        noSpacePairs = Set(
+          (TreeKind.Ident, TreeKind.TypeParameterList),
+          (TreeKind.Ident, TreeKind.Type.ArgumentList)
+        ),
+        noSpaceBefore = Set(TokenKind.BracketL, TokenKind.BracketR, TokenKind.Colon),
+        noSpaceAfter = Set(TokenKind.BracketL)
+      )
   )
 
   /**
@@ -1420,7 +1525,11 @@ object PrettyPrinter {
     val op = children(opIdx)
     val right = children.last
     leftMostToken(op).map(_.kind) match {
-      case Some(opKind) if beforeOp.isEmpty && afterOp.isEmpty && RightAssocBinaryKinds.contains(opKind) && hasMatchingChainedRhs(right, opKind) =>
+      case Some(opKind)
+          if beforeOp.isEmpty && afterOp.isEmpty && RightAssocBinaryKinds.contains(opKind) && hasMatchingChainedRhs(
+            right,
+            opKind
+          ) =>
         prettyRightAssocChain(tree, opKind)
       case _ =>
         val leftDoc = prettyChild(left)
@@ -1483,7 +1592,9 @@ object PrettyPrinter {
 
   /** Returns `true` if `child` is a comment node whose last comment is a line or doc comment, which runs to the end of its line. */
   private def endsWithLineComment(child: SyntaxTree.Child): Boolean =
-    isComment(child) && rightMostToken(child).exists(t => t.kind == TokenKind.CommentLine || t.kind == TokenKind.CommentDoc)
+    isComment(child) && rightMostToken(child).exists(t =>
+      t.kind == TokenKind.CommentLine || t.kind == TokenKind.CommentDoc
+    )
 
   private val RightAssocBinaryKinds: Set[TokenKind] = Set(
     TokenKind.ColonColon,
@@ -1589,15 +1700,19 @@ object PrettyPrinter {
 
     splitAtToken(children, TokenKind.Equal) match {
       case None =>
-        joinChildren(children,
+        joinChildren(
+          children,
           TokenKind.KeywordLet -> (text("let") <> space),
           TokenKind.Colon -> (text(":") <> space),
-          TokenKind.Semi -> (text(";") <> line))
+          TokenKind.Semi -> (text(";") <> line)
+        )
 
       case Some((headParts, eqToken, rest)) =>
-        val headDoc = joinChildren(headParts,
+        val headDoc = joinChildren(
+          headParts,
           TokenKind.KeywordLet -> (text("let") <> space),
-          TokenKind.Colon -> (text(":") <> space))
+          TokenKind.Colon -> (text(":") <> space)
+        )
 
         // When the let has a continuation, the parser nests it inside a Statement
         // subtree of the body: [Expr(Statement(binding, Semi, Expr(cont)))]. The
@@ -1641,8 +1756,10 @@ object PrettyPrinter {
               }
 
             val bodyDoc = joinChildren(bodyParts)
-            val tailDoc = joinChildren(tailParts,
-              TokenKind.Semi -> (text(";") <> line))
+            val tailDoc = joinChildren(
+              tailParts,
+              TokenKind.Semi -> (text(";") <> line)
+            )
 
             val bodyOnSameLine = bodyStartsOnSameLineAs(eqToken, bodyParts)
 
@@ -1707,7 +1824,8 @@ object PrettyPrinter {
         val tailSep = if (isBlock) space <> tailDoc else nest(Indent, line <> tailDoc)
         if (parensSameLine(tree.children) && layoutOfChildren(body) == Layout.SingleLine) {
           val bodyDoc = joinChildren(body, TokenKind.Semi -> (text(";") <> space))
-          Doc.setLayout(Layout.MultiLine,
+          Doc.setLayout(
+            Layout.MultiLine,
             headerDoc <+> text(open) <> bodyDoc <> text(close) <> tailSep
           )
         } else {
@@ -1715,7 +1833,8 @@ object PrettyPrinter {
           val closeSep =
             if (body.nonEmpty && isComment(body.last)) hardline
             else Doc.layoutChoice(empty, line)
-          Doc.setLayout(Layout.MultiLine,
+          Doc.setLayout(
+            Layout.MultiLine,
             headerDoc <+> text(open) <>
               nest(Indent, Doc.layoutChoice(empty, line) <> bodyDoc) <>
               closeSep <>
@@ -1757,8 +1876,10 @@ object PrettyPrinter {
     splitAtBracket(tree.children) match {
       case None => prettyFallback(tree)
       case Some(BracketSplit(header, open, body, close, tail)) =>
-        val prefix = joinChildren(header,
-          TokenKind.KeywordNew -> (text("new") <> space))
+        val prefix = joinChildren(
+          header,
+          TokenKind.KeywordNew -> (text("new") <> space)
+        )
         val inner = joinWithGap(filterEmpty(body), line)
         val suffix = joinChildren(tail)
         localLayout(tree) {
@@ -1852,8 +1973,11 @@ object PrettyPrinter {
     * @return the formatted parameter list as Doc
     */
   private def prettyParameterList(tree: Tree): Doc =
-    prettyBracket(tree, tree.children,
-      formatBody = children => joinChildren(children, TokenKind.Comma -> (text(",") <> line)))
+    prettyBracket(
+      tree,
+      tree.children,
+      formatBody = children => joinChildren(children, TokenKind.Comma -> (text(",") <> line))
+    )
 
   /**
     * Formatting for individual parameters.
@@ -1863,8 +1987,10 @@ object PrettyPrinter {
     * @return the formatted parameter tree as Doc
     */
   private def prettyParameter(tree: Tree): Doc =
-    joinChildren(tree.children,
-      TokenKind.Colon -> (text(":") <> space))
+    joinChildren(
+      tree.children,
+      TokenKind.Colon -> (text(":") <> space)
+    )
 
   /**
     * Formatting for argument lists.
@@ -1875,7 +2001,8 @@ object PrettyPrinter {
     */
   private def prettyArgumentList(tree: Tree): Doc = {
     val hasArgs = tree.children.exists(child =>
-      isTree(child, TreeKind.Argument) || isTree(child, TreeKind.ArgumentNamed))
+      isTree(child, TreeKind.Argument) || isTree(child, TreeKind.ArgumentNamed)
+    )
 
     val filtered = filterEmpty(tree.children)
     if (!hasArgs) {
@@ -1898,12 +2025,16 @@ object PrettyPrinter {
         val args = body.collect { case t: Tree if t.kind == TreeKind.Argument || t.kind == TreeKind.ArgumentNamed => t }
         val singleBlockArg = args.length == 1 &&
           filterEmpty(args.head.children).headOption.exists(child =>
-            leftMostToken(child).exists(token => token.kind == TokenKind.CurlyL || token.kind == TokenKind.HashCurlyL))
+            leftMostToken(child).exists(token => token.kind == TokenKind.CurlyL || token.kind == TokenKind.HashCurlyL)
+          )
         localLayout(tree) {
           if (singleBlockArg)
             openDoc <> bodyDoc <> text(close) <> tailDoc
           else
-            openDoc <> nest(Indent, Doc.layoutChoice(empty, line) <> bodyDoc) <> Doc.layoutChoice(empty, line) <> text(close) <> tailDoc
+            openDoc <> nest(
+              Indent,
+              Doc.layoutChoice(empty, line) <> bodyDoc
+            ) <> Doc.layoutChoice(empty, line) <> text(close) <> tailDoc
         }
     }
   }
@@ -2334,7 +2465,7 @@ object PrettyPrinter {
   private def containsForcedMultiLine(child: SyntaxTree.Child): Boolean = child match {
     case t: Tree =>
       ForcedMultiLineKinds.contains(t.kind) ||
-        t.children.exists(containsForcedMultiLine)
+      t.children.exists(containsForcedMultiLine)
     case _ => false
   }
 

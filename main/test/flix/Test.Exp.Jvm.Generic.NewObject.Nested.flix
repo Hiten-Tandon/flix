@@ -26,7 +26,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Nested {
     // Tests
 
     @Test
-    def testNestedGenericCallable01(): Unit \ {Assert, IO} =
+    def testNestedGenericCallable01(): Unit \ { Assert, IO } =
         let c: Callable[ArrayList[String]] = new Callable[ArrayList[String]] {
             def call(_this: Callable[ArrayList[String]]): ArrayList[String] \ IO =
                 let l: ArrayList[String] = new ArrayList();
@@ -37,7 +37,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Nested {
         assertEq(expected = 1, r.size())
 
     @Test
-    def testNestedGenericCallable02(): Unit \ {Assert, IO} =
+    def testNestedGenericCallable02(): Unit \ { Assert, IO } =
         let c: Callable[ArrayList[JInteger]] = new Callable[ArrayList[JInteger]] {
             def call(_this: Callable[ArrayList[JInteger]]): ArrayList[JInteger] \ IO =
                 let l: ArrayList[JInteger] = new ArrayList();
@@ -49,7 +49,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Nested {
         assertEq(expected = 2, r.size())
 
     @Test
-    def testNestedGenericCallable03(): Unit \ {Assert, IO} =
+    def testNestedGenericCallable03(): Unit \ { Assert, IO } =
         let c: Callable[ArrayList[String]] = new Callable[ArrayList[String]] {
             def call(_this: Callable[ArrayList[String]]): ArrayList[String] \ IO =
                 let l: ArrayList[String] = new ArrayList();
@@ -64,7 +64,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Nested {
         assertEq(expected = 3, r.size())
 
     @Test
-    def testNestedGenericInterface201(): Unit \ {Assert, IO} =
+    def testNestedGenericInterface201(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[ArrayList[String], JInteger] {
             def apply(_this: TestGenericInterface2[ArrayList[String], JInteger], a: ArrayList[String]): JInteger \ IO =
                 JInteger.valueOf(a.size())
@@ -77,7 +77,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Nested {
         assertEq(expected = 3, r.intValue())
 
     @Test
-    def testNestedGenericInterface202(): Unit \ {Assert, IO} =
+    def testNestedGenericInterface202(): Unit \ { Assert, IO } =
         let f = new TestGenericInterface2[String, ArrayList[String]] {
             def apply(_this: TestGenericInterface2[String, ArrayList[String]], a: String): ArrayList[String] \ IO =
                 let l: ArrayList[String] = new ArrayList();

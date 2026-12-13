@@ -53,7 +53,10 @@ class TestSetUnification extends AnyFunSuite with TestUtils {
 
   test("Array.unzip") {
     val input = List(
-      mkEq(Union(TwoList(Cst(25), Cst(26), List(Cst(27)))), Union(TwoList(Var(0), Var(1), List(Var(2), Var(3), Var(4), Var(5), Var(6), Var(13))))),
+      mkEq(
+        Union(TwoList(Cst(25), Cst(26), List(Cst(27)))),
+        Union(TwoList(Var(0), Var(1), List(Var(2), Var(3), Var(4), Var(5), Var(6), Var(13))))
+      ),
       mkEq(Var(14), Cst(27)),
       mkEq(Var(0), Empty),
       mkEq(Var(1), Empty),
@@ -117,7 +120,10 @@ class TestSetUnification extends AnyFunSuite with TestUtils {
 
   test("MutDeque.toArray") {
     val input = List(
-      mkEq(Union(TwoList(Cst(30), Cst(29), List())), Union(TwoList(Var(0), Var(1), List(Var(2), Var(3), Var(4), Var(5), Var(7), Var(12))))),
+      mkEq(
+        Union(TwoList(Cst(30), Cst(29), List())),
+        Union(TwoList(Var(0), Var(1), List(Var(2), Var(3), Var(4), Var(5), Var(7), Var(12))))
+      ),
       mkEq(Var(13), Cst(30)),
       mkEq(Var(13), Var(0)),
       mkEq(Var(14), Cst(30)),
@@ -156,7 +162,10 @@ class TestSetUnification extends AnyFunSuite with TestUtils {
 
   test("MutList.map") {
     val input = List(
-      mkEq(Union(TwoList(Cst(37), Cst(38), List(Cst(36)))), Union(TwoList(Var(0), Var(1), List(Var(4), Var(7), Var(16), Var(18))))),
+      mkEq(
+        Union(TwoList(Cst(37), Cst(38), List(Cst(36)))),
+        Union(TwoList(Var(0), Var(1), List(Var(4), Var(7), Var(16), Var(18))))
+      ),
       mkEq(Var(19), Cst(38)),
       mkEq(Var(19), Var(0)),
       mkEq(Var(20), Cst(36)),
@@ -235,7 +244,10 @@ class TestSetUnification extends AnyFunSuite with TestUtils {
       mkEq(Var(17), Union(TwoList(Var(32), Var(16), List()))),
       mkEq(Var(33), Var(18)),
       mkEq(Var(23), Cst(35)),
-      mkEq(Var(33), Union(TwoList(Var(0), Var(1), List(Var(3), Var(5), Var(7), Var(9), Var(11), Var(13), Var(15), Var(18))))),
+      mkEq(
+        Var(33),
+        Union(TwoList(Var(0), Var(1), List(Var(3), Var(5), Var(7), Var(9), Var(11), Var(13), Var(15), Var(18))))
+      ),
       mkEq(Var(17), Cst(35)),
       mkEq(Var(34), Var(33)),
       mkEq(Var(19), Var(17)),
@@ -298,7 +310,10 @@ class TestSetUnification extends AnyFunSuite with TestUtils {
   test("CoverAssignment.03") {
     // (c1 ∪ c2) ~ (c1 ∪ x0 ∪ c2 ∪ (x1 ∩ c3)): the ground side is a union whose members all occur on the right
     val input = List(
-      mkEq(Union(TwoList(Cst(1), Cst(2), List())), Union(TwoList(Cst(1), Var(0), List(Cst(2), Inter(TwoList(Var(1), Cst(3), List()))))))
+      mkEq(
+        Union(TwoList(Cst(1), Cst(2), List())),
+        Union(TwoList(Cst(1), Var(0), List(Cst(2), Inter(TwoList(Var(1), Cst(3), List())))))
+      )
     )
     assertSolved(input)
   }
@@ -340,7 +355,14 @@ class TestSetUnification extends AnyFunSuite with TestUtils {
   test("BoundAssignment.Nested") {
     // e1 ∩ ((!x0 ∩ !c2) ∩ !c2) ~ empty: the variable sits in a nested intersection
     val input = List(
-      mkEq(Inter(TwoList(ElemSet(SortedSet(1)), Inter(TwoList(Inter(TwoList(Compl(Var(0)), Compl(Cst(2)), List())), Compl(Cst(2)), List())), List())), Empty)
+      mkEq(
+        Inter(TwoList(
+          ElemSet(SortedSet(1)),
+          Inter(TwoList(Inter(TwoList(Compl(Var(0)), Compl(Cst(2)), List())), Compl(Cst(2)), List())),
+          List()
+        )),
+        Empty
+      )
     )
     assertSolved(input)
   }

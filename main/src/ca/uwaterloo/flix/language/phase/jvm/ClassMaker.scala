@@ -22,7 +22,6 @@ import org.objectweb.asm.{ClassWriter, MethodVisitor, Opcodes}
 import java.lang.constant.{ClassDesc, ConstantDescs, MethodTypeDesc}
 import java.lang.constant.ConstantDescs.CD_Object
 
-
 // TODO: There are further things you can constrain and assert, e.g. final classes have implicitly final methods.
 sealed trait ClassMaker {
   def mkStaticConstructor(c: StaticConstructorMethod, ins: MethodVisitor => Unit): Unit = {
@@ -43,7 +42,14 @@ sealed trait ClassMaker {
 
   protected val visitor: ClassWriter
 
-  protected def makeField(fieldName: String, fieldType: ClassDesc, v: Visibility, f: Final, vol: Volatility, s: Static): Unit = {
+  protected def makeField(
+    fieldName: String,
+    fieldType: ClassDesc,
+    v: Visibility,
+    f: Final,
+    vol: Volatility,
+    s: Static
+  ): Unit = {
     val m = v.toInt + f.toInt + s.toInt + vol.toInt
     val field = visitor.visitField(m, fieldName, fieldType.descriptorString(), null, null)
     field.visitEnd()
@@ -54,7 +60,16 @@ sealed trait ClassMaker {
     case StaticField(_, name, tpe) => makeField(name, tpe, v, f, vol, IsStatic)
   }
 
-  protected def makeMethod(ann: List[JvmAnnotation], i: Option[MethodVisitor => Unit], methodName: String, d: MethodTypeDesc, v: Visibility, f: Final, s: Static, a: Abstract): Unit = {
+  protected def makeMethod(
+    ann: List[JvmAnnotation],
+    i: Option[MethodVisitor => Unit],
+    methodName: String,
+    d: MethodTypeDesc,
+    v: Visibility,
+    f: Final,
+    s: Static,
+    a: Abstract
+  ): Unit = {
     val m = v.toInt + f.toInt + s.toInt + a.toInt
     val mv = visitor.visitMethod(m, methodName, d.descriptorString(), null, null)
     for (a <- ann) {
@@ -99,7 +114,13 @@ object ClassMaker {
       makeMethod(Nil, Some(ins), ConstructorMethodName, c.d, v, NotFinal, NotStatic, NotAbstract)
     }
 
-    def mkMethod(ann: List[JvmAnnotation], m: InstanceMethod, v: Visibility, f: Final, ins: MethodVisitor => Unit): Unit = {
+    def mkMethod(
+      ann: List[JvmAnnotation],
+      m: InstanceMethod,
+      v: Visibility,
+      f: Final,
+      ins: MethodVisitor => Unit
+    ): Unit = {
       makeMethod(ann, Some(ins), m.name, m.d, v, f, NotStatic, NotAbstract)
     }
   }
@@ -142,16 +163,34 @@ object ClassMaker {
     }
   }
 
-  def mkClass(className: ClassDesc, f: Final, superClass: ClassDesc = CD_Object, interfaces: List[ClassDesc] = Nil)(implicit flix: Flix): InstanceClassMaker = {
-    new InstanceClassMaker(className, mkClassWriter(className, IsPublic, f, NotAbstract, NotInterface, superClass, interfaces))
+  def mkClass(
+    className: ClassDesc,
+    f: Final,
+    superClass: ClassDesc = CD_Object,
+    interfaces: List[ClassDesc] = Nil
+  )(implicit flix: Flix): InstanceClassMaker = {
+    new InstanceClassMaker(
+      className,
+      mkClassWriter(className, IsPublic, f, NotAbstract, NotInterface, superClass, interfaces)
+    )
   }
 
-  def mkAbstractClass(className: ClassDesc, superClass: ClassDesc = CD_Object, interfaces: List[ClassDesc] = Nil)(implicit flix: Flix): AbstractClassMaker = {
-    new AbstractClassMaker(className, mkClassWriter(className, IsPublic, NotFinal, IsAbstract, NotInterface, superClass, interfaces))
+  def mkAbstractClass(
+    className: ClassDesc,
+    superClass: ClassDesc = CD_Object,
+    interfaces: List[ClassDesc] = Nil
+  )(implicit flix: Flix): AbstractClassMaker = {
+    new AbstractClassMaker(
+      className,
+      mkClassWriter(className, IsPublic, NotFinal, IsAbstract, NotInterface, superClass, interfaces)
+    )
   }
 
   def mkInterface(interfaceName: ClassDesc, interfaces: List[ClassDesc] = Nil)(implicit flix: Flix): InterfaceMaker = {
-    new InterfaceMaker(interfaceName, mkClassWriter(interfaceName, IsPublic, NotFinal, IsAbstract, IsInterface, CD_Object, interfaces))
+    new InterfaceMaker(
+      interfaceName,
+      mkClassWriter(interfaceName, IsPublic, NotFinal, IsAbstract, IsInterface, CD_Object, interfaces)
+    )
   }
 
   /**
@@ -165,11 +204,26 @@ object ClassMaker {
     }
   }
 
-  private def mkClassWriter(name: ClassDesc, v: Visibility, f: Final, a: Abstract, i: Interface, superClass: ClassDesc, interfaces: List[ClassDesc])(implicit flix: Flix): ClassWriter = {
+  private def mkClassWriter(
+    name: ClassDesc,
+    v: Visibility,
+    f: Final,
+    a: Abstract,
+    i: Interface,
+    superClass: ClassDesc,
+    interfaces: List[ClassDesc]
+  )(implicit flix: Flix): ClassWriter = {
     val cw = mkClassWriter()
     val m = v.toInt + f.toInt + a.toInt + i.toInt
     val internalName = ClassDescs.internalNameOf(name)
-    cw.visit(CompilerConstants.JvmTargetVersion, m, internalName, null, ClassDescs.internalNameOf(superClass), interfaces.map(ClassDescs.internalNameOf).toArray)
+    cw.visit(
+      CompilerConstants.JvmTargetVersion,
+      m,
+      internalName,
+      null,
+      ClassDescs.internalNameOf(superClass),
+      interfaces.map(ClassDescs.internalNameOf).toArray
+    )
     cw.visitSource(internalName, null)
     cw
   }
@@ -189,7 +243,6 @@ object ClassMaker {
 
     case object IsPublic extends Visibility
   }
-
 
   sealed trait Final {
     val toInt: Int = this match {
@@ -279,7 +332,7 @@ object ClassMaker {
   sealed case class ConstructorMethod(clazz: ClassDesc, args: List[ClassDesc]) extends Method {
     override def name: String = ConstructorMethodName
 
-    override def d: MethodTypeDesc = MethodTypeDesc.of(ConstantDescs.CD_void, args *)
+    override def d: MethodTypeDesc = MethodTypeDesc.of(ConstantDescs.CD_void, args*)
   }
 
   case class StaticConstructorMethod(clazz: ClassDesc) extends Method {

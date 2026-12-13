@@ -27,7 +27,9 @@ object ImportCompleter {
   /**
     * Gets completions from a java path prefix
     */
-  private def javaClassCompletionsFromPrefix(prefix: List[String], range: Range)(implicit flix: Flix): Iterable[ImportCompletion] = {
+  private def javaClassCompletionsFromPrefix(prefix: List[String], range: Range)(implicit
+    flix: Flix
+  ): Iterable[ImportCompletion] = {
     flix.availableClasses.byPackage(prefix).map(clazz => {
       val label = prefix match {
         case Nil => clazz

@@ -25,7 +25,6 @@ mod Test.Eff.SubEffecting {
     ///   - Programs that sub-effecting must keep accepting: the shapes that failed before #13583 and
     ///     #13585. These compile without sub-effecting too.
     ///
-
     def requiresPure(f: Int32 -> Int32): Int32 = f(1)
 
     def requiresPure2(f: (Int32, Int32) -> Int32): Int32 = f(1, 2)
@@ -163,7 +162,8 @@ mod Test.Eff.SubEffecting {
             requiresLogAsk(x -> { Log.log("x"); x + 1 })
         } with handler Log {
             def log(_, k) = k()
-        } with handler Ask {
+        }
+          with handler Ask {
             def ask(k) = k(41)
         };
         assertEq(expected = 42, r)
@@ -316,7 +316,7 @@ mod Test.Eff.SubEffecting {
     }
 
     mod Callbacks {
-        pub def make(rc: Region[r]): Callbacks[r] \ Write[r] = new Callbacks @ rc { cb = x -> x + 1 }
+        pub def make(rc: Region[r]): Callbacks[r] \ Write[r] = new Callbacks @ rc {cb = x -> x + 1}
 
         pub def call(c: Callbacks[r]): Int32 \ IO = (c->cb)(1)
     }
@@ -346,7 +346,7 @@ mod Test.Eff.SubEffecting {
     @Test
     def testDeclaredType04(): Unit \ Assert + IO =
         // A type ascription on an expression.
-        let f = ((x -> x + 1) : (Int32 -> Int32 \ IO));
+        let f = ((x -> x + 1): (Int32 -> Int32 \ IO));
         assertEq(expected = 2, f(1))
 
     @Test
@@ -400,7 +400,7 @@ mod Test.Eff.SubEffecting {
 
     def hof2(f: Unit -> Unit \ ef): Unit \ ef = f()
 
-    def hofLog(f: Unit -> Unit \ {ef, Log}): Unit \ {ef, Log} = f()
+    def hofLog(f: Unit -> Unit \ { ef, Log }): Unit \ { ef, Log } = f()
 
     def ioAndLog(): Int32 \ IO + Log =
         Log.log("a");
@@ -488,11 +488,12 @@ mod Test.Eff.SubEffecting {
 
     def regionAbsorbsIO02(): Int32 \ IO = region rc {
         let r = Ref.fresh(rc, 0);
-        foreach (x <- 1 :: 2 :: Nil) Ref.put(x, r);
+        foreach (x <- 1 :: 2 :: Nil)
+            Ref.put(x, r);
         Ref.get(r)
     }
 
-    def requiresRegionIO(_rc: Region[r], f: Int32 -> Unit \ {IO, Read[r], Write[r]}): Unit \ IO + Read[r] + Write[r] = f(1)
+    def requiresRegionIO(_rc: Region[r], f: Int32 -> Unit \ { IO, Read[r], Write[r] }): Unit \ IO + Read[r] + Write[r] = f(1)
 
     @Test
     def testRegionAbsorbsIO01(): Unit \ Assert + IO =
@@ -664,25 +665,43 @@ mod Test.Eff.SubEffecting {
         let l = 1 :: 2 :: 3 :: Nil;
         let k = 4 :: 5 :: 6 :: Nil;
         let r = Ref.fresh(rc, 0);
-        foreach (x <- l) Ref.put(Ref.get(r) + x, r);
-        foreach (x <- l) Ref.put(Ref.get(r) + x, r);
+        foreach (x <- l)
+            Ref.put(Ref.get(r) + x, r);
+        foreach (x <- l)
+            Ref.put(Ref.get(r) + x, r);
         List.iterator(rc, l) |> Iterator.forEach(match x -> Ref.put(Ref.get(r) + x, r));
         foreach (a <- l) {
             Ref.put(Ref.get(r) + a, r);
-            foreach (b <- k) Ref.put(Ref.get(r) + b, r)
+            foreach (b <- k)
+                Ref.put(Ref.get(r) + b, r)
         };
-        List.iterator(rc, l) |> Iterator.forEach(match a -> {
-            Ref.put(Ref.get(r) + a, r);
-            List.iterator(rc, k) |> Iterator.forEach(match b -> Ref.put(Ref.get(r) + b, r))
-        });
-        foreach (a <- l; b <- k) Ref.put(Ref.get(r) + a + b, r);
-        List.iterator(rc, l) |> Iterator.forEach(match a ->
-            List.iterator(rc, k) |> Iterator.forEach(match b -> Ref.put(Ref.get(r) + a + b, r)));
-        foreach (a <- l; if a > 1; b <- k; if b < 6) Ref.put(Ref.get(r) + a + b, r);
-        foreach (a <- l; b <- k; if a > 1 and b < 6) Ref.put(Ref.get(r) + a + b, r);
-        List.iterator(rc, l) |> Iterator.forEach(match a ->
-            List.iterator(rc, k) |> Iterator.forEach(match b ->
-                if (a > 1 and b < 6) Ref.put(Ref.get(r) + a + b, r) else ()));
+        List.iterator(rc, l)
+            |> Iterator.forEach(
+                match a -> {
+                    Ref.put(Ref.get(r) + a, r);
+                    List.iterator(rc, k) |> Iterator.forEach(match b -> Ref.put(Ref.get(r) + b, r))
+                }
+            );
+        foreach (a <- l; b <- k)
+            Ref.put(Ref.get(r) + a + b, r);
+        List.iterator(rc, l)
+            |> Iterator.forEach(
+                match a ->
+                    List.iterator(rc, k) |> Iterator.forEach(match b -> Ref.put(Ref.get(r) + a + b, r))
+            );
+        foreach (a <- l; if a > 1; b <- k; if b < 6)
+            Ref.put(Ref.get(r) + a + b, r);
+        foreach (a <- l; b <- k; if a > 1 and b < 6)
+            Ref.put(Ref.get(r) + a + b, r);
+        List.iterator(rc, l)
+            |> Iterator.forEach(
+                match a ->
+                    List.iterator(rc, k)
+                        |> Iterator.forEach(
+                            match b ->
+                                if (a > 1 and b < 6) Ref.put(Ref.get(r) + a + b, r) else ()
+                        )
+            );
         assertEq(expected = 6 + 6 + 6 + (6 + 45) + (6 + 45) + 63 + 63 + 28 + 28 + 28, Ref.get(r))
     }
 
@@ -721,12 +740,14 @@ mod Test.Eff.SubEffecting {
         // The outer lambda captures a variable and is used inside a lambda inside a region inside another lambda.
         let height = 2;
         let src = (x: Int32, y: Int32) -> if (y < 0 or y >= height or x < 0) 0 else x + y;
-        let rows = List.range(0, height) |> List.map(y ->
-            region rc {
-                let r = Ref.fresh(rc, 0);
-                List.forEach(x -> Ref.put(Ref.get(r) + requiresPure2(src) + x + y, r), 0 :: 1 :: Nil);
-                Ref.get(r)
-            });
+        let rows = List.range(0, height)
+            |> List.map(
+                y -> region rc {
+                    let r = Ref.fresh(rc, 0);
+                    List.forEach(x -> Ref.put(Ref.get(r) + requiresPure2(src) + x + y, r), 0 :: 1 :: Nil);
+                    Ref.get(r)
+                }
+            );
         assertEq(expected = 1 :: 3 :: Nil, rows)
 
 }

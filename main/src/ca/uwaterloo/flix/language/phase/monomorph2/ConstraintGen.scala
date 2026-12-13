@@ -26,6 +26,7 @@ import scala.jdk.CollectionConverters.*
 private[monomorph2] object ConstraintGen {
 
   private object SharedContext {
+
     /** Returns a fresh shared context. */
     def mk(): SharedContext = new SharedContext(new ConcurrentLinkedQueue())
   }
@@ -36,6 +37,7 @@ private[monomorph2] object ConstraintGen {
     * This class is thread-safe.
     */
   private case class SharedContext(flowConstraints: ConcurrentLinkedQueue[FlowConstraint]) {
+
     /** Emits `flow` as one of the generated constraints. */
     def addFlowConstraint(flow: FlowConstraint): Unit = flowConstraints.add(flow)
 
@@ -126,7 +128,12 @@ private[monomorph2] object ConstraintGen {
   /**
     * Emits flow constraints for enum type applications occurring in `tpe`.
     */
-  private def visitType(tpe0: Type)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def visitType(tpe0: Type)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = {
     def dealiasedVisitType(tpe: Type): Unit = tpe match {
       case at @ Type.AssocType(_, arg, _, _) =>
         if (at.typeVars.isEmpty) {
@@ -135,7 +142,7 @@ private[monomorph2] object ConstraintGen {
           dealiasedVisitType(arg)
         }
 
-      case app @ Type.Apply(_, _, _)    =>
+      case app @ Type.Apply(_, _, _) =>
         val args = app.typeArguments
         for (arg <- args) {
           dealiasedVisitType(arg)
@@ -144,13 +151,13 @@ private[monomorph2] object ConstraintGen {
           sctx.addFlowConstraint(FlowConstraint(Instantiation(args.map(t => dealiasedTypeToMonoArg(t))), mvar))
         }
 
-      case Type.Var(_, _)               => ()
-      case Type.Cst(_, _)               => ()
-      case Type.JvmToEff(_, _)          => ()
-      case Type.JvmToType(_, _)         => ()
+      case Type.Var(_, _) => ()
+      case Type.Cst(_, _) => ()
+      case Type.JvmToEff(_, _) => ()
+      case Type.JvmToType(_, _) => ()
       case Type.UnresolvedJvmType(_, _) => ()
 
-      case Type.Alias(_, _, _, _)       =>
+      case Type.Alias(_, _, _, _) =>
         throw InternalCompilerException(s"Unexpected type alias (should have been erased): $tpe", tpe.loc)
     }
     dealiasedVisitType(Type.eraseAliases(tpe0))
@@ -158,16 +165,21 @@ private[monomorph2] object ConstraintGen {
 
   /** The MonoVar of `baseType`'s enum/restrictable-enum/struct constructor, or None if it's neither. */
   private def declMonoVar(baseType: Type): Option[MonoVar] = baseType match {
-    case Type.Cst(TypeConstructor.Enum(sym, _), _)             => Some(MonoVar.Enum(sym))
+    case Type.Cst(TypeConstructor.Enum(sym, _), _) => Some(MonoVar.Enum(sym))
     case Type.Cst(TypeConstructor.RestrictableEnum(sym, _), _) => Some(MonoVar.RestrictableEnum(sym))
-    case Type.Cst(TypeConstructor.Struct(sym, _), _)           => Some(MonoVar.Struct(sym))
-    case _                                                     => None
+    case Type.Cst(TypeConstructor.Struct(sym, _), _) => Some(MonoVar.Struct(sym))
+    case _ => None
   }
 
   /**
     * Emits flow constraints for all case field types in `enumDecl`.
     */
-  private def visitEnum(enumDecl: TypedAst.Enum)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def visitEnum(enumDecl: TypedAst.Enum)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = {
     for (cas <- enumDecl.cases.values) {
       for (tpe <- cas.tpes) {
         visitType(tpe)
@@ -178,7 +190,12 @@ private[monomorph2] object ConstraintGen {
   /**
     * Emits flow constraints for all case field types in `restrictableEnumDecl`.
     */
-  private def visitRestrictableEnum(restrictableEnumDecl: TypedAst.RestrictableEnum)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def visitRestrictableEnum(restrictableEnumDecl: TypedAst.RestrictableEnum)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = {
     for (cas <- restrictableEnumDecl.cases.values) {
       for (tpe <- cas.tpes) {
         visitType(tpe)
@@ -189,7 +206,12 @@ private[monomorph2] object ConstraintGen {
   /**
     * Emits flow constraints for all field types in `structDecl`.
     */
-  private def visitStruct(structDecl: TypedAst.Struct)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def visitStruct(structDecl: TypedAst.Struct)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = {
     for (field <- structDecl.fields.values) {
       visitType(field.tpe)
     }
@@ -198,7 +220,12 @@ private[monomorph2] object ConstraintGen {
   /**
     * Emits flow constraints for the formal parameter and return types of `op`.
     */
-  private def visitOp(op: TypedAst.Op)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def visitOp(op: TypedAst.Op)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = {
     for (case FormalParam(_, tpe, _, _, _) <- op.spec.fparams) {
       visitType(tpe)
     }
@@ -208,7 +235,12 @@ private[monomorph2] object ConstraintGen {
   /**
     * Emits flow constraints for the formal parameter types, return type, and body of `defn`.
     */
-  private def visitDef(defn: TypedAst.Def)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def visitDef(defn: TypedAst.Def)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = {
     for (case FormalParam(_, tpe, _, _, _) <- defn.spec.fparams) {
       visitType(tpe)
     }
@@ -221,7 +253,12 @@ private[monomorph2] object ConstraintGen {
     * Emits flow constraints for the default-handler calls that
     * [[SpecializeAndLower.wrapDefWithDefaultHandlers]] synthesizes around entry points.
     */
-  private def entryPointHandlerConstraints(defn: TypedAst.Def)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit =
+  private def entryPointHandlerConstraints(defn: TypedAst.Def)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit =
     if (TypedAstOps.isEntryPoint(defn)(root)) {
       val loc = defn.spec.eff.loc
       val defEffects = Canonicalization.evalEff(defn.spec.eff)
@@ -269,8 +306,16 @@ private[monomorph2] object ConstraintGen {
           val concreteParamTpe = Type.mkArrowWithEffect(Type.Unit, eff, defn.spec.retTpe, loc)
           val resultEff = Type.mkUnion(Type.mkDifference(eff, handledEff, loc), Type.IO, loc)
           val concreteHandlerTpe = Type.mkArrowWithEffect(concreteParamTpe, resultEff, defn.spec.retTpe, loc)
-          val subst = ConstraintSolver2.fullyUnify(Type.eraseHeapEffects(handlerDef.spec.declaredScheme.base), concreteHandlerTpe, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix)
-            .getOrElse(throw InternalCompilerException(s"Could not unify default handler '${handler.handlerSym}' against its call site.", loc))
+          val subst = ConstraintSolver2.fullyUnify(
+            Type.eraseHeapEffects(handlerDef.spec.declaredScheme.base),
+            concreteHandlerTpe,
+            RegionScope.Top,
+            RigidityEnv.empty
+          )(root.eqEnv, flix)
+            .getOrElse(throw InternalCompilerException(
+              s"Could not unify default handler '${handler.handlerSym}' against its call site.",
+              loc
+            ))
           val args = handlerTparams.map(tp => typeToMonoArg(subst(Type.Var(tp.sym, loc))))
           sctx.addFlowConstraint(FlowConstraint(Instantiation(args), MonoVar.Def(handler.handlerSym)))
           resultEff
@@ -283,10 +328,16 @@ private[monomorph2] object ConstraintGen {
     * Datalog and channel nodes additionally emit constraints for the stdlib calls
     * [[SpecializeAndLower]] will synthesize for them.
     */
-  private def visitExp(exp0: Expr)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = exp0 match {
-    case Expr.Cst(_, _, _)        => ()
-    case Expr.Var(_, _, _)        => ()
-    case Expr.Val(_, _, loc)      => throw InternalCompilerException("val expressions are not yet supported past typing", loc)
+  private def visitExp(exp0: Expr)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = exp0 match {
+    case Expr.Cst(_, _, _) => ()
+    case Expr.Var(_, _, _) => ()
+    case Expr.Val(_, _, loc) =>
+      throw InternalCompilerException("val expressions are not yet supported past typing", loc)
     case Expr.Hole(_, _, _, _, _) => ()
 
     case Expr.ApplyDef(symUse, exps, targs, _, _, _, _, _) =>
@@ -501,7 +552,10 @@ private[monomorph2] object ConstraintGen {
       for (frag <- frags.init) {
         val elmType = frag.exp.tpe
         val elmArg = typeToMonoArg(MonomorphHelpers.lowerChannelType(elmType))
-        sctx.addFlowConstraint(FlowConstraint(Instantiation(List(elmArg)), MonoVar.Def(Defs.Concurrent.Channel.NewChannel)))
+        sctx.addFlowConstraint(FlowConstraint(
+          Instantiation(List(elmArg)),
+          MonoVar.Def(Defs.Concurrent.Channel.NewChannel)
+        ))
         sctx.addFlowConstraint(FlowConstraint(Instantiation(List(elmArg)), MonoVar.Def(Defs.Concurrent.Channel.Put)))
         sctx.addFlowConstraint(FlowConstraint(Instantiation(List(elmArg)), MonoVar.Def(Defs.Concurrent.Channel.Get)))
       }
@@ -552,19 +606,28 @@ private[monomorph2] object ConstraintGen {
     case Expr.GetChannel(exp, tpe, _, _) =>
       // Generates: Concurrent.Channel.get(c: Mpmc[a, Global]): a \ IO
       visitExp(exp)
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(MonomorphHelpers.lowerChannelType(tpe)))), MonoVar.Def(Defs.Concurrent.Channel.Get)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(MonomorphHelpers.lowerChannelType(tpe)))),
+        MonoVar.Def(Defs.Concurrent.Channel.Get)
+      ))
 
     case Expr.PutChannel(exp1, exp2, _, _, _) =>
       // Generates: Concurrent.Channel.put(e: a, c: Mpmc[a, Global]): Unit \ IO
       visitExp(exp1)
       visitExp(exp2)
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(MonomorphHelpers.lowerChannelType(exp2.tpe)))), MonoVar.Def(Defs.Concurrent.Channel.Put)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(MonomorphHelpers.lowerChannelType(exp2.tpe)))),
+        MonoVar.Def(Defs.Concurrent.Channel.Put)
+      ))
 
     case Expr.NewChannel(exp, tpe, _, _) =>
       // Generates: Concurrent.Channel.newChannelTuple(bufferSize: Int32): (Mpmc[a, Global], Mpmc[a, Global]) \ IO
       val elmType = extractChannelElm(tpe)
       visitExp(exp)
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(MonomorphHelpers.lowerChannelType(elmType)))), MonoVar.Def(Defs.Concurrent.Channel.NewChannelTuple)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(MonomorphHelpers.lowerChannelType(elmType)))),
+        MonoVar.Def(Defs.Concurrent.Channel.NewChannelTuple)
+      ))
 
     case Expr.SelectChannel(rules, default, _, _, _) =>
       // Generates, per rule (element type `a`, not a Channel.get call):
@@ -580,13 +643,22 @@ private[monomorph2] object ConstraintGen {
         val elmArg = typeToMonoArg(MonomorphHelpers.lowerChannelType(elmType))
         visitExp(rule.chan)
         visitExp(rule.exp)
-        sctx.addFlowConstraint(FlowConstraint(Instantiation(List(elmArg)), MonoVar.Def(Defs.Concurrent.Channel.UnsafeGetAndUnlock)))
-        sctx.addFlowConstraint(FlowConstraint(Instantiation(List(elmArg)), MonoVar.Def(Defs.Concurrent.Channel.MpmcAdmin)))
+        sctx.addFlowConstraint(FlowConstraint(
+          Instantiation(List(elmArg)),
+          MonoVar.Def(Defs.Concurrent.Channel.UnsafeGetAndUnlock)
+        ))
+        sctx.addFlowConstraint(FlowConstraint(
+          Instantiation(List(elmArg)),
+          MonoVar.Def(Defs.Concurrent.Channel.MpmcAdmin)
+        ))
       }
       for (exp <- default) {
         visitExp(exp)
       }
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(Types.Concurrent.Channel.MpmcAdmin))), MonoVar.Enum(Enums.List.List)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(Types.Concurrent.Channel.MpmcAdmin))),
+        MonoVar.Enum(Enums.List.List)
+      ))
 
     case Expr.FixpointConstraintSet(cs, _, _) =>
       // Generates the Box/Unbox/liftN/lattice/Facts/ProjectInto/ProvenanceOf calls for Datalog
@@ -624,7 +696,10 @@ private[monomorph2] object ConstraintGen {
       // Generates a `List[PredSym]` value directly via mkTag/mkList (bypassing the ordinary
       // rewrite path), so its instantiation must be predicted here.
       visitExp(exp)
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(Types.Fixpoint.Ast.Shared.PredSym))), MonoVar.Enum(Enums.List.List)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(Types.Fixpoint.Ast.Shared.PredSym))),
+        MonoVar.Enum(Enums.List.List)
+      ))
 
     case Expr.FixpointMerge(exp1, exp2, _, _, _) =>
       visitExp(exp1)
@@ -645,7 +720,10 @@ private[monomorph2] object ConstraintGen {
             val argTypes = Type.unmkTuplish(arity, innerTpe)
             val injectIntoArgs = (tc :: argTypes).map(typeToMonoArg)
             visitExp(e)
-            sctx.addFlowConstraint(FlowConstraint(Instantiation(injectIntoArgs), MonoVar.Def(Defs.Fixpoint.Solver.InjectInto(arity))))
+            sctx.addFlowConstraint(FlowConstraint(
+              Instantiation(injectIntoArgs),
+              MonoVar.Def(Defs.Fixpoint.Solver.InjectInto(arity))
+            ))
 
           case t => throw InternalCompilerException(s"Unexpected non-foldable type: '$t'.", loc)
         }
@@ -662,7 +740,10 @@ private[monomorph2] object ConstraintGen {
         visitExp(exp)
       }
       visitExp(queryExp)
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(argTypes.map(typeToMonoArg)), MonoVar.Def(Defs.Fixpoint.Solver.Facts(arity))))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(argTypes.map(typeToMonoArg)),
+        MonoVar.Def(Defs.Fixpoint.Solver.Facts(arity))
+      ))
 
     case Expr.FixpointQueryWithProvenance(exps, select, _, tpe0, _, _) =>
       // Generates, per goal term (type `a`): Fixpoint3.Boxable.box(x: a): Boxed with Order[a]
@@ -683,10 +764,19 @@ private[monomorph2] object ConstraintGen {
       }
       val extVarType = unwrapVectorType(tpe0)
       for (t <- predicatesOfExtVar(extVarType).flatMap(_._2)) {
-        sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(t))), MonoVar.Def(Defs.Fixpoint.Boxable.Unbox)))
+        sctx.addFlowConstraint(FlowConstraint(
+          Instantiation(List(typeToMonoArg(t))),
+          MonoVar.Def(Defs.Fixpoint.Boxable.Unbox)
+        ))
       }
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(Types.Fixpoint.Boxed))), MonoVar.Def(Defs.Vector.Get)))
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(extVarType))), MonoVar.Def(Defs.Fixpoint.Solver.ProvenanceOf)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(Types.Fixpoint.Boxed))),
+        MonoVar.Def(Defs.Vector.Get)
+      ))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(extVarType))),
+        MonoVar.Def(Defs.Fixpoint.Solver.ProvenanceOf)
+      ))
 
     case Expr.Error(_, _, _) => ()
   }
@@ -700,7 +790,12 @@ private[monomorph2] object ConstraintGen {
     * `AnyType` reach `Fixpoint.Boxable`'s box/unbox, whose unchecked casts would turn it into a
     * silently wrong runtime value instead.
     */
-  private def visitPat(pat0: TypedAst.Pattern)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = pat0 match {
+  private def visitPat(pat0: TypedAst.Pattern)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = pat0 match {
     case TypedAst.Pattern.Tag(_, pats, tpe, _) =>
       val (mvar, tpArgs) = getMonoVarAndTypeArgs(tpe)
       for (pat <- pats) {
@@ -719,15 +814,23 @@ private[monomorph2] object ConstraintGen {
       }
       visitPat(pat)
 
-    case TypedAst.Pattern.Wild(_, _)   => ()
+    case TypedAst.Pattern.Wild(_, _) => ()
     case TypedAst.Pattern.Var(_, _, _) => ()
     case TypedAst.Pattern.Cst(_, _, _) => ()
-    case TypedAst.Pattern.Error(_, _)  => ()
+    case TypedAst.Pattern.Error(_, _) => ()
   }
 
   /** Generates: Fixpoint3.Boxable.box(x: a): Boxed with Order[a] — mirrors [[SpecializeAndLower.box]]. */
-  private def boxConstraint(tpe: Type)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit =
-    sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(tpe))), MonoVar.Def(Defs.Fixpoint.Boxable.Box)))
+  private def boxConstraint(tpe: Type)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit =
+    sctx.addFlowConstraint(FlowConstraint(
+      Instantiation(List(typeToMonoArg(tpe))),
+      MonoVar.Def(Defs.Fixpoint.Boxable.Box)
+    ))
 
   /**
     * Flows for a head term — mirrors [[SpecializeAndLower.lowerHeadTerm]]. A bare quantified var
@@ -736,7 +839,10 @@ private[monomorph2] object ConstraintGen {
     *   Fixpoint3.Boxable.liftN(f: t1 -> ... -> tN -> t): Boxed -> ... -> Boxed
     *     with Order[t1], ..., Order[tN], Order[t]
     */
-  private def headTermConstraints(cparams0: List[TypedAst.ConstraintParam], exp0: TypedAst.Expr)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = exp0 match {
+  private def headTermConstraints(
+    cparams0: List[TypedAst.ConstraintParam],
+    exp0: TypedAst.Expr
+  )(implicit tparamEnv: TypeParamEnv, sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = exp0 match {
     case Expr.Var(sym, tpe, _) =>
       if (!MonomorphHelpers.isQuantifiedVar(sym, cparams0)) {
         boxConstraint(tpe)
@@ -749,28 +855,35 @@ private[monomorph2] object ConstraintGen {
       } else {
         val argTypes = fvs.map(_._2) // t1, ..., tN
         val liftArgs = (argTypes :+ exp0.tpe).map(typeToMonoArg)
-        sctx.addFlowConstraint(FlowConstraint(Instantiation(liftArgs), MonoVar.Def(Defs.Fixpoint.Boxable.Lift(fvs.length))))
+        sctx.addFlowConstraint(FlowConstraint(
+          Instantiation(liftArgs),
+          MonoVar.Def(Defs.Fixpoint.Boxable.Lift(fvs.length))
+        ))
       }
   }
 
   /** Flows for a body atom's terms — mirrors [[SpecializeAndLower.lowerBodyTerm]]. */
-  private def bodyAtomTermConstraints(cparams0: List[TypedAst.ConstraintParam], terms: List[TypedAst.Pattern])(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def bodyAtomTermConstraints(
+    cparams0: List[TypedAst.ConstraintParam],
+    terms: List[TypedAst.Pattern]
+  )(implicit tparamEnv: TypeParamEnv, sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
     for (term <- terms) {
       term match {
-        case TypedAst.Pattern.Wild(_, _)           => ()
+        case TypedAst.Pattern.Wild(_, _) => ()
 
-        case TypedAst.Pattern.Var(bnd, tpe, _)     =>
+        case TypedAst.Pattern.Var(bnd, tpe, _) =>
           if (!MonomorphHelpers.isQuantifiedVar(bnd.sym, cparams0)) {
             boxConstraint(tpe)
           } else {
             ()
           }
 
-        case TypedAst.Pattern.Cst(_, tpe, _)       => boxConstraint(tpe)
-        case TypedAst.Pattern.Tag(_, _, _, loc)    => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
-        case TypedAst.Pattern.Tuple(_, _, loc)     => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
-        case TypedAst.Pattern.Error(_, loc)        => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
-        case TypedAst.Pattern.Record(_, _, _, loc) => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
+        case TypedAst.Pattern.Cst(_, tpe, _) => boxConstraint(tpe)
+        case TypedAst.Pattern.Tag(_, _, _, loc) => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
+        case TypedAst.Pattern.Tuple(_, _, loc) => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
+        case TypedAst.Pattern.Error(_, loc) => throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
+        case TypedAst.Pattern.Record(_, _, _, loc) =>
+          throw InternalCompilerException(s"Unexpected pattern: '$term'.", loc)
       }
     }
   }
@@ -780,12 +893,18 @@ private[monomorph2] object ConstraintGen {
     *   with Order[t1], ..., Order[tN]
     * Mirrors [[SpecializeAndLower.mkGuard]]. Arity 0 emits nothing: there is no `lift0b`.
     */
-  private def guardLiftConstraint(cparams0: List[TypedAst.ConstraintParam], exp0: TypedAst.Expr)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def guardLiftConstraint(
+    cparams0: List[TypedAst.ConstraintParam],
+    exp0: TypedAst.Expr
+  )(implicit tparamEnv: TypeParamEnv, sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
     val fvs = MonomorphHelpers.quantifiedVars(cparams0, exp0)
     if (fvs.nonEmpty) {
       val argTypes = fvs.map(_._2) // t1, ..., tN
       val liftArgs = argTypes.map(typeToMonoArg)
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(liftArgs), MonoVar.Def(Defs.Fixpoint.Boxable.LiftB(fvs.length))))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(liftArgs),
+        MonoVar.Def(Defs.Fixpoint.Boxable.LiftB(fvs.length))
+      ))
     }
   }
 
@@ -794,7 +913,11 @@ private[monomorph2] object ConstraintGen {
     *   Vector[Boxed] -> Vector[Vector[Boxed]]
     * Mirrors [[SpecializeAndLower.mkFunctional]].
     */
-  private def functionalLiftConstraint(cparams0: List[TypedAst.ConstraintParam], outArity: Int, exp0: TypedAst.Expr)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
+  private def functionalLiftConstraint(
+    cparams0: List[TypedAst.ConstraintParam],
+    outArity: Int,
+    exp0: TypedAst.Expr
+  )(implicit tparamEnv: TypeParamEnv, sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = {
     val inVars = MonomorphHelpers.quantifiedVars(cparams0, exp0)
     val inner = Type.eraseAliases(exp0.tpe) match {
       case Type.Apply(Type.Cst(TypeConstructor.Vector, _), t, _) => t
@@ -803,7 +926,10 @@ private[monomorph2] object ConstraintGen {
     val outTypes = Type.unmkTuplish(outArity, inner)
     val inTypes = inVars.map(_._2) // i1, ..., iM
     val liftArgs = (inTypes ++ outTypes).map(typeToMonoArg)
-    sctx.addFlowConstraint(FlowConstraint(Instantiation(liftArgs), MonoVar.Def(Defs.Fixpoint.Boxable.LiftXM(inTypes.length, outArity))))
+    sctx.addFlowConstraint(FlowConstraint(
+      Instantiation(liftArgs),
+      MonoVar.Def(Defs.Fixpoint.Boxable.LiftXM(inTypes.length, outArity))
+    ))
   }
 
   /**
@@ -813,26 +939,46 @@ private[monomorph2] object ConstraintGen {
     *   Fixpoint3.Ast.Shared.box(d: Denotation[v]): Denotation[Boxed] with Order[v]
     * Mirrors [[SpecializeAndLower.mkDenotation]].
     */
-  private def latticeConstraints(den: Denotation, lastTermType: Option[Type], loc: SourceLocation)(implicit tparamEnv: TypeParamEnv,  sctx: SharedContext, root: TypedAst.Root, flix: Flix): Unit = den match {
+  private def latticeConstraints(den: Denotation, lastTermType: Option[Type], loc: SourceLocation)(implicit
+    tparamEnv: TypeParamEnv,
+    sctx: SharedContext,
+    root: TypedAst.Root,
+    flix: Flix
+  ): Unit = den match {
     case Denotation.Relational =>
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(Types.Fixpoint.Boxed))), MonoVar.Enum(Enums.Fixpoint.Ast.Shared.Denotation)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(Types.Fixpoint.Boxed))),
+        MonoVar.Enum(Enums.Fixpoint.Ast.Shared.Denotation)
+      ))
 
     case Denotation.Latticenal =>
       val tpe = lastTermType.getOrElse(throw InternalCompilerException("Unexpected nullary lattice predicate.", loc))
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(tpe))), MonoVar.Def(Defs.Fixpoint.Ast.Shared.Lattice)))
-      sctx.addFlowConstraint(FlowConstraint(Instantiation(List(typeToMonoArg(tpe))), MonoVar.Def(Defs.Fixpoint.Ast.Shared.Box)))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(tpe))),
+        MonoVar.Def(Defs.Fixpoint.Ast.Shared.Lattice)
+      ))
+      sctx.addFlowConstraint(FlowConstraint(
+        Instantiation(List(typeToMonoArg(tpe))),
+        MonoVar.Def(Defs.Fixpoint.Ast.Shared.Box)
+      ))
   }
 
   /** Returns `t` from `Vector[t]` — mirrors [[SpecializeAndLower.unwrapVectorType]]. */
   private def unwrapVectorType(tpe0: Type): Type = Type.eraseAliases(tpe0) match {
     case Type.Apply(Type.Cst(TypeConstructor.Vector, _), extType, _) => extType
-    case t => throw InternalCompilerException(s"Expected Type.Apply(Type.Cst(TypeConstructor.Vector, _), _, _), but got $t", tpe0.loc)
+    case t => throw InternalCompilerException(
+        s"Expected Type.Apply(Type.Cst(TypeConstructor.Vector, _), _, _), but got $t",
+        tpe0.loc
+      )
   }
 
   /** Mirrors [[SpecializeAndLower.predicatesOfExtVar]]. */
   private def predicatesOfExtVar(tpe0: Type): List[(Name.Pred, List[Type])] = Type.eraseAliases(tpe0) match {
     case Type.Apply(Type.Cst(TypeConstructor.Extensible, _), tpe1, _) => predicatesOfSchemaRow(tpe1)
-    case t => throw InternalCompilerException(s"Expected Type.Apply(Type.Cst(TypeConstructor.Extensible, _), _, _), but got $t", tpe0.loc)
+    case t => throw InternalCompilerException(
+        s"Expected Type.Apply(Type.Cst(TypeConstructor.Extensible, _), _, _), but got $t",
+        tpe0.loc
+      )
   }
 
   /** Mirrors [[SpecializeAndLower.predicatesOfSchemaRow]]. */
@@ -871,7 +1017,11 @@ private[monomorph2] object ConstraintGen {
     dealiasedTypeToMonoArg(Type.eraseAliases(tpe0))
 
   /** Like [[typeToMonoArg]], but `tpe` must already have its aliases erased (deeply). */
-  private def dealiasedTypeToMonoArg(tpe: Type)(implicit tparamEnv: TypeParamEnv, root: TypedAst.Root, flix: Flix): MonoArg = tpe match {
+  private def dealiasedTypeToMonoArg(tpe: Type)(implicit
+    tparamEnv: TypeParamEnv,
+    root: TypedAst.Root,
+    flix: Flix
+  ): MonoArg = tpe match {
     case Type.Var(sym, _) =>
       // A type variable that is not a tparam of the current decl (absent from tparamEnv) — e.g.
       // a region var introduced by `region r { ... }`. We record it as an opaque constant so the
@@ -912,7 +1062,8 @@ private[monomorph2] object ConstraintGen {
   private def getMonoVarAndTypeArgs(tpe0: Type): (MonoVar, List[Type]) = {
     val tpe = Type.eraseAliases(tpe0)
     val mvar = declMonoVar(tpe.baseType).getOrElse(
-      throw InternalCompilerException(s"Expected an Enum, RestrictableEnum, or Struct type, but got $tpe", tpe0.loc))
+      throw InternalCompilerException(s"Expected an Enum, RestrictableEnum, or Struct type, but got $tpe", tpe0.loc)
+    )
     (mvar, tpe.typeArguments)
   }
 }

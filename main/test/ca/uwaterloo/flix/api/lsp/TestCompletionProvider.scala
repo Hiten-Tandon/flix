@@ -59,7 +59,7 @@ class TestCompletionProvider extends AnyFunSuite {
     "examples/structs/struct-person.flix",
     "examples/structs/struct-tree.flix",
     "examples/traits/trait-with-associated-type.flix",
-    "examples/traits/declaring-a-trait-with-instances.flix",
+    "examples/traits/declaring-a-trait-with-instances.flix"
   )
 
   /**
@@ -256,9 +256,9 @@ class TestCompletionProvider extends AnyFunSuite {
         val (root, errors) = compile(prg)
         val l = autoComplete(pos, root, errors)
 
-        //println(prg)
-        //l.foreach(println)
-        //println("--")
+        // println(prg)
+        // l.foreach(println)
+        // println("--")
         Assert.noDuplicateCompletions(l, pos)
     }
   }
@@ -269,9 +269,9 @@ class TestCompletionProvider extends AnyFunSuite {
         val (root, errors) = compile(prg)
         val l = autoComplete(pos, root, errors)
 
-        //println(prg)
-        //l.foreach(println)
-        //println("--")
+        // println(prg)
+        // l.foreach(println)
+        // println("--")
         Assert.noDuplicateCompletions(l, pos)
     }
   }
@@ -401,7 +401,6 @@ class TestCompletionProvider extends AnyFunSuite {
     offset + pos.character - 1
   }
 
-
   /**
     * Returns all autocomplete suggestions at the given position `pos` for the given AST `root` under the assumption that there are no errors.
     */
@@ -410,7 +409,8 @@ class TestCompletionProvider extends AnyFunSuite {
   /**
     * Returns all autocomplete suggestions at the given position `pos` for the given AST `root` with the given `errors`.
     */
-  private def autoComplete(pos: Position, root: Root, errors: List[CompilationMessage]): List[Completion] = CompletionProvider.getCompletions(Name, pos, errors)(root, Flix)
+  private def autoComplete(pos: Position, root: Root, errors: List[CompilationMessage]): List[Completion] =
+    CompletionProvider.getCompletions(Name, pos, errors)(root, Flix)
 
   /**
     * Returns all *block comment* tokens in the given program `prg` associated with the given AST `root`.
@@ -452,7 +452,6 @@ class TestCompletionProvider extends AnyFunSuite {
     */
   private def literalsOf(prg: String, root: Root): List[Token] =
     getTokens(prg, root).filter(_.kind.isLiteral)
-
 
   /**
     * Returns all tokens in the given program `prg` associated with the given AST `root`.
@@ -588,7 +587,6 @@ class TestCompletionProvider extends AnyFunSuite {
   private def typeAliasSymsOf(root: Root): List[Symbol.TypeAliasSym] =
     root.typeAliases.keys.filter(_.src.name.startsWith(Uri)).toList
 
-
   /**
     * Returns all real uses of all defs for the given AST `root`.
     */
@@ -717,7 +715,12 @@ class TestCompletionProvider extends AnyFunSuite {
     * Creates a source object from the given string `content`.
     */
   private def mkSource(content: String): Source =
-    Source.fromString(SourceName.PathName(CompilerConstants.VirtualTestFile), Origin.User, SecurityContext.Unrestricted, content)
+    Source.fromString(
+      SourceName.PathName(CompilerConstants.VirtualTestFile),
+      Origin.User,
+      SecurityContext.Unrestricted,
+      content
+    )
 
   /**
     * A program `prg` with a hole - the cut - at the specified position `pos`.

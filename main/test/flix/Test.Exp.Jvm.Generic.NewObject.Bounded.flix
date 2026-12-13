@@ -28,7 +28,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Bounded {
     // Tests
 
     @Test
-    def testBoundedGenericMin01(): Unit \ {Assert, IO} =
+    def testBoundedGenericMin01(): Unit \ { Assert, IO } =
         let obj = new TestBoundedGenericInterface[String] {
             def getMin(_this: TestBoundedGenericInterface[String], a: String, b: String): String =
                 if (a.compareTo(b) <= 0) a else b
@@ -39,7 +39,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Bounded {
         assertEq(expected = "apple", r)
 
     @Test
-    def testBoundedGenericMax01(): Unit \ {Assert, IO} =
+    def testBoundedGenericMax01(): Unit \ { Assert, IO } =
         let obj = new TestBoundedGenericInterface[String] {
             def getMin(_this: TestBoundedGenericInterface[String], a: String, b: String): String =
                 if (a.compareTo(b) <= 0) a else b
@@ -50,7 +50,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Bounded {
         assertEq(expected = "banana", r)
 
     @Test
-    def testBoundedGenericMinEqual01(): Unit \ {Assert, IO} =
+    def testBoundedGenericMinEqual01(): Unit \ { Assert, IO } =
         let obj = new TestBoundedGenericInterface[String] {
             def getMin(_this: TestBoundedGenericInterface[String], a: String, b: String): String =
                 if (a.compareTo(b) <= 0) a else b
@@ -61,7 +61,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Bounded {
         assertEq(expected = "same", r)
 
     @Test
-    def testBoundedGenericIntegerMin01(): Unit \ {Assert, IO} =
+    def testBoundedGenericIntegerMin01(): Unit \ { Assert, IO } =
         let obj = new TestBoundedGenericInterface[JInteger] {
             def getMin(_this: TestBoundedGenericInterface[JInteger], a: JInteger, b: JInteger): JInteger =
                 if (a.compareTo(b) <= 0) a else b
@@ -72,7 +72,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Bounded {
         assertEq(expected = 10, r.intValue())
 
     @Test
-    def testBoundedGenericIntegerMax01(): Unit \ {Assert, IO} =
+    def testBoundedGenericIntegerMax01(): Unit \ { Assert, IO } =
         let obj = new TestBoundedGenericInterface[JInteger] {
             def getMin(_this: TestBoundedGenericInterface[JInteger], a: JInteger, b: JInteger): JInteger =
                 if (a.compareTo(b) <= 0) a else b
@@ -83,13 +83,14 @@ mod Test.Exp.Jvm.Generic.NewObject.Bounded {
         assertEq(expected = 20, r.intValue())
 
     @Test
-    def testBoundedGenericWithCapture01(): Unit \ {Assert, IO} =
+    def testBoundedGenericWithCapture01(): Unit \ { Assert, IO } =
         let defaultVal = "fallback";
         let obj = new TestBoundedGenericInterface[String] {
             def getMin(_this: TestBoundedGenericInterface[String], a: String, b: String): String =
                 if (a.compareTo(b) <= 0) a else b
             def getMax(_this: TestBoundedGenericInterface[String], a: String, b: String): String =
-                if (a.length() == 0 and b.length() == 0) defaultVal
+                if (a.length() == 0 and b.length() == 0)
+                    defaultVal
                 else if (a.compareTo(b) >= 0) a else b
         };
         let r: String = obj.getMax("", "");

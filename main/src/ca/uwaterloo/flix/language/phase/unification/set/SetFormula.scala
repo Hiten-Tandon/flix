@@ -68,8 +68,8 @@ sealed trait SetFormula {
     case Inter(l) => l.toList.map(_.cstsOf).reduce(_ ++ _)
     case Union(l) => l.toList.map(_.cstsOf).reduce(_ ++ _)
     case Xor(l) => l.foldLeft(SortedSet.empty[Int]) {
-      case (acc, f) => acc ++ f.cstsOf
-    }
+        case (acc, f) => acc ++ f.cstsOf
+      }
   }
 
   /**
@@ -85,8 +85,8 @@ sealed trait SetFormula {
     case Inter(l) => l.toList.map(_.varsOf).reduce(_ ++ _)
     case Union(l) => l.toList.map(_.varsOf).reduce(_ ++ _)
     case Xor(other) => other.foldLeft(SortedSet.empty[Int]) {
-      case (acc, f) => acc ++ f.varsOf
-    }
+        case (acc, f) => acc ++ f.varsOf
+      }
   }
 
   /**
@@ -102,8 +102,8 @@ sealed trait SetFormula {
     case Inter(l) => l.toList.map(_.cstsOf).reduce(_ ++ _)
     case Union(l) => l.toList.map(_.cstsOf).reduce(_ ++ _)
     case Xor(other) => other.foldLeft(SortedSet.empty[Int]) {
-      case (acc, f) => acc ++ f.cstsOf
-    }
+        case (acc, f) => acc ++ f.cstsOf
+      }
   }
 
   /**
@@ -130,9 +130,9 @@ sealed trait SetFormula {
     case ElemSet(s) => s"{${s.map(x => s"e$x").mkString(", ")}}"
     case Var(x) => s"x$x"
     case Compl(f) => f match {
-      case Univ | Empty | Cst(_) | ElemSet(_) | Var(_) | Compl(_) => s"!$f"
-      case Inter(_) | Union(_) | Xor(_) => s"!($f)"
-    }
+        case Univ | Empty | Cst(_) | ElemSet(_) | Var(_) | Compl(_) => s"!$f"
+        case Inter(_) | Union(_) | Xor(_) => s"!($f)"
+      }
     case Inter(l) =>
       s"(${l.toList.mkString(" ∩ ")})"
     case Union(l) =>
@@ -245,9 +245,9 @@ object SetFormula {
   def mkCompl(f: SetFormula): SetFormula = f match {
     case Univ => Empty
     case Empty => Univ
-    case cst@Cst(_) => Compl(cst)
-    case v@Var(_) => Compl(v)
-    case e@ElemSet(_) => Compl(e)
+    case cst @ Cst(_) => Compl(cst)
+    case v @ Var(_) => Compl(v)
+    case e @ ElemSet(_) => Compl(e)
     case Compl(f1) => f1
     case Inter(l) =>
       // De Morgan: !(f1 ∩ f2 ∩ ..) = !f1 ∪ !f2 ∪ ..
@@ -255,7 +255,7 @@ object SetFormula {
     case Union(l) =>
       // De Morgan: !(f1 ∪ f2 ∪ ..) = !f1 ∩ !f2 ∩ ..
       l.toList.map(mkCompl).reduceLeft(mkInter)
-    case xor@Xor(_) =>
+    case xor @ Xor(_) =>
       Compl(xor)
   }
 
@@ -370,7 +370,7 @@ object SetFormula {
     var reduced = false
     val kept = ms.flatMap {
       case Union(l) if l.exists(set.contains) => Nil
-      case u@Union(l) =>
+      case u @ Union(l) =>
         val rest = l.toList.filterNot(m => complOf(m).exists(set.contains))
         if (rest.lengthCompare(l.length) == 0) {
           u :: Nil
@@ -413,7 +413,7 @@ object SetFormula {
     var reduced = false
     val kept = ms.flatMap {
       case Inter(l) if l.exists(set.contains) => Nil
-      case i@Inter(l) =>
+      case i @ Inter(l) =>
         val rest = l.toList.filterNot(m => complOf(m).exists(set.contains))
         if (rest.lengthCompare(l.length) == 0) {
           i :: Nil

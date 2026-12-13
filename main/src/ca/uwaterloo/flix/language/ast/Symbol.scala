@@ -40,7 +40,9 @@ object Symbol {
     * The set of all primitive effects defined in the Prelude.
     */
   val PrimitiveEffs: SortedSet[EffSym] = SortedSet.from(List(
-    Chan, IO, NonDet
+    Chan,
+    IO,
+    NonDet
   ))
 
   /**
@@ -135,21 +137,30 @@ object Symbol {
   /**
     * Returns a fresh variable symbol with the given text.
     */
-  def freshVarSym(text: String, boundBy: BoundBy, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): VarSym = {
+  def freshVarSym(text: String, boundBy: BoundBy, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): VarSym = {
     new VarSym(flix.genSym.freshId(), text, Type.freshVar(Kind.Star, loc), boundBy, loc)
   }
 
   /**
     * Returns a fresh type variable symbol with the given text.
     */
-  def freshKindedTypeVarSym(text: VarText, kind: Kind, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): KindedTypeVarSym = {
+  def freshKindedTypeVarSym(text: VarText, kind: Kind, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): KindedTypeVarSym = {
     new KindedTypeVarSym(flix.genSym.freshId(), text, kind, scope, loc)
   }
 
   /**
     * Returns a fresh type variable symbol with the given text.
     */
-  def freshUnkindedTypeVarSym(text: VarText, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): UnkindedTypeVarSym = {
+  def freshUnkindedTypeVarSym(text: VarText, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): UnkindedTypeVarSym = {
     new UnkindedTypeVarSym(flix.genSym.freshId(), text, scope, loc)
   }
 
@@ -346,7 +357,6 @@ object Symbol {
     val id = flix.genSym.freshId();
     new AnonClassSym(id, loc);
   }
-  
 
   /**
     * Variable Symbol.
@@ -357,7 +367,8 @@ object Symbol {
     * @param boundBy the way the variable is bound.
     * @param loc     the source location associated with the symbol.
     */
-  final class VarSym(val id: Int, val text: String, val tvar: Type.Var, val boundBy: BoundBy, val loc: SourceLocation) extends Ordered[VarSym] with Symbol {
+  final class VarSym(val id: Int, val text: String, val tvar: Type.Var, val boundBy: BoundBy, val loc: SourceLocation)
+      extends Ordered[VarSym] with Symbol {
 
     /**
       * Returns `true` if `this` symbol is a wildcard.
@@ -391,7 +402,13 @@ object Symbol {
   /**
     * Kinded type variable symbol.
     */
-  final class KindedTypeVarSym(val id: Int, val text: VarText, val kind: Kind, val scope: RegionScope, val loc: SourceLocation) extends Symbol with Ordered[KindedTypeVarSym] with Locatable with Sourceable {
+  final class KindedTypeVarSym(
+    val id: Int,
+    val text: VarText,
+    val kind: Kind,
+    val scope: RegionScope,
+    val loc: SourceLocation
+  ) extends Symbol with Ordered[KindedTypeVarSym] with Locatable with Sourceable {
 
     /**
       * Returns `true` if `this` variable is non-synthetic.
@@ -437,7 +454,8 @@ object Symbol {
   /**
     * Unkinded type variable symbol.
     */
-  final class UnkindedTypeVarSym(val id: Int, val text: VarText, val scope: RegionScope, val loc: SourceLocation) extends Symbol with Ordered[UnkindedTypeVarSym] with Locatable with Sourceable {
+  final class UnkindedTypeVarSym(val id: Int, val text: VarText, val scope: RegionScope, val loc: SourceLocation)
+      extends Symbol with Ordered[UnkindedTypeVarSym] with Locatable with Sourceable {
 
     /**
       * Ascribes this UnkindedTypeVarSym with the given kind.
@@ -468,7 +486,8 @@ object Symbol {
   /**
     * Definition Symbol.
     */
-  final class DefnSym(val id: Option[Int], val namespace: List[String], val text: String, val loc: SourceLocation) extends Sourceable with Locatable with Symbol with QualifiedSym {
+  final class DefnSym(val id: Option[Int], val namespace: List[String], val text: String, val loc: SourceLocation)
+      extends Sourceable with Locatable with Symbol with QualifiedSym {
 
     /**
       * Returns the name of `this` symbol.
@@ -500,7 +519,8 @@ object Symbol {
   /**
     * Val Symbol.
     */
-  final class ValSym(val namespace: List[String], val text: String, val loc: SourceLocation) extends Sourceable with Locatable with Symbol with QualifiedSym {
+  final class ValSym(val namespace: List[String], val text: String, val loc: SourceLocation) extends Sourceable
+      with Locatable with Symbol with QualifiedSym {
 
     /**
       * Returns the name of `this` symbol.
@@ -529,7 +549,8 @@ object Symbol {
   /**
     * Enum Symbol.
     */
-  final class EnumSym(val id: Option[Int], val namespace: List[String], val text: String, val loc: SourceLocation) extends Sourceable with Symbol with QualifiedSym {
+  final class EnumSym(val id: Option[Int], val namespace: List[String], val text: String, val loc: SourceLocation)
+      extends Sourceable with Symbol with QualifiedSym {
 
     /**
       * Returns the name of `this` symbol.
@@ -566,7 +587,8 @@ object Symbol {
   /**
     * Struct Symbol.
     */
-  final class StructSym(val id: Option[Int], val namespace: List[String], val text: String, val loc: SourceLocation) extends Sourceable with Symbol with QualifiedSym {
+  final class StructSym(val id: Option[Int], val namespace: List[String], val text: String, val loc: SourceLocation)
+      extends Sourceable with Symbol with QualifiedSym {
 
     /**
       * Returns the name of `this` symbol.
@@ -603,7 +625,12 @@ object Symbol {
   /**
     * Restrictable Enum Symbol.
     */
-  final class RestrictableEnumSym(val namespace: List[String], val name: String, cases: List[Name.Ident], val loc: SourceLocation) extends Symbol with QualifiedSym {
+  final class RestrictableEnumSym(
+    val namespace: List[String],
+    val name: String,
+    cases: List[Name.Ident],
+    val loc: SourceLocation
+  ) extends Symbol with QualifiedSym {
 
     // NB: it is critical that this be either a lazy val or a def, since otherwise `this` is not fully instantiated
 
@@ -632,6 +659,7 @@ object Symbol {
   }
 
   object CaseSym {
+
     /** The `ordinal` to use for a `CaseSym` that has no real one. Must be used consistently,
       * since `ordinal` is part of `CaseSym`'s equality.
       */
@@ -641,7 +669,9 @@ object Symbol {
   /**
     * Case Symbol.
     */
-  final class CaseSym(val enumSym: Symbol.EnumSym, val name: String, val ordinal: Int, val loc: SourceLocation) extends Symbol with QualifiedSym {
+  final class CaseSym(val enumSym: Symbol.EnumSym, val name: String, val ordinal: Int, val loc: SourceLocation)
+      extends Symbol with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -669,7 +699,8 @@ object Symbol {
   /**
     * Struct Field Symbol.
     */
-  final class StructFieldSym(val structSym: Symbol.StructSym, val name: String, val loc: SourceLocation) extends Symbol with QualifiedSym {
+  final class StructFieldSym(val structSym: Symbol.StructSym, val name: String, val loc: SourceLocation) extends Symbol
+      with QualifiedSym {
 
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
@@ -698,7 +729,9 @@ object Symbol {
   /**
     * Restrictable Case Symbol.
     */
-  final class RestrictableCaseSym(val enumSym: Symbol.RestrictableEnumSym, val name: String, val loc: SourceLocation) extends Symbol with Ordered[RestrictableCaseSym] with QualifiedSym {
+  final class RestrictableCaseSym(val enumSym: Symbol.RestrictableEnumSym, val name: String, val loc: SourceLocation)
+      extends Symbol with Ordered[RestrictableCaseSym] with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -732,7 +765,9 @@ object Symbol {
   /**
     * Trait Symbol.
     */
-  final class TraitSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Sourceable with Symbol with QualifiedSym {
+  final class TraitSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Sourceable
+      with Symbol with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -760,7 +795,9 @@ object Symbol {
   /**
     * Signature Symbol.
     */
-  final class SigSym(val trt: Symbol.TraitSym, val name: String, val loc: SourceLocation) extends Sourceable with Symbol with QualifiedSym {
+  final class SigSym(val trt: Symbol.TraitSym, val name: String, val loc: SourceLocation) extends Sourceable with Symbol
+      with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -794,6 +831,7 @@ object Symbol {
     * Label Symbol.
     */
   final class LabelSym(val id: Int, val text: String) extends Symbol {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -816,7 +854,9 @@ object Symbol {
   /**
     * Hole Symbol.
     */
-  final class HoleSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Symbol with QualifiedSym {
+  final class HoleSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Symbol
+      with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -839,7 +879,9 @@ object Symbol {
   /**
     * TypeAlias Symbol.
     */
-  final class TypeAliasSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Sourceable with Symbol with QualifiedSym {
+  final class TypeAliasSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Sourceable
+      with Symbol with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -867,7 +909,8 @@ object Symbol {
   /**
     * Associated Type Symbol.
     */
-  final class AssocTypeSym(val trt: Symbol.TraitSym, val name: String, val loc: SourceLocation) extends Symbol with Ordered[AssocTypeSym] with QualifiedSym {
+  final class AssocTypeSym(val trt: Symbol.TraitSym, val name: String, val loc: SourceLocation) extends Symbol
+      with Ordered[AssocTypeSym] with QualifiedSym {
 
     /**
       * The symbol's namespace.
@@ -903,7 +946,8 @@ object Symbol {
   /**
     * Effect symbol.
     */
-  final class EffSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Sourceable with Ordered[EffSym] with Symbol with QualifiedSym {
+  final class EffSym(val namespace: List[String], val name: String, val loc: SourceLocation) extends Sourceable
+      with Ordered[EffSym] with Symbol with QualifiedSym {
 
     /**
       * Returns the source of `this`.
@@ -938,7 +982,9 @@ object Symbol {
   /**
     * Effect Operation Symbol.
     */
-  final class OpSym(val eff: Symbol.EffSym, val name: String, val loc: SourceLocation) extends Symbol with QualifiedSym {
+  final class OpSym(val eff: Symbol.EffSym, val name: String, val loc: SourceLocation) extends Symbol
+      with QualifiedSym {
+
     /**
       * Returns `true` if this symbol is equal to `that` symbol.
       */
@@ -996,6 +1042,7 @@ object Symbol {
     * Module symbol.
     */
   final class ModuleSym(val ns: List[String], val kind: ModuleKind) extends Symbol {
+
     /**
       * Returns `true` if this is the root module.
       */
@@ -1029,7 +1076,7 @@ object Symbol {
 
   }
 
-    /**
+  /**
     * Anonymous Java class symbol.
     */
   final class AnonClassSym(val id: Int, val loc: SourceLocation) extends Symbol with Locatable {

@@ -54,7 +54,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
     // Tests
 
     @Test
-    def testGenericChildInterfaceInherited01(): Unit \ {Assert, IO} =
+    def testGenericChildInterfaceInherited01(): Unit \ { Assert, IO } =
         let obj = new TestGenericChildInterface[String] {
             def testMethod(_this: TestGenericChildInterface[String], x: String): String =
                 x + ", " + x
@@ -65,7 +65,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = "hi, hi", r)
 
     @Test
-    def testGenericChildInterfaceDescribe01(): Unit \ {Assert, IO} =
+    def testGenericChildInterfaceDescribe01(): Unit \ { Assert, IO } =
         let obj = new TestGenericChildInterface[String] {
             def testMethod(_this: TestGenericChildInterface[String], x: String): String =
                 x
@@ -76,7 +76,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = "my-description", r)
 
     @Test
-    def testGenericChildInterfaceInteger01(): Unit \ {Assert, IO} =
+    def testGenericChildInterfaceInteger01(): Unit \ { Assert, IO } =
         let obj = new TestGenericChildInterface[JInteger] {
             def testMethod(_this: TestGenericChildInterface[JInteger], x: JInteger): JInteger =
                 JInteger.valueOf(x.intValue() * 2)
@@ -87,7 +87,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = 42, r.intValue())
 
     @Test
-    def testGenericChildInterfaceWithCapture01(): Unit \ {Assert, IO} =
+    def testGenericChildInterfaceWithCapture01(): Unit \ { Assert, IO } =
         let suffix = "!";
         let obj = new TestGenericChildInterface[String] {
             def testMethod(_this: TestGenericChildInterface[String], x: String): String =
@@ -101,7 +101,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = "captured!", r2)
 
     @Test
-    def testGenericSubInterfaceGetValue01(): Unit \ {Assert, IO} =
+    def testGenericSubInterfaceGetValue01(): Unit \ { Assert, IO } =
         let obj = new TestGenericSubInterface[String] {
             def getValue(_this: TestGenericSubInterface[String]): String =
                 "stored"
@@ -112,7 +112,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = "stored", r)
 
     @Test
-    def testGenericSubInterfaceCompareTo01(): Unit \ {Assert, IO} =
+    def testGenericSubInterfaceCompareTo01(): Unit \ { Assert, IO } =
         let obj = new TestGenericSubInterface[String] {
             def getValue(_this: TestGenericSubInterface[String]): String =
                 "hello"
@@ -122,7 +122,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertTrue(obj.compareTo("aaa") > 0)
 
     @Test
-    def testGenericSubInterfaceCompareTo02(): Unit \ {Assert, IO} =
+    def testGenericSubInterfaceCompareTo02(): Unit \ { Assert, IO } =
         let obj = new TestGenericSubInterface[String] {
             def getValue(_this: TestGenericSubInterface[String]): String =
                 "hello"
@@ -132,7 +132,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = 0, obj.compareTo("hello"))
 
     @Test
-    def testGenericGrandchildInterfaceInherited01(): Unit \ {Assert, IO} =
+    def testGenericGrandchildInterfaceInherited01(): Unit \ { Assert, IO } =
         let obj = new TestGenericGrandchildInterface[String] {
             def identity(_this: TestGenericGrandchildInterface[String], x: String): String =
                 x
@@ -145,7 +145,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = "hi!", r)
 
     @Test
-    def testGenericGrandchildInterfaceInherited02(): Unit \ {Assert, IO} =
+    def testGenericGrandchildInterfaceInherited02(): Unit \ { Assert, IO } =
         let obj = new TestGenericGrandchildInterface[String] {
             def identity(_this: TestGenericGrandchildInterface[String], x: String): String =
                 x
@@ -158,7 +158,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = "two-levels-up", r)
 
     @Test
-    def testGenericGrandchildInterfaceOwnMethod01(): Unit \ {Assert, IO} =
+    def testGenericGrandchildInterfaceOwnMethod01(): Unit \ { Assert, IO } =
         let obj = new TestGenericGrandchildInterface[JInteger] {
             def identity(_this: TestGenericGrandchildInterface[JInteger], x: JInteger): JInteger =
                 x
@@ -171,7 +171,7 @@ mod Test.Exp.Jvm.Generic.NewObject.Inherited {
         assertEq(expected = 7, r.intValue())
 
     @Test
-    def testGenericSwappedInterfaceApply01(): Unit \ {Assert, IO} =
+    def testGenericSwappedInterfaceApply01(): Unit \ { Assert, IO } =
         let obj = new TestGenericSwappedInterface[String, JInteger] {
             def apply(_this: TestGenericSwappedInterface[String, JInteger], a: JInteger): String =
                 "n=" + a.toString()

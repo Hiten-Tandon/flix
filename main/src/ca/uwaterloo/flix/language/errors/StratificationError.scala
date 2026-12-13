@@ -17,7 +17,8 @@ import ca.uwaterloo.flix.util.Formatter
 /**
   * An error raised to indicate that a constraint set is not stratified.
   */
-case class StratificationError(cycle: List[(Name.Pred, SourceLocation)], tpe: Type, loc: SourceLocation) extends CompilationMessage {
+case class StratificationError(cycle: List[(Name.Pred, SourceLocation)], tpe: Type, loc: SourceLocation)
+    extends CompilationMessage {
   def kind: CompilationMessageKind = CompilationMessageKind.StratificationError
 
   def code: ErrorCode = ErrorCode.E5914
@@ -49,6 +50,8 @@ case class StratificationError(cycle: List[(Name.Pred, SourceLocation)], tpe: Ty
     * Formats the constraint dependencies.
     */
   private def fmtConstraints(fmt: Formatter): String = {
-    cycle.map(t => "  " + fmt.cyan(t._1.name) + " at " + t._2.format + " (which depends on)" + System.lineSeparator()).mkString
+    cycle.map(t =>
+      "  " + fmt.cyan(t._1.name) + " at " + t._2.format + " (which depends on)" + System.lineSeparator()
+    ).mkString
   }
 }

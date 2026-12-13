@@ -8,7 +8,9 @@
 package ca.uwaterloo.flix.language.phase.jvm
 
 import ca.uwaterloo.flix.language.jvm.JavaClasses
-import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{ConstructorMethod, InstanceMethod, InterfaceMethod, StaticMethod}
+import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{
+  ConstructorMethod, InstanceMethod, InterfaceMethod, StaticMethod
+}
 import ca.uwaterloo.flix.language.phase.jvm.MethodTypeDescs.{mkDescriptor, mkVoidDescriptor}
 
 import java.lang.constant.ConstantDescs.{CD_boolean, CD_int}
@@ -46,7 +48,18 @@ object ClassConstants {
 
   object LambdaMetafactory {
     val MetafactoryMethod: StaticMethod =
-      StaticMethod(JavaClasses.LambdaMetafactory, "metafactory", mkDescriptor(JavaClasses.MethodHandles$Lookup, JavaClasses.String, JavaClasses.MethodType, JavaClasses.MethodType, JavaClasses.MethodHandle, JavaClasses.MethodType)(JavaClasses.CallSite))
+      StaticMethod(
+        JavaClasses.LambdaMetafactory,
+        "metafactory",
+        mkDescriptor(
+          JavaClasses.MethodHandles$Lookup,
+          JavaClasses.String,
+          JavaClasses.MethodType,
+          JavaClasses.MethodType,
+          JavaClasses.MethodHandle,
+          JavaClasses.MethodType
+        )(JavaClasses.CallSite)
+      )
   }
 
   object LinkedList {
@@ -75,7 +88,8 @@ object ClassConstants {
 
     val Constructor: ConstructorMethod = ConstructorMethod(JavaClasses.ReentrantLock, Nil)
 
-    val UnlockMethod: InstanceMethod = InstanceMethod(JavaClasses.ReentrantLock, "unlock", MethodTypeDescs.NothingToVoid)
+    val UnlockMethod: InstanceMethod =
+      InstanceMethod(JavaClasses.ReentrantLock, "unlock", MethodTypeDescs.NothingToVoid)
 
     val LockInterruptiblyMethod: InstanceMethod =
       InstanceMethod(JavaClasses.ReentrantLock, "lockInterruptibly", MethodTypeDescs.NothingToVoid)
@@ -118,24 +132,40 @@ object ClassConstants {
       StaticMethod(JavaClasses.Thread, "ofVirtual", mkDescriptor()(JavaClasses.Thread$Builder$OfVirtual))
 
     val SetUncaughtExceptionHandlerMethod: InstanceMethod =
-      InstanceMethod(JavaClasses.Thread, "setUncaughtExceptionHandler", mkVoidDescriptor(JavaClasses.Thread$UncaughtExceptionHandler))
+      InstanceMethod(
+        JavaClasses.Thread,
+        "setUncaughtExceptionHandler",
+        mkVoidDescriptor(JavaClasses.Thread$UncaughtExceptionHandler)
+      )
 
     val StartMethod: InstanceMethod =
       InstanceMethod(JavaClasses.Thread, "start", MethodTypeDescs.NothingToVoid)
 
     val StartVirtualThreadMethod: StaticMethod =
-      ClassMaker.StaticMethod(JavaClasses.Thread, "startVirtualThread", mkDescriptor(JavaClasses.Runnable)(JavaClasses.Thread))
+      ClassMaker.StaticMethod(
+        JavaClasses.Thread,
+        "startVirtualThread",
+        mkDescriptor(JavaClasses.Runnable)(JavaClasses.Thread)
+      )
 
   }
 
   object ThreadBuilderOfVirtual {
     val UnstartedMethod: InterfaceMethod =
-      InterfaceMethod(JavaClasses.Thread$Builder$OfVirtual, "unstarted", mkDescriptor(JavaClasses.Runnable)(JavaClasses.Thread))
+      InterfaceMethod(
+        JavaClasses.Thread$Builder$OfVirtual,
+        "unstarted",
+        mkDescriptor(JavaClasses.Runnable)(JavaClasses.Thread)
+      )
   }
 
   object ThreadUncaughtExceptionHandler {
     val UncaughtExceptionMethod: InstanceMethod =
-      InstanceMethod(JavaClasses.Thread$UncaughtExceptionHandler, "uncaughtException", mkVoidDescriptor(JavaClasses.Thread, JavaClasses.Throwable))
+      InstanceMethod(
+        JavaClasses.Thread$UncaughtExceptionHandler,
+        "uncaughtException",
+        mkVoidDescriptor(JavaClasses.Thread, JavaClasses.Throwable)
+      )
   }
 
 }

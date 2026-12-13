@@ -1,6 +1,6 @@
 mod Test.Handler.ZeroShot.Int64 {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff Exc {
         def raise(): Int64
@@ -42,7 +42,7 @@ mod Test.Handler.ZeroShot.Int64 {
     @Test
     def testRecursiveLetRec01(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(0)
         } with handler Exc {
@@ -53,7 +53,7 @@ mod Test.Handler.ZeroShot.Int64 {
     @Test
     def testRecursiveLetRec02(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(1)
         } with handler Exc {
@@ -64,7 +64,7 @@ mod Test.Handler.ZeroShot.Int64 {
     @Test
     def testRecursiveLetRec03(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(10)
         } with handler Exc {
@@ -118,8 +118,8 @@ mod Test.Handler.ZeroShot.Int64 {
         assertEq(expected = 42i64, result)
 
     def f(): Int64 \ Exc =
-         discard Exc.raise();
-         unreachable!()
+        discard Exc.raise();
+        unreachable!()
 
     def mutual1(x: Int32): Int64 \ Exc =
         if (x == 0) f() else { discard mutual2(x - 1); unreachable!() }

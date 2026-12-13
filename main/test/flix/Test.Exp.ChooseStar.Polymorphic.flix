@@ -31,8 +31,8 @@ mod Test.Exp.ChooseStar.Simple {
     pub def testChooseStar02(): Bool = {
         // P2: check the lower bound by using result in a choose
         let star = choose* Expr.Cst(2i8) {
-            case Expr.Cst(_) => Expr.Var("tmp")
-            case Expr.Not(_) => Expr.Var("tmp")
+            case Expr.Cst(_)    => Expr.Var("tmp")
+            case Expr.Not(_)    => Expr.Var("tmp")
             case Expr.Xor(_, _) => Expr.Var("tmp")
         };
         choose star {
@@ -44,8 +44,8 @@ mod Test.Exp.ChooseStar.Simple {
     pub def testChooseStar3(): Bool = region rc {
         // P2: check the lower bound by using result in a choose
         let star = choose* Expr.Cst(Ref.fresh(rc, 2)) {
-            case Expr.Cst(_) => Expr.Var("tmp")
-            case Expr.Not(_) => Expr.Var("tmp")
+            case Expr.Cst(_)    => Expr.Var("tmp")
+            case Expr.Not(_)    => Expr.Var("tmp")
             case Expr.Xor(x, _) => Expr.Not(Some(x))
         };
         choose star {

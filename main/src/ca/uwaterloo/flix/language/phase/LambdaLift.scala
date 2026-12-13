@@ -85,7 +85,12 @@ object LambdaLift {
       LiftedAst.Op(sym, ann, mod, fparams, tpe, purity, loc)
   }
 
-  private def visitExp(e: SimplifiedAst.Expr)(implicit sym0: Symbol.DefnSym, liftedLocalDefs: Map[Symbol.VarSym, Symbol.DefnSym], sctx: SharedContext, flix: Flix): LiftedAst.Expr = e match {
+  private def visitExp(e: SimplifiedAst.Expr)(implicit
+    sym0: Symbol.DefnSym,
+    liftedLocalDefs: Map[Symbol.VarSym, Symbol.DefnSym],
+    sctx: SharedContext,
+    flix: Flix
+  ): LiftedAst.Expr = e match {
     case SimplifiedAst.Expr.Cst(cst, tpe, loc) => LiftedAst.Expr.Cst(cst, tpe, loc)
 
     case SimplifiedAst.Expr.Var(sym, tpe, loc) => LiftedAst.Expr.Var(sym, tpe, loc)
@@ -228,17 +233,26 @@ object LambdaLift {
 
   }
 
-  private def visitJvmConstructor(constructor: SimplifiedAst.JvmConstructor)(implicit sym0: Symbol.DefnSym, liftedLocalDefs: Map[Symbol.VarSym, Symbol.DefnSym], sctx: SharedContext, flix: Flix): LiftedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: SimplifiedAst.JvmConstructor)(implicit
+    sym0: Symbol.DefnSym,
+    liftedLocalDefs: Map[Symbol.VarSym, Symbol.DefnSym],
+    sctx: SharedContext,
+    flix: Flix
+  ): LiftedAst.JvmConstructor = constructor match {
     case SimplifiedAst.JvmConstructor(exp, retTpe, purity, loc) =>
       LiftedAst.JvmConstructor(visitExp(exp), retTpe, purity, loc)
   }
 
-  private def visitJvmMethod(method: SimplifiedAst.JvmMethod)(implicit sym0: Symbol.DefnSym, liftedLocalDefs: Map[Symbol.VarSym, Symbol.DefnSym], sctx: SharedContext, flix: Flix): LiftedAst.JvmMethod = method match {
+  private def visitJvmMethod(method: SimplifiedAst.JvmMethod)(implicit
+    sym0: Symbol.DefnSym,
+    liftedLocalDefs: Map[Symbol.VarSym, Symbol.DefnSym],
+    sctx: SharedContext,
+    flix: Flix
+  ): LiftedAst.JvmMethod = method match {
     case SimplifiedAst.JvmMethod(ann, ident, fparams0, exp, retTpe, purity, javaSig, loc) =>
       val fparams = fparams0 map visitFormalParam
       LiftedAst.JvmMethod(ann, ident, fparams, visitExp(exp), retTpe, purity, javaSig, loc)
   }
-
 
   private def visitFormalParam(fparam: SimplifiedAst.FormalParam): LiftedAst.FormalParam = fparam match {
     case SimplifiedAst.FormalParam(sym, tpe, loc) => LiftedAst.FormalParam(sym, tpe, loc)
@@ -252,7 +266,10 @@ object LambdaLift {
     * @param liftedDefs the defs lifted from local defs.
     * @param liftedClos the closures lifted from lambdas.
     */
-  private case class SharedContext(liftedDefs: ConcurrentLinkedQueue[(Symbol.DefnSym, LiftedAst.Def)], liftedClos: ConcurrentLinkedQueue[(Symbol.DefnSym, LiftedAst.Clo)])
+  private case class SharedContext(
+    liftedDefs: ConcurrentLinkedQueue[(Symbol.DefnSym, LiftedAst.Def)],
+    liftedClos: ConcurrentLinkedQueue[(Symbol.DefnSym, LiftedAst.Clo)]
+  )
 
   private object SharedContext {
 

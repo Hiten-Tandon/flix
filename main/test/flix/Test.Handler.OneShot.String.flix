@@ -1,6 +1,6 @@
 mod Test.Handler.OneShot.String {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff Ask {
         def ask(x: String): String

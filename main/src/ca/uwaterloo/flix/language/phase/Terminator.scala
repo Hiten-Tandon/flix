@@ -78,14 +78,23 @@ object Terminator {
       implicit val sctx: SharedContext = SharedContext.mk()
       implicit val _r: Root = root
       val defs = changeSet.updateStaleValues(root.defs, oldRoot.defs)(
-        ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn))))
+        ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn)))
+      )
       val traits = changeSet.updateStaleValues(root.traits, oldRoot.traits)(
-        ParOps.parMapValues(_)(visitTrait))
-      val instances = changeSet.updateStaleValueLists(root.instances, oldRoot.instances,
-        (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor)(
-        ParOps.parMapValueList(_)(visitInstance))
+        ParOps.parMapValues(_)(visitTrait)
+      )
+      val instances = changeSet.updateStaleValueLists(
+        root.instances,
+        oldRoot.instances,
+        (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor
+      )(
+        ParOps.parMapValueList(_)(visitInstance)
+      )
       val updatedSigs = traits.values.flatMap(_.sigs).map(s => s.sym -> s).toMap
-      (root.copy(defs = defs, traits = traits, instances = instances, sigs = root.sigs ++ updatedSigs), sctx.errors.asScala.toList)
+      (
+        root.copy(defs = defs, traits = traits, instances = instances, sigs = root.sigs ++ updatedSigs),
+        sctx.errors.asScala.toList
+      )
     }
 
   /**
@@ -194,6 +203,7 @@ object Terminator {
   }
 
   private object SubEnv {
+
     /**
       * Creates the initial environment for a `@Terminates` function.
       *
@@ -223,7 +233,11 @@ object Terminator {
                 checkStrictPositivity(defn.spec.fparams, defn.sym)
                 val fparams = defn.spec.fparams
                 val selfSym = SelfInstanceDef(defn.sym, sig.sym)
-                val newExp = visitExp(List(RecursionContext(selfSym, fparams, SubEnv.init(fparams))), defn.exp, ApplyPosition.OtherTail)
+                val newExp = visitExp(
+                  List(RecursionContext(selfSym, fparams, SubEnv.init(fparams))),
+                  defn.exp,
+                  ApplyPosition.OtherTail
+                )
                 val newFparams = mkDecreasingFparams(fparams, lctx.getDecreasing(selfSym))
                 defn.copy(spec = defn.spec.copy(fparams = newFparams), exp = newExp)
               case None => visitDef(defn)
@@ -246,7 +260,8 @@ object Terminator {
         checkStrictPositivity(sig.spec.fparams, sig.sym)
         val fparams = sig.spec.fparams
         val selfSym = SelfSig(sig.sym)
-        val newExp = visitExp(List(RecursionContext(selfSym, fparams, SubEnv.init(fparams))), exp, ApplyPosition.OtherTail)
+        val newExp =
+          visitExp(List(RecursionContext(selfSym, fparams, SubEnv.init(fparams))), exp, ApplyPosition.OtherTail)
         val newFparams = mkDecreasingFparams(fparams, lctx.getDecreasing(selfSym))
         sig.copy(spec = sig.spec.copy(fparams = newFparams), exp = Some(newExp))
       case Some(exp) =>
@@ -265,7 +280,8 @@ object Terminator {
       checkStrictPositivity(defn.spec.fparams, defn.sym)
       val fparams = defn.spec.fparams
       val selfSym = SelfDef(defn.sym)
-      val newExp = visitExp(List(RecursionContext(selfSym, fparams, SubEnv.init(fparams))), defn.exp, ApplyPosition.OtherTail)
+      val newExp =
+        visitExp(List(RecursionContext(selfSym, fparams, SubEnv.init(fparams))), defn.exp, ApplyPosition.OtherTail)
       if (defn.spec.ann.isTailRecursive && !lctx.selfCallObservedDef.contains(defn.sym)) {
         sctx.errors.add(TerminationError.NonRecursiveTailRec(defn.sym, defn.sym.loc))
       }
@@ -308,9 +324,12 @@ object Terminator {
     (selfSym, exp) match {
       case (SelfDef(sym), Expr.ApplyDef(symUse, exps, _, _, _, _, _, loc)) if symUse.sym == sym => Some((exps, loc))
       case (SelfSig(sym), Expr.ApplySig(symUse, exps, _, _, _, _, _, _, loc)) if symUse.sym == sym => Some((exps, loc))
-      case (SelfInstanceDef(defSym, _), Expr.ApplyDef(symUse, exps, _, _, _, _, _, loc)) if symUse.sym == defSym => Some((exps, loc))
-      case (SelfInstanceDef(_, sigSym), Expr.ApplySig(symUse, exps, _, _, _, _, _, _, loc)) if symUse.sym == sigSym => Some((exps, loc))
-      case (SelfLocalDef(varSym, _), Expr.ApplyLocalDef(symUse, exps, _, _, _, _, loc)) if symUse.sym == varSym => Some((exps, loc))
+      case (SelfInstanceDef(defSym, _), Expr.ApplyDef(symUse, exps, _, _, _, _, _, loc)) if symUse.sym == defSym =>
+        Some((exps, loc))
+      case (SelfInstanceDef(_, sigSym), Expr.ApplySig(symUse, exps, _, _, _, _, _, _, loc)) if symUse.sym == sigSym =>
+        Some((exps, loc))
+      case (SelfLocalDef(varSym, _), Expr.ApplyLocalDef(symUse, exps, _, _, _, _, loc)) if symUse.sym == varSym =>
+        Some((exps, loc))
       case _ => None
     }
 
@@ -338,151 +357,155 @@ object Terminator {
     * @param exp0     the expression to check.
     * @param pos      the expression position (tail or non-tail).
     */
-  private def visitExp(contexts: List[RecursionContext], exp0: Expr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = {
+  private def visitExp(contexts: List[RecursionContext], exp0: Expr, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = {
     findSelfRecursiveCall(contexts, exp0) match {
       // --- Self-recursive call (structural recursion check) ---
       case Some((ctx, args, loc)) =>
         visitSelfCall(contexts, ctx, args, loc, exp0, pos)
 
       case None => exp0 match {
-        // --- Match: extend env in all contexts ---
-        case Expr.Match(exp1, rules0, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val rs = ListOps.mapWithReuse(rules0)(visitMatchRule(contexts, exp1, _, pos))
-          if ((e eq exp1) && (rs eq rules0)) exp0 else Expr.Match(e, rs, tpe, eff, loc)
+          // --- Match: extend env in all contexts ---
+          case Expr.Match(exp1, rules0, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val rs = ListOps.mapWithReuse(rules0)(visitMatchRule(contexts, exp1, _, pos))
+            if ((e eq exp1) && (rs eq rules0)) exp0 else Expr.Match(e, rs, tpe, eff, loc)
 
-        // --- Let: propagate alias in all contexts ---
-        case Expr.Let(bnd, exp1, exp2, tpe, eff, loc) =>
-          val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val extContexts = exp1 match {
-            case Expr.Var(sym, _, _) =>
-              contexts.map(ctx => ctx.copy(env = ctx.env.propagateAlias(from = sym, to = bnd.sym)))
-            case _ => contexts
-          }
-          val e2 = visitExp(extContexts, exp2, pos)
-          if ((e1 eq exp1) && (e2 eq exp2)) exp0 else Expr.Let(bnd, e1, e2, tpe, eff, loc)
+          // --- Let: propagate alias in all contexts ---
+          case Expr.Let(bnd, exp1, exp2, tpe, eff, loc) =>
+            val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val extContexts = exp1 match {
+              case Expr.Var(sym, _, _) =>
+                contexts.map(ctx => ctx.copy(env = ctx.env.propagateAlias(from = sym, to = bnd.sym)))
+              case _ => contexts
+            }
+            val e2 = visitExp(extContexts, exp2, pos)
+            if ((e1 eq exp1) && (e2 eq exp2)) exp0 else Expr.Let(bnd, e1, e2, tpe, eff, loc)
 
-        // --- LocalDef: push new context, visit body with extended list ---
-        case e: Expr.LocalDef => visitLocalDef(contexts, e, pos)
+          // --- LocalDef: push new context, visit body with extended list ---
+          case e: Expr.LocalDef => visitLocalDef(contexts, e, pos)
 
-        // --- All other expressions (TypedAst declaration order) ---
-        case Expr.Cst(_, _, _) => exp0
+          // --- All other expressions (TypedAst declaration order) ---
+          case Expr.Cst(_, _, _) => exp0
 
-        case Expr.Var(_, _, _) => exp0
+          case Expr.Var(_, _, _) => exp0
 
-        case Expr.Val(_, _, _) => exp0
+          case Expr.Val(_, _, _) => exp0
 
-        case Expr.Hole(_, _, _, _, _) => exp0
+          case Expr.Hole(_, _, _, _, _) => exp0
 
-        case Expr.HoleWithExp(exp1, tpe, eff, purity, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.HoleWithExp(e, tpe, eff, purity, loc)
+          case Expr.HoleWithExp(exp1, tpe, eff, purity, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.HoleWithExp(e, tpe, eff, purity, loc)
 
-        case Expr.OpenAs(sym, exp1, tpe, loc) =>
-          val e = visitExp(contexts, exp1, pos)
-          if (e eq exp1) exp0 else Expr.OpenAs(sym, e, tpe, loc)
+          case Expr.OpenAs(sym, exp1, tpe, loc) =>
+            val e = visitExp(contexts, exp1, pos)
+            if (e eq exp1) exp0 else Expr.OpenAs(sym, e, tpe, loc)
 
-        case Expr.Use(sym, alias, exp1, loc) =>
-          val e = visitExp(contexts, exp1, pos)
-          if (e eq exp1) exp0 else Expr.Use(sym, alias, e, loc)
+          case Expr.Use(sym, alias, exp1, loc) =>
+            val e = visitExp(contexts, exp1, pos)
+            if (e eq exp1) exp0 else Expr.Use(sym, alias, e, loc)
 
-        case Expr.Lambda(fparam, exp1, tpe, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.Lambda(fparam, e, tpe, loc)
+          case Expr.Lambda(fparam, exp1, tpe, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.Lambda(fparam, e, tpe, loc)
 
-        case e: Expr.ApplyExpr => visitApplyExpr(contexts, e, pos)
+          case e: Expr.ApplyExpr => visitApplyExpr(contexts, e, pos)
 
-        case Expr.Unary(sop, exp1, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.Unary(sop, e, tpe, eff, loc)
+          case Expr.Unary(sop, exp1, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.Unary(sop, e, tpe, eff, loc)
 
-        case Expr.Binary(sop, exp1, exp2, tpe, eff, loc) =>
-          val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val e2 = visitExp(contexts, exp2, ApplyPosition.NonTail)
-          if ((e1 eq exp1) && (e2 eq exp2)) exp0 else Expr.Binary(sop, e1, e2, tpe, eff, loc)
+          case Expr.Binary(sop, exp1, exp2, tpe, eff, loc) =>
+            val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val e2 = visitExp(contexts, exp2, ApplyPosition.NonTail)
+            if ((e1 eq exp1) && (e2 eq exp2)) exp0 else Expr.Binary(sop, e1, e2, tpe, eff, loc)
 
-        case Expr.Region(kind, sym, exp1, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, pos)
-          if (e eq exp1) exp0 else Expr.Region(kind, sym, e, tpe, eff, loc)
+          case Expr.Region(kind, sym, exp1, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, pos)
+            if (e eq exp1) exp0 else Expr.Region(kind, sym, e, tpe, eff, loc)
 
-        case Expr.IfThenElse(exp1, exp2, exp3, tpe, eff, loc) =>
-          val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val e2 = visitExp(contexts, exp2, pos)
-          val e3 = visitExp(contexts, exp3, pos)
-          if ((e1 eq exp1) && (e2 eq exp2) && (e3 eq exp3)) exp0 else Expr.IfThenElse(e1, e2, e3, tpe, eff, loc)
+          case Expr.IfThenElse(exp1, exp2, exp3, tpe, eff, loc) =>
+            val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val e2 = visitExp(contexts, exp2, pos)
+            val e3 = visitExp(contexts, exp3, pos)
+            if ((e1 eq exp1) && (e2 eq exp2) && (e3 eq exp3)) exp0 else Expr.IfThenElse(e1, e2, e3, tpe, eff, loc)
 
-        case Expr.Stm(exps, exp, tpe, eff, loc) =>
-          val es = ListOps.mapWithReuse(exps)(visitExp(contexts, _, ApplyPosition.NonTail))
-          val e = visitExp(contexts, exp, pos)
-          if ((es eq exps) && (e eq exp)) exp0 else Expr.Stm(es, e, tpe, eff, loc)
+          case Expr.Stm(exps, exp, tpe, eff, loc) =>
+            val es = ListOps.mapWithReuse(exps)(visitExp(contexts, _, ApplyPosition.NonTail))
+            val e = visitExp(contexts, exp, pos)
+            if ((es eq exps) && (e eq exp)) exp0 else Expr.Stm(es, e, tpe, eff, loc)
 
-        case Expr.Discard(exp1, eff, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.Discard(e, eff, loc)
+          case Expr.Discard(exp1, eff, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.Discard(e, eff, loc)
 
-        case Expr.RestrictableChoose(star, exp1, rules0, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val rs = rules0.map(visitRestrictableChooseRule(contexts, _, pos))
-          Expr.RestrictableChoose(star, e, rs, tpe, eff, loc)
+          case Expr.RestrictableChoose(star, exp1, rules0, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val rs = rules0.map(visitRestrictableChooseRule(contexts, _, pos))
+            Expr.RestrictableChoose(star, e, rs, tpe, eff, loc)
 
-        case Expr.ExtMatch(exp1, rules0, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val rs = rules0.map(visitExtMatchRule(contexts, _, pos))
-          Expr.ExtMatch(e, rs, tpe, eff, loc)
+          case Expr.ExtMatch(exp1, rules0, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val rs = rules0.map(visitExtMatchRule(contexts, _, pos))
+            Expr.ExtMatch(e, rs, tpe, eff, loc)
 
-        case e: Expr.DataExpr => visitDataExpr(contexts, e, pos)
+          case e: Expr.DataExpr => visitDataExpr(contexts, e, pos)
 
-        case Expr.Ascribe(exp1, tpe, eff, purity, expectedEff, loc) =>
-          val e = visitExp(contexts, exp1, pos)
-          if (e eq exp1) exp0 else Expr.Ascribe(e, tpe, eff, purity, expectedEff, loc)
+          case Expr.Ascribe(exp1, tpe, eff, purity, expectedEff, loc) =>
+            val e = visitExp(contexts, exp1, pos)
+            if (e eq exp1) exp0 else Expr.Ascribe(e, tpe, eff, purity, expectedEff, loc)
 
-        case Expr.InstanceOf(exp1, clazz, loc) =>
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.InstanceOf(e, clazz, loc)
+          case Expr.InstanceOf(exp1, clazz, loc) =>
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.InstanceOf(e, clazz, loc)
 
-        case Expr.CheckedCast(cast, exp1, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, pos)
-          if (e eq exp1) exp0 else Expr.CheckedCast(cast, e, tpe, eff, loc)
+          case Expr.CheckedCast(cast, exp1, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, pos)
+            if (e eq exp1) exp0 else Expr.CheckedCast(cast, e, tpe, eff, loc)
 
-        case Expr.UncheckedCast(exp1, declaredType, declaredEff, tpe, eff, loc) =>
-          checkForbidden(contexts, loc)
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.UncheckedCast(e, declaredType, declaredEff, tpe, eff, loc)
+          case Expr.UncheckedCast(exp1, declaredType, declaredEff, tpe, eff, loc) =>
+            checkForbidden(contexts, loc)
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.UncheckedCast(e, declaredType, declaredEff, tpe, eff, loc)
 
-        case Expr.Unsafe(exp1, sym, tpe, eff, purity, loc) =>
-          checkForbidden(contexts, loc)
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.Unsafe(e, sym, tpe, eff, purity, loc)
+          case Expr.Unsafe(exp1, sym, tpe, eff, purity, loc) =>
+            checkForbidden(contexts, loc)
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.Unsafe(e, sym, tpe, eff, purity, loc)
 
-        case Expr.TryCatch(exp1, rules0, tpe, eff, loc) =>
-          val e = visitExp(contexts, exp1, pos)
-          val rs = rules0.map(visitCatchRule(contexts, _, pos))
-          Expr.TryCatch(e, rs, tpe, eff, loc)
+          case Expr.TryCatch(exp1, rules0, tpe, eff, loc) =>
+            val e = visitExp(contexts, exp1, pos)
+            val rs = rules0.map(visitCatchRule(contexts, _, pos))
+            Expr.TryCatch(e, rs, tpe, eff, loc)
 
-        case Expr.Throw(exp1, tpe, eff, loc) =>
-          checkForbidden(contexts, loc)
-          val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          if (e eq exp1) exp0 else Expr.Throw(e, tpe, eff, loc)
+          case Expr.Throw(exp1, tpe, eff, loc) =>
+            checkForbidden(contexts, loc)
+            val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            if (e eq exp1) exp0 else Expr.Throw(e, tpe, eff, loc)
 
-        case Expr.Handler(sym, rules0, tpe, eff, purity, evar, loc) =>
-          checkForbidden(contexts, loc)
-          val rs = rules0.map(visitHandlerRule(contexts, _))
-          Expr.Handler(sym, rs, tpe, eff, purity, evar, loc)
+          case Expr.Handler(sym, rules0, tpe, eff, purity, evar, loc) =>
+            checkForbidden(contexts, loc)
+            val rs = rules0.map(visitHandlerRule(contexts, _))
+            Expr.Handler(sym, rs, tpe, eff, purity, evar, loc)
 
-        case Expr.RunWith(exp1, exp2, tpe, eff, loc) =>
-          checkForbidden(contexts, loc)
-          val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
-          val e2 = visitExp(contexts, exp2, ApplyPosition.NonTail)
-          if ((e1 eq exp1) && (e2 eq exp2)) exp0 else Expr.RunWith(e1, e2, tpe, eff, loc)
+          case Expr.RunWith(exp1, exp2, tpe, eff, loc) =>
+            checkForbidden(contexts, loc)
+            val e1 = visitExp(contexts, exp1, ApplyPosition.NonTail)
+            val e2 = visitExp(contexts, exp2, ApplyPosition.NonTail)
+            if ((e1 eq exp1) && (e2 eq exp2)) exp0 else Expr.RunWith(e1, e2, tpe, eff, loc)
 
-        case e: Expr.JvmExpr => visitJvmExpr(contexts, e, pos)
+          case e: Expr.JvmExpr => visitJvmExpr(contexts, e, pos)
 
-        case e: Expr.ChannelExpr => visitChannelExpr(contexts, e, pos)
+          case e: Expr.ChannelExpr => visitChannelExpr(contexts, e, pos)
 
-        case e: Expr.FixpointExpr => visitFixpointExpr(contexts, e, pos)
+          case e: Expr.FixpointExpr => visitFixpointExpr(contexts, e, pos)
 
-        case Expr.Error(_, _, _) => exp0
-      }
+          case Expr.Error(_, _, _) => exp0
+        }
     }
   }
 
@@ -491,7 +514,14 @@ object Terminator {
     * functions, records the observation, verifies that some argument is a strict substructure of its formal parameter,
     * visits the arguments and decorates the call with its position.
     */
-  private def visitSelfCall(contexts: List[RecursionContext], ctx: RecursionContext, args: List[Expr], loc: SourceLocation, exp0: Expr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = {
+  private def visitSelfCall(
+    contexts: List[RecursionContext],
+    ctx: RecursionContext,
+    args: List[Expr],
+    loc: SourceLocation,
+    exp0: Expr,
+    pos: ApplyPosition
+  )(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = {
     lctx.tailRecSym.foreach { trSym =>
       ctx.selfSym match {
         case SelfDef(defnSym) if defnSym == trSym && pos == ApplyPosition.NonTail =>
@@ -546,7 +576,11 @@ object Terminator {
   }
 
   /** Visits the local def `exp0`: its body is checked under a new recursion context pushed onto `contexts`. */
-  private def visitLocalDef(contexts: List[RecursionContext], exp0: Expr.LocalDef, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = exp0 match {
+  private def visitLocalDef(contexts: List[RecursionContext], exp0: Expr.LocalDef, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = exp0 match {
     case Expr.LocalDef(ann, bnd, fparams0, exp1, exp2, tpe, eff, loc) =>
       val isTerminates = ann.isTerminates
       val isTailRec = ann.isTailRecursive
@@ -577,7 +611,11 @@ object Terminator {
   }
 
   /** Visits the application `exp0`, checking the closure and callee restrictions inside `@Terminates` functions. */
-  private def visitApplyExpr(contexts: List[RecursionContext], exp0: Expr.ApplyExpr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = {
+  private def visitApplyExpr(contexts: List[RecursionContext], exp0: Expr.ApplyExpr, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = {
     val topSymOpt = contexts.lastOption.map(_.selfSym.sym)
 
     exp0 match {
@@ -643,7 +681,11 @@ object Terminator {
   }
 
   /** Visits the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(contexts: List[RecursionContext], exp0: Expr.DataExpr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = exp0 match {
+  private def visitDataExpr(contexts: List[RecursionContext], exp0: Expr.DataExpr, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = exp0 match {
     case Expr.Tag(sym, exps0, tpe, eff, loc) =>
       val es = ListOps.mapWithReuse(exps0)(visitExp(contexts, _, ApplyPosition.NonTail))
       if (es eq exps0) exp0 else Expr.Tag(sym, es, tpe, eff, loc)
@@ -710,11 +752,12 @@ object Terminator {
       val e2 = visitExp(contexts, exp2, ApplyPosition.NonTail)
       val e3 = visitExp(contexts, exp3, ApplyPosition.NonTail)
       val e4 = visitExp(contexts, exp4, ApplyPosition.NonTail)
-      if ((e1 eq exp1) && (e2 eq exp2) && (e3 eq exp3) && (e4 eq exp4)) exp0 else Expr.ArraySlice(e1, e2, e3, e4, tpe, eff, loc)
+      if ((e1 eq exp1) && (e2 eq exp2) && (e3 eq exp3) && (e4 eq exp4)) exp0
+      else Expr.ArraySlice(e1, e2, e3, e4, tpe, eff, loc)
 
     case Expr.StructNew(sym, fields0, region0, tpe, eff, loc) =>
       checkForbidden(contexts, loc)
-      val fs = ListOps.mapWithReuse(fields0) { case p@(f, exp1) =>
+      val fs = ListOps.mapWithReuse(fields0) { case p @ (f, exp1) =>
         val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
         if (e eq exp1) p else (f, e)
       }
@@ -756,7 +799,11 @@ object Terminator {
   }
 
   /** Visits the Java interop expression `exp0`. Every such expression is forbidden inside `@Terminates` functions. */
-  private def visitJvmExpr(contexts: List[RecursionContext], exp0: Expr.JvmExpr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = exp0 match {
+  private def visitJvmExpr(contexts: List[RecursionContext], exp0: Expr.JvmExpr, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = exp0 match {
     case Expr.InvokeConstructor(constructor, exps0, tpe, eff, loc) =>
       checkForbidden(contexts, loc)
       val es = ListOps.mapWithReuse(exps0)(visitExp(contexts, _, ApplyPosition.NonTail))
@@ -810,7 +857,11 @@ object Terminator {
   }
 
   /** Visits the channel or concurrency expression `exp0`. Every such expression is forbidden inside `@Terminates` functions. */
-  private def visitChannelExpr(contexts: List[RecursionContext], exp0: Expr.ChannelExpr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = exp0 match {
+  private def visitChannelExpr(contexts: List[RecursionContext], exp0: Expr.ChannelExpr, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = exp0 match {
     case Expr.NewChannel(exp1, tpe, eff, loc) =>
       checkForbidden(contexts, loc)
       val e = visitExp(contexts, exp1, ApplyPosition.NonTail)
@@ -847,7 +898,11 @@ object Terminator {
   }
 
   /** Visits the Datalog expression `exp0`. */
-  private def visitFixpointExpr(contexts: List[RecursionContext], exp0: Expr.FixpointExpr, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): Expr = exp0 match {
+  private def visitFixpointExpr(contexts: List[RecursionContext], exp0: Expr.FixpointExpr, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): Expr = exp0 match {
     case Expr.FixpointConstraintSet(_, _, _) => exp0
 
     case Expr.FixpointLambda(pparams, exp1, tpe, eff, loc) =>
@@ -884,30 +939,32 @@ object Terminator {
 
   /** Sets the `pos` field on an Apply node. Reuses `exp` if the field is unchanged. */
   private def decorateApply(exp: Expr, pos: ApplyPosition): Expr = exp match {
-    case e: Expr.ApplyDef      => if (e.pos == pos) e else e.copy(pos = pos)
-    case e: Expr.ApplySig      => if (e.pos == pos) e else e.copy(pos = pos)
+    case e: Expr.ApplyDef => if (e.pos == pos) e else e.copy(pos = pos)
+    case e: Expr.ApplySig => if (e.pos == pos) e else e.copy(pos = pos)
     case e: Expr.ApplyLocalDef => if (e.pos == pos) e else e.copy(pos = pos)
-    case e: Expr.ApplyClo      => if (e.pos == pos) e else e.copy(pos = pos)
-    case e: Expr.ApplyOp       => if (e.pos == pos) e else e.copy(pos = pos)
-    case _                     => exp
+    case e: Expr.ApplyClo => if (e.pos == pos) e else e.copy(pos = pos)
+    case e: Expr.ApplyOp => if (e.pos == pos) e else e.copy(pos = pos)
+    case _ => exp
   }
 
   /** Reports a [[TerminationError.ForbiddenExpression]] when `contexts` is non-empty. */
-  private def checkForbidden(contexts: List[RecursionContext], loc: SourceLocation)(implicit sctx: SharedContext): Unit =
+  private def checkForbidden(contexts: List[RecursionContext], loc: SourceLocation)(implicit
+    sctx: SharedContext
+  ): Unit =
     contexts.lastOption.foreach(ctx => sctx.errors.add(TerminationError.ForbiddenExpression(ctx.selfSym.sym, loc)))
-
 
   /**
     * Returns `true` if `exp` is a (possibly curried) closure application whose root callee
     * is a formal parameter (or let-alias thereof) of the top-level `@Terminates` function.
     */
   private def isTopLevelFormalParam(contexts: List[RecursionContext], exp: Expr): Boolean = {
+
     /** Returns the root callee VarSym if exp is a (possibly curried) application on a Var. */
     @tailrec
     def rootCalleeVar(exp: Expr): Option[Symbol.VarSym] = exp match {
-      case Expr.Var(sym, _, _)                 => Some(sym)
+      case Expr.Var(sym, _, _) => Some(sym)
       case Expr.ApplyClo(inner, _, _, _, _, _) => rootCalleeVar(inner)
-      case _                                   => None
+      case _ => None
     }
     rootCalleeVar(exp).exists(sym => contexts.last.env.lookup(sym).isDefined)
   }
@@ -915,61 +972,97 @@ object Terminator {
   /**
     * If `exp` is a self-recursive call matching any context, returns the context, call arguments, and location.
     */
-  private def findSelfRecursiveCall(contexts: List[RecursionContext], exp: Expr): Option[(RecursionContext, List[Expr], SourceLocation)] =
+  private def findSelfRecursiveCall(
+    contexts: List[RecursionContext],
+    exp: Expr
+  ): Option[(RecursionContext, List[Expr], SourceLocation)] =
     contexts.iterator.flatMap { ctx =>
       matchSelf(ctx.selfSym, exp).map { case (exps, loc) => (ctx, exps, loc) }
     }.nextOption()
 
   /** Visits a match rule, extending the sub-environment based on the scrutinee. */
-  private def visitMatchRule(contexts: List[RecursionContext], scrutinee: Expr, rule0: MatchRule, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): MatchRule = rule0 match {
+  private def visitMatchRule(
+    contexts: List[RecursionContext],
+    scrutinee: Expr,
+    rule0: MatchRule,
+    pos: ApplyPosition
+  )(implicit lctx: LocalContext, sctx: SharedContext, root: Root): MatchRule = rule0 match {
     case MatchRule(pat, guard0, body0, loc) =>
       val extContexts = contexts.map(ctx =>
-        ctx.copy(env = extendEnvFromScrutinee(ctx.env, scrutinee, pat)))
+        ctx.copy(env = extendEnvFromScrutinee(ctx.env, scrutinee, pat))
+      )
       val guard = OptionOps.mapWithReuse(guard0)(visitExp(extContexts, _, ApplyPosition.NonTail))
       val body = visitExp(extContexts, body0, pos)
       if ((guard eq guard0) && (body eq body0)) rule0 else MatchRule(pat, guard, body, loc)
   }
 
-
   /** Visits a restrictable choose rule. */
-  private def visitRestrictableChooseRule(contexts: List[RecursionContext], rule0: RestrictableChooseRule, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): RestrictableChooseRule = {
+  private def visitRestrictableChooseRule(
+    contexts: List[RecursionContext],
+    rule0: RestrictableChooseRule,
+    pos: ApplyPosition
+  )(implicit lctx: LocalContext, sctx: SharedContext, root: Root): RestrictableChooseRule = {
     val e = visitExp(contexts, rule0.exp, pos)
     rule0.copy(exp = e)
   }
 
   /** Visits an ext match rule. */
-  private def visitExtMatchRule(contexts: List[RecursionContext], rule0: ExtMatchRule, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): ExtMatchRule = {
+  private def visitExtMatchRule(contexts: List[RecursionContext], rule0: ExtMatchRule, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): ExtMatchRule = {
     val e = visitExp(contexts, rule0.exp, pos)
     rule0.copy(exp = e)
   }
 
   /** Visits a catch rule. */
-  private def visitCatchRule(contexts: List[RecursionContext], rule0: CatchRule, pos: ApplyPosition)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): CatchRule = {
+  private def visitCatchRule(contexts: List[RecursionContext], rule0: CatchRule, pos: ApplyPosition)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): CatchRule = {
     val e = visitExp(contexts, rule0.exp, pos)
     rule0.copy(exp = e)
   }
 
   /** Visits a handler rule. Body starts fresh at Tail. */
-  private def visitHandlerRule(contexts: List[RecursionContext], rule0: HandlerRule)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): HandlerRule = {
+  private def visitHandlerRule(contexts: List[RecursionContext], rule0: HandlerRule)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): HandlerRule = {
     val e = visitExp(contexts, rule0.exp, ApplyPosition.OtherTail)
     rule0.copy(exp = e)
   }
 
   /** Visits a select channel rule. Bodies are NonTail. */
-  private def visitSelectChannelRule(contexts: List[RecursionContext], rule0: SelectChannelRule)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): SelectChannelRule = {
+  private def visitSelectChannelRule(contexts: List[RecursionContext], rule0: SelectChannelRule)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): SelectChannelRule = {
     val e1 = visitExp(contexts, rule0.chan, ApplyPosition.NonTail)
     val e2 = visitExp(contexts, rule0.exp, ApplyPosition.NonTail)
     rule0.copy(chan = e1, exp = e2)
   }
 
   /** Visits a par yield fragment. Bodies are NonTail. */
-  private def visitParYieldFrag(contexts: List[RecursionContext], frag0: ParYieldFragment)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): ParYieldFragment = {
+  private def visitParYieldFrag(contexts: List[RecursionContext], frag0: ParYieldFragment)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): ParYieldFragment = {
     val e = visitExp(contexts, frag0.exp, ApplyPosition.NonTail)
     frag0.copy(exp = e)
   }
 
   /** Visits a JVM method. Body starts fresh at Tail. */
-  private def visitJvmMethod(contexts: List[RecursionContext], method0: JvmMethod)(implicit lctx: LocalContext, sctx: SharedContext, root: Root): JvmMethod = {
+  private def visitJvmMethod(contexts: List[RecursionContext], method0: JvmMethod)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root
+  ): JvmMethod = {
     val e = visitExp(contexts, method0.exp, ApplyPosition.OtherTail)
     method0.copy(exp = e)
   }
@@ -991,7 +1084,7 @@ object Terminator {
       case (Expr.Var(sym, _, _), _) =>
         env.lookup(sym) match {
           case Some(rel) => extendEnvFromPattern(env, pat, rel.rootParam)
-          case None      => env
+          case None => env
         }
       case (Expr.Tuple(exps, _, _, _), Pattern.Tuple(pats, _, _)) =>
         exps.zip(pats.toList).foldLeft(env) {
@@ -1042,7 +1135,10 @@ object Terminator {
   /**
     * Checks that the types of formal parameters are strictly positive.
     */
-  private def checkStrictPositivity(fparams: Nel[FormalParam], sym: QualifiedSym)(implicit sctx: SharedContext, root: Root): Unit = {
+  private def checkStrictPositivity(fparams: Nel[FormalParam], sym: QualifiedSym)(implicit
+    sctx: SharedContext,
+    root: Root
+  ): Unit = {
     for (fparam <- fparams) {
       fparam.tpe.typeConstructor match {
         case Some(TypeConstructor.Enum(enumSym, _)) =>
@@ -1079,7 +1175,7 @@ object Terminator {
         val argTypes = tpe.arrowArgTypes
         val resultType = tpe.arrowResultType
         argTypes.forall(checkPositivity(enumSym, _, !positive)) &&
-          checkPositivity(enumSym, resultType, positive)
+        checkPositivity(enumSym, resultType, positive)
 
       case _ =>
         tpe.typeArguments.forall(checkPositivity(enumSym, _, positive))
@@ -1094,8 +1190,10 @@ object Terminator {
     * Companion object for [[LocalContext]].
     */
   private object LocalContext {
-    def mk(): LocalContext = new LocalContext(mutable.HashMap.empty, None, mutable.Set.empty, mutable.Set.empty, mutable.Set.empty)
-    def mkTailRec(sym: Symbol.DefnSym): LocalContext = new LocalContext(mutable.HashMap.empty, Some(sym), mutable.Set.empty, mutable.Set.empty, mutable.Set.empty)
+    def mk(): LocalContext =
+      new LocalContext(mutable.HashMap.empty, None, mutable.Set.empty, mutable.Set.empty, mutable.Set.empty)
+    def mkTailRec(sym: Symbol.DefnSym): LocalContext =
+      new LocalContext(mutable.HashMap.empty, Some(sym), mutable.Set.empty, mutable.Set.empty, mutable.Set.empty)
   }
 
   /**
@@ -1110,7 +1208,14 @@ object Terminator {
     * @param tailRecSym        the top-level `@Tailrec` def symbol, if any.
     * @param tailRecLocalSyms  local defs annotated with `@Tailrec`.
     */
-  private case class LocalContext(decreasingParams: mutable.Map[SelfSym, mutable.Set[Int]], tailRecSym: Option[Symbol.DefnSym], tailRecLocalSyms: mutable.Set[Symbol.VarSym], selfCallObservedDef: mutable.Set[Symbol.DefnSym], selfCallObservedLocal: mutable.Set[Symbol.VarSym], var currentLocalDefSym: Option[Symbol.VarSym] = None) {
+  private case class LocalContext(
+    decreasingParams: mutable.Map[SelfSym, mutable.Set[Int]],
+    tailRecSym: Option[Symbol.DefnSym],
+    tailRecLocalSyms: mutable.Set[Symbol.VarSym],
+    selfCallObservedDef: mutable.Set[Symbol.DefnSym],
+    selfCallObservedLocal: mutable.Set[Symbol.VarSym],
+    var currentLocalDefSym: Option[Symbol.VarSym] = None
+  ) {
 
     /** Records that parameter at `idx` is decreasing for `selfSym`. */
     def addDecreasing(selfSym: SelfSym, idx: Int): Unit =

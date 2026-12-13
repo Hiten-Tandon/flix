@@ -38,7 +38,13 @@ object PredicateCompleter {
 
     predsWithTypeAndLoc.map {
       case (predName, tpe) =>
-      Completion.PredicateCompletion(predName.name, range, Priority.Lower(0), arityOf(tpe), Pretty.tpe(tpe)(FormatOptions.forTypes(tpe)).plain)
+        Completion.PredicateCompletion(
+          predName.name,
+          range,
+          Priority.Lower(0),
+          arityOf(tpe),
+          Pretty.tpe(tpe)(FormatOptions.forTypes(tpe)).plain
+        )
     }
   }
 
@@ -50,9 +56,9 @@ object PredicateCompleter {
   private def arityOf(tpe: Type): Int = {
     tpe.typeArguments match {
       case targ :: Nil => targ.typeConstructor match {
-        case Some(TypeConstructor.Tuple(l)) => l
-        case _ => 1
-      }
+          case Some(TypeConstructor.Tuple(l)) => l
+          case _ => 1
+        }
       case _ => 1
     }
   }

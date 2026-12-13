@@ -9,7 +9,9 @@ package ca.uwaterloo.flix.language.phase.unification.set
 
 import ca.uwaterloo.flix.TestUtils
 import ca.uwaterloo.flix.language.phase.unification.EffUnification3
-import ca.uwaterloo.flix.language.phase.unification.set.SetFormula.{Compl, Cst, Empty, Inter, Union, Univ, Var, simplify}
+import ca.uwaterloo.flix.language.phase.unification.set.SetFormula.{
+  Compl, Cst, Empty, Inter, Union, Univ, Var, simplify
+}
 import ca.uwaterloo.flix.language.phase.unification.shared.CofiniteIntSet
 import ca.uwaterloo.flix.language.phase.unification.zhegalkin.{Zhegalkin, ZhegalkinAlgebra, ZhegalkinExpr}
 import ca.uwaterloo.flix.util.collection.TwoList
@@ -68,7 +70,8 @@ class TestSetFormula extends AnyFunSuite with TestUtils {
   }
 
   test("Simplify.Idempotent") {
-    val fs = List(inter(inter(a, b), a, union(a, c)), union(Compl(a), inter(a, b), Empty), Compl(union(inter(a, b), Compl(b))))
+    val fs =
+      List(inter(inter(a, b), a, union(a, c)), union(Compl(a), inter(a, b), Empty), Compl(union(inter(a, b), Compl(b))))
     for (f <- fs) {
       val s = simplify(f)
       assert(simplify(s) == s, f)
@@ -76,7 +79,13 @@ class TestSetFormula extends AnyFunSuite with TestUtils {
   }
 
   test("Simplify.Sound") {
-    val fs = List(inter(inter(a, b), a, union(a, c)), union(Compl(a), inter(a, b), Empty), Compl(union(inter(a, b), Compl(b))), inter(b, Compl(a), Compl(b)), union(a, inter(a, b), c))
+    val fs = List(
+      inter(inter(a, b), a, union(a, c)),
+      union(Compl(a), inter(a, b), Empty),
+      Compl(union(inter(a, b), Compl(b))),
+      inter(b, Compl(a), Compl(b)),
+      union(a, inter(a, b), c)
+    )
     for (f <- fs) {
       assert(isEquivalent(f, simplify(f)), f)
     }

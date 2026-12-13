@@ -30,7 +30,8 @@ object KindError {
     * @param actualKind the kind of the type parameter.
     * @param loc        the location of the type parameter.
     */
-  case class IllegalEffectTypeParamKind(sym: Symbol.EffSym, tparam: Name.Ident, actualKind: Kind, loc: SourceLocation) extends KindError {
+  case class IllegalEffectTypeParamKind(sym: Symbol.EffSym, tparam: Name.Ident, actualKind: Kind, loc: SourceLocation)
+      extends KindError {
     def code: ErrorCode = ErrorCode.E3449
 
     def summary: String =
@@ -38,7 +39,9 @@ object KindError {
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Illegal kind '${Pretty.kind(actualKind).ansi(fmt)}' of type parameter '${red(tparam.name)}' of effect '${cyan(sym.name)}'.
+      s""">> Illegal kind '${Pretty.kind(actualKind).ansi(fmt)}' of type parameter '${red(
+          tparam.name
+        )}' of effect '${cyan(sym.name)}'.
          |
          |${highlight(loc, "type parameter must have kind 'Type'", fmt)}
          |
@@ -54,7 +57,8 @@ object KindError {
     * @param sym the type variable symbol.
     * @param loc the location where the error occurred.
     */
-  case class IllegalPolymorphicEffectConstructor(sym: Symbol.UnkindedTypeVarSym, loc: SourceLocation) extends KindError {
+  case class IllegalPolymorphicEffectConstructor(sym: Symbol.UnkindedTypeVarSym, loc: SourceLocation)
+      extends KindError {
     def code: ErrorCode = ErrorCode.E3442
 
     private val name = sym.text match {
@@ -85,7 +89,8 @@ object KindError {
     * @param actualArity   the actual number of type arguments.
     * @param loc           the location where the error occurred.
     */
-  case class MismatchedArityOfEffect(sym: Symbol.EffSym, expectedArity: Int, actualArity: Int, loc: SourceLocation) extends KindError {
+  case class MismatchedArityOfEffect(sym: Symbol.EffSym, expectedArity: Int, actualArity: Int, loc: SourceLocation)
+      extends KindError {
     def code: ErrorCode = ErrorCode.E3417
 
     private val expected = Grammar.n_things(expectedArity, "type argument")
@@ -112,7 +117,8 @@ object KindError {
     * @param actualArity   the actual number of type arguments.
     * @param loc           the location where the error occurred.
     */
-  case class MismatchedArityOfEnum(sym: Symbol.EnumSym, expectedArity: Int, actualArity: Int, loc: SourceLocation) extends KindError {
+  case class MismatchedArityOfEnum(sym: Symbol.EnumSym, expectedArity: Int, actualArity: Int, loc: SourceLocation)
+      extends KindError {
     def code: ErrorCode = ErrorCode.E3414
 
     private val expected = Grammar.n_things(expectedArity, "type argument")
@@ -139,7 +145,8 @@ object KindError {
     * @param actualArity   the actual number of type arguments.
     * @param loc           the location where the error occurred.
     */
-  case class MismatchedArityOfStruct(sym: Symbol.StructSym, expectedArity: Int, actualArity: Int, loc: SourceLocation) extends KindError {
+  case class MismatchedArityOfStruct(sym: Symbol.StructSym, expectedArity: Int, actualArity: Int, loc: SourceLocation)
+      extends KindError {
     def code: ErrorCode = ErrorCode.E3421
 
     private val expected = Grammar.n_things(expectedArity, "type argument")
@@ -199,11 +206,14 @@ object KindError {
   case class UnexpectedKind(expectedKind: Kind, actualKind: Kind, loc: SourceLocation) extends KindError {
     def code: ErrorCode = ErrorCode.E3512
 
-    override def summary: String = s"Unexpected kind: expected '${Pretty.kind(expectedKind).plain}', found '${Pretty.kind(actualKind).plain}'."
+    override def summary: String =
+      s"Unexpected kind: expected '${Pretty.kind(expectedKind).plain}', found '${Pretty.kind(actualKind).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Unexpected kind: expected '${Pretty.kind(expectedKind).ansi(fmt)}', found '${Pretty.kind(actualKind).ansi(fmt)}'.
+      s""">> Unexpected kind: expected '${Pretty.kind(expectedKind).ansi(fmt)}', found '${Pretty.kind(
+          actualKind
+        ).ansi(fmt)}'.
          |
          |${highlight(loc, "has unexpected kind", fmt)}
          |

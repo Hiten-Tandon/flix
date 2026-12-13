@@ -13,7 +13,7 @@ mod Mod1 {
 
 mod Test.Exp.Struct.New {
 
-    struct Empty[r] { }
+    struct Empty[r] {}
 
     struct OneEmpty[r] {
         a: Empty[r]
@@ -64,14 +64,14 @@ mod Test.Exp.Struct.New {
     struct Person[r] {
         person_fstName: String,
         person_lstName: String,
-        person_age: Int32
+        person_age:     Int32
     }
 
     struct Cowboy[r] {
         cowboy_fstName: String,
         cowboy_lstName: String,
-        cowboy_age: Int32,
-        cowboy: Bool
+        cowboy_age:     Int32,
+        cowboy:         Bool
     }
 
     struct TwoInts[r] {
@@ -107,7 +107,7 @@ mod Test.Exp.Struct.New {
     }
 
     struct BinaryTree[t, r] {
-        left: Option[BinaryTree[t, r]],
+        left:  Option[BinaryTree[t, r]],
         right: Option[BinaryTree[t, r]],
         value: t
     }
@@ -121,7 +121,7 @@ mod Test.Exp.Struct.New {
     @Test
     def testEmptyStruct02(): Unit =
         region rc {
-            discard new OneEmpty @ rc {a = new Empty @ rc { }}
+            discard new OneEmpty @ rc {a = new Empty @ rc {}}
         }
 
     @Test
@@ -139,67 +139,67 @@ mod Test.Exp.Struct.New {
     @Test
     def testEmptyStruct05(): Unit =
         region rc {
-            discard new EmptyA @ rc { emptyb = new EmptyB @ rc { b = new EmptyC @ rc { c = new Empty @ rc {} } } }
+            discard new EmptyA @ rc {emptyb = new EmptyB @ rc {b = new EmptyC @ rc {c = new Empty @ rc {}}}}
         }
 
     @Test
     def testStructLiteral01(): Unit =
         region rc {
-            discard new Name @ rc { name = "Lucky Luke" }
+            discard new Name @ rc {name = "Lucky Luke"}
         }
 
     @Test
     def testStructLiteral02(): Unit =
         region rc {
-            discard new FullName @ rc { fstName = "Lucky", lstName = "Luke" }
+            discard new FullName @ rc {fstName = "Lucky", lstName = "Luke"}
         }
 
     @Test
     def testStructLiteral03(): Unit =
         region rc {
-            discard new Person @ rc { person_fstName = "Lucky", person_lstName = "Luke", person_age = 42 }
+            discard new Person @ rc {person_fstName = "Lucky", person_lstName = "Luke", person_age = 42}
         }
 
     @Test
     def testStructLiteral04(): Unit =
         region rc {
-            discard new Cowboy @ rc { cowboy_fstName = "Lucky", cowboy_lstName = "Luke", cowboy_age = 42, cowboy = true }
+            discard new Cowboy @ rc {cowboy_fstName = "Lucky", cowboy_lstName = "Luke", cowboy_age = 42, cowboy = true}
         }
 
     @Test
     def testStructLiteral05(): Unit =
         region rc {
-            discard new Cowboy @ rc { cowboy = true, cowboy_lstName = "Luke", cowboy_age = 42, cowboy_fstName = "Lucky" }
+            discard new Cowboy @ rc {cowboy = true, cowboy_lstName = "Luke", cowboy_age = 42, cowboy_fstName = "Lucky"}
         }
 
     @Test
     def testStructLiteral06(): Unit =
         region rc {
-            discard new TwoInts @ rc { x = 0, y = 0 }
+            discard new TwoInts @ rc {x = 0, y = 0}
         }
 
     @Test
     def testStructLiteral07(): Unit =
         region rc {
-            discard new ThreeInts @ rc { three_x = 0, three_y = 0, three_z = 0 }
+            discard new ThreeInts @ rc {three_x = 0, three_y = 0, three_z = 0}
         }
 
     @Test
     def testStructLiteral08(): Unit =
         region rc {
-            discard new ThreeInts @ rc { three_y = 0, three_x = 0, three_z = 0 }
+            discard new ThreeInts @ rc {three_y = 0, three_x = 0, three_z = 0}
         }
 
     @Test
     def testNestedStructLiteral01(): Unit =
         region rc {
-            discard new TwoIntsHolder @ rc { twoints = new TwoInts @ rc { x = 1, y = 2 }}
+            discard new TwoIntsHolder @ rc {twoints = new TwoInts @ rc {x = 1, y = 2}}
         }
 
     @Test
     def testNestedStructLiteral02(): Unit =
         region rc {
-            discard new Outer @ rc { inner1 = new TwoInts @ rc { x = 1, y = 2 }, inner2 = new TwoInts @ rc { x = 3, y = 4 } }
+            discard new Outer @ rc {inner1 = new TwoInts @ rc {x = 1, y = 2}, inner2 = new TwoInts @ rc {x = 3, y = 4}}
         }
 
     @Test

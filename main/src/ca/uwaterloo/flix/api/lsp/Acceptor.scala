@@ -9,6 +9,7 @@ package ca.uwaterloo.flix.api.lsp
 import ca.uwaterloo.flix.language.ast.SourceLocation
 
 trait Acceptor {
+
   /**
     * Defines whether an AST node is visited based on its [[SourceLocation]]
     *

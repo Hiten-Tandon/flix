@@ -52,7 +52,11 @@ object GenAbstractArrow {
 
   def gen(args: List[ClassDesc], result: ClassDesc)(implicit flix: Flix): JvmClass = {
     val cm = ClassMaker.mkAbstractClass(desc(args, result), GenArrow.desc(args, result))
-    cm.mkConstructor(Constructor(args, result), IsPublic, nullarySuperConstructor(GenArrow.Constructor(args, result))(_))
+    cm.mkConstructor(
+      Constructor(args, result),
+      IsPublic,
+      nullarySuperConstructor(GenArrow.Constructor(args, result))(_)
+    )
 
     cm.mkAbstractMethod(GetUniqueThreadClosureMethod(args, result))
 

@@ -4,5 +4,5 @@ public class TestClassWithInheritedMethod extends TestClassWithDefaultConstructo
 
   public int abstractMethod(int x) {
     return x + 1;
-  };
+  }
 }

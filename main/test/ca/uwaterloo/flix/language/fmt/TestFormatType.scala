@@ -23,7 +23,15 @@ class TestFormatType extends AnyFunSuite with TestUtils {
   )
 
   test("FormatType.Type.Record.External.01") {
-    val tpe = Type.mkRecord(Type.mkRecordRowExtend(Name.Label("x", loc), Type.Int32, Type.mkRecordRowExtend(Name.Label("y", loc), Type.Str, Type.RecordRowEmpty, loc), loc), loc)
+    val tpe = Type.mkRecord(
+      Type.mkRecordRowExtend(
+        Name.Label("x", loc),
+        Type.Int32,
+        Type.mkRecordRowExtend(Name.Label("y", loc), Type.Str, Type.RecordRowEmpty, loc),
+        loc
+      ),
+      loc
+    )
 
     val expected = "{ x = Int32, y = String }"
     val actual = Pretty.tpe(tpe)(standardFormat).plain
@@ -42,7 +50,12 @@ class TestFormatType extends AnyFunSuite with TestUtils {
   }
 
   test("FormatType.Type.RecordRow.External.01") {
-    val tpe = Type.mkRecordRowExtend(Name.Label("x", loc), Type.Int32, Type.mkRecordRowExtend(Name.Label("y", loc), Type.Str, Type.RecordRowEmpty, loc), loc)
+    val tpe = Type.mkRecordRowExtend(
+      Name.Label("x", loc),
+      Type.Int32,
+      Type.mkRecordRowExtend(Name.Label("y", loc), Type.Str, Type.RecordRowEmpty, loc),
+      loc
+    )
 
     val expected = "( x = Int32, y = String )"
     val actual = Pretty.tpe(tpe)(standardFormat).plain
@@ -131,7 +144,11 @@ class TestFormatType extends AnyFunSuite with TestUtils {
   }
 
   test("FormatType.Arrow.External.05") {
-    val eff = Type.mkUnion(Type.Var(new Symbol.KindedTypeVarSym(1, VarText.Absent, Kind.Eff, scope, loc), loc), Type.Var(new Symbol.KindedTypeVarSym(2, VarText.Absent, Kind.Eff, scope, loc), loc), loc)
+    val eff = Type.mkUnion(
+      Type.Var(new Symbol.KindedTypeVarSym(1, VarText.Absent, Kind.Eff, scope, loc), loc),
+      Type.Var(new Symbol.KindedTypeVarSym(2, VarText.Absent, Kind.Eff, scope, loc), loc),
+      loc
+    )
     val tpe = Type.mkArrowWithEffect(Type.BigInt, eff, Type.Bool, loc)
 
     val expected = raw"BigInt -> Bool \ { e1, e2 }"
@@ -164,7 +181,15 @@ class TestFormatType extends AnyFunSuite with TestUtils {
     val latticeType1 = Type.mkLattice(List(Type.Str, Type.Bool), loc)
     val latticeType2 = Type.mkLattice(List(Type.Int32, Type.Str), loc)
     val restType = Type.Var(new Symbol.KindedTypeVarSym(5, VarText.Absent, Kind.SchemaRow, scope, loc), loc)
-    val tpe = Type.mkSchema(Type.mkSchemaRowExtend(Name.Pred("A", loc), latticeType1, Type.mkSchemaRowExtend(Name.Pred("B", loc), latticeType2, restType, loc), loc), loc)
+    val tpe = Type.mkSchema(
+      Type.mkSchemaRowExtend(
+        Name.Pred("A", loc),
+        latticeType1,
+        Type.mkSchemaRowExtend(Name.Pred("B", loc), latticeType2, restType, loc),
+        loc
+      ),
+      loc
+    )
 
     val expected = "#{ A(String; Bool), B(Int32; String) | s5 }"
     val actual = Pretty.tpe(tpe)(standardFormat).plain
@@ -186,7 +211,12 @@ class TestFormatType extends AnyFunSuite with TestUtils {
     val latticeType1 = Type.mkLattice(List(Type.Str, Type.Bool), loc)
     val latticeType2 = Type.mkLattice(List(Type.Int32, Type.Str), loc)
     val restType = Type.Var(new Symbol.KindedTypeVarSym(5, VarText.Absent, Kind.SchemaRow, scope, loc), loc)
-    val tpe = Type.mkSchemaRowExtend(Name.Pred("A", loc), latticeType1, Type.mkSchemaRowExtend(Name.Pred("B", loc), latticeType2, restType, loc), loc)
+    val tpe = Type.mkSchemaRowExtend(
+      Name.Pred("A", loc),
+      latticeType1,
+      Type.mkSchemaRowExtend(Name.Pred("B", loc), latticeType2, restType, loc),
+      loc
+    )
 
     val expected = "#( A(String; Bool), B(Int32; String) | s5 )"
     val actual = Pretty.tpe(tpe)(standardFormat).plain
@@ -217,7 +247,6 @@ class TestFormatType extends AnyFunSuite with TestUtils {
     val latticeType1 = Type.mkLattice(List(Type.Str, Type.Bool), loc)
     val alias = Type.Alias(TypeAliasSymUse(sym, loc), Nil, latticeType1, loc)
 
-
     val tpe = Type.mkSchemaRowExtend(Name.Pred("X", loc), alias, Type.SchemaRowEmpty, loc)
 
     val expected = "#( X(String; Bool) )"
@@ -239,7 +268,15 @@ class TestFormatType extends AnyFunSuite with TestUtils {
   }
 
   test("FormatType.Type.Record.Internal.01") {
-    val tpe = Type.mkRecord(Type.mkRecordRowExtend(Name.Label("x", loc), Type.Int32, Type.mkRecordRowExtend(Name.Label("y", loc), Type.Str, Type.RecordRowEmpty, loc), loc), loc)
+    val tpe = Type.mkRecord(
+      Type.mkRecordRowExtend(
+        Name.Label("x", loc),
+        Type.Int32,
+        Type.mkRecordRowExtend(Name.Label("y", loc), Type.Str, Type.RecordRowEmpty, loc),
+        loc
+      ),
+      loc
+    )
 
     val expected = "{ x = Int32, y = String }"
     val actual = Pretty.tpe(tpe)(FormatOptions.Internal).plain
@@ -317,7 +354,15 @@ class TestFormatType extends AnyFunSuite with TestUtils {
     val latticeType1 = Type.mkLattice(List(Type.Str, Type.Bool), loc)
     val latticeType2 = Type.mkLattice(List(Type.Int32, Type.Str), loc)
     val restType = Type.Var(new Symbol.KindedTypeVarSym(5, VarText.Absent, Kind.SchemaRow, scope, loc), loc)
-    val tpe = Type.mkSchema(Type.mkSchemaRowExtend(Name.Pred("A", loc), latticeType1, Type.mkSchemaRowExtend(Name.Pred("B", loc), latticeType2, restType, loc), loc), loc)
+    val tpe = Type.mkSchema(
+      Type.mkSchemaRowExtend(
+        Name.Pred("A", loc),
+        latticeType1,
+        Type.mkSchemaRowExtend(Name.Pred("B", loc), latticeType2, restType, loc),
+        loc
+      ),
+      loc
+    )
 
     val expected = "#{ A(String; Bool), B(Int32; String) | s5 }"
     val actual = Pretty.tpe(tpe)(FormatOptions.Internal).plain

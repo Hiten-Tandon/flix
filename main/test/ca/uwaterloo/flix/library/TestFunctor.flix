@@ -1,9 +1,8 @@
 mod TestFunctor {
 
-    use Assert.{assertEq};
-    use Functor.{map, ignore};
-    use Functor.{<$>, <$$>, <$, $>};
-
+    use Assert.{assertEq}
+    use Functor.{map, ignore}
+    use Functor.{<$>, <$$>, <$, $>}
 
     /////////////////////////////////////////////////////////////////////////////
     // map                                                                     //
@@ -29,7 +28,6 @@ mod TestFunctor {
     def map05(): Unit \ Assert =
         assertEq(expected = 2 :: 3 :: Nil, map(x -> x + 1, 1 :: 2 :: Nil))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // replace                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -53,7 +51,6 @@ mod TestFunctor {
     @Test
     def replace05(): Unit \ Assert =
         assertEq(expected = 'A' :: 'A' :: Nil, Functor.replace(1 :: 2 :: Nil, 'A'))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // ignore                                                                  //
@@ -79,7 +76,6 @@ mod TestFunctor {
     def ignore05(): Unit \ Assert =
         assertEq(expected = () :: () :: Nil, ignore(1 :: 2 :: Nil))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // symMap (<$>)                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -91,7 +87,6 @@ mod TestFunctor {
     @Test
     def symMap02(): Unit \ Assert =
         assertEq(expected = Some(2), (x -> x + 1) <$> Some(1))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // symFlippedMap (<$$>)                                                    //
@@ -105,7 +100,6 @@ mod TestFunctor {
     def symFlippedMap02(): Unit \ Assert =
         assertEq(expected = Some(2), Some(1) <$$> (x -> x + 1))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // symAs (<$)                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -117,7 +111,6 @@ mod TestFunctor {
     @Test
     def symAs02(): Unit \ Assert =
         assertEq(expected = Some(()), () <$ Some(1))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // symFlippedAs ($>)                                                       //

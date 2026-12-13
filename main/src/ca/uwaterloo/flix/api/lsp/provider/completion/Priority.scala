@@ -12,6 +12,7 @@ package ca.uwaterloo.flix.api.lsp.provider.completion
   * A priority consists of an (A) absolute priority (e.g., `High` or `Low`) and (B) a relative priority (e.g., `High(5)`).
   */
 sealed trait Priority extends Ordered[Priority] {
+
   /**
     * Returns the absolute priority of `this`.
     */

@@ -47,9 +47,7 @@ class TestResult extends AnyFunSuite {
   }
 
   test("for01") {
-    val r = for (
-      a <- Ok[Int, Int](42)
-    ) yield a
+    val r = for (a <- Ok[Int, Int](42)) yield a
     assertResult(Ok(42))(r)
   }
 

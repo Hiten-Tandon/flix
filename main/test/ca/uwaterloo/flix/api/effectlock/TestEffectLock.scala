@@ -55,7 +55,10 @@ class TestEffectLock extends AnyFunSuite with TestUtils {
           |}
           |""".stripMargin
     )
-    val root = rootOf(Map(clerk -> files, museum -> Map("Main.flix" -> "pub def g(x: Bool): Bool = x")), user = "pub def h(x: Int32): Int32 = x")
+    val root = rootOf(
+      Map(clerk -> files, museum -> Map("Main.flix" -> "pub def g(x: Bool): Bool = x")),
+      user = "pub def h(x: Int32): Int32 = x"
+    )
 
     // A declaration is locked by its name inside its package, which does not name the package,
     // and only if it is public. Only a package that is named is locked, under its own
@@ -105,7 +108,10 @@ class TestEffectLock extends AnyFunSuite with TestUtils {
     val museumBefore = "pub def m(): Unit = ()\npub def shared(): Unit = ()"
     val museumAfter = "eff Ef { def op(): Unit }\npub def m(): Unit \\ Ef = Ef.op()"
     val locked = rootOf(Map(clerk -> Map("Main.flix" -> before), museum -> Map("Main.flix" -> museumBefore)), user = "")
-    val upgrade = rootOf(Map(clerk -> Map("Main.flix" -> after), museum -> Map("Main.flix" -> museumAfter)), user = "pub def shared(): Unit = ()")
+    val upgrade = rootOf(
+      Map(clerk -> Map("Main.flix" -> after), museum -> Map("Main.flix" -> museumAfter)),
+      user = "pub def shared(): Unit = ()"
+    )
     val lockfile = EffectLock.lock(locked, Set(clerk, museum))
 
     // What the clerk still declares publicly is compared, and the changes are reported as the
@@ -135,8 +141,12 @@ class TestEffectLock extends AnyFunSuite with TestUtils {
     val p = Files.createTempDirectory("flix-project-")
     Bootstrap.init(p)(System.out)
     // N.B.: `extras` calls Java, which the default security context forbids.
-    FileOps.writeString(p.resolve(Bootstrap.FLIX_TOML), PkgTestUtils.mkTomlWithDeps(
-      """"github:flix/extras" = { version = "0.4.0", security = "unrestricted" }"""))
+    FileOps.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
+      PkgTestUtils.mkTomlWithDeps(
+        """"github:flix/extras" = { version = "0.4.0", security = "unrestricted" }"""
+      )
+    )
 
     val bootstrap = Bootstrap.bootstrap(p, PkgTestUtils.gitHubToken)(Formatter.NoFormatter, System.out).unsafeGet
     bootstrap.lockEffects(PkgTestUtils.mkFlix(bootstrap), None)(System.out).unsafeGet
@@ -155,16 +165,21 @@ class TestEffectLock extends AnyFunSuite with TestUtils {
 
     // A package the project does not declare can be neither locked nor checked, and both
     // commands say so in the same way.
-    assert(bootstrap.lockEffects(PkgTestUtils.mkFlix(bootstrap), Some("flix/museum"))(System.out) == Err(BootstrapError.DependencyNotDeclared(museum)))
-    assert(bootstrap.checkEffects(PkgTestUtils.mkFlix(bootstrap), Some("flix/museum"))(System.out) == Err(BootstrapError.DependencyNotDeclared(museum)))
+    assert(bootstrap.lockEffects(PkgTestUtils.mkFlix(bootstrap), Some("flix/museum"))(System.out) ==
+      Err(BootstrapError.DependencyNotDeclared(museum)))
+    assert(bootstrap.checkEffects(PkgTestUtils.mkFlix(bootstrap), Some("flix/museum"))(System.out) ==
+      Err(BootstrapError.DependencyNotDeclared(museum)))
 
     // Lock `closure` at a signature it does not have, as an upgrade of `extras` might leave it,
     // and the check reports it, and it alone.
     val other = Sha256.parse("sha256:" + "1" * 64).get
-    val drifted = EffectLockfile(Map(extras -> LockedPackage(lockfile.packages(extras).defs + ("Extras.Graph.closure" -> other), Map.empty)))
+    val drifted = EffectLockfile(Map(extras ->
+      LockedPackage(lockfile.packages(extras).defs + ("Extras.Graph.closure" -> other), Map.empty)))
     FileOps.writeString(p.resolve(Bootstrap.EFFECTS_LOCK), EffectLockfile.format(drifted))
     bootstrap.checkEffects(PkgTestUtils.mkFlix(bootstrap), None)(System.out) match {
-      case Err(BootstrapError.SignaturesChangedError(changes)) => assert(changes.map { case (_, sym, _) => EffectLock.nameOf(sym) } == List("Extras.Graph.closure"))
+      case Err(BootstrapError.SignaturesChangedError(changes)) => assert(changes.map { case (_, sym, _) =>
+          EffectLock.nameOf(sym)
+        } == List("Extras.Graph.closure"))
       case Err(e) => fail(s"Expected a changed signature, but got: ${e.message(Formatter.NoFormatter)}")
       case Ok(()) => fail("Expected the changed signature to be reported.")
     }
@@ -179,7 +194,8 @@ class TestEffectLock extends AnyFunSuite with TestUtils {
     */
   private def rootOf(packages: Map[PackageId, Map[String, String]], user: String): TypedAst.Root = {
     val pkgs = packages.toList.map {
-      case (id, files) => InstalledPackage(PkgTestUtils.mkFpkg(id.name, files), id, SecurityContext.Unrestricted, Map.empty)
+      case (id, files) =>
+        InstalledPackage(PkgTestUtils.mkFpkg(id.name, files), id, SecurityContext.Unrestricted, Map.empty)
     }
     val flix = PkgTestUtils.mkFlix(pkgs, Map.empty)
     flix.setOptions(TestOptions)
@@ -193,6 +209,8 @@ class TestEffectLock extends AnyFunSuite with TestUtils {
     * Returns the names of the declarations that `result` reports as changed, in the order they
     * are reported.
     */
-  private def changedNames(result: CheckResult): List[String] = result.changed.map { case (_, sym, _) => EffectLock.nameOf(sym) }
+  private def changedNames(result: CheckResult): List[String] = result.changed.map { case (_, sym, _) =>
+    EffectLock.nameOf(sym)
+  }
 
 }

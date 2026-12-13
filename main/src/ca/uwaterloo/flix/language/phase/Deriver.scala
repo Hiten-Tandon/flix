@@ -10,7 +10,9 @@ import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.ast.KindedAst.TypeParam
 import ca.uwaterloo.flix.language.ast.shared.*
 import ca.uwaterloo.flix.language.ast.shared.SymUse.*
-import ca.uwaterloo.flix.language.ast.{Kind, KindedAst, Name, Scheme, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor}
+import ca.uwaterloo.flix.language.ast.{
+  Kind, KindedAst, Name, Scheme, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor
+}
 import ca.uwaterloo.flix.language.dbg.AstPrinter.DebugKindedAst
 import ca.uwaterloo.flix.language.errors.DerivationError
 import ca.uwaterloo.flix.language.phase.util.PredefinedTraits
@@ -52,7 +54,10 @@ object Deriver {
   /**
     * Builds the instances derived from this enum.
     */
-  private def getDerivedInstances(enum0: KindedAst.Enum, root: KindedAst.Root)(implicit sctx: SharedContext, flix: Flix): List[KindedAst.Instance] = enum0 match {
+  private def getDerivedInstances(enum0: KindedAst.Enum, root: KindedAst.Root)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): List[KindedAst.Instance] = enum0 match {
     case KindedAst.Enum(_, _, _, enumSym, _, derives, cases, _) =>
 
       derives.traits.flatMap {
@@ -107,7 +112,9 @@ object Deriver {
     * }
     * }}}
     */
-  private def mkEqInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Instance = enum0 match {
+  private def mkEqInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.Instance = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       assert(loc.isSynthetic)
 
@@ -144,7 +151,13 @@ object Deriver {
   /**
     * Creates the eq implementation for the given enum, where `param1` and `param2` are the parameters to the function.
     */
-  private def mkEqImpl(enum0: KindedAst.Enum, param1: Symbol.VarSym, param2: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Expr = enum0 match {
+  private def mkEqImpl(
+    enum0: KindedAst.Enum,
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.Expr = enum0 match {
     case KindedAst.Enum(_, _, _, _, _, _, cases, _) =>
       // Only generate match rules for data-carrying variants.
       // Nullary variants are covered by a wildcard default returning true,
@@ -154,12 +167,14 @@ object Deriver {
 
       val matchRules = if (dataCases.isEmpty) {
         // All variants are nullary — wildcard returning true suffices.
-        val defaultRule = KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Cst(Constant.Bool(true), loc), loc)
+        val defaultRule =
+          KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Cst(Constant.Bool(true), loc), loc)
         List(defaultRule)
       } else if (dataCases.size < allCases.size) {
         // Mixed: tag rules for data cases + wildcard default for nullary cases.
         val tagRules = dataCases.map(mkEqSplitMatchRule(_, param2, cases.size, loc, root))
-        val defaultRule = KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Cst(Constant.Bool(true), loc), loc)
+        val defaultRule =
+          KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Cst(Constant.Bool(true), loc), loc)
         tagRules :+ defaultRule
       } else {
         // All variants have data — no optimization, same as before.
@@ -182,7 +197,13 @@ object Deriver {
   /**
     * Creates the eq spec for the given enum, where `param1` and `param2` are the parameters to the function.
     */
-  private def mkEqSpec(enum0: KindedAst.Enum, param1: Symbol.VarSym, param2: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root): KindedAst.Spec = enum0 match {
+  private def mkEqSpec(
+    enum0: KindedAst.Enum,
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  ): KindedAst.Spec = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       val tpe = getEnumType(sym, tparams)
       val eqTraitSym = PredefinedTraits.lookupTraitSym("Eq", root)
@@ -204,7 +225,7 @@ object Deriver {
         tpe = Type.mkBool(loc),
         eff = Some(Type.Cst(TypeConstructor.Pure, loc)),
         tconstrs = List(TraitConstraint(TraitSymUse(eqTraitSym, loc), tpe, loc)),
-        econstrs = Nil,
+        econstrs = Nil
       )
   }
 
@@ -216,7 +237,13 @@ object Deriver {
     * The inner match has no default — the Simplifier generates a MatchError for
     * unmatched cases (which are unreachable since ordinals are guaranteed to match).
     */
-  private def mkEqSplitMatchRule(caze: KindedAst.Case, param2: Symbol.VarSym, numCases: Int, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.MatchRule = caze match {
+  private def mkEqSplitMatchRule(
+    caze: KindedAst.Case,
+    param2: Symbol.VarSym,
+    numCases: Int,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.MatchRule = caze match {
     case KindedAst.Case(_, sym, tpes, _, _) =>
       val (pat1, varSyms1) = mkPattern(sym, tpes, "x", loc)
 
@@ -228,7 +255,8 @@ object Deriver {
 
         val eqs = ListOps.zip(varSyms1, varSyms2).map {
           case (varSym1, varSym2) =>
-            KindedAst.Expr.ApplySig(SigSymUse(eqSym, loc),
+            KindedAst.Expr.ApplySig(
+              SigSymUse(eqSym, loc),
               List(mkVarExpr(varSym1, loc), mkVarExpr(varSym2, loc)),
               loc
             )
@@ -242,7 +270,8 @@ object Deriver {
         // The inner default is unreachable (ordinal guard guarantees same tag)
         // but required for multi-case enums to satisfy the exhaustiveness checker.
         val innerRules = if (numCases > 1) {
-          val innerDefault = KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Cst(Constant.Bool(false), loc), loc)
+          val innerDefault =
+            KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Cst(Constant.Bool(false), loc), loc)
           List(innerRule, innerDefault)
         } else {
           List(innerRule)
@@ -287,7 +316,9 @@ object Deriver {
     * }
     * }}}
     */
-  private def mkOrderInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Instance = enum0 match {
+  private def mkOrderInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.Instance = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       assert(loc.isSynthetic)
       val tpe = getEnumType(sym, tparams)
@@ -322,7 +353,13 @@ object Deriver {
   /**
     * Creates the compare implementation for the given enum, where `param1` and `param2` are the parameters to the function.
     */
-  private def mkCompareImpl(enum0: KindedAst.Enum, param1: Symbol.VarSym, param2: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Expr = enum0 match {
+  private def mkCompareImpl(
+    enum0: KindedAst.Enum,
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.Expr = enum0 match {
     case KindedAst.Enum(_, _, _, _, _, _, cases, _) =>
       // Only generate match rules for data-carrying variants.
       // Nullary variants are covered by a wildcard default returning EqualTo,
@@ -334,12 +371,22 @@ object Deriver {
 
       val matchRules = if (dataCases.isEmpty) {
         // All variants are nullary — wildcard returning EqualTo suffices.
-        val defaultRule = KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Tag(CaseSymUse(comparisonEquals, loc), Nil, loc), loc)
+        val defaultRule = KindedAst.MatchRule(
+          KindedAst.Pattern.Wild(loc),
+          None,
+          KindedAst.Expr.Tag(CaseSymUse(comparisonEquals, loc), Nil, loc),
+          loc
+        )
         List(defaultRule)
       } else if (dataCases.size < allCases.size) {
         // Mixed: tag rules for data cases + wildcard default for nullary cases.
         val tagRules = dataCases.map(mkCompareSplitMatchRule(_, param2, cases.size, loc, root))
-        val defaultRule = KindedAst.MatchRule(KindedAst.Pattern.Wild(loc), None, KindedAst.Expr.Tag(CaseSymUse(comparisonEquals, loc), Nil, loc), loc)
+        val defaultRule = KindedAst.MatchRule(
+          KindedAst.Pattern.Wild(loc),
+          None,
+          KindedAst.Expr.Tag(CaseSymUse(comparisonEquals, loc), Nil, loc),
+          loc
+        )
         tagRules :+ defaultRule
       } else {
         // All variants have data — no optimization, same as before.
@@ -363,7 +410,13 @@ object Deriver {
   /**
     * Creates the eq spec for the given enum, where `param1` and `param2` are the parameters to the function.
     */
-  private def mkCompareSpec(enum0: KindedAst.Enum, param1: Symbol.VarSym, param2: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root): KindedAst.Spec = enum0 match {
+  private def mkCompareSpec(
+    enum0: KindedAst.Enum,
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  ): KindedAst.Spec = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       val tpe = getEnumType(sym, tparams)
       val orderTraitSym = PredefinedTraits.lookupTraitSym("Order", root)
@@ -395,7 +448,9 @@ object Deriver {
     * Creates a comparison match rule, comparing the elements of two tags of the same type.
     * {{{ case (C2(x0, x1), C2(y0, y1)) => compare(x0, y0) thenCompare lazy(x1, y1) }}}
     */
-  private def mkComparePairMatchRule(caze: KindedAst.Case, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.MatchRule = caze match {
+  private def mkComparePairMatchRule(caze: KindedAst.Case, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.MatchRule = caze match {
     case KindedAst.Case(_, sym, tpes, _, _) =>
       val equalToSym = PredefinedTraits.lookupCaseSym("Comparison", "EqualTo", root)
       val compareSigSym = PredefinedTraits.lookupSigSym("Order", "compare", root)
@@ -427,22 +482,28 @@ object Deriver {
         */
       def thenCompare(exp1: KindedAst.Expr, exp2: KindedAst.Expr): KindedAst.Expr = {
         val matchVarSym = Symbol.freshVarSym("z", BoundBy.Pattern, loc)
-        KindedAst.Expr.Match(exp1,
+        KindedAst.Expr.Match(
+          exp1,
           List(
             KindedAst.MatchRule(
               KindedAst.Pattern.Tag(
-                CaseSymUse(comparisonEquals, loc), Nil, loc
+                CaseSymUse(comparisonEquals, loc),
+                Nil,
+                loc
               ),
-              None, exp2, loc
+              None,
+              exp2,
+              loc
             ),
             KindedAst.MatchRule(
               mkVarPattern(matchVarSym, loc),
               None,
               mkVarExpr(matchVarSym, loc),
               loc
-            ),
-        ),
-        loc)
+            )
+          ),
+          loc
+        )
       }
 
       // Put it all together
@@ -480,7 +541,9 @@ object Deriver {
     * }
     * }}}
     */
-  private def mkToStringInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Instance = enum0 match {
+  private def mkToStringInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.Instance = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       assert(loc.isSynthetic)
       val tpe = getEnumType(sym, tparams)
@@ -515,7 +578,12 @@ object Deriver {
   /**
     * Creates the toString implementation for the given enum, where `param` is the parameter to the function.
     */
-  private def mkToStringImpl(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Expr = enum0 match {
+  private def mkToStringImpl(
+    enum0: KindedAst.Enum,
+    param: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.Expr = enum0 match {
     case KindedAst.Enum(_, _, _, _, _, _, cases, _) =>
       // create a match rule for each case
       val matchRules = getCasesInStableOrder(cases).map(mkToStringMatchRule(_, loc, root))
@@ -531,7 +599,12 @@ object Deriver {
   /**
     * Creates the toString spec for the given enum, where `param` is the parameter to the function.
     */
-  private def mkToStringSpec(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root): KindedAst.Spec = enum0 match {
+  private def mkToStringSpec(
+    enum0: KindedAst.Enum,
+    param: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  ): KindedAst.Spec = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       val tpe = getEnumType(sym, tparams)
       val toStringTraitSym = PredefinedTraits.lookupTraitSym("ToString", root)
@@ -557,7 +630,9 @@ object Deriver {
   /**
     * Creates a ToString match rule for the given enum case.
     */
-  private def mkToStringMatchRule(caze: KindedAst.Case, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.MatchRule = caze match {
+  private def mkToStringMatchRule(caze: KindedAst.Case, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.MatchRule = caze match {
     case KindedAst.Case(_, sym, tpes, _, _) =>
       val toStringSym = PredefinedTraits.lookupSigSym("ToString", "toString", root)
 
@@ -603,7 +678,13 @@ object Deriver {
     * Value-carrying cases generate a nested match on `param2` to extract fields,
     * then chain comparisons via `thenCompare`.
     */
-  private def mkCompareSplitMatchRule(caze: KindedAst.Case, param2: Symbol.VarSym, numCases: Int, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.MatchRule = caze match {
+  private def mkCompareSplitMatchRule(
+    caze: KindedAst.Case,
+    param2: Symbol.VarSym,
+    numCases: Int,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.MatchRule = caze match {
     case KindedAst.Case(_, sym, tpes, _, _) =>
       val equalToSym = PredefinedTraits.lookupCaseSym("Comparison", "EqualTo", root)
       val compareSigSym = PredefinedTraits.lookupSigSym("Order", "compare", root)
@@ -629,13 +710,19 @@ object Deriver {
 
         def thenCompare(exp1: KindedAst.Expr, exp2: KindedAst.Expr): KindedAst.Expr = {
           val matchVarSym = Symbol.freshVarSym("z", BoundBy.Pattern, loc)
-          KindedAst.Expr.Match(exp1, List(
-            KindedAst.MatchRule(
-              KindedAst.Pattern.Tag(CaseSymUse(comparisonEquals, loc), Nil, loc),
-              None, exp2, loc
+          KindedAst.Expr.Match(
+            exp1,
+            List(
+              KindedAst.MatchRule(
+                KindedAst.Pattern.Tag(CaseSymUse(comparisonEquals, loc), Nil, loc),
+                None,
+                exp2,
+                loc
+              ),
+              KindedAst.MatchRule(mkVarPattern(matchVarSym, loc), None, mkVarExpr(matchVarSym, loc), loc)
             ),
-            KindedAst.MatchRule(mkVarPattern(matchVarSym, loc), None, mkVarExpr(matchVarSym, loc), loc),
-          ), loc)
+            loc
+          )
         }
 
         val compareExp = compares.reduceRight(thenCompare)
@@ -646,8 +733,10 @@ object Deriver {
         // but required for multi-case enums to satisfy the exhaustiveness checker.
         val innerRules = if (numCases > 1) {
           val innerDefault = KindedAst.MatchRule(
-            KindedAst.Pattern.Wild(loc), None,
-            KindedAst.Expr.Tag(CaseSymUse(equalToSym, loc), Nil, loc), loc
+            KindedAst.Pattern.Wild(loc),
+            None,
+            KindedAst.Expr.Tag(CaseSymUse(equalToSym, loc), Nil, loc),
+            loc
           )
           List(innerRule, innerDefault)
         } else {
@@ -682,7 +771,9 @@ object Deriver {
     * }
     * }}}
     */
-  private def mkHashInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Instance = enum0 match {
+  private def mkHashInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.Instance = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       assert(loc.isSynthetic)
       val tpe = getEnumType(sym, tparams)
@@ -716,7 +807,12 @@ object Deriver {
   /**
     * Creates the hash implementation for the given enum, where `param` is the parameter to the function.
     */
-  private def mkHashImpl(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Expr = enum0 match {
+  private def mkHashImpl(
+    enum0: KindedAst.Enum,
+    param: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.Expr = enum0 match {
     case KindedAst.Enum(_, _, _, _, _, _, cases, _) =>
       // create a match rule for each case
       val matchRules = getCasesInStableOrder(cases).zipWithIndex.map {
@@ -734,7 +830,12 @@ object Deriver {
   /**
     * Creates the hash spec for the given enum, where `param` is the parameter to the function.
     */
-  private def mkHashSpec(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root): KindedAst.Spec = enum0 match {
+  private def mkHashSpec(
+    enum0: KindedAst.Enum,
+    param: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  ): KindedAst.Spec = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, _, _) =>
       val tpe = getEnumType(sym, tparams)
       val hashTraitSym = PredefinedTraits.lookupTraitSym("Hash", root)
@@ -760,7 +861,9 @@ object Deriver {
   /**
     * Creates a Hash match rule for the given enum case.
     */
-  private def mkHashMatchRule(caze: KindedAst.Case, index: Int, loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.MatchRule = caze match {
+  private def mkHashMatchRule(caze: KindedAst.Case, index: Int, loc: SourceLocation, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): KindedAst.MatchRule = caze match {
     case KindedAst.Case(_, sym, tpe, _, _) =>
       val hashSigSym = PredefinedTraits.lookupSigSym("Hash", "hash", root)
       val combineDefSym = PredefinedTraits.lookupDefSym(List("Hash"), "combine", root)
@@ -783,7 +886,7 @@ object Deriver {
                 SigSymUse(hashSigSym, loc),
                 List(mkVarExpr(varSym, loc)),
                 loc
-              ),
+              )
             ),
             loc
           )
@@ -813,7 +916,10 @@ object Deriver {
     *   }
     * }}}
     */
-  private def mkCoerceInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit sctx: SharedContext, flix: Flix): Option[KindedAst.Instance] = enum0 match {
+  private def mkCoerceInstance(enum0: KindedAst.Enum, loc: SourceLocation, root: KindedAst.Root)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): Option[KindedAst.Instance] = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, cases, _) =>
       assert(loc.isSynthetic)
       val tpe = getEnumType(sym, tparams)
@@ -865,7 +971,9 @@ object Deriver {
   /**
     * Creates the coerce implementation for the given enum.
     */
-  private def mkCoerceImpl(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation)(implicit flix: Flix): KindedAst.Expr = enum0 match {
+  private def mkCoerceImpl(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation)(implicit
+    flix: Flix
+  ): KindedAst.Expr = enum0 match {
     case KindedAst.Enum(_, _, _, _, _, _, cases, _) =>
       val (_, caze) = cases.head
       val matchRule = mkCoerceMatchRule(caze, loc)
@@ -880,7 +988,12 @@ object Deriver {
   /**
     * Creates the coerce specification for the given enum.
     */
-  private def mkCoerceSpec(enum0: KindedAst.Enum, param: Symbol.VarSym, loc: SourceLocation, root: KindedAst.Root): KindedAst.Spec = enum0 match {
+  private def mkCoerceSpec(
+    enum0: KindedAst.Enum,
+    param: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  ): KindedAst.Spec = enum0 match {
     case KindedAst.Enum(_, _, _, sym, tparams, _, cases, _) =>
       val tpe = getEnumType(sym, tparams)
       val coerceTraitSym = PredefinedTraits.lookupTraitSym("Coerce", root)
@@ -908,22 +1021,23 @@ object Deriver {
   /**
     * Creates a Coerce match rule for the given enum case.
     */
-  private def mkCoerceMatchRule(caze: KindedAst.Case, loc: SourceLocation)(implicit flix: Flix): KindedAst.MatchRule = caze match {
-    case KindedAst.Case(_, sym, tpes, _, _) =>
-      // get a pattern corresponding to this case, e.g.
-      // `case C(x0)`
-      val (pat, varSyms) = mkPattern(sym, tpes, "x", loc)
+  private def mkCoerceMatchRule(caze: KindedAst.Case, loc: SourceLocation)(implicit flix: Flix): KindedAst.MatchRule =
+    caze match {
+      case KindedAst.Case(_, sym, tpes, _, _) =>
+        // get a pattern corresponding to this case, e.g.
+        // `case C(x0)`
+        val (pat, varSyms) = mkPattern(sym, tpes, "x", loc)
 
-      // the body is a tuplish of whatever we extracted
-      val vars = varSyms.map(KindedAst.Expr.Var(_, loc))
-      val exp = vars match {
-        case Nil => KindedAst.Expr.Cst(Constant.Unit, loc)
-        case x :: Nil => x
-        case xs@(_ :: _ :: _) => KindedAst.Expr.Tuple(xs, loc)
-      }
+        // the body is a tuplish of whatever we extracted
+        val vars = varSyms.map(KindedAst.Expr.Var(_, loc))
+        val exp = vars match {
+          case Nil => KindedAst.Expr.Cst(Constant.Unit, loc)
+          case x :: Nil => x
+          case xs @ (_ :: _ :: _) => KindedAst.Expr.Tuple(xs, loc)
+        }
 
-      KindedAst.MatchRule(pat, None, exp, loc)
-  }
+        KindedAst.MatchRule(pat, None, exp, loc)
+    }
 
   /**
     * Returns the cases in `m` in a *stable order* that relies on the order of their source locations.
@@ -936,7 +1050,11 @@ object Deriver {
     * Creates trait constraints for the given type parameters.
     * Filters out non-star type parameters and wild type parameters.
     */
-  private def getTraitConstraintsForTypeParams(tparams: List[KindedAst.TypeParam], trt: Symbol.TraitSym, loc: SourceLocation): List[TraitConstraint] = tparams.collect {
+  private def getTraitConstraintsForTypeParams(
+    tparams: List[KindedAst.TypeParam],
+    trt: Symbol.TraitSym,
+    loc: SourceLocation
+  ): List[TraitConstraint] = tparams.collect {
     case tparam if tparam.sym.kind == Kind.Star && !tparam.name.isWild =>
       TraitConstraint(TraitSymUse(trt, loc), Type.Var(tparam.sym, loc), loc)
   }
@@ -957,9 +1075,13 @@ object Deriver {
     *
     * Generates: `if (param1 === param2) thenExp else elseExp`
     */
-  private def mkRefEqShortCircuit(param1: Symbol.VarSym, param2: Symbol.VarSym,
-                                  thenExp: KindedAst.Expr, elseExp: KindedAst.Expr,
-                                  loc: SourceLocation)(implicit flix: Flix): KindedAst.Expr = {
+  private def mkRefEqShortCircuit(
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    thenExp: KindedAst.Expr,
+    elseExp: KindedAst.Expr,
+    loc: SourceLocation
+  )(implicit flix: Flix): KindedAst.Expr = {
     val refEqExp = KindedAst.Expr.Binary(
       SemanticOp.ObjectOp.RefEq,
       mkVarExpr(param1, loc),
@@ -975,9 +1097,13 @@ object Deriver {
     *
     * Generates: `if (ordinal(param1) != ordinal(param2)) thenExp else elseExp`
     */
-  private def mkOrdinalNeqCheck(param1: Symbol.VarSym, param2: Symbol.VarSym,
-                                thenExp: KindedAst.Expr, elseExp: KindedAst.Expr,
-                                loc: SourceLocation)(implicit flix: Flix): KindedAst.Expr = {
+  private def mkOrdinalNeqCheck(
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    thenExp: KindedAst.Expr,
+    elseExp: KindedAst.Expr,
+    loc: SourceLocation
+  )(implicit flix: Flix): KindedAst.Expr = {
     val ord1 = KindedAst.Expr.Unary(SemanticOp.ObjectOp.Ordinal, mkVarExpr(param1, loc), loc)
     val ord2 = KindedAst.Expr.Unary(SemanticOp.ObjectOp.Ordinal, mkVarExpr(param2, loc), loc)
     val neqExp = KindedAst.Expr.Binary(SemanticOp.Int32Op.Neq, ord1, ord2, loc)
@@ -993,8 +1119,12 @@ object Deriver {
     * NB: This assumes the ordinals are known to be different (i.e. the caller has already
     * checked that they are not equal).
     */
-  private def mkOrdinalCompare(param1: Symbol.VarSym, param2: Symbol.VarSym,
-                               loc: SourceLocation, root: KindedAst.Root)(implicit flix: Flix): KindedAst.Expr = {
+  private def mkOrdinalCompare(
+    param1: Symbol.VarSym,
+    param2: Symbol.VarSym,
+    loc: SourceLocation,
+    root: KindedAst.Root
+  )(implicit flix: Flix): KindedAst.Expr = {
     val ord1 = KindedAst.Expr.Unary(SemanticOp.ObjectOp.Ordinal, mkVarExpr(param1, loc), loc)
     val ord2 = KindedAst.Expr.Unary(SemanticOp.ObjectOp.Ordinal, mkVarExpr(param2, loc), loc)
     val ltExp = KindedAst.Expr.Binary(SemanticOp.Int32Op.Lt, ord1, ord2, loc)
@@ -1008,7 +1138,9 @@ object Deriver {
   /**
     * Builds a string concatenation expression from the given expressions.
     */
-  private def concat(exp1: KindedAst.Expr, exp2: KindedAst.Expr, loc: SourceLocation)(implicit flix: Flix): KindedAst.Expr = {
+  private def concat(exp1: KindedAst.Expr, exp2: KindedAst.Expr, loc: SourceLocation)(implicit
+    flix: Flix
+  ): KindedAst.Expr = {
     KindedAst.Expr.Binary(SemanticOp.StringOp.Concat, exp1, exp2, loc)
   }
 
@@ -1025,8 +1157,12 @@ object Deriver {
   /**
     * Creates a pattern corresponding to the given tag type.
     */
-  private def mkPattern(sym: Symbol.CaseSym, tpes: List[Type], varPrefix: String, loc: SourceLocation)(implicit flix: Flix): (KindedAst.Pattern, List[Symbol.VarSym]) = {
-    val varSyms = tpes.zipWithIndex.map { case (_, index) => Symbol.freshVarSym(s"$varPrefix$index", BoundBy.Pattern, loc) }
+  private def mkPattern(sym: Symbol.CaseSym, tpes: List[Type], varPrefix: String, loc: SourceLocation)(implicit
+    flix: Flix
+  ): (KindedAst.Pattern, List[Symbol.VarSym]) = {
+    val varSyms = tpes.zipWithIndex.map { case (_, index) =>
+      Symbol.freshVarSym(s"$varPrefix$index", BoundBy.Pattern, loc)
+    }
     val subPats = varSyms.map(varSym => mkVarPattern(varSym, loc))
     (KindedAst.Pattern.Tag(CaseSymUse(sym, loc), subPats, loc), varSyms)
   }
@@ -1061,6 +1197,7 @@ object Deriver {
     * Companion object for [[SharedContext]]
     */
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */

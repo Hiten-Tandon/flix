@@ -1,6 +1,6 @@
 mod Test.Handler.Ask.Bool {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: Int32): Unit

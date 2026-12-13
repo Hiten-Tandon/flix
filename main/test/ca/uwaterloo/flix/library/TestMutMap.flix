@@ -1,6 +1,6 @@
 mod TestMutMap {
 
-    use Assert.{assertEq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertTrue, assertFalse}
 
     /////////////////////////////////////////////////////////////////////////////
     // toString                                                                //
@@ -126,7 +126,6 @@ mod TestMutMap {
         assertTrue(MutMap.memberOf(2, m2))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // getOrAbort                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -216,7 +215,6 @@ mod TestMutMap {
         assertEq(expected = Some(30), MutMap.get(3, m))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // joinKeys                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -246,7 +244,6 @@ mod TestMutMap {
         MutMap.putAll(List#{("0", 1), ("1", 2), ("2", 2)}, m);
         assertEq(expected = "0,1,2", MutMap.joinKeys(",", m))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinValues                                                              //
@@ -278,15 +275,17 @@ mod TestMutMap {
         assertEq(expected = "1,2,2", MutMap.joinValues(",", m))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def joinWith01(): Unit \ Assert = region rc {
-        assertEq(expected = "", (MutMap.empty(rc): MutMap[Int32, Int32, _]) |>
-            MutMap.joinWith((k, v) -> "${k} => ${v}", ","))
+        assertEq(
+            expected = "",
+            (MutMap.empty(rc): MutMap[Int32, Int32, _])
+                |> MutMap.joinWith((k, v) -> "${k} => ${v}", ",")
+        )
     }
 
     @Test
@@ -321,7 +320,7 @@ mod TestMutMap {
     @Test
     def toList01(): Unit \ Assert = region rc {
         let m: MutMap[Int32, Int32, _] = MutMap.empty(rc);
-        assertEq(expected = (List#{} : List[(Int32, Int32)]), MutMap.toList(m))
+        assertEq(expected = (List#{}: List[(Int32, Int32)]), MutMap.toList(m))
     }
 
     @Test
@@ -352,7 +351,7 @@ mod TestMutMap {
     @Test
     def toVector01(): Unit \ Assert = region rc {
         let m: MutMap[Int32, Int32, _] = MutMap.empty(rc);
-        assertEq(expected = (Vector#{} : Vector[(Int32, Int32)]), MutMap.toVector(m))
+        assertEq(expected = (Vector#{}: Vector[(Int32, Int32)]), MutMap.toVector(m))
     }
 
     @Test
@@ -414,7 +413,7 @@ mod TestMutMap {
     @Test
     def toSet01(): Unit \ Assert = region rc {
         let m: MutMap[Int32, Int32, _] = MutMap.empty(rc);
-        assertEq(expected = (Set#{} : Set[(Int32, Int32)]), MutMap.toSet(m))
+        assertEq(expected = (Set#{}: Set[(Int32, Int32)]), MutMap.toSet(m))
     }
 
     @Test
@@ -446,7 +445,7 @@ mod TestMutMap {
     def forEach01(): Unit \ Assert = region rc {
         let m = MutMap.empty(rc);
         let ri = Ref.fresh(rc, 21);
-        MutMap.forEach((k, v) -> Ref.put(k+v, ri), m);
+        MutMap.forEach((k, v) -> Ref.put(k + v, ri), m);
         assertEq(expected = 21, Ref.get(ri))
     }
 
@@ -455,7 +454,7 @@ mod TestMutMap {
         let m = MutMap.empty(rc);
         let ri = Ref.fresh(rc, 21);
         MutMap.put(0, 100, m);
-        MutMap.forEach((k, v) -> Ref.put(k+v, ri), m);
+        MutMap.forEach((k, v) -> Ref.put(k + v, ri), m);
         assertEq(expected = 100, Ref.get(ri))
     }
 
@@ -466,7 +465,7 @@ mod TestMutMap {
         MutMap.put(0, 100, m);
         MutMap.put(1, 101, m);
         MutMap.put(2, 102, m);
-        MutMap.forEach((k, v) -> Ref.put(k+v, ri), m);
+        MutMap.forEach((k, v) -> Ref.put(k + v, ri), m);
         assertEq(expected = 104, Ref.get(ri))
     }
 
@@ -562,4 +561,3 @@ mod TestMutMap {
     }
 
 }
-

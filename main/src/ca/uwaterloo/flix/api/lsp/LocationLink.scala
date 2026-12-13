@@ -19,6 +19,7 @@ import org.json4s.*
   * Companion object of [[LocationLink]]
   */
 object LocationLink {
+
   /**
     * Returns a [[LocationLink]] from `originLoc` to the given target [[Symbol.AssocTypeSym]] `sym`.
     *
@@ -205,12 +206,16 @@ object LocationLink {
   *                             e.g the name of a function. Must be contained by the the `targetRange`.
   *                             See also `DocumentSymbol#range`
   */
-case class LocationLink(originSelectionRange: Range, targetUri: String, targetRange: Range, targetSelectionRange: Range) {
-  def toJSON: JValue =
-    ("originSelectionRange" -> originSelectionRange.toJSON) ~
-      ("targetUri" -> targetUri) ~
-      ("targetRange" -> targetRange.toJSON) ~
-      ("targetSelectionRange" -> targetSelectionRange.toJSON)
+case class LocationLink(
+  originSelectionRange: Range,
+  targetUri: String,
+  targetRange: Range,
+  targetSelectionRange: Range
+) {
+  def toJSON: JValue = ("originSelectionRange" -> originSelectionRange.toJSON) ~
+    ("targetUri" -> targetUri) ~
+    ("targetRange" -> targetRange.toJSON) ~
+    ("targetSelectionRange" -> targetSelectionRange.toJSON)
 
   def toLsp4j: lsp4j.LocationLink = {
     val locationLink = new lsp4j.LocationLink()

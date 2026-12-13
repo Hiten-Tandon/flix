@@ -24,7 +24,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
     // Tests
 
     @Test
-    def testGenericDefaultTransform01(): Unit \ {Assert, IO} =
+    def testGenericDefaultTransform01(): Unit \ { Assert, IO } =
         let obj = new TestGenericDefaultMethods[String] {
             def transform(_this: TestGenericDefaultMethods[String], input: String): String =
                 input + "!"
@@ -33,7 +33,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
         assertEq(expected = "hello!", r)
 
     @Test
-    def testGenericDefaultTransformTwice01(): Unit \ {Assert, IO} =
+    def testGenericDefaultTransformTwice01(): Unit \ { Assert, IO } =
         let obj = new TestGenericDefaultMethods[String] {
             def transform(_this: TestGenericDefaultMethods[String], input: String): String =
                 input + "!"
@@ -42,7 +42,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
         assertEq(expected = "hi!!", r)
 
     @Test
-    def testGenericDefaultTransformTwiceInteger01(): Unit \ {Assert, IO} =
+    def testGenericDefaultTransformTwiceInteger01(): Unit \ { Assert, IO } =
         let obj = new TestGenericDefaultMethods[JInteger] {
             def transform(_this: TestGenericDefaultMethods[JInteger], input: JInteger): JInteger =
                 JInteger.valueOf(input.intValue() + 1)
@@ -51,7 +51,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
         assertEq(expected = 2, r.intValue())
 
     @Test
-    def testGenericDefaultAsString01(): Unit \ {Assert, IO} =
+    def testGenericDefaultAsString01(): Unit \ { Assert, IO } =
         let obj = new TestGenericDefaultMethods[String] {
             def transform(_this: TestGenericDefaultMethods[String], input: String): String =
                 input
@@ -60,7 +60,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
         assertEq(expected = "test", r)
 
     @Test
-    def testGenericDefaultAsStringInteger01(): Unit \ {Assert, IO} =
+    def testGenericDefaultAsStringInteger01(): Unit \ { Assert, IO } =
         let obj = new TestGenericDefaultMethods[JInteger] {
             def transform(_this: TestGenericDefaultMethods[JInteger], input: JInteger): JInteger =
                 input
@@ -69,7 +69,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
         assertEq(expected = "42", r)
 
     @Test
-    def testGenericDefaultOverrideDefault01(): Unit \ {Assert, IO} =
+    def testGenericDefaultOverrideDefault01(): Unit \ { Assert, IO } =
         let obj = new TestGenericDefaultMethods[String] {
             def transform(_this: TestGenericDefaultMethods[String], input: String): String =
                 input + "!"
@@ -80,7 +80,7 @@ mod Test.Exp.Jvm.Generic.NewObject.DefaultMethods {
         assertEq(expected = "hi!!", r)
 
     @Test
-    def testGenericDefaultWithCapture01(): Unit \ {Assert, IO} =
+    def testGenericDefaultWithCapture01(): Unit \ { Assert, IO } =
         let prefix = "> ";
         let obj = new TestGenericDefaultMethods[String] {
             def transform(_this: TestGenericDefaultMethods[String], input: String): String =

@@ -56,7 +56,11 @@ object GenUncaughtExceptionHandler {
 
   // public void uncaughtException(Thread t, Throwable e) { r.reportChildException(e); }
   private def UncaughtExceptionMethod: InstanceMethod =
-    InstanceMethod(this.Desc, "uncaughtException", ClassConstants.ThreadUncaughtExceptionHandler.UncaughtExceptionMethod.d)
+    InstanceMethod(
+      this.Desc,
+      "uncaughtException",
+      ClassConstants.ThreadUncaughtExceptionHandler.UncaughtExceptionMethod.d
+    )
 
   private def uncaughtExceptionsIns(implicit mv: MethodVisitor): Unit = {
     thisLoad()

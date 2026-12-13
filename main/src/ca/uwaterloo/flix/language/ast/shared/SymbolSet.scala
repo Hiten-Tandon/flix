@@ -18,7 +18,7 @@ object SymbolSet {
     Set.empty[Symbol.EnumSym],
     Set.empty[Symbol.StructSym],
     Set.empty[Symbol.TraitSym],
-    Set.empty[Symbol.EffSym],
+    Set.empty[Symbol.EffSym]
   )
 
   /**
@@ -82,7 +82,7 @@ object SymbolSet {
       s3.enums.filter(sym1 => s3.enums.exists(sym2 => isAmbiguous(sym1, sym2))),
       s3.structs.filter(sym1 => s3.structs.exists(sym2 => isAmbiguous(sym1, sym2))),
       s3.traits.filter(sym1 => s3.traits.exists(sym2 => isAmbiguous(sym1, sym2))),
-      s3.effects.filter(sym1 => s3.effects.exists(sym2 => isAmbiguous(sym1, sym2))),
+      s3.effects.filter(sym1 => s3.effects.exists(sym2 => isAmbiguous(sym1, sym2)))
     )
   }
 
@@ -105,7 +105,8 @@ object SymbolSet {
     * @param tpe2 The second type
     * @return All the symbols that are in `tpe1` such that a symbol in `tpe2` has the same base name but a different namespace
     */
-  def ambiguities(tpe1: Type, tpe2: Type): SymbolSet = SymbolSet.ambiguous(SymbolSet.symbolsOf(tpe1), SymbolSet.symbolsOf(tpe2))
+  def ambiguities(tpe1: Type, tpe2: Type): SymbolSet =
+    SymbolSet.ambiguous(SymbolSet.symbolsOf(tpe1), SymbolSet.symbolsOf(tpe2))
 
   /**
     * Returns the full name of a qualified symbol.
@@ -124,11 +125,11 @@ object SymbolSet {
   * A set of symbols, used for disambiguating names
   */
 case class SymbolSet(
-                      enums: Set[Symbol.EnumSym],
-                      structs: Set[Symbol.StructSym],
-                      traits: Set[Symbol.TraitSym],
-                      effects: Set[Symbol.EffSym],
-                    ) {
+  enums: Set[Symbol.EnumSym],
+  structs: Set[Symbol.StructSym],
+  traits: Set[Symbol.TraitSym],
+  effects: Set[Symbol.EffSym]
+) {
 
   /**
     * Returns the union of `this` and `that`
@@ -138,7 +139,7 @@ case class SymbolSet(
       enums ++ that.enums,
       structs ++ that.structs,
       traits ++ that.traits,
-      effects ++ that.effects,
+      effects ++ that.effects
     )
   }
 

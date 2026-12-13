@@ -297,7 +297,8 @@ object UnkindedType {
   /**
     * A fully resolved type alias.
     */
-  case class Alias(symUse: TypeAliasSymUse, args: List[UnkindedType], tpe: UnkindedType, loc: SourceLocation) extends UnkindedType {
+  case class Alias(symUse: TypeAliasSymUse, args: List[UnkindedType], tpe: UnkindedType, loc: SourceLocation)
+      extends UnkindedType {
     override def equals(that: Any): Boolean = that match {
       case Alias(TypeAliasSymUse(sym2, _), args2, tpe2, _) => symUse.sym == sym2 && args == args2 && tpe == tpe2
       case _ => false
@@ -333,7 +334,10 @@ object UnkindedType {
   /**
     * Returns a fresh type variable of the given kind `k` and rigidity `r`.
     */
-  def freshVar(loc: SourceLocation, text: VarText = VarText.Absent)(implicit scope: RegionScope, flix: Flix): UnkindedType.Var = {
+  def freshVar(loc: SourceLocation, text: VarText = VarText.Absent)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): UnkindedType.Var = {
     val sym = Symbol.freshUnkindedTypeVarSym(text, loc)
     UnkindedType.Var(sym, loc)
   }
@@ -417,7 +421,8 @@ object UnkindedType {
   /**
     * Construct the restrictable enum type constructor for the given symbol `sym` with the given kind `k`.
     */
-  def mkRestrictableEnum(sym: Symbol.RestrictableEnumSym, loc: SourceLocation): UnkindedType = UnkindedType.RestrictableEnum(sym, loc)
+  def mkRestrictableEnum(sym: Symbol.RestrictableEnumSym, loc: SourceLocation): UnkindedType =
+    UnkindedType.RestrictableEnum(sym, loc)
 
   /**
     * Construct the effect type constructor for the given symbol.
@@ -439,42 +444,54 @@ object UnkindedType {
   /**
     * Returns the type `Not(tpe1)`.
     */
-  def mkNot(tpe1: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Not, loc), List(tpe1), loc)
+  def mkNot(tpe1: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Not, loc), List(tpe1), loc)
 
   /**
     * Returns the type `And(tpe1, tpe2)`.
     */
-  def mkAnd(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.And, loc), List(tpe1, tpe2), loc)
+  def mkAnd(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.And, loc), List(tpe1, tpe2), loc)
 
   /**
     * Returns the type `Or(tpe1, tpe2)`.
     */
-  def mkOr(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Or, loc), List(tpe1, tpe2), loc)
+  def mkOr(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Or, loc), List(tpe1, tpe2), loc)
 
   /**
     * Returns the type `Complement(tpe1)`.
     */
-  def mkComplement(tpe1: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Complement, loc), List(tpe1), loc)
+  def mkComplement(tpe1: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Complement, loc), List(tpe1), loc)
 
   /**
     * Returns the type `Union(tpe1, tpe2)`.
     */
-  def mkUnion(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Union, loc), List(tpe1, tpe2), loc)
+  def mkUnion(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Union, loc), List(tpe1, tpe2), loc)
 
   /**
     * Returns the type `Intersection(tpe1, tpe2)`.
     */
-  def mkIntersection(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Intersection, loc), List(tpe1, tpe2), loc)
+  def mkIntersection(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Intersection, loc), List(tpe1, tpe2), loc)
 
   /**
     * Returns the type `Difference(tpe1, tpe2)`.
     */
-  def mkDifference(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType = UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Difference, loc), List(tpe1, tpe2), loc)
+  def mkDifference(tpe1: UnkindedType, tpe2: UnkindedType, loc: SourceLocation): UnkindedType =
+    UnkindedType.mkApply(UnkindedType.Cst(TypeConstructor.Difference, loc), List(tpe1, tpe2), loc)
 
   /**
     * Constructs the uncurried arrow type (A_1, ..., A_n) -> B \ e.
     */
-  def mkUncurriedArrowWithEffect(as: List[UnkindedType], e: Option[UnkindedType], b: UnkindedType, loc: SourceLocation): UnkindedType = {
+  def mkUncurriedArrowWithEffect(
+    as: List[UnkindedType],
+    e: Option[UnkindedType],
+    b: UnkindedType,
+    loc: SourceLocation
+  ): UnkindedType = {
     val arrow = UnkindedType.Arrow(e, as.length + 1, loc)
     val inner = as.foldLeft(arrow: UnkindedType) {
       case (acc, x) => UnkindedType.Apply(acc, x, loc)
@@ -497,7 +514,8 @@ object UnkindedType {
     case Arrow(eff, arity, loc) => Arrow(eff.map(eraseAliases), arity, loc)
     case UnkindedType.CaseComplement(tpe, loc) => UnkindedType.CaseComplement(eraseAliases(tpe), loc)
     case UnkindedType.CaseUnion(tpe1, tpe2, loc) => UnkindedType.CaseUnion(eraseAliases(tpe1), eraseAliases(tpe2), loc)
-    case UnkindedType.CaseIntersection(tpe1, tpe2, loc) => UnkindedType.CaseIntersection(eraseAliases(tpe1), eraseAliases(tpe2), loc)
+    case UnkindedType.CaseIntersection(tpe1, tpe2, loc) =>
+      UnkindedType.CaseIntersection(eraseAliases(tpe1), eraseAliases(tpe2), loc)
     case Ascribe(tpe, kind, loc) => Ascribe(eraseAliases(tpe), kind, loc)
     case Alias(_, _, tpe, _) => eraseAliases(tpe)
     case AssocType(cst, arg, loc) => AssocType(cst, eraseAliases(arg), loc) // TODO ASSOC-TYPES check that this is valid

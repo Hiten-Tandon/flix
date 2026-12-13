@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Int32 {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.Int32 {
                 if (x == 42) {
                     discard k(43);
                     k(44)
-                } else k(-1)
+                } else
+                    k(-1)
         };
         assertEq(expected = 44, result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.Int32 {
             State.put(42);
             State.get()
         } with handler State {
-            def get(k) = k(43)
+            def get(k)     = k(43)
             def put(x, _k) = if (x == 42) 43 else -1
         };
         assertEq(expected = 43, result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.Int32 {
             State.put(42);
             State.get()
         } with handler State {
-            def get(k) = k(43)
+            def get(k)    = k(43)
             def put(x, k) = if (x == 42) k(()) else -1
         };
         assertEq(expected = 43, result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.Int32 {
                 if (x == 42) {
                     discard k(());
                     k(())
-                } else -1
+                } else
+                    -1
         };
         assertEq(expected = 43, result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.Int32 {
                 if (error == "boom") {
                     discard k(43);
                     k(44)
-                } else k(-1)
+                } else
+                    k(-1)
         };
         assertEq(expected = 44, result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.Int32 {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(42) with handler AskTell {
             def askTell(x, k) =
-                if (x == 42) k(43)
-                else if (x == 43) k(44)
-                else k(-1)
+                if (x == 42)
+                    k(43)
+                else if (x == 43)
+                    k(44)
+                else
+                    k(-1)
         };
         assertEq(expected = 44, result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.Int32 {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth(42, "before") with handler AskTell {
             def askTell(x, k) = if (x == 42) k(43) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                               with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = (43, "after"), result)

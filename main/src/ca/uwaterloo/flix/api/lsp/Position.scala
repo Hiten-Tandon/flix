@@ -92,8 +92,8 @@ case class Position(line: Int, character: Int) extends Ordered[Position] {
     */
   def containedBy(loc: SourceLocation): Boolean = {
     loc.startLine <= line &&
-      line <= loc.endLine &&
-      (line != loc.startLine || loc.startCol <= character) &&
-      (line != loc.endLine || character <= loc.endCol)
+    line <= loc.endLine &&
+    (line != loc.startLine || loc.startCol <= character) &&
+    (line != loc.endLine || character <= loc.endCol)
   }
 }

@@ -7,8 +7,7 @@ mod TestMonadZip {
     // to test the trait instances can be invoked as expected.
 
     // Helper
-    def necOf2(x: a, y: a) : Nec[a] = Nec.cons(x, Nec.singleton(y))
-
+    def necOf2(x: a, y: a): Nec[a] = Nec.cons(x, Nec.singleton(y))
 
     /////////////////////////////////////////////////////////////////////////////
     // zipWithIdentity.Identity                                                //
@@ -26,7 +25,6 @@ mod TestMonadZip {
     def zipWithAIdentity01(): Unit \ Assert =
         assertEq(expected = Identity.Identity(Identity.Identity(10)), MonadZip.zipWithA((x, y) -> Identity.Identity(Int32.max(x, y)), Identity.Identity(1), Identity.Identity(10)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // zipIdentity.Identity                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -42,7 +40,6 @@ mod TestMonadZip {
     @Test
     def unzipIdentity01(): Unit \ Assert =
         assertEq(expected = (Identity.Identity(1), Identity.Identity(10)), MonadZip.unzip(Identity.Identity((1, 10))))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // zipWithList                                                             //
@@ -75,7 +72,6 @@ mod TestMonadZip {
     @Test
     def unzipList01(): Unit \ Assert =
         assertEq(expected = (1 :: 2 :: Nil, 10 :: 11 :: Nil), MonadZip.unzip((1, 10) :: (2, 11) :: Nil))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // zipWithOption                                                           //
@@ -112,7 +108,6 @@ mod TestMonadZip {
     @Test
     def zipOption02(): Unit \ Assert =
         assertEq(expected = Some((1, 10)), MonadZip.zip(Some(1), Some(10)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // unzipOption                                                             //
@@ -223,4 +218,3 @@ mod TestMonadZip {
         assertEq(expected = (necOf2(1, 2), necOf2(10, 11)), MonadZip.unzip(necOf2((1, 10), (2, 11))))
 
 }
-

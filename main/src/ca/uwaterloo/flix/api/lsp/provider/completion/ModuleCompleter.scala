@@ -14,12 +14,15 @@ import ca.uwaterloo.flix.language.ast.shared.{AnchorPosition, LocalScope, Resolu
 import ca.uwaterloo.flix.language.ast.{Name, Symbol, TypedAst}
 
 object ModuleCompleter {
+
   /**
     * Returns a List of Completion for modules.
     * Whether the returned completions are qualified is based on whether the name in the error is qualified.
     * When providing completions for unqualified enums that is not in scope, we will also automatically use the module.
     */
-  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     if (qn.namespace.nonEmpty)
       root.modules.keys.collect {
         case module if module.ns.nonEmpty && matchesModule(module, qn, qualified = true) =>

@@ -1,6 +1,6 @@
 mod Test.Handler.MultiShot.Bool {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Bool): Bool

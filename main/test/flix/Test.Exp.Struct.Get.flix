@@ -4,7 +4,7 @@ mod Test.Exp.Struct.Get {
         fstName: String,
         lstName: String,
         mut age: Int32,
-        cowboy: Bool
+        cowboy:  Bool
     }
 
     mod Get {
@@ -14,7 +14,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructGet01(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 assertEq(expected = "Lucky", s->fstName);
                 assertEq(expected = "Luke", s->lstName);
                 assertEq(expected = 42, s->age);
@@ -24,38 +24,38 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructGet02(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 assertEq(expected = "Luke", s->lstName)
             }
 
         @Test
         def testStructGet03(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 assertEq(expected = 42, s->age)
             }
 
         @Test
         def testStructGet04(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 assertTrue(s->cowboy)
             }
 
         @Test
         def testStructGet05(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { lstName = "Luke", cowboy = true, age = 42, fstName = "Lucky" };
+                let s = new Get @ rc {lstName = "Luke", cowboy = true, age = 42, fstName = "Lucky"};
                 assertTrue(s->cowboy)
             }
 
         // From https://github.com/flix/flix/issues/10057
         pub struct Node[r] {
-            keys:       Int32,
-            children:   Option[Int32],
-            leaves:     Option[Int32],
-            size:       Int32,
-            parent:     Option[Int32]
+            keys:     Int32,
+            children: Option[Int32],
+            leaves:   Option[Int32],
+            size:     Int32,
+            parent:   Option[Int32]
         }
 
         mod Node {
@@ -82,7 +82,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructMultiGet01(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 let fstName = s->fstName;
                 let lstName = s->lstName;
                 let age = s->age;
@@ -96,7 +96,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructMultiGet02(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 let cowboy = s->cowboy;
                 let age = s->age;
                 let lstName = s->lstName;
@@ -110,7 +110,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructMultiGet03(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 let fstName1 = s->fstName;
                 let fstName2 = s->fstName;
                 let lstName1 = s->lstName;
@@ -124,7 +124,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructMultiGet04(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 let lstName1 = s->lstName;
                 let fstName1 = s->fstName;
                 let lstName2 = s->lstName;
@@ -138,7 +138,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructMultiGet05(): Unit \ Assert =
             region rc {
-                let s = new Get @ rc { lstName = "Luke", fstName = "Lucky", cowboy = true, age = 42 };
+                let s = new Get @ rc {lstName = "Luke", fstName = "Lucky", cowboy = true, age = 42};
                 let lstName1 = s->lstName;
                 let fstName1 = s->fstName;
                 let lstName2 = s->lstName;
@@ -153,7 +153,7 @@ mod Test.Exp.Struct.Get {
         def testStructPureGet01(): Unit \ Assert = {
             let result = {
                 let f: String -> String = region rc {
-                    let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                    let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                     msg -> "${msg} ${s->fstName}"
                 };
                 f("Hello")
@@ -166,7 +166,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructPureGet02(): Unit \ Assert = {
             region rc {
-                let s = new Get @ rc { fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true };
+                let s = new Get @ rc {fstName = "Lucky", lstName = "Luke", age = 42, cowboy = true};
                 assertEq(expected = "Luke", getLastName(s))
             }
         }
@@ -174,14 +174,14 @@ mod Test.Exp.Struct.Get {
         @Test
         def testStructPureGet03(): Unit \ Assert = {
             region rc {
-                let s = new Get @ rc { lstName = "Luke", age = 42, fstName = "Lucky", cowboy = true };
+                let s = new Get @ rc {lstName = "Luke", age = 42, fstName = "Lucky", cowboy = true};
                 assertEq(expected = "Luke", getLastName(s))
             }
         }
     }
 
     struct BinaryTree[t, r] {
-        mut left: Option[BinaryTree[t, r]],
+        mut left:  Option[BinaryTree[t, r]],
         mut right: Option[BinaryTree[t, r]],
         mut value: t
     }
@@ -191,7 +191,7 @@ mod Test.Exp.Struct.Get {
 
         def binaryTreeSum(tree: Option[BinaryTree[Int32, r]]): Int32 \ Read[r] =
             match tree {
-                case None => 0
+                case None    => 0
                 case Some(t) => t->value + binaryTreeSum(t->left) + binaryTreeSum(t->right)
             }
 
@@ -247,7 +247,7 @@ mod Test.Exp.Struct.Get {
         @Test
         def nestedPut01(): Unit \ Assert =
             region rc {
-                let nested = new Nested @ rc { v = new Nested @ rc { v = new Nested @ rc {v = new Nested @ rc {v = 15}}}};
+                let nested = new Nested @ rc {v = new Nested @ rc {v = new Nested @ rc {v = new Nested @ rc {v = 15}}}};
                 assertEq(expected = 15, nested->v->v->v->v)
             }
 

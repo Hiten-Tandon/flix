@@ -1,7 +1,7 @@
 mod Test.Exp.Jvm.GetField {
     import java.awt.Point
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     @Test
     def testGetField01(): Unit \ Assert + IO =

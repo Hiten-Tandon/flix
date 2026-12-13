@@ -61,8 +61,10 @@ pub mod Util.Json {
             case Err(e) => Err(e)
             case Ok((j, i1)) =>
                 let i2 = skipWs(s, i1, n);
-                if (i2 >= n) Ok(j)
-                else Err(Parse(i2, UnexpectedChar(String.charAt(i2, s))))
+                if (i2 >= n)
+                    Ok(j)
+                else
+                    Err(Parse(i2, UnexpectedChar(String.charAt(i2, s))))
         }
 
     ///
@@ -71,10 +73,11 @@ pub mod Util.Json {
     /// Returns `Err(Parse(...))` if parsing fails or `Err(Decode(...))` if
     /// decoding fails.
     ///
-    pub def decode(s: String): Result[JsonError, a] with FromJson[a] = forM (
-        j <- parse(s);
-        x <- FromJson.fromJson(j)
-    ) yield x
+    pub def decode(s: String): Result[JsonError, a] with FromJson[a] =
+        forM (
+            j <- parse(s);
+            x <- FromJson.fromJson(j)
+        ) yield x
 
     ///
     /// Controls the layout used by `write`.
@@ -208,8 +211,11 @@ pub mod Util.Json {
             let outer = richIndent(indent * depth);
             let elements = Vector.map(e -> richPretty(indent, depth + 1, e), v);
             let sep = RichString.fromString(",") + nl + inner;
-            RichString.fromString("[") + nl + inner +
-                RichString.join(sep, elements) + nl + outer + RichString.fromString("]")
+            RichString.fromString("[") + nl + inner
+                + RichString.join(sep, elements)
+                + nl
+                + outer
+                + RichString.fromString("]")
         case JBool(b) =>
             RichString.magenta(if (b) "true" else "false")
         case JNull =>
@@ -223,11 +229,17 @@ pub mod Util.Json {
             let colon = RichString.fromString(": ");
             let inner = richIndent(indent * (depth + 1));
             let outer = richIndent(indent * depth);
-            let entries = Map.toList(m) |> List.map(match (k, x) ->
-                RichString.cyan(escapeString(k)) + colon + richPretty(indent, depth + 1, x));
+            let entries = Map.toList(m)
+                |> List.map(
+                    match (k, x) ->
+                        RichString.cyan(escapeString(k)) + colon + richPretty(indent, depth + 1, x)
+                );
             let sep = RichString.fromString(",") + nl + inner;
-            RichString.fromString("{") + nl + inner +
-                RichString.join(sep, entries) + nl + outer + RichString.fromString("}")
+            RichString.fromString("{") + nl + inner
+                + RichString.join(sep, entries)
+                + nl
+                + outer
+                + RichString.fromString("}")
         case JString(s) =>
             RichString.green(escapeString(s))
     }
@@ -272,15 +284,15 @@ pub mod Util.Json {
     def writeEscapedChar(c: Char, sb: StringBuilder[r]): Unit \ Write[r] =
         let cp = Char.toBmpCodePoint(c);
         match cp {
-            case 0x5C => StringBuilder.appendString("\\\\", sb)
-            case 0x22 => StringBuilder.appendString("\\\"", sb)
-            case 0x08 => StringBuilder.appendString("\\b", sb)
-            case 0x09 => StringBuilder.appendString("\\t", sb)
-            case 0x0A => StringBuilder.appendString("\\n", sb)
-            case 0x0C => StringBuilder.appendString("\\f", sb)
-            case 0x0D => StringBuilder.appendString("\\r", sb)
+            case 0x5C           => StringBuilder.appendString("\\\\", sb)
+            case 0x22           => StringBuilder.appendString("\\\"", sb)
+            case 0x08           => StringBuilder.appendString("\\b", sb)
+            case 0x09           => StringBuilder.appendString("\\t", sb)
+            case 0x0A           => StringBuilder.appendString("\\n", sb)
+            case 0x0C           => StringBuilder.appendString("\\f", sb)
+            case 0x0D           => StringBuilder.appendString("\\r", sb)
             case _ if cp < 0x20 => writeControlEscape(cp, sb)
-            case _ => StringBuilder.append(c, sb)
+            case _              => StringBuilder.append(c, sb)
         }
 
     ///
@@ -311,11 +323,14 @@ pub mod Util.Json {
     /// JSON whitespace per RFC 8259 is space, tab, line feed, and carriage return.
     ///
     def skipWs(s: String, i: Int32, n: Int32): Int32 =
-        if (i >= n) i
+        if (i >= n)
+            i
         else {
             let c = String.charAt(i, s);
-            if (c == ' ' or c == '\t' or c == '\n' or c == '\r') skipWs(s, i + 1, n)
-            else i
+            if (c == ' ' or c == '\t' or c == '\n' or c == '\r')
+                skipWs(s, i + 1, n)
+            else
+                i
         }
 
     ///
@@ -325,7 +340,8 @@ pub mod Util.Json {
     ///
     def parseValue(s: String, i: Int32, n: Int32, depth: Int32): Result[JsonError, (Json, Int32)] =
         let j = skipWs(s, i, n);
-        if (j >= n) Err(Parse(j, UnexpectedEof))
+        if (j >= n)
+            Err(Parse(j, UnexpectedEof))
         else {
             let c = String.charAt(j, s);
             match c {
@@ -348,19 +364,26 @@ pub mod Util.Json {
     ///
     def parseLiteral(s: String, i: Int32, n: Int32, lit: String, v: Json): Result[JsonError, (Json, Int32)] =
         let m = String.length(lit);
-        if (matchAt(s, i, n, lit, m, 0)) Ok((v, i + m))
-        else if (i >= n) Err(Parse(i, UnexpectedEof))
-        else Err(Parse(i, UnexpectedChar(String.charAt(i, s))))
+        if (matchAt(s, i, n, lit, m, 0))
+            Ok((v, i + m))
+        else if (i >= n)
+            Err(Parse(i, UnexpectedEof))
+        else
+            Err(Parse(i, UnexpectedChar(String.charAt(i, s))))
 
     ///
     /// Returns `true` if `s[i..i+m]` equals `lit`. Returns `false` if it differs
     /// or if there are fewer than `m` characters left in `s`.
     ///
     def matchAt(s: String, i: Int32, n: Int32, lit: String, m: Int32, j: Int32): Bool =
-        if (j >= m) true
-        else if (i + j >= n) false
-        else if (String.charAt(i + j, s) != String.charAt(j, lit)) false
-        else matchAt(s, i, n, lit, m, j + 1)
+        if (j >= m)
+            true
+        else if (i + j >= n)
+            false
+        else if (String.charAt(i + j, s) != String.charAt(j, lit))
+            false
+        else
+            matchAt(s, i, n, lit, m, j + 1)
 
     ///
     /// Parses a JSON number starting at `i`. Defers to `BigDecimal.fromString`
@@ -379,12 +402,14 @@ pub mod Util.Json {
     /// number starting at `i`.
     ///
     def scanNumberEnd(s: String, i: Int32, n: Int32): Int32 =
-        if (i >= n) i
+        if (i >= n)
+            i
         else {
             let c = String.charAt(i, s);
             if (Char.isDigit(c) or c == '-' or c == '+' or c == '.' or c == 'e' or c == 'E')
                 scanNumberEnd(s, i + 1, n)
-            else i
+            else
+                i
         }
 
     ///
@@ -392,7 +417,8 @@ pub mod Util.Json {
     /// at the opening double quote).
     ///
     def parseString(s: String, i: Int32, n: Int32): Result[JsonError, (String, Int32)] = region rc {
-        if (i >= n) Err(Parse(i, UnexpectedEof))
+        if (i >= n)
+            Err(Parse(i, UnexpectedEof))
         else if (Char.toBmpCodePoint(String.charAt(i, s)) != 0x22)
             Err(Parse(i, UnexpectedChar(String.charAt(i, s))))
         else {
@@ -407,7 +433,8 @@ pub mod Util.Json {
     /// position just past the closing `"`.
     ///
     def scanString(s: String, i: Int32, n: Int32, sb: StringBuilder[r]): Result[JsonError, (String, Int32)] \ { Read[r], Write[r] } =
-        if (i >= n) Err(Parse(i, UnexpectedEof))
+        if (i >= n)
+            Err(Parse(i, UnexpectedEof))
         else {
             let c = String.charAt(i, s);
             let cp = Char.toBmpCodePoint(c);
@@ -424,7 +451,8 @@ pub mod Util.Json {
     /// Decodes a JSON string escape starting at `i` (just past the backslash).
     ///
     def scanEscape(s: String, i: Int32, n: Int32, sb: StringBuilder[r]): Result[JsonError, (String, Int32)] \ { Read[r], Write[r] } =
-        if (i >= n) Err(Parse(i, UnexpectedEof))
+        if (i >= n)
+            Err(Parse(i, UnexpectedEof))
         else {
             let c = String.charAt(i, s);
             let cp = Char.toBmpCodePoint(c);
@@ -446,7 +474,8 @@ pub mod Util.Json {
     /// Decodes a `\uXXXX` escape starting at `i` (just past the `u`).
     ///
     def parseUnicode(s: String, i: Int32, n: Int32, sb: StringBuilder[r]): Result[JsonError, (String, Int32)] \ { Read[r], Write[r] } =
-        if (i + 4 > n) Err(Parse(i, UnexpectedEof))
+        if (i + 4 > n)
+            Err(Parse(i, UnexpectedEof))
         else {
             let hex = String.slice(start = i, end = i + 4, s);
             // A `\uXXXX` escape must be exactly four hex digits. We must reject any other
@@ -455,13 +484,14 @@ pub mod Util.Json {
             // `StringBuilder.appendCodePoint`. Four hex digits are always in 0..0xFFFF.
             if (not String.forAll(Char.isHexDigit, hex))
                 Err(Parse(i, InvalidUnicode(hex)))
-            else match Int32.parse(16, hex) {
-                case Ok(cp) =>
-                    StringBuilder.appendCodePoint(cp, sb);
-                    scanString(s, i + 4, n, sb)
-                case Err(_) =>
-                    Err(Parse(i, InvalidUnicode(hex)))
-            }
+            else
+                match Int32.parse(16, hex) {
+                    case Ok(cp) =>
+                        StringBuilder.appendCodePoint(cp, sb);
+                        scanString(s, i + 4, n, sb)
+                    case Err(_) =>
+                        Err(Parse(i, InvalidUnicode(hex)))
+                }
         }
 
     ///
@@ -470,8 +500,10 @@ pub mod Util.Json {
     def parseArray(s: String, i: Int32, n: Int32, depth: Int32): Result[JsonError, (Json, Int32)] = region rc {
         let i1 = i + 1;
         let i2 = skipWs(s, i1, n);
-        if (i2 >= n) Err(Parse(i2, UnexpectedEof))
-        else if (String.charAt(i2, s) == ']') Ok((JArray(Vector#{}), i2 + 1))
+        if (i2 >= n)
+            Err(Parse(i2, UnexpectedEof))
+        else if (String.charAt(i2, s) == ']')
+            Ok((JArray(Vector#{}), i2 + 1))
         else {
             let items = MutList.empty(rc);
             scanArrayElements(s, i2, n, items, depth + 1)
@@ -489,12 +521,16 @@ pub mod Util.Json {
             case Ok((v, i1)) =>
                 MutList.push(v, items);
                 let i2 = skipWs(s, i1, n);
-                if (i2 >= n) Err(Parse(i2, UnexpectedEof))
+                if (i2 >= n)
+                    Err(Parse(i2, UnexpectedEof))
                 else {
                     let c = String.charAt(i2, s);
-                    if (c == ',') scanArrayElements(s, skipWs(s, i2 + 1, n), n, items, depth)
-                    else if (c == ']') Ok((JArray(MutList.toVector(items)), i2 + 1))
-                    else Err(Parse(i2, UnexpectedChar(c)))
+                    if (c == ',')
+                        scanArrayElements(s, skipWs(s, i2 + 1, n), n, items, depth)
+                    else if (c == ']')
+                        Ok((JArray(MutList.toVector(items)), i2 + 1))
+                    else
+                        Err(Parse(i2, UnexpectedChar(c)))
                 }
         }
 
@@ -506,9 +542,12 @@ pub mod Util.Json {
     def parseObject(s: String, i: Int32, n: Int32, depth: Int32): Result[JsonError, (Json, Int32)] =
         let i1 = i + 1;
         let i2 = skipWs(s, i1, n);
-        if (i2 >= n) Err(Parse(i2, UnexpectedEof))
-        else if (String.charAt(i2, s) == '}') Ok((JObject(Map#{}), i2 + 1))
-        else scanObjectEntries(s, i2, n, Map#{}, depth + 1)
+        if (i2 >= n)
+            Err(Parse(i2, UnexpectedEof))
+        else if (String.charAt(i2, s) == '}')
+            Ok((JObject(Map#{}), i2 + 1))
+        else
+            scanObjectEntries(s, i2, n, Map#{}, depth + 1)
 
     ///
     /// Scans a comma-separated list of `"key": value` entries starting at `i`.
@@ -519,24 +558,32 @@ pub mod Util.Json {
         match parseString(s, i, n) {
             case Err(e) => Err(e)
             case Ok((k, i1)) =>
-                if (Map.memberOf(k, m)) Err(Parse(i, DuplicateKey(k)))
+                if (Map.memberOf(k, m))
+                    Err(Parse(i, DuplicateKey(k)))
                 else {
                     let i2 = skipWs(s, i1, n);
-                    if (i2 >= n) Err(Parse(i2, UnexpectedEof))
-                    else if (String.charAt(i2, s) != ':') Err(Parse(i2, UnexpectedChar(String.charAt(i2, s))))
-                    else match parseValue(s, i2 + 1, n, depth) {
-                        case Err(e) => Err(e)
-                        case Ok((v, i3)) =>
-                            let m1 = Map.insert(k, v, m);
-                            let i4 = skipWs(s, i3, n);
-                            if (i4 >= n) Err(Parse(i4, UnexpectedEof))
-                            else {
-                                let c = String.charAt(i4, s);
-                                if (c == ',') scanObjectEntries(s, skipWs(s, i4 + 1, n), n, m1, depth)
-                                else if (c == '}') Ok((JObject(m1), i4 + 1))
-                                else Err(Parse(i4, UnexpectedChar(c)))
-                            }
-                    }
+                    if (i2 >= n)
+                        Err(Parse(i2, UnexpectedEof))
+                    else if (String.charAt(i2, s) != ':')
+                        Err(Parse(i2, UnexpectedChar(String.charAt(i2, s))))
+                    else
+                        match parseValue(s, i2 + 1, n, depth) {
+                            case Err(e) => Err(e)
+                            case Ok((v, i3)) =>
+                                let m1 = Map.insert(k, v, m);
+                                let i4 = skipWs(s, i3, n);
+                                if (i4 >= n)
+                                    Err(Parse(i4, UnexpectedEof))
+                                else {
+                                    let c = String.charAt(i4, s);
+                                    if (c == ',')
+                                        scanObjectEntries(s, skipWs(s, i4 + 1, n), n, m1, depth)
+                                    else if (c == '}')
+                                        Ok((JObject(m1), i4 + 1))
+                                    else
+                                        Err(Parse(i4, UnexpectedChar(c)))
+                                }
+                        }
                 }
         }
 

@@ -48,7 +48,6 @@ object SyntaxTree {
     */
   case class Tree(kind: TreeKind, var children: Array[Child], var loc: SourceLocation) extends Child
 
-
   /**
     * A common super-type for [[TreeKind]]s
     */
@@ -85,6 +84,7 @@ object SyntaxTree {
     * The only error kind that holds data is the special [[TreeKind.ErrorTree]].
     */
   object TreeKind {
+
     /**
       * A special error kind wrapping a [[CompilationMessage]].
       */
@@ -400,7 +400,6 @@ object SyntaxTree {
 
       case object Use extends Expr
 
-
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////
@@ -409,6 +408,7 @@ object SyntaxTree {
     sealed trait Type extends TreeKind
 
     object Type {
+
       /**
         * A marker kind used to wrap nested types.
         */
@@ -475,6 +475,7 @@ object SyntaxTree {
     sealed trait Pattern extends TreeKind
 
     object Pattern {
+
       /**
         * A marker kind used to wrap nested patterns.
         */

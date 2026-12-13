@@ -21,7 +21,8 @@ object UnkindedTypePrinter {
         // safe match because of the case guard
         val (arrowEff :: arrowArgs, List(arrowRes)) = args.splitAt(args.length - 1)
         Type.ArrowEff(arrowArgs.map(print), print(arrowRes), print(arrowEff))
-      case (UnkindedType.Cst(TypeConstructor.ArrowWithoutEffect(arity), _), _) if args.lengthIs == arity && arity >= 2 =>
+      case (UnkindedType.Cst(TypeConstructor.ArrowWithoutEffect(arity), _), _)
+          if args.lengthIs == arity && arity >= 2 =>
         // `(a1, a2, ..) -> b \ ef` is represented as `List(ef, a1, a2, .., b)`
         // safe match because of the case guard
         val (arrowArgs, List(arrowRes)) = args.splitAt(args.length - 1)
@@ -78,13 +79,18 @@ object UnkindedTypePrinter {
           case Some(eff) => Type.ArrowEff(arrowArgs.map(print), print(arrowRes), eff)
           case None => Type.Arrow(arrowArgs.map(print), print(arrowRes))
         }
-      case (UnkindedType.Arrow(eff, arity, _), _) => mkApp(Type.AsIs(s"Arrow($arity)"), (eff.toList ::: args).map(print))
+      case (UnkindedType.Arrow(eff, arity, _), _) =>
+        mkApp(Type.AsIs(s"Arrow($arity)"), (eff.toList ::: args).map(print))
       case (UnkindedType.CaseSet(cases, _), _) => mkApp(Type.CaseSet(SortedSet.from(cases)), args.map(print))
       case (UnkindedType.CaseComplement(tpe, _), _) => mkApp(Type.CaseComplement(print(tpe)), args.map(print))
-      case (UnkindedType.CaseUnion(tpe1, tpe2, _), _) => mkApp(Type.CaseUnion(print(tpe1), print(tpe2)), args.map(print))
-      case (UnkindedType.CaseIntersection(tpe1, tpe2, _), _) => mkApp(Type.CaseIntersection(print(tpe1), print(tpe2)), args.map(print))
-      case (UnkindedType.Ascribe(tpe, kind, _), _) => mkApp(Type.Ascribe(print(tpe), KindPrinter.print(kind)), args.map(print))
-      case (UnkindedType.Alias(cst, aliasArgs, _, _), _) => mkApp(Type.Alias(cst.sym, aliasArgs.map(print)), args.map(print))
+      case (UnkindedType.CaseUnion(tpe1, tpe2, _), _) =>
+        mkApp(Type.CaseUnion(print(tpe1), print(tpe2)), args.map(print))
+      case (UnkindedType.CaseIntersection(tpe1, tpe2, _), _) =>
+        mkApp(Type.CaseIntersection(print(tpe1), print(tpe2)), args.map(print))
+      case (UnkindedType.Ascribe(tpe, kind, _), _) =>
+        mkApp(Type.Ascribe(print(tpe), KindPrinter.print(kind)), args.map(print))
+      case (UnkindedType.Alias(cst, aliasArgs, _, _), _) =>
+        mkApp(Type.Alias(cst.sym, aliasArgs.map(print)), args.map(print))
       case (UnkindedType.AssocType(cst, arg, _), _) => mkApp(Type.AssocType(cst.sym, print(arg)), args.map(print))
       case (UnkindedType.Error(_), _) => Type.Error
       case (UnkindedType.Apply(_, _, _), _) =>

@@ -29,12 +29,15 @@ mod TestConsole {
 
     @Test
     def println03(): Unit \ Assert =
-        let (_, out, err) = runWithLists(Nil, () -> {
-            Console.print("a");
-            Console.println("b");
-            Console.eprint("c");
-            Console.println("d")
-        });
+        let (_, out, err) = runWithLists(
+            Nil,
+            () -> {
+                Console.print("a");
+                Console.println("b");
+                Console.eprint("c");
+                Console.println("d")
+            }
+        );
         assertEq(expected = "a" :: "b\n" :: "d\n" :: Nil, out);
         assertEq(expected = "c" :: Nil, err)
 
@@ -64,12 +67,15 @@ mod TestConsole {
 
     @Test
     def readln01(): Unit \ Assert =
-        let (res, _, _) = runWithLists("a" :: "b" :: Nil, () -> {
-            let x = Console.readln();
-            let y = Console.readln();
-            let z = Console.readln();
-            (x, y, z)
-        });
+        let (res, _, _) = runWithLists(
+            "a" :: "b" :: Nil,
+            () -> {
+                let x = Console.readln();
+                let y = Console.readln();
+                let z = Console.readln();
+                (x, y, z)
+            }
+        );
         assertEq(expected = (Some("a"), Some("b"), None), res)
 
     @Test

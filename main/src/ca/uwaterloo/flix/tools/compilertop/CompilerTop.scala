@@ -37,7 +37,6 @@ object CompilerTop {
   /** Fallback terminal width when JLine cannot determine the real one. */
   private val DefaultCols: Int = 100
 
-
   /**
     * Fixed-overhead rows: blank + 2 dashboard/stats lines + blank +
     * 2 table-chrome (header + divider) + 1 cursor-parking row. Only one
@@ -250,10 +249,11 @@ final class CompilerTop(flix: Flix, profiler: Profiler) {
           // A short follow-up read disambiguates: `[` then `A`/`B` is an arrow;
           // a timeout (or anything else) is a bare Esc.
           if (r.read(EscSeqMs) == '[') r.read(EscSeqMs) match {
-            case 'A' => scrollOffset.updateAndGet(o => (o - 1).max(0))               // up
+            case 'A' => scrollOffset.updateAndGet(o => (o - 1).max(0)) // up
             case 'B' => scrollOffset.updateAndGet(o => (o + 1).min(maxScroll.get())) // down
-            case _   => // other CSI (←/→/Home/…) — ignored
-          } else {
+            case _ => // other CSI (←/→/Home/…) — ignored
+          }
+          else {
             // Bare Esc (or Alt+key): return to the "all" view, top of the table.
             filter.set(PhaseFilter.All)
             view.set(View.Defs)
@@ -333,11 +333,13 @@ final class CompilerTop(flix: Flix, profiler: Profiler) {
   /** Restores the terminal attributes saved by [[start]], clears the screen, and closes the terminal. */
   private def restoreTerminal(): Unit = {
     if (terminal != null && savedAttrs != null) {
-      try terminal.setAttributes(savedAttrs) catch { case _: Throwable => () }
+      try terminal.setAttributes(savedAttrs)
+      catch { case _: Throwable => () }
     }
     System.out.print(ClearScreen)
     System.out.flush()
-    if (terminal != null) try terminal.close() catch { case _: Throwable => () }
+    if (terminal != null) try terminal.close()
+    catch { case _: Throwable => () }
   }
 
   /** Renderer thread body: render, sleep, repeat until [[running]] is false. */
@@ -392,7 +394,7 @@ final class CompilerTop(flix: Flix, profiler: Profiler) {
     // generation is purely a Typer concern). Layout itself doesn't know about
     // PhaseFilter; we hand it booleans.
     val showCounts = activeFilter == PhaseFilter.Backend
-    val showCns    = activeFilter == PhaseFilter.Frontend
+    val showCns = activeFilter == PhaseFilter.Frontend
     // Compute the column layout based on the current terminal width,
     // reserving 2 columns for the 1-space left and right table padding.
     val layout = Layout.compute((terminalCols() - 2).max(1), showCounts, showCns)
@@ -406,25 +408,27 @@ final class CompilerTop(flix: Flix, profiler: Profiler) {
     // Phase rows roll up from the unfiltered `raw` snapshot + phaseTimers; the
     // active filter selects which phases show (inside aggregateByPhase) rather
     // than re-projecting per-def time, so each phase's alloc / cpu stay correct.
-    val phaseRows = if (activeView == View.Phases) aggregateByPhase(raw, flix.phaseTimers.toVector, activeFilter, parallelism) else Vector.empty
+    val phaseRows = if (activeView == View.Phases)
+      aggregateByPhase(raw, flix.phaseTimers.toVector, activeFilter, parallelism)
+    else Vector.empty
 
     // Scroll window over the active table. `maxScroll` is published so the input
     // thread can clamp `↓`; the offset is also re-clamped here because a filter
     // change or terminal resize can shrink the list between key presses. Help is
     // a static legend, not a scrollable table, so its budget is 0.
     val total = activeView match {
-      case View.Defs    => snap.length
+      case View.Defs => snap.length
       case View.Modules => mods.length
-      case View.Phases  => phaseRows.length
-      case View.Help    => 0
+      case View.Phases => phaseRows.length
+      case View.Help => 0
     }
     val maxOff = (total - tableRows).max(0)
     maxScroll.set(maxOff)
     val offset = scrollOffset.get().min(maxOff).max(0)
 
-    val visible = if (activeView == View.Defs)    snap.slice(offset, offset + tableRows) else Vector.empty
+    val visible = if (activeView == View.Defs) snap.slice(offset, offset + tableRows) else Vector.empty
     val modules = if (activeView == View.Modules) mods.slice(offset, offset + tableRows) else Vector.empty
-    val phases  = if (activeView == View.Phases)  phaseRows.slice(offset, offset + tableRows) else Vector.empty
+    val phases = if (activeView == View.Phases) phaseRows.slice(offset, offset + tableRows) else Vector.empty
 
     // Coverage scopes to the active phase filter (via `matchesFilter`), so the
     // observed figure narrows to the same phases the visible table covers: press
@@ -432,7 +436,23 @@ final class CompilerTop(flix: Flix, profiler: Profiler) {
     // the thread-summed per-def time into an estimated attributed wall slice.
     val coverage = computeCoverage(raw, flix.phaseTimers.toVector, activeFilter, parallelism)
 
-    FrameState(parallelism, isDone, elapsed, activeThreads, heap, currentPhase, phaseTimersSize, activeFilter, activeSort, activeView, layout, visible, modules, phases, coverage)
+    FrameState(
+      parallelism,
+      isDone,
+      elapsed,
+      activeThreads,
+      heap,
+      currentPhase,
+      phaseTimersSize,
+      activeFilter,
+      activeSort,
+      activeView,
+      layout,
+      visible,
+      modules,
+      phases,
+      coverage
+    )
   }
 
 }

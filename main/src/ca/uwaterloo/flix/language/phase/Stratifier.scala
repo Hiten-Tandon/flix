@@ -37,6 +37,7 @@ import scala.jdk.CollectionConverters.*
   * Reports a [[StratificationError]] if the constraints cannot be stratified.
   */
 object Stratifier {
+
   /**
     * Returns a stratified version of the given AST `root`.
     */
@@ -58,7 +59,12 @@ object Stratifier {
   /**
     * Performs Stratification of the given trait `t0`.
     */
-  private def visitTrait(t0: TypedAst.Trait)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): TypedAst.Trait = {
+  private def visitTrait(t0: TypedAst.Trait)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): TypedAst.Trait = {
     val ns = t0.sigs.map(visitSig)
     t0.copy(sigs = ns)
   }
@@ -66,7 +72,12 @@ object Stratifier {
   /**
     * Performs Stratification of the given sig `s0`.
     */
-  private def visitSig(s0: TypedAst.Sig)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): TypedAst.Sig = {
+  private def visitSig(s0: TypedAst.Sig)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): TypedAst.Sig = {
     val newExp = s0.exp.map(visitExp)
     s0.copy(exp = newExp)
   }
@@ -74,7 +85,12 @@ object Stratifier {
   /**
     * Performs Stratification of the given instance `i0`.
     */
-  private def visitInstance(i0: TypedAst.Instance)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): TypedAst.Instance = {
+  private def visitInstance(i0: TypedAst.Instance)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): TypedAst.Instance = {
     val ds = i0.defs.map(visitDef)
     i0.copy(defs = ds)
   }
@@ -82,7 +98,12 @@ object Stratifier {
   /**
     * Performs stratification of the given definition `def0`.
     */
-  private def visitDef(def0: Def)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Def = {
+  private def visitDef(def0: Def)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Def = {
     val e = visitExp(def0.exp)
     def0.copy(exp = e)
   }
@@ -90,7 +111,12 @@ object Stratifier {
   /**
     * Performs stratification of the given expression `exp0`.
     */
-  private def visitExp(exp0: Expr)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Expr = exp0 match {
+  private def visitExp(exp0: Expr)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Expr = exp0 match {
     case Expr.Cst(_, _, _) => exp0
 
     case Expr.Var(_, _, _) => exp0
@@ -221,7 +247,12 @@ object Stratifier {
   }
 
   /** Performs stratification of the application `exp0`. */
-  private def visitApplyExpr(exp0: Expr.ApplyExpr)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Expr = exp0 match {
+  private def visitApplyExpr(exp0: Expr.ApplyExpr)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Expr = exp0 match {
     case Expr.ApplyClo(exp1, exp2, tpe, eff, pos, loc) =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
@@ -245,7 +276,12 @@ object Stratifier {
   }
 
   /** Performs stratification of the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(exp0: Expr.DataExpr)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Expr = exp0 match {
+  private def visitDataExpr(exp0: Expr.DataExpr)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Expr = exp0 match {
     case Expr.Tag(symUse, exps, tpe, eff, loc) =>
       val es = ListOps.mapWithReuse(exps)(visitExp)
       if (es eq exps) exp0 else Expr.Tag(symUse, es, tpe, eff, loc)
@@ -306,10 +342,11 @@ object Stratifier {
       val e2 = visitExp(exp2)
       val e3 = visitExp(exp3)
       val e4 = visitExp(exp4)
-      if ((e1 eq exp1) && (e2 eq exp2) && (e3 eq exp3) && (e4 eq exp4)) exp0 else Expr.ArraySlice(e1, e2, e3, e4, tpe, eff, loc)
+      if ((e1 eq exp1) && (e2 eq exp2) && (e3 eq exp3) && (e4 eq exp4)) exp0
+      else Expr.ArraySlice(e1, e2, e3, e4, tpe, eff, loc)
 
     case Expr.StructNew(sym, fields0, region0, tpe, eff, loc) =>
-      val fields = ListOps.mapWithReuse(fields0) { case p@(name, e0) =>
+      val fields = ListOps.mapWithReuse(fields0) { case p @ (name, e0) =>
         val e = visitExp(e0)
         if (e eq e0) p else name -> e
       }
@@ -348,7 +385,12 @@ object Stratifier {
   }
 
   /** Performs stratification of the Java interop expression `exp0`. */
-  private def visitJvmExpr(exp0: Expr.JvmExpr)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Expr = exp0 match {
+  private def visitJvmExpr(exp0: Expr.JvmExpr)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Expr = exp0 match {
     case Expr.InvokeConstructor(constructor, exps, tpe, eff, loc) =>
       val es = ListOps.mapWithReuse(exps)(visitExp)
       if (es eq exps) exp0 else Expr.InvokeConstructor(constructor, es, tpe, eff, loc)
@@ -393,7 +435,12 @@ object Stratifier {
   }
 
   /** Performs stratification of the channel or concurrency expression `exp0`. */
-  private def visitChannelExpr(exp0: Expr.ChannelExpr)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Expr = exp0 match {
+  private def visitChannelExpr(exp0: Expr.ChannelExpr)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Expr = exp0 match {
     case Expr.NewChannel(exp, tpe, eff, loc) =>
       val e = visitExp(exp)
       if (e eq exp) exp0 else Expr.NewChannel(e, tpe, eff, loc)
@@ -424,7 +471,12 @@ object Stratifier {
   }
 
   /** Performs stratification of the Datalog expression `exp0`. Constraint sets, lambdas, merges and solves are stratified here. */
-  private def visitFixpointExpr(exp0: Expr.FixpointExpr)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): Expr = exp0 match {
+  private def visitFixpointExpr(exp0: Expr.FixpointExpr)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Expr = exp0 match {
     case Expr.FixpointConstraintSet(cs0, tpe, loc) =>
       // Compute the stratification.
       stratify(g, tpe, loc)
@@ -468,57 +520,102 @@ object Stratifier {
       if (es eq exps) exp0 else Expr.FixpointInjectInto(es, predsAndArities, tpe, eff, loc)
   }
 
-  private def visitMatchRule(rule: MatchRule)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): MatchRule = rule match {
+  private def visitMatchRule(rule: MatchRule)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): MatchRule = rule match {
     case MatchRule(pat, exp1, exp2, loc) =>
       val e1 = OptionOps.mapWithReuse(exp1)(visitExp)
       val e2 = visitExp(exp2)
       if ((e1 eq exp1) && (e2 eq exp2)) rule else MatchRule(pat, e1, e2, loc)
   }
 
-  private def visitRestrictableChooseRule(rule: RestrictableChooseRule)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): RestrictableChooseRule = rule match {
+  private def visitRestrictableChooseRule(rule: RestrictableChooseRule)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): RestrictableChooseRule = rule match {
     case RestrictableChooseRule(pat, exp1) =>
       val e1 = visitExp(exp1)
       RestrictableChooseRule(pat, e1)
   }
 
-  private def visitExtMatchRule(rule: ExtMatchRule)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): ExtMatchRule = rule match {
+  private def visitExtMatchRule(rule: ExtMatchRule)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): ExtMatchRule = rule match {
     case ExtMatchRule(pat, exp, loc) =>
       val e1 = visitExp(exp)
       ExtMatchRule(pat, e1, loc)
   }
 
-  private def visitTryCatchRule(rule: CatchRule)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): CatchRule = rule match {
+  private def visitTryCatchRule(rule: CatchRule)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): CatchRule = rule match {
     case CatchRule(sym, clazz, exp1, loc) =>
       val e1 = visitExp(exp1)
       CatchRule(sym, clazz, e1, loc)
   }
 
-  private def visitRunWithRule(rule: HandlerRule)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): HandlerRule = rule match {
+  private def visitRunWithRule(rule: HandlerRule)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): HandlerRule = rule match {
     case HandlerRule(op, fparams, exp1, loc) =>
       val e1 = visitExp(exp1)
       HandlerRule(op, fparams, e1, loc)
   }
 
-  private def visitJvmConstructor(constructor: JvmConstructor)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: JvmConstructor)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): JvmConstructor = constructor match {
     case JvmConstructor(exp, tpe, eff, loc) =>
       val e = visitExp(exp)
       JvmConstructor(e, tpe, eff, loc)
   }
 
-  private def visitJvmMethod(method: JvmMethod)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): JvmMethod = method match {
+  private def visitJvmMethod(method: JvmMethod)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): JvmMethod = method match {
     case JvmMethod(ann, ident, fparams, exp, tpe, eff, loc) =>
       val e = visitExp(exp)
       JvmMethod(ann, ident, fparams, e, tpe, eff, loc)
   }
 
-  private def visitSelectChannelRule(rule: SelectChannelRule)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): SelectChannelRule = rule match {
+  private def visitSelectChannelRule(rule: SelectChannelRule)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): SelectChannelRule = rule match {
     case SelectChannelRule(sym, exp1, exp2, loc) =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       SelectChannelRule(sym, e1, e2, loc)
   }
 
-  private def visitParYieldFragment(frag: ParYieldFragment)(implicit g: LabelledPrecedenceGraph, sctx: SharedContext, root: Root, flix: Flix): ParYieldFragment = frag match {
+  private def visitParYieldFragment(frag: ParYieldFragment)(implicit
+    g: LabelledPrecedenceGraph,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): ParYieldFragment = frag match {
     case ParYieldFragment(pat, exp1, loc1) =>
       val e1 = visitExp(exp1)
       ParYieldFragment(pat, e1, loc1)
@@ -528,6 +625,7 @@ object Stratifier {
     * Reorders a constraint such that its negated atoms and loop predicates occur last.
     */
   private def reorder(c0: Constraint): Constraint = {
+
     /**
       * Returns `true` if the body predicate is negated.
       */
@@ -548,7 +646,11 @@ object Stratifier {
   /**
     * Computes the stratification of the given labelled graph `g` for the given row type `tpe` at the given source location `loc`.
     */
-  private def stratify(g: LabelledPrecedenceGraph, tpe: Type, loc: SourceLocation)(implicit sctx: SharedContext, root: Root, flix: Flix): Unit = {
+  private def stratify(g: LabelledPrecedenceGraph, tpe: Type, loc: SourceLocation)(implicit
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     // The key is the set of predicates that occur in the row type.
     val key = predicateSymbolsOf(tpe)
 
@@ -592,9 +694,9 @@ object Stratifier {
     */
   private def labelEq(l1: Label, l2: Label)(implicit root: Root, flix: Flix): Boolean = {
     l1.pred == l2.pred &&
-      l1.den == l2.den &&
-      l1.arity == l2.arity &&
-      unifiableTermTypes(l1, l2)
+    l1.den == l2.den &&
+    l1.arity == l2.arity &&
+    unifiableTermTypes(l1, l2)
   }
 
   /**
@@ -604,7 +706,10 @@ object Stratifier {
     */
   private def unifiableTermTypes(l1: Label, l2: Label)(implicit root: Root, flix: Flix): Boolean = {
     l1.terms.zip(l2.terms).forall {
-      case (t1, t2) => ConstraintSolver2.fullyUnify(t1, t2, RegionScope.Top, RigidityEnv.empty)(root.eqEnv, flix).isDefined // TODO ASSOC-TYPES empty right? // TODO LEVELS top OK?
+      case (t1, t2) => ConstraintSolver2.fullyUnify(t1, t2, RegionScope.Top, RigidityEnv.empty)(
+          root.eqEnv,
+          flix
+        ).isDefined // TODO ASSOC-TYPES empty right? // TODO LEVELS top OK?
     }
   }
 
@@ -625,6 +730,7 @@ object Stratifier {
     }.toSet
 
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */

@@ -2,7 +2,7 @@ mod Test.Exp.Jvm.InvokeMethod.VarArgs {
 
     import java.lang.ProcessBuilder
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     @Test
     def testInvokeVarArgs01(): Unit \ Assert + IO =

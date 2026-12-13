@@ -11,7 +11,9 @@ import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Final.IsFinal
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Visibility.IsPublic
 import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.Volatility.NotVolatile
-import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{ConstructorMethod, StaticConstructorMethod, StaticField, mkClass}
+import ca.uwaterloo.flix.language.phase.jvm.ClassMaker.{
+  ConstructorMethod, StaticConstructorMethod, StaticField, mkClass
+}
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
 import ca.uwaterloo.flix.language.phase.jvm.Mangle.{DevFlixRuntime, mkDesc}
 import ca.uwaterloo.flix.language.phase.jvm.{ClassConstants, JvmClass, Mangle}
@@ -27,7 +29,10 @@ object GenUnit {
   def gen()(implicit flix: Flix): JvmClass = {
     val cm = mkClass(this.Desc, IsFinal)
 
-    cm.mkStaticConstructor(StaticConstructorMethod(this.Desc), singletonStaticConstructor(Constructor, SingletonField)(_))
+    cm.mkStaticConstructor(
+      StaticConstructorMethod(this.Desc),
+      singletonStaticConstructor(Constructor, SingletonField)(_)
+    )
     cm.mkConstructor(Constructor, IsPublic, nullarySuperConstructor(ClassConstants.Object.Constructor)(_))
     cm.mkField(SingletonField, IsPublic, IsFinal, NotVolatile)
 
@@ -37,6 +42,5 @@ object GenUnit {
   private def Constructor: ConstructorMethod = ConstructorMethod(this.Desc, Nil)
 
   def SingletonField: StaticField = StaticField(this.Desc, "INSTANCE", this.Desc)
-
 
 }

@@ -100,4 +100,3 @@ mod TestMonad {
         assertEq(expected = Some("2"), mf(1))
 
 }
-

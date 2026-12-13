@@ -72,7 +72,7 @@ class StandardLibrarySuite extends AnyFunSuite {
       // Dynamically create a ScalaTest unit test for each @Test function.
       for ((sym, TestFn(_, skip, run)) <- testsByName) {
         val testName = sym.toString
-        if (skip){
+        if (skip) {
           ignore(testName) {}
         } else {
           test(testName) {

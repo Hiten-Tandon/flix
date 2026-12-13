@@ -14,6 +14,7 @@ import java.nio.file.Path
   * A common super-type for errors in an `effects.lock` file.
   */
 sealed trait EffectLockError {
+
   /**
     * Returns a human-readable and formatted string representation of this error.
     */
@@ -35,7 +36,9 @@ object EffectLockError {
     */
   case class IllegalHash(path: Path, identifier: String, symbol: String, hash: String) extends EffectLockError {
     override def message(f: Formatter): String =
-      s"""The hash of ${f.bold(symbol)} of ${f.bold(identifier)} should be formatted like so: 'sha256:' followed by 64 lowercase hexadecimal characters.
+      s"""The hash of ${f.bold(symbol)} of ${f.bold(
+          identifier
+        )} should be formatted like so: 'sha256:' followed by 64 lowercase hexadecimal characters.
          |Instead found: ${f.red(hash)}.
          |The lock file was found at ${f.cyan(path.toString)}.
          |""".stripMargin
@@ -131,7 +134,8 @@ object EffectLockError {
     * @param requiredType the type the property should have.
     * @param message      what the toml parser said.
     */
-  case class PropertyHasWrongType(path: Path, property: String, requiredType: String, message: String) extends EffectLockError {
+  case class PropertyHasWrongType(path: Path, property: String, requiredType: String, message: String)
+      extends EffectLockError {
     override def message(f: Formatter): String =
       s"""The property ${f.bold(property)} should be of type ${f.bold(requiredType)}.
          |${f.red(message)}
@@ -148,8 +152,12 @@ object EffectLockError {
     */
   case class UnsupportedLockVersion(path: Path, version: Long) extends EffectLockError {
     override def message(f: Formatter): String =
-      s"""The lock file is written in version ${f.red(version.toString)} of the format, but this version of Flix writes version ${f.bold(EffectLockfile.CurrentVersion.toString)}.
-         |Run ${f.bold("flix eff-lock")} to write it anew, after checking that the signatures it records are the ones you expect.
+      s"""The lock file is written in version ${f.red(
+          version.toString
+        )} of the format, but this version of Flix writes version ${f.bold(EffectLockfile.CurrentVersion.toString)}.
+         |Run ${f.bold(
+          "flix eff-lock"
+        )} to write it anew, after checking that the signatures it records are the ones you expect.
          |The lock file was found at ${f.cyan(path.toString)}.
          |""".stripMargin
   }

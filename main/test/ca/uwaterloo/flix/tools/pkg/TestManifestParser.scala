@@ -155,11 +155,28 @@ class TestManifestParser extends AnyFunSuite {
   }
 
   test("Ok.dependencies") {
-    assertResult(expected = List(Dependency.FlixDependency(PackageId(Repository.GitHub, "jls", "tic-tac-toe"), SemVer(1, 2, 3), Mountpoint("ticTacToe"), SecurityContext.Plain),
-      Dependency.FlixDependency(PackageId(Repository.GitHub, "mlutze", "flixball"), SemVer(3, 2, 1), Mountpoint("flixball"), SecurityContext.Plain),
-      Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3.4"),
-      Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "4.7.0-M1"),
-      Dependency.JarDependency("https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar", "myJar.jar")))(actual = {
+    assertResult(expected =
+      List(
+        Dependency.FlixDependency(
+          PackageId(Repository.GitHub, "jls", "tic-tac-toe"),
+          SemVer(1, 2, 3),
+          Mountpoint("ticTacToe"),
+          SecurityContext.Plain
+        ),
+        Dependency.FlixDependency(
+          PackageId(Repository.GitHub, "mlutze", "flixball"),
+          SemVer(3, 2, 1),
+          Mountpoint("flixball"),
+          SecurityContext.Plain
+        ),
+        Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3.4"),
+        Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "4.7.0-M1"),
+        Dependency.JarDependency(
+          "https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar",
+          "myJar.jar"
+        )
+      )
+    )(actual = {
       ManifestParser.parse(tomlCorrect, ManifestPath) match {
         case Ok(manifest) => manifest.dependencies
         case Err(e) => e.message(f)
@@ -180,8 +197,12 @@ class TestManifestParser extends AnyFunSuite {
         |
         |""".stripMargin
     }
-    assertResult(expected = List(Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
-      Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "470")))(ManifestParser.parse(toml, ManifestPath) match {
+    assertResult(expected =
+      List(
+        Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
+        Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "470")
+      )
+    )(ManifestParser.parse(toml, ManifestPath) match {
       case Ok(manifest) => manifest.dependencies
       case Err(e) => e.message(f)
     })
@@ -200,8 +221,12 @@ class TestManifestParser extends AnyFunSuite {
         |
         |""".stripMargin
     }
-    assertResult(expected = List(Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
-      Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "47")))(ManifestParser.parse(toml, ManifestPath) match {
+    assertResult(expected =
+      List(
+        Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
+        Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "47")
+      )
+    )(ManifestParser.parse(toml, ManifestPath) match {
       case Ok(manifest) => manifest.dependencies
       case Err(e) => e.message(f)
     })
@@ -220,8 +245,12 @@ class TestManifestParser extends AnyFunSuite {
         |
         |""".stripMargin
     }
-    assertResult(expected = List(Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
-      Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "a.7.0")))(ManifestParser.parse(toml, ManifestPath) match {
+    assertResult(expected =
+      List(
+        Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
+        Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "a.7.0")
+      )
+    )(ManifestParser.parse(toml, ManifestPath) match {
       case Ok(manifest) => manifest.dependencies
       case Err(e) => e.message(f)
     })
@@ -240,8 +269,12 @@ class TestManifestParser extends AnyFunSuite {
         |
         |""".stripMargin
     }
-    assertResult(expected = Set(Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
-      Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "4.b.0")))(ManifestParser.parse(toml, ManifestPath) match {
+    assertResult(expected =
+      Set(
+        Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
+        Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "4.b.0")
+      )
+    )(ManifestParser.parse(toml, ManifestPath) match {
       case Ok(manifest) => manifest.dependencies.toSet
       case Err(e) => e.message(f)
     })
@@ -260,8 +293,12 @@ class TestManifestParser extends AnyFunSuite {
         |
         |""".stripMargin
     }
-    assertResult(expected = List(Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
-      Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "4.7.c")))(ManifestParser.parse(toml, ManifestPath) match {
+    assertResult(expected =
+      List(
+        Dependency.MavenDependency("org.postgresql", "postgresql", "1.2.3"),
+        Dependency.MavenDependency("org.eclipse.jetty", "jetty-server", "4.7.c")
+      )
+    )(ManifestParser.parse(toml, ManifestPath) match {
       case Ok(manifest) => manifest.dependencies
       case Err(e) => e.message(f)
     })
@@ -616,7 +653,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.IllegalPackageKeyFound](result)
   }
 
-  //Description
+  // Description
 
   test("ManifestError.IllegalPackageKeyFound.02") {
     // A manifest declares only what is read. This key is read by nothing, so it says
@@ -634,7 +671,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.IllegalPackageKeyFound](result)
   }
 
-  //Version
+  // Version
   test("ManifestError.MissingRequiredProperty.03") {
     val toml = {
       """
@@ -854,7 +891,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.IllegalPackageKeyFound](result)
   }
 
-  //Flix
+  // Flix
   test("ManifestError.MissingRequiredProperty.04") {
     val toml = {
       """
@@ -958,7 +995,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.VersionNumberWrong](result)
   }
 
-  //License
+  // License
 
   test("ManifestError.IllegalPackageKeyFound.07") {
     // A manifest declares only what is read. This key is read by nothing, so it says
@@ -976,7 +1013,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.IllegalPackageKeyFound](result)
   }
 
-  //Authors
+  // Authors
 
   test("ManifestError.IllegalPackageKeyFound.08") {
     // A manifest declares only what is read. This key is read by nothing, so it says
@@ -994,7 +1031,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.IllegalPackageKeyFound](result)
   }
 
-  //Name
+  // Name
   test("ManifestError.IllegalPackageKeyFound.09") {
     // `name` named nothing -- a package is named by the repository it is published as -- and
     // was free to disagree with the repository beside it.
@@ -1011,7 +1048,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.IllegalPackageKeyFound](result)
   }
 
-  //Dependencies
+  // Dependencies
   test("ManifestError.DependencyFormatError.01") {
     val toml = {
       """
@@ -1198,7 +1235,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.FlixVersionFormatError](result)
   }
 
-  //Mvn-dependencies
+  // Mvn-dependencies
   test("ManifestError.DependencyFormatError.02") {
     val toml = {
       """
@@ -1301,7 +1338,7 @@ class TestManifestParser extends AnyFunSuite {
     expectError[ManifestError.MavenDependencyFormatError](result)
   }
 
-  //Jar-dependencies
+  // Jar-dependencies
   test("ManifestError.JarUrlTypeError.01") {
     val toml = {
       """
@@ -1791,8 +1828,18 @@ class TestManifestParser extends AnyFunSuite {
         |""".stripMargin
     val manifest = ManifestParser.parse(toml, ManifestPath).unsafeGet
     val added = List(
-      Dependency.FlixDependency(PackageId(Repository.GitHub, "mlutze", "flixball"), SemVer(3, 2, 1), Mountpoint("flixball"), SecurityContext.Default),
-      Dependency.FlixDependency(PackageId(Repository.GitHub, "jls", "tic-tac-toe"), SemVer(1, 2, 3), Mountpoint("ticTacToe"), SecurityContext.Default)
+      Dependency.FlixDependency(
+        PackageId(Repository.GitHub, "mlutze", "flixball"),
+        SemVer(3, 2, 1),
+        Mountpoint("flixball"),
+        SecurityContext.Default
+      ),
+      Dependency.FlixDependency(
+        PackageId(Repository.GitHub, "jls", "tic-tac-toe"),
+        SemVer(1, 2, 3),
+        Mountpoint("ticTacToe"),
+        SecurityContext.Default
+      )
     )
     val rendered = Manifest.format(manifest.copy(dependencies = added), Toml.parse(toml))
     assert(rendered.contains("\"github:mlutze/flixball\" = \"3.2.1\""), rendered)

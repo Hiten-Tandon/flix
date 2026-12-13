@@ -1048,7 +1048,7 @@ mod TestMutHashMap {
         MutHashMap.put(1, "one", m);
         MutHashMap.put(2, "two", m);
         MutHashMap.put(3, "three", m);
-        MutHashMap.put(2, "TWO", m);  // Update existing key
+        MutHashMap.put(2, "TWO", m); // Update existing key
         let result = MutHashMap.iterator(rc, m) |> Iterator.toList;
         // Order should remain 1, 2, 3 even though 2 was updated
         assertEq(expected = (1, "one") :: (2, "TWO") :: (3, "three") :: Nil, result)
@@ -1060,7 +1060,7 @@ mod TestMutHashMap {
         MutHashMap.put(1, "one", m);
         MutHashMap.put(2, "two", m);
         MutHashMap.put(3, "three", m);
-        MutHashMap.remove(2, m);  // Remove middle element
+        MutHashMap.remove(2, m); // Remove middle element
         let keys = MutHashMap.iteratorKeys(rc, m) |> Iterator.toList;
         assertEq(expected = 1 :: 3 :: Nil, keys)
     }
@@ -1663,7 +1663,7 @@ mod TestMutHashMap {
         let m = MutHashMap.empty(rc);
         MutHashMap.put(1, "one", m);
         MutHashMap.put(2, "two", m);
-        MutHashMap.put(1, "ONE", m);  // Update doesn't change order
+        MutHashMap.put(1, "ONE", m); // Update doesn't change order
         assertEq(expected = (1, "ONE") :: (2, "two") :: Nil, MutHashMap.toList(m))
     }
 
@@ -1772,7 +1772,7 @@ mod TestMutHashMap {
         MutHashMap.put(1, "one", m);
         MutHashMap.put(2, "two", m);
         MutHashMap.put(3, "three", m);
-        let expected = Map#{ 1 => "one", 2 => "two", 3 => "three" };
+        let expected = Map#{1 => "one", 2 => "two", 3 => "three"};
         assertEq(expected = expected, MutHashMap.toMap(m))
     }
 
@@ -1780,7 +1780,7 @@ mod TestMutHashMap {
     def toMap03(): Unit \ Assert = region rc {
         let m = MutHashMap.empty(rc);
         MutHashMap.put(1, "one", m);
-        let expected = Map#{ 1 => "one" };
+        let expected = Map#{1 => "one"};
         assertEq(expected = expected, MutHashMap.toMap(m))
     }
 
@@ -1797,7 +1797,7 @@ mod TestMutHashMap {
 
     @Test
     def fromMap02(): Unit \ Assert = region rc {
-        let m = Map#{ 1 => "one", 2 => "two", 3 => "three" };
+        let m = Map#{1 => "one", 2 => "two", 3 => "three"};
         let result = MutHashMap.fromMap(rc, m);
         assertEq(expected = 3, MutHashMap.size(result));
         assertEq(expected = Some("one"), MutHashMap.get(1, result));
@@ -1807,7 +1807,7 @@ mod TestMutHashMap {
 
     @Test
     def fromMap03(): Unit \ Assert = region rc {
-        let m = Map#{ 1 => "one" };
+        let m = Map#{1 => "one"};
         let result = MutHashMap.fromMap(rc, m);
         assertEq(expected = 1, MutHashMap.size(result));
         assertEq(expected = Some("one"), MutHashMap.get(1, result))
@@ -2013,10 +2013,13 @@ mod TestMutHashMap {
         MutHashMap.put(2, "two", m);
         MutHashMap.put(3, "three", m);
         let result = Ref.fresh(rc, "");
-        ForEach.forEach(match (_, v) -> {
-            let current = Ref.get(result);
-            Ref.put(if (current == "") v else "${current},${v}", result)
-        }, m);
+        ForEach.forEach(
+            match (_, v) -> {
+                let current = Ref.get(result);
+                Ref.put(if (current == "") v else "${current},${v}", result)
+            },
+            m
+        );
         assertEq(expected = "one,two,three", Ref.get(result))
     }
 
@@ -2044,7 +2047,7 @@ mod TestMutHashMap {
         let m = MutHashMap.empty(rc);
         MutHashMap.put(1, "one", m);
         MutHashMap.put(2, "two", m);
-        MutHashMap.put(1, "ONE", m);  // Update doesn't change order
+        MutHashMap.put(1, "ONE", m); // Update doesn't change order
         assertEq(expected = Set#{1, 2}, MutHashMap.keysOf(m))
     }
 
@@ -2072,7 +2075,7 @@ mod TestMutHashMap {
         let m = MutHashMap.empty(rc);
         MutHashMap.put(1, "one", m);
         MutHashMap.put(2, "two", m);
-        MutHashMap.put(1, "ONE", m);  // Update changes value but not order
+        MutHashMap.put(1, "ONE", m); // Update changes value but not order
         assertEq(expected = "ONE" :: "two" :: Nil, MutHashMap.valuesOf(m))
     }
 

@@ -9,16 +9,16 @@ mod TestLogger {
 
     // Tests the log operation directly
     @Test
-    def runWithConsole01(): Unit \ Assert = 
+    def runWithConsole01(): Unit \ Assert =
         let m = RichString.fromString("Testing a simple string");
         let s = Severity.Fatal;
         let res = run {
             Logger.log(s, m);
             ""
         } with runWithStdOut
-        with consoleHandlerStub;
+          with consoleHandlerStub;
         let expected = "${RichString.toString(RichString.bold(RichString.red("[Fatal]")))} Testing a simple string";
-        Assert.assertEq(expected="Logging to Console: " + expected, res)
+        Assert.assertEq(expected = "Logging to Console: " + expected, res)
 
     /////////////////////////////////////////////////////////////////////////////
     // List                                                                    //
@@ -56,7 +56,7 @@ mod TestLogger {
     // Helpers                                                                 //
     /////////////////////////////////////////////////////////////////////////////
 
-    def consoleHandlerStub(g: Unit -> String \ ef): String \ (ef - Console) = 
+    def consoleHandlerStub(g: Unit -> String \ ef): String \ (ef - Console) =
         run {
             g()
         } with handler Console {
@@ -64,9 +64,9 @@ mod TestLogger {
                 let res = "Logging to Console: " + s + k();
                 res
             }
-            def readln(_) = unreachable!()
-            def write(_, _) = unreachable!()
-            def writeErr(_, _) = unreachable!()
+            def readln(_)          = unreachable!()
+            def write(_, _)        = unreachable!()
+            def writeErr(_, _)     = unreachable!()
             def writeErrLine(_, _) = unreachable!()
         }
 }

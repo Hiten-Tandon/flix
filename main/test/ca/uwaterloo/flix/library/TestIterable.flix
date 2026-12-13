@@ -1,6 +1,6 @@
 mod TestIterable {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     /////////////////////////////////////////////////////////////////////////////
     // Array instance                                                          //
@@ -8,7 +8,7 @@ mod TestIterable {
 
     @Test
     def iterableArray01(): Unit \ Assert = region rc {
-        let a : Array[Int32, rc] = Array#{} @ rc;
+        let a: Array[Int32, rc] = Array#{} @ rc;
         assertEq(expected = Nil, Iterable.iterator(rc, a) |> Iterator.toList)
     }
 
@@ -30,14 +30,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (11, 'D'), (8, 'C')}, Iterable.iterator(rc, a) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // List instance                                                           //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableList01(): Unit \ Assert = region rc {
-        let l : List[Int32] = Nil;
+        let l: List[Int32] = Nil;
         assertEq(expected = Nil, Iterable.iterator(rc, l) |> Iterator.toList)
     }
 
@@ -59,14 +58,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (11, 'D'), (8, 'C')}, Iterable.iterator(rc, l) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // Map instance                                                            //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableMap01(): Unit \ Assert = region rc {
-        let m : Map[Int32, Char] = Map.empty();
+        let m: Map[Int32, Char] = Map.empty();
         assertEq(expected = Nil, Iterable.iterator(rc, m) |> Iterator.toList)
     }
 
@@ -76,14 +74,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (8, 'C'), (11, 'D')}, Iterable.iterator(rc, m) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // MutDeque instance                                                       //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableMutDeque01(): Unit \ Assert = region rc {
-        let d : MutDeque[Int32, rc] = MutDeque.empty(rc);
+        let d: MutDeque[Int32, rc] = MutDeque.empty(rc);
         assertEq(expected = Nil, Iterable.iterator(rc, d) |> Iterator.toList)
     }
 
@@ -108,14 +105,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (11, 'D'), (8, 'C')}, Iterable.iterator(rc, d) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // MutList instance                                                        //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableMutList01(): Unit \ Assert = region rc {
-        let l : MutList[Int32, rc] = MutList.empty(rc);
+        let l: MutList[Int32, rc] = MutList.empty(rc);
         assertEq(expected = Nil, Iterable.iterator(rc, l) |> Iterator.toList)
     }
 
@@ -147,14 +143,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (11, 'D'), (8, 'C')}, Iterable.iterator(rc, l) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // MutMap instance                                                         //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableMutMap01(): Unit \ Assert = region rc {
-        let m : MutMap[Int32, Char, rc] = MutMap.empty(rc);
+        let m: MutMap[Int32, Char, rc] = MutMap.empty(rc);
         assertEq(expected = Nil, Iterable.iterator(rc, m) |> Iterator.toList)
     }
 
@@ -165,14 +160,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (8, 'C'), (11, 'D')}, Iterable.iterator(rc, m) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // MutPriorityQueue instance                                               //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableMutPriorityQueue01(): Unit \ Assert = region rc {
-        let mq : MutPriorityQueue[Int32, rc] = MutPriorityQueue.empty(rc);
+        let mq: MutPriorityQueue[Int32, rc] = MutPriorityQueue.empty(rc);
         assertEq(expected = Nil, Iterable.iterator(rc, mq) |> Iterator.toList)
     }
 
@@ -190,14 +184,13 @@ mod TestIterable {
         assertEq(expected = List#{'D', 'C', 'B', 'A'}, Iterable.iterator(rc, mq) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // MutSet instance                                                         //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableMutSet01(): Unit \ Assert = region rc {
-        let s : MutSet[Int32, rc] = MutSet.empty(rc);
+        let s: MutSet[Int32, rc] = MutSet.empty(rc);
         assertEq(expected = Set.empty(), Iterable.iterator(rc, s) |> Iterator.toSet)
     }
 
@@ -225,14 +218,13 @@ mod TestIterable {
         assertEq(expected = Set#{(2, 'A'), (5, 'B'), (8, 'C'), (11, 'D')}, Iterable.iterator(rc, s) |> Iterator.toSet)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // RedBlackTree instance                                                   //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableRedBlackTree01(): Unit \ Assert = region rc {
-        let t : RedBlackTree[Int32, Char] = RedBlackTree.empty();
+        let t: RedBlackTree[Int32, Char] = RedBlackTree.empty();
         assertEq(expected = Nil, Iterable.iterator(rc, t) |> Iterator.toList)
     }
 
@@ -242,14 +234,13 @@ mod TestIterable {
         assertEq(expected = List#{(2, 'A'), (5, 'B'), (8, 'C'), (11, 'D')}, Iterable.iterator(rc, t) |> Iterator.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // Set instance                                                            //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def iterableSet01(): Unit \ Assert = region rc {
-        let s : Set[Int32] = Set.empty();
+        let s: Set[Int32] = Set.empty();
         assertEq(expected = Set.empty(), Iterable.iterator(rc, s) |> Iterator.toSet)
     }
 

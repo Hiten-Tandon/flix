@@ -144,7 +144,6 @@ mod TestMutDeque {
         discard MutDeque.popFront(d);
 
         assertEq(expected = 2, MutDeque.size(d))
-
     }
 
     @Test
@@ -237,7 +236,6 @@ mod TestMutDeque {
         assertTrue(MutDeque.isEmpty(d))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // nonEmpty                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -276,7 +274,6 @@ mod TestMutDeque {
         discard MutDeque.popFront(d);
         assertFalse(MutDeque.nonEmpty(d))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // popFront                                                                //
@@ -339,7 +336,6 @@ mod TestMutDeque {
         assertEq(expected = None, MutDeque.popFront(d))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // popBack                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -401,7 +397,6 @@ mod TestMutDeque {
         assertEq(expected = None, MutDeque.popBack(d))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // pushFrontPushBack (expansion)                                           //
     /////////////////////////////////////////////////////////////////////////////
@@ -454,7 +449,6 @@ mod TestMutDeque {
         assertEq(expected = None, MutDeque.popBack(d));
         assertEq(expected = None, MutDeque.popFront(d))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // peekFront                                                               //
@@ -510,7 +504,6 @@ mod TestMutDeque {
         assertEq(expected = None, MutDeque.peekFront(d))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // peekBack                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -564,7 +557,6 @@ mod TestMutDeque {
         discard MutDeque.popBack(d);
         assertEq(expected = None, MutDeque.peekBack(d))
     }
-
 
     @Test
     def peekBack07(): Unit \ Assert = region rc {
@@ -638,7 +630,6 @@ mod TestMutDeque {
         assertFalse(MutDeque.sameElements(d1, d2))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -702,7 +693,6 @@ mod TestMutDeque {
         MutDeque.pushBack(-10, d);
         assertEq(expected = 0, MutDeque.sum(d))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
@@ -768,7 +758,6 @@ mod TestMutDeque {
         assertEq(expected = 2, MutDeque.sumWith(x -> x + 1, d))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -808,7 +797,6 @@ mod TestMutDeque {
         MutDeque.pushFront(1, d);
         assertEq(expected = 386, MutDeque.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, d))
     }
-
 
     @Test
     def foldLeft06(): Unit \ Assert = region rc {
@@ -856,7 +844,6 @@ mod TestMutDeque {
         MutDeque.pushFront(1, d);
         assertEq(expected = 382, MutDeque.foldRight((e, acc) -> (acc - e) * (e `Int32.remainder` 2 + 1), 100, d))
     }
-
 
     @Test
     def foldRight06(): Unit \ Assert = region rc {
@@ -916,7 +903,6 @@ mod TestMutDeque {
         assertEq(expected = "123", MutDeque.foldMap(Int32.toString, d))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toList                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -949,7 +935,6 @@ mod TestMutDeque {
         MutDeque.pushBack(3, d);
         assertEq(expected = 1 :: 2 :: 3 :: Nil, MutDeque.toList(d))
     }
-
 
     @Test
     def toList05(): Unit \ Assert = region rc {
@@ -1080,7 +1065,6 @@ mod TestMutDeque {
         assertEq(expected = Vector#{4, 3, 1, 2}, v)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // join                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -1114,7 +1098,6 @@ mod TestMutDeque {
         MutDeque.pushBack("3", d);
         assertEq(expected = "1,2,3", MutDeque.join(",", d))
     }
-
 
     @Test
     def join05(): Unit \ Assert = region rc {
@@ -1159,7 +1142,6 @@ mod TestMutDeque {
         MutDeque.pushBack("3", d);
         assertEq(expected = "11,22,33", MutDeque.joinWith(x -> x + x, ",", d))
     }
-
 
     @Test
     def joinWith05(): Unit \ Assert = region rc {
@@ -1370,7 +1352,7 @@ mod TestMutDeque {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def shuffle01(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle01(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l: List[Int32] = Nil;
             let d1 = MutDeque.empty(rc);
@@ -1383,7 +1365,7 @@ mod TestMutDeque {
     }
 
     @Test
-    def shuffle02(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle02(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l = 1 :: Nil;
             let d1 = MutDeque.empty(rc);
@@ -1396,7 +1378,7 @@ mod TestMutDeque {
     }
 
     @Test
-    def shuffle03(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle03(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l = 1 :: 2 :: 3 :: Nil;
             let d1 = MutDeque.empty(rc);
@@ -1409,7 +1391,7 @@ mod TestMutDeque {
     }
 
     @Test
-    def shuffle04(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle04(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l = 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: 9 :: Nil;
             let d1 = MutDeque.empty(rc);

@@ -1,6 +1,6 @@
 mod TestInt64 {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
     use Mul.mul
 
     /////////////////////////////////////////////////////////////////////////////
@@ -728,7 +728,7 @@ mod TestInt64 {
     def flipBit10(): Unit \ Assert = assertEq(expected = -33i64, Int64.flipBit(pos = 5, -1i64))
 
     @Test
-    def flipBit11(): Unit \ Assert = assertEq(expected = (-1i64-Int64.leftShift(1i64, 31)), Int64.flipBit(pos = 31, -1i64))
+    def flipBit11(): Unit \ Assert = assertEq(expected = (-1i64 - Int64.leftShift(1i64, 31)), Int64.flipBit(pos = 31, -1i64))
 
     @Test
     def flipBit12(): Unit \ Assert = assertEq(expected = -2i64, Int64.flipBit(pos = 64, -1i64))
@@ -766,7 +766,6 @@ mod TestInt64 {
 
     @Test
     def log210(): Unit \ Assert = assertEq(expected = 0i64, Int64.log2(-1i64))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // bitwiseAnd                                                              //

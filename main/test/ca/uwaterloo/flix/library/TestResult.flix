@@ -25,7 +25,7 @@ mod TestResult {
     def monad_flatMap02(): Unit \ Assert = assertEq(expected = Err(false), Monad.flatMap(i -> if (i == 2) Ok(i) else Err(false), Ok(1)))
 
     @Test
-    def monad_flatMap03(): Unit \ Assert = assertEq(expected = Ok(4), Monad.flatMap(i -> if (i == 2) Ok(2*i) else Err(false), Ok(2)))
+    def monad_flatMap03(): Unit \ Assert = assertEq(expected = Ok(4), Monad.flatMap(i -> if (i == 2) Ok(2 * i) else Err(false), Ok(2)))
 
     /////////////////////////////////////////////////////////////////////////////
     // Applicative.ap                                                          //
@@ -124,16 +124,16 @@ mod TestResult {
     // replace                                                                 //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def replace01(): Unit \ Assert = assertEq(expected = Err(false), Result.replace(src =  3, dst =  4, Err(false)))
+    def replace01(): Unit \ Assert = assertEq(expected = Err(false), Result.replace(src = 3, dst = 4, Err(false)))
 
     @Test
-    def replace02(): Unit \ Assert = assertEq(expected = Ok(2), (Result.replace(src =  3, dst =  4, (Ok(2): Result[Unit, Int32]))))
+    def replace02(): Unit \ Assert = assertEq(expected = Ok(2), (Result.replace(src = 3, dst = 4, (Ok(2): Result[Unit, Int32]))))
 
     @Test
-    def replace03(): Unit \ Assert = assertEq(expected = Ok(4), (Result.replace(src =  3, dst =  4, (Ok(3): Result[Unit, Int32]))))
+    def replace03(): Unit \ Assert = assertEq(expected = Ok(4), (Result.replace(src = 3, dst = 4, (Ok(3): Result[Unit, Int32]))))
 
     @Test
-    def replace04(): Unit \ Assert = assertEq(expected = Ok(4), (Result.replace(src =  3, dst =  4, (Ok(4): Result[Unit, Int32]))))
+    def replace04(): Unit \ Assert = assertEq(expected = Ok(4), (Result.replace(src = 3, dst = 4, (Ok(4): Result[Unit, Int32]))))
 
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
@@ -193,8 +193,7 @@ mod TestResult {
     def flatMap02(): Unit \ Assert = assertEq(expected = Err(false), Result.flatMap(i -> if (i == 2) Ok(i) else Err(false), Ok(1)))
 
     @Test
-    def flatMap03(): Unit \ Assert = assertEq(expected = Ok(4), Result.flatMap(i -> if (i == 2) Ok(2*i) else Err(false), Ok(2)))
-
+    def flatMap03(): Unit \ Assert = assertEq(expected = Ok(4), Result.flatMap(i -> if (i == 2) Ok(2 * i) else Err(false), Ok(2)))
 
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                                 //
@@ -229,7 +228,6 @@ mod TestResult {
     @Test
     def count03(): Unit \ Assert = assertEq(expected = 1, Result.count(i -> i == 2, Ok(2)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -243,7 +241,6 @@ mod TestResult {
     @Test
     def sum03(): Unit \ Assert = assertEq(expected = -2, Result.sum(Ok(-2)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -256,7 +253,6 @@ mod TestResult {
 
     @Test
     def sumWith03(): Unit \ Assert = assertEq(expected = -1, Result.sumWith(x -> x + 1, Ok(-2)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // find                                                                    //
@@ -541,258 +537,258 @@ mod TestResult {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map201(): Unit \ Assert = assertEq(expected = Ok(124), (Result.map2((x1,x2) -> x1 + x2, Ok(123), Ok(1)): Result[String, Int32]))
+    def map201(): Unit \ Assert = assertEq(expected = Ok(124), (Result.map2((x1, x2) -> x1 + x2, Ok(123), Ok(1)): Result[String, Int32]))
 
     @Test
-    def map202(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map2((x1,x2) -> x1 + x2, Ok(123), Err("e1")))
+    def map202(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map2((x1, x2) -> x1 + x2, Ok(123), Err("e1")))
 
     @Test
-    def map203(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map2((x1,x2) -> x1 + x2, Err("e1"), Ok(1)))
+    def map203(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map2((x1, x2) -> x1 + x2, Err("e1"), Ok(1)))
 
     @Test
-    def map204(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map2((x1,x2) -> x1 + x2, Err("e1"), (Err("e2"): Result[String, Int32])))
+    def map204(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map2((x1, x2) -> x1 + x2, Err("e1"), (Err("e2"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map3                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map301(): Unit \ Assert = assertEq(expected = Ok(126), (Result.map3((x1,x2,x3) -> x1 + x2 + x3, Ok(123), Ok(1), Ok(2)): Result[String, Int32]))
+    def map301(): Unit \ Assert = assertEq(expected = Ok(126), (Result.map3((x1, x2, x3) -> x1 + x2 + x3, Ok(123), Ok(1), Ok(2)): Result[String, Int32]))
 
     @Test
-    def map302(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1,x2,x3) -> x1 + x2 + x3, Ok(123), Ok(1), Err("e1")))
+    def map302(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1, x2, x3) -> x1 + x2 + x3, Ok(123), Ok(1), Err("e1")))
 
     @Test
-    def map303(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1,x2,x3) -> x1 + x2 + x3, Ok(123), Err("e1"), Ok(2)))
+    def map303(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1, x2, x3) -> x1 + x2 + x3, Ok(123), Err("e1"), Ok(2)))
 
     @Test
-    def map304(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1,x2,x3) -> x1 + x2 + x3, Err("e1"), Ok(1), Ok(2)))
+    def map304(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1, x2, x3) -> x1 + x2 + x3, Err("e1"), Ok(1), Ok(2)))
 
     @Test
-    def map305(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1,x2,x3) -> x1 + x2 + x3, Ok(123), Err("e1"), Err("e2")))
+    def map305(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1, x2, x3) -> x1 + x2 + x3, Ok(123), Err("e1"), Err("e2")))
 
     @Test
-    def map306(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1,x2,x3) -> x1 + x2 + x3, Err("e1"), Ok(1), Err("e2")))
+    def map306(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1, x2, x3) -> x1 + x2 + x3, Err("e1"), Ok(1), Err("e2")))
 
     @Test
-    def map307(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1,x2,x3) -> x1 + x2 + x3, Err("e1"), Err("e2"), (Err("e3"): Result[String, Int32])))
+    def map307(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map3((x1, x2, x3) -> x1 + x2 + x3, Err("e1"), Err("e2"), (Err("e3"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map4                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map401(): Unit \ Assert = assertEq(expected = Ok(129), (Result.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Ok(123), Ok(1), Ok(2), Ok(3)): Result[String, Int32]))
+    def map401(): Unit \ Assert = assertEq(expected = Ok(129), (Result.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Ok(123), Ok(1), Ok(2), Ok(3)): Result[String, Int32]))
 
     @Test
-    def map402(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Ok(123), Ok(1), Ok(2), Err("e1")))
+    def map402(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Ok(123), Ok(1), Ok(2), Err("e1")))
 
     @Test
-    def map403(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Ok(123), Ok(1), Err("e1"), Ok(3)))
+    def map403(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Ok(123), Ok(1), Err("e1"), Ok(3)))
 
     @Test
-    def map404(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Ok(123), Err("e1"), Ok(2), Ok(3)))
+    def map404(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Ok(123), Err("e1"), Ok(2), Ok(3)))
 
     @Test
-    def map405(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Err("e1"), Ok(1), Ok(2), Ok(3)))
+    def map405(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Err("e1"), Ok(1), Ok(2), Ok(3)))
 
     @Test
-    def map406(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Err("e1"), Err("e2"), Err("e3"), (Err("e4"): Result[String, Int32])))
+    def map406(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Err("e1"), Err("e2"), Err("e3"), (Err("e4"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map5                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map501(): Unit \ Assert = assertEq(expected = Ok(133), (Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4)): Result[String, Int32]))
+    def map501(): Unit \ Assert = assertEq(expected = Ok(133), (Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4)): Result[String, Int32]))
 
     @Test
-    def map502(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1")))
+    def map502(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1")))
 
     @Test
-    def map503(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4)))
+    def map503(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4)))
 
     @Test
-    def map504(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4)))
+    def map504(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4)))
 
     @Test
-    def map505(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4)))
+    def map505(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4)))
 
     @Test
-    def map506(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4)))
+    def map506(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4)))
 
     @Test
-    def map507(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Err("e1"), Err("e2"), Err("e3"), Err("e4"), (Err("e5"): Result[String, Int32])))
+    def map507(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Err("e1"), Err("e2"), Err("e3"), Err("e4"), (Err("e5"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map6                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map601(): Unit \ Assert = assertEq(expected = Ok(138), (Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5)): Result[String, Int32]))
+    def map601(): Unit \ Assert = assertEq(expected = Ok(138), (Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5)): Result[String, Int32]))
 
     @Test
-    def map602(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1")))
+    def map602(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1")))
 
     @Test
-    def map603(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5)))
+    def map603(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5)))
 
     @Test
-    def map604(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5)))
+    def map604(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5)))
 
     @Test
-    def map605(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5)))
+    def map605(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5)))
 
     @Test
-    def map606(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5)))
+    def map606(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5)))
 
     @Test
-    def map607(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5)))
+    def map607(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5)))
 
     @Test
-    def map608(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), (Err("e6"): Result[String, Int32])))
+    def map608(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), (Err("e6"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map7                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map701(): Unit \ Assert = assertEq(expected = Ok(144), (Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6)): Result[String, Int32]))
+    def map701(): Unit \ Assert = assertEq(expected = Ok(144), (Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6)): Result[String, Int32]))
 
     @Test
-    def map702(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1")))
+    def map702(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1")))
 
     @Test
-    def map703(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6)))
+    def map703(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6)))
 
     @Test
-    def map704(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6)))
+    def map704(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6)))
 
     @Test
-    def map705(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6)))
+    def map705(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6)))
 
     @Test
-    def map706(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6)))
+    def map706(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6)))
 
     @Test
-    def map707(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6)))
+    def map707(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6)))
 
     @Test
-    def map708(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6)))
+    def map708(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6)))
 
     @Test
-    def map709(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), (Err("e7"): Result[String, Int32])))
+    def map709(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), (Err("e7"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map8                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map801(): Unit \ Assert = assertEq(expected = Ok(151), (Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)): Result[String, Int32]))
+    def map801(): Unit \ Assert = assertEq(expected = Ok(151), (Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)): Result[String, Int32]))
 
     @Test
-    def map802(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Err("e1")))
+    def map802(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Err("e1")))
 
     @Test
-    def map803(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1"), Ok(7)))
+    def map803(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1"), Ok(7)))
 
     @Test
-    def map804(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6), Ok(7)))
+    def map804(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6), Ok(7)))
 
     @Test
-    def map805(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6), Ok(7)))
+    def map805(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6), Ok(7)))
 
     @Test
-    def map806(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6), Ok(7)))
+    def map806(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6), Ok(7)))
 
     @Test
-    def map807(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)))
+    def map807(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)))
 
     @Test
-    def map808(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)))
+    def map808(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)))
 
     @Test
-    def map809(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)))
+    def map809(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7)))
 
     @Test
-    def map810(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), Err("e7"), (Err("e8"): Result[String, Int32])))
+    def map810(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), Err("e7"), (Err("e8"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map9                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map901(): Unit \ Assert = assertEq(expected = Ok(159), (Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)): Result[String, Int32]))
+    def map901(): Unit \ Assert = assertEq(expected = Ok(159), (Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)): Result[String, Int32]))
 
     @Test
-    def map902(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Err("e1")))
+    def map902(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Err("e1")))
 
     @Test
-    def map903(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Err("e1"), Ok(8)))
+    def map903(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Err("e1"), Ok(8)))
 
     @Test
-    def map904(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1"), Ok(7), Ok(8)))
+    def map904(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1"), Ok(7), Ok(8)))
 
     @Test
-    def map905(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6), Ok(7), Ok(8)))
+    def map905(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6), Ok(7), Ok(8)))
 
     @Test
-    def map906(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6), Ok(7), Ok(8)))
+    def map906(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6), Ok(7), Ok(8)))
 
     @Test
-    def map907(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
+    def map907(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
 
     @Test
-    def map908(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
+    def map908(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
 
     @Test
-    def map909(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
+    def map909(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
 
     @Test
-    def map910(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
+    def map910(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8)))
 
     @Test
-    def map911(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), Err("e7"), Err("e8"), (Err("e9"): Result[String, Int32])))
+    def map911(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), Err("e7"), Err("e8"), (Err("e9"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map10                                                                   //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map1001(): Unit \ Assert = assertEq(expected = Ok(168), (Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)): Result[String, Int32]))
+    def map1001(): Unit \ Assert = assertEq(expected = Ok(168), (Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)): Result[String, Int32]))
 
     @Test
-    def map1002(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Err("e1")))
+    def map1002(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Err("e1")))
 
     @Test
-    def map1003(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Err("e1"), Ok(9)))
+    def map1003(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Err("e1"), Ok(9)))
 
     @Test
-    def map1004(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Err("e1"), Ok(8), Ok(9)))
+    def map1004(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Err("e1"), Ok(8), Ok(9)))
 
     @Test
-    def map1005(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1"), Ok(7), Ok(8), Ok(9)))
+    def map1005(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Err("e1"), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1006(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6), Ok(7), Ok(8), Ok(9)))
+    def map1006(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Ok(4), Err("e1"), Ok(6), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1007(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
+    def map1007(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Ok(3), Err("e1"), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1008(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
+    def map1008(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Ok(2), Err("e1"), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1009(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
+    def map1009(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Ok(1), Err("e1"), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1010(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
+    def map1010(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Ok(123), Err("e1"), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1011(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
+    def map1011(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Err("e1"), Ok(1), Ok(2), Ok(3), Ok(4), Ok(5), Ok(6), Ok(7), Ok(8), Ok(9)))
 
     @Test
-    def map1012(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), Err("e7"), Err("e8"), Err("e9"), (Err("e10"): Result[String, Int32])))
+    def map1012(): Unit \ Assert = assertEq(expected = Err("e1"), Result.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Err("e1"), Err("e2"), Err("e3"), Err("e4"), Err("e5"), Err("e6"), Err("e7"), Err("e8"), Err("e9"), (Err("e10"): Result[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // hash                                                                    //
@@ -812,7 +808,6 @@ mod TestResult {
 
     @Test
     def hash05(): Unit \ Assert = assertEq(expected = true, Hash.hash((Err(13i8): Result[Int8, Unit])) != Hash.hash((Err(255i16): Result[Int16, Unit])))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                              //

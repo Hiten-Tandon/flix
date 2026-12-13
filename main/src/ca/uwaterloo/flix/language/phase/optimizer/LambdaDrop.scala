@@ -99,7 +99,8 @@ object LambdaDrop {
     * are closure captured.
     */
   private def lambdaDrop(defn: MonoAst.Def)(implicit lctx: LocalContext, flix: Flix): MonoAst.Def = {
-    implicit val params: List[(MonoAst.FormalParam, ParamKind)] = paramKinds(lctx.recursiveCalls.toList, defn.spec.fparams)
+    implicit val params: List[(MonoAst.FormalParam, ParamKind)] =
+      paramKinds(lctx.recursiveCalls.toList, defn.spec.fparams)
     implicit val (newDefnSym, subst): (Symbol.VarSym, Substitution) = mkSubst(defn, params)
     val rewrittenExp = rewriteExp(defn.exp)(defn.sym, newDefnSym, subst, params)
     val body = mkLocalDefExpr(rewrittenExp, newDefnSym)
@@ -128,7 +129,7 @@ object LambdaDrop {
       visitExp(exp1)
       visitExp(exp2)
 
-    case expr@Expr.ApplyDef(sym, exps, _, _, _, _) =>
+    case expr @ Expr.ApplyDef(sym, exps, _, _, _, _) =>
       // Check for self-recursive call
       if (sym == sym0) {
         lctx.recursiveCalls.addOne(expr)
@@ -211,7 +212,12 @@ object LambdaDrop {
     *                   It is up to the caller to ensure which variables the substitution is defined over.
     * @param fparams0   the formal parameters and their [[ParamKind]]s of the function to rewrite.
     */
-  private def rewriteExp(expr0: MonoAst.Expr)(implicit oldDefnSym: Symbol.DefnSym, newDefnSym: Symbol.VarSym, subst: Substitution, fparams0: List[(MonoAst.FormalParam, ParamKind)]): MonoAst.Expr = expr0 match {
+  private def rewriteExp(expr0: MonoAst.Expr)(implicit
+    oldDefnSym: Symbol.DefnSym,
+    newDefnSym: Symbol.VarSym,
+    subst: Substitution,
+    fparams0: List[(MonoAst.FormalParam, ParamKind)]
+  ): MonoAst.Expr = expr0 match {
     case Expr.Cst(_, _, _) =>
       expr0
 
@@ -342,7 +348,9 @@ object LambdaDrop {
   /**
     * Returns a tuple with the new local def symbol and a substitution for every variable in `defn`.
     */
-  private def mkSubst(defn: MonoAst.Def, params: List[(MonoAst.FormalParam, ParamKind)])(implicit flix: Flix): (Symbol.VarSym, Substitution) = {
+  private def mkSubst(defn: MonoAst.Def, params: List[(MonoAst.FormalParam, ParamKind)])(implicit
+    flix: Flix
+  ): (Symbol.VarSym, Substitution) = {
     val nonConstantParams = params.filter { case (_, pkind) => pkind == ParamKind.NonConst }
     val substMap = nonConstantParams.map { case (fp, _) => fp.sym -> Symbol.freshVarSym(fp.sym) }.toMap
     val freshLocalDefSym = mkFreshLocalDefSym(defn)
@@ -357,7 +365,10 @@ object LambdaDrop {
     *
     * Otherwise, it is marked [[ParamKind.NonConst]]
     */
-  private def paramKinds(calls: List[Expr.ApplyDef], fparams: Nel[MonoAst.FormalParam]): List[(MonoAst.FormalParam, ParamKind)] = {
+  private def paramKinds(
+    calls: List[Expr.ApplyDef],
+    fparams: Nel[MonoAst.FormalParam]
+  ): List[(MonoAst.FormalParam, ParamKind)] = {
     val matrix = calls.map(call => ListOps.zip(fparams.toList, call.exps)).transpose
     matrix.map {
       case invocations =>
@@ -383,7 +394,7 @@ object LambdaDrop {
   private def hasDroppableParameters(calls: List[Expr.ApplyDef], fparams: Nel[MonoAst.FormalParam]): Boolean = {
     val kinds = paramKinds(calls, fparams)
     kinds.exists { case (_, pkind) => pkind == ParamKind.Const } &&
-      kinds.exists { case (_, pkind) => pkind == ParamKind.NonConst }
+    kinds.exists { case (_, pkind) => pkind == ParamKind.NonConst }
   }
 
   /** Returns a fresh [[Symbol.VarSym]] for a local def. */
@@ -403,7 +414,10 @@ object LambdaDrop {
     * @param subst  The variable substitution.
     * @param params The list of formal parameters and their [[ParamKind]].
     */
-  private def mkLocalDefExpr(exp0: Expr, sym: Symbol.VarSym)(implicit subst: Substitution, params: List[(MonoAst.FormalParam, ParamKind)]): Expr = {
+  private def mkLocalDefExpr(exp0: Expr, sym: Symbol.VarSym)(implicit
+    subst: Substitution,
+    params: List[(MonoAst.FormalParam, ParamKind)]
+  ): Expr = {
     val nonConstantParams = params.filter {
       case (_, pkind) => pkind == ParamKind.NonConst
     }

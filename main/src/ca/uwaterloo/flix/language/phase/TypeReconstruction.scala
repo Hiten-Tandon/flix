@@ -22,7 +22,9 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given def with the inferred body `exp0`.
     */
-  def visitDef(defn: KindedAst.Def, exp0: InferredAst.Expr, subst: SubstitutionTree)(implicit flix: Flix): TypedAst.Def = defn match {
+  def visitDef(defn: KindedAst.Def, exp0: InferredAst.Expr, subst: SubstitutionTree)(implicit
+    flix: Flix
+  ): TypedAst.Def = defn match {
     case KindedAst.Def(sym, spec0, _, loc) =>
       val spec = visitSpec(spec0)
       val exp = visitExp(exp0)(subst, flix)
@@ -35,16 +37,19 @@ object TypeReconstruction {
     * The declared type is kept as-is (like a def's declared return type): it is already fully
     * resolved, since a val has no type parameters to generalize.
     */
-  def visitVal(v: KindedAst.Val, exp0: InferredAst.Expr, subst: SubstitutionTree)(implicit flix: Flix): TypedAst.Val = v match {
-    case KindedAst.Val(sym, doc, ann, mod, tpe, _, loc) =>
-      val exp = visitExp(exp0)(subst, flix)
-      TypedAst.Val(doc, ann, mod, sym, tpe, exp, loc)
-  }
+  def visitVal(v: KindedAst.Val, exp0: InferredAst.Expr, subst: SubstitutionTree)(implicit flix: Flix): TypedAst.Val =
+    v match {
+      case KindedAst.Val(sym, doc, ann, mod, tpe, _, loc) =>
+        val exp = visitExp(exp0)(subst, flix)
+        TypedAst.Val(doc, ann, mod, sym, tpe, exp, loc)
+    }
 
   /**
     * Reconstructs types in the given sig with the inferred body `exp0`, if any.
     */
-  def visitSig(sig: KindedAst.Sig, exp0: Option[InferredAst.Expr], subst: SubstitutionTree)(implicit flix: Flix): TypedAst.Sig = sig match {
+  def visitSig(sig: KindedAst.Sig, exp0: Option[InferredAst.Expr], subst: SubstitutionTree)(implicit
+    flix: Flix
+  ): TypedAst.Sig = sig match {
     case KindedAst.Sig(sym, spec0, _, loc) =>
       val spec = visitSpec(spec0)
       val exp = exp0.map(visitExp(_)(subst, flix))
@@ -60,7 +65,9 @@ object TypeReconstruction {
       val fparams = fparams0.map(visitSpecFormalParam)
       val eff1 = eff.getOrElse(Type.Pure)
       // We do not perform substitution on any of the types because they should all be rigid.
-      val typedEconstrs = econstrs.map(ec => TypedAst.EqualityConstraint(Type.AssocType(ec.symUse, ec.tpe1, ec.tpe2.kind, ec.loc), ec.tpe2, ec.loc))
+      val typedEconstrs = econstrs.map(ec =>
+        TypedAst.EqualityConstraint(Type.AssocType(ec.symUse, ec.tpe1, ec.tpe2.kind, ec.loc), ec.tpe2, ec.loc)
+      )
       TypedAst.Spec(doc, ann, mod, tparams, fparams, sc, tpe, eff1, tconstrs, typedEconstrs)
   }
 
@@ -93,145 +100,164 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given expression.
     */
-  private def visitExp(exp0: InferredAst.Expr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr = exp0 match {
-    case InferredAst.Expr.Var(sym, tpe, loc) =>
-      TypedAst.Expr.Var(sym, visitType(tpe), loc)
+  private def visitExp(exp0: InferredAst.Expr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr =
+    exp0 match {
+      case InferredAst.Expr.Var(sym, tpe, loc) =>
+        TypedAst.Expr.Var(sym, visitType(tpe), loc)
 
-    case InferredAst.Expr.Val(symUse, tpe, loc) =>
-      TypedAst.Expr.Val(symUse, visitType(tpe), loc)
+      case InferredAst.Expr.Val(symUse, tpe, loc) =>
+        TypedAst.Expr.Val(symUse, visitType(tpe), loc)
 
-    case InferredAst.Expr.Hole(sym, scp, tpe, eff, loc) =>
-      TypedAst.Expr.Hole(sym, scp, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Hole(sym, scp, tpe, eff, loc) =>
+        TypedAst.Expr.Hole(sym, scp, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.HoleWithExp(exp, scp, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.HoleWithExp(e, scp, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.HoleWithExp(exp, scp, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.HoleWithExp(e, scp, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.OpenAs(symUse, exp, tpe, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.OpenAs(symUse, e, visitType(tpe), loc)
+      case InferredAst.Expr.OpenAs(symUse, exp, tpe, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.OpenAs(symUse, e, visitType(tpe), loc)
 
-    case InferredAst.Expr.Use(sym, alias, exp, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.Use(sym, alias, e, loc)
+      case InferredAst.Expr.Use(sym, alias, exp, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.Use(sym, alias, e, loc)
 
-    case InferredAst.Expr.Cst(cst, tpe, loc) =>
-      TypedAst.Expr.Cst(cst, visitType(tpe), loc)
+      case InferredAst.Expr.Cst(cst, tpe, loc) =>
+        TypedAst.Expr.Cst(cst, visitType(tpe), loc)
 
-    case e: InferredAst.Expr.ApplyExpr => visitApplyExpr(e)
+      case e: InferredAst.Expr.ApplyExpr => visitApplyExpr(e)
 
-    case InferredAst.Expr.Lambda(fparam, exp, tpe, loc) =>
-      val p = visitFormalParam(fparam)
-      val e = visitExp(exp)
-      TypedAst.Expr.Lambda(p, e, visitType(tpe), loc)
+      case InferredAst.Expr.Lambda(fparam, exp, tpe, loc) =>
+        val p = visitFormalParam(fparam)
+        val e = visitExp(exp)
+        TypedAst.Expr.Lambda(p, e, visitType(tpe), loc)
 
-    case InferredAst.Expr.Unary(sop, exp, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.Unary(sop, e, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Unary(sop, exp, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.Unary(sop, e, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Binary(sop, exp1, exp2, tpe, eff, loc) =>
-      val e1 = visitExp(exp1)
-      val e2 = visitExp(exp2)
-      TypedAst.Expr.Binary(sop, e1, e2, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Binary(sop, exp1, exp2, tpe, eff, loc) =>
+        val e1 = visitExp(exp1)
+        val e2 = visitExp(exp2)
+        TypedAst.Expr.Binary(sop, e1, e2, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.IfThenElse(exp1, exp2, exp3, tpe, eff, loc) =>
-      val e1 = visitExp(exp1)
-      val e2 = visitExp(exp2)
-      val e3 = visitExp(exp3)
-      TypedAst.Expr.IfThenElse(e1, e2, e3, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.IfThenElse(exp1, exp2, exp3, tpe, eff, loc) =>
+        val e1 = visitExp(exp1)
+        val e2 = visitExp(exp2)
+        val e3 = visitExp(exp3)
+        TypedAst.Expr.IfThenElse(e1, e2, e3, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Stm(exps, exp, tpe, eff, loc) =>
-      val es = exps.map(visitExp)
-      val e = visitExp(exp)
-      TypedAst.Expr.Stm(es, e, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Stm(exps, exp, tpe, eff, loc) =>
+        val es = exps.map(visitExp)
+        val e = visitExp(exp)
+        TypedAst.Expr.Stm(es, e, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Discard(exp, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.Discard(e, visitType(eff), loc)
+      case InferredAst.Expr.Discard(exp, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.Discard(e, visitType(eff), loc)
 
-    case InferredAst.Expr.Let(bnd, exp1, exp2, tpe, eff, loc) =>
-      val e1 = visitExp(exp1)
-      val e2 = visitExp(exp2)
-      TypedAst.Expr.Let(visitBinder(bnd), e1, e2, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Let(bnd, exp1, exp2, tpe, eff, loc) =>
+        val e1 = visitExp(exp1)
+        val e2 = visitExp(exp2)
+        TypedAst.Expr.Let(visitBinder(bnd), e1, e2, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.LocalDef(ann, bnd, fparams, exp1, exp2, tpe, eff, loc) =>
-      val fps = fparams.map(visitFormalParam)
-      val e1 = visitExp(exp1)
-      val e2 = visitExp(exp2)
-      TypedAst.Expr.LocalDef(ann, visitBinder(bnd), fps, e1, e2, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.LocalDef(ann, bnd, fparams, exp1, exp2, tpe, eff, loc) =>
+        val fps = fparams.map(visitFormalParam)
+        val e1 = visitExp(exp1)
+        val e2 = visitExp(exp2)
+        TypedAst.Expr.LocalDef(ann, visitBinder(bnd), fps, e1, e2, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Region(bnd, regSym, exp, tpe, eff, loc) =>
-      // Use the appropriate branch for the scope.
-      val e = visitExp(exp)(subst.branches.getOrElse(regSym, SubstitutionTree.empty), flix)
-      TypedAst.Expr.Region(visitBinder(bnd), regSym, e, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Region(bnd, regSym, exp, tpe, eff, loc) =>
+        // Use the appropriate branch for the scope.
+        val e = visitExp(exp)(subst.branches.getOrElse(regSym, SubstitutionTree.empty), flix)
+        TypedAst.Expr.Region(visitBinder(bnd), regSym, e, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Match(exp, rules, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      val rs = rules.map(visitMatchRule)
-      TypedAst.Expr.Match(e, rs, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Match(exp, rules, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        val rs = rules.map(visitMatchRule)
+        TypedAst.Expr.Match(e, rs, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.RestrictableChoose(star, exp, rules, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      val rs = rules.map(visitRestrictableChooseRule)
-      TypedAst.Expr.RestrictableChoose(star, e, rs, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.RestrictableChoose(star, exp, rules, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        val rs = rules.map(visitRestrictableChooseRule)
+        TypedAst.Expr.RestrictableChoose(star, e, rs, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.ExtMatch(exp, rules, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      val rs = rules.map(visitExtMatchRule)
-      TypedAst.Expr.ExtMatch(e, rs, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.ExtMatch(exp, rules, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        val rs = rules.map(visitExtMatchRule)
+        TypedAst.Expr.ExtMatch(e, rs, visitType(tpe), visitType(eff), loc)
 
-    case e: InferredAst.Expr.DataExpr => visitDataExpr(e)
+      case e: InferredAst.Expr.DataExpr => visitDataExpr(e)
 
-    case InferredAst.Expr.Ascribe(exp, expectedType, expectedEff, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.Ascribe(e, expectedType, expectedEff, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Ascribe(exp, expectedType, expectedEff, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.Ascribe(e, expectedType, expectedEff, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.InstanceOf(exp, clazz, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.InstanceOf(e, clazz, loc)
+      case InferredAst.Expr.InstanceOf(exp, clazz, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.InstanceOf(e, clazz, loc)
 
-    case InferredAst.Expr.CheckedCast(cast, exp, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.CheckedCast(cast, e, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.CheckedCast(cast, exp, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.CheckedCast(cast, e, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.UncheckedCast(exp, declaredType, declaredEff, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.UncheckedCast(e, declaredType.map(visitType), declaredEff.map(visitType), visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.UncheckedCast(exp, declaredType, declaredEff, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.UncheckedCast(
+          e,
+          declaredType.map(visitType),
+          declaredEff.map(visitType),
+          visitType(tpe),
+          visitType(eff),
+          loc
+        )
 
-    case InferredAst.Expr.Unsafe(exp, runEff, asEff, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.Unsafe(e, runEff, asEff, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Unsafe(exp, runEff, asEff, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.Unsafe(e, runEff, asEff, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.TryCatch(exp, rules, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      val rs = rules.map(visitCatchRule)
-      TypedAst.Expr.TryCatch(e, rs, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.TryCatch(exp, rules, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        val rs = rules.map(visitCatchRule)
+        TypedAst.Expr.TryCatch(e, rs, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Throw(exp, tpe, eff, loc) =>
-      val e = visitExp(exp)
-      TypedAst.Expr.Throw(e, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.Throw(exp, tpe, eff, loc) =>
+        val e = visitExp(exp)
+        TypedAst.Expr.Throw(e, visitType(tpe), visitType(eff), loc)
 
-    case InferredAst.Expr.Handler(symUse, rules, bodyType, bodyEff, handledEff, tpe, loc) =>
-      val rs = rules.map(visitHandlerRule)
-      TypedAst.Expr.Handler(symUse, rs, visitType(bodyType), visitType(bodyEff), visitType(handledEff), visitType(tpe), loc)
+      case InferredAst.Expr.Handler(symUse, rules, bodyType, bodyEff, handledEff, tpe, loc) =>
+        val rs = rules.map(visitHandlerRule)
+        TypedAst.Expr.Handler(
+          symUse,
+          rs,
+          visitType(bodyType),
+          visitType(bodyEff),
+          visitType(handledEff),
+          visitType(tpe),
+          loc
+        )
 
-    case InferredAst.Expr.RunWith(exp1, exp2, tpe, eff, loc) =>
-      val e1 = visitExp(exp1)
-      val e2 = visitExp(exp2)
-      TypedAst.Expr.RunWith(e1, e2, visitType(tpe), visitType(eff), loc)
+      case InferredAst.Expr.RunWith(exp1, exp2, tpe, eff, loc) =>
+        val e1 = visitExp(exp1)
+        val e2 = visitExp(exp2)
+        TypedAst.Expr.RunWith(e1, e2, visitType(tpe), visitType(eff), loc)
 
-    case e: InferredAst.Expr.JvmExpr => visitJvmExpr(e)
+      case e: InferredAst.Expr.JvmExpr => visitJvmExpr(e)
 
-    case e: InferredAst.Expr.ChannelExpr => visitChannelExpr(e)
+      case e: InferredAst.Expr.ChannelExpr => visitChannelExpr(e)
 
-    case e: InferredAst.Expr.FixpointExpr => visitFixpointExpr(e)
+      case e: InferredAst.Expr.FixpointExpr => visitFixpointExpr(e)
 
-    case InferredAst.Expr.Error(m, tpe, eff) =>
-      TypedAst.Expr.Error(m, visitType(tpe), visitType(eff))
-  }
+      case InferredAst.Expr.Error(m, tpe, eff) =>
+        TypedAst.Expr.Error(m, visitType(tpe), visitType(eff))
+    }
 
   /** Reconstructs types in the application `exp0`. */
-  private def visitApplyExpr(exp0: InferredAst.Expr.ApplyExpr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr = exp0 match {
+  private def visitApplyExpr(exp0: InferredAst.Expr.ApplyExpr)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case InferredAst.Expr.ApplyClo(exp1, exp2, tpe, eff, loc) =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
@@ -239,11 +265,28 @@ object TypeReconstruction {
 
     case InferredAst.Expr.ApplyDef(symUse, exps, targs, itpe, tpe, eff, loc) =>
       val es = exps.map(visitExp)
-      TypedAst.Expr.ApplyDef(symUse, es, targs.map(visitType), visitType(itpe), visitType(tpe), visitType(eff), ApplyPosition.NonTail, loc)
+      TypedAst.Expr.ApplyDef(
+        symUse,
+        es,
+        targs.map(visitType),
+        visitType(itpe),
+        visitType(tpe),
+        visitType(eff),
+        ApplyPosition.NonTail,
+        loc
+      )
 
     case InferredAst.Expr.ApplyLocalDef(symUse, exps, arrowTpe, tpe, eff, loc) =>
       val es = exps.map(visitExp)
-      TypedAst.Expr.ApplyLocalDef(symUse, es, visitType(arrowTpe), visitType(tpe), visitType(eff), ApplyPosition.NonTail, loc)
+      TypedAst.Expr.ApplyLocalDef(
+        symUse,
+        es,
+        visitType(arrowTpe),
+        visitType(tpe),
+        visitType(eff),
+        ApplyPosition.NonTail,
+        loc
+      )
 
     case InferredAst.Expr.ApplyOp(symUse, exps, tpe, eff, loc) =>
       val es = exps.map(visitExp)
@@ -251,11 +294,24 @@ object TypeReconstruction {
 
     case InferredAst.Expr.ApplySig(symUse, exps, targ, targs, itpe, tpe, eff, loc) =>
       val es = exps.map(visitExp)
-      TypedAst.Expr.ApplySig(symUse, es, visitType(targ), targs.map(visitType), visitType(itpe), visitType(tpe), visitType(eff), ApplyPosition.NonTail, loc)
+      TypedAst.Expr.ApplySig(
+        symUse,
+        es,
+        visitType(targ),
+        targs.map(visitType),
+        visitType(itpe),
+        visitType(tpe),
+        visitType(eff),
+        ApplyPosition.NonTail,
+        loc
+      )
   }
 
   /** Reconstructs types in the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(exp0: InferredAst.Expr.DataExpr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr = exp0 match {
+  private def visitDataExpr(exp0: InferredAst.Expr.DataExpr)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case InferredAst.Expr.Tag(symUse, exps, tpe, eff, loc) =>
       val es = exps.map(visitExp)
       TypedAst.Expr.Tag(symUse, es, visitType(tpe), visitType(eff), loc)
@@ -355,7 +411,10 @@ object TypeReconstruction {
   }
 
   /** Reconstructs types in the Java interop expression `exp0`. */
-  private def visitJvmExpr(exp0: InferredAst.Expr.JvmExpr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr = exp0 match {
+  private def visitJvmExpr(exp0: InferredAst.Expr.JvmExpr)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case InferredAst.Expr.InvokeConstructor(exps, jvar, tpe, eff, loc) =>
       val es0 = exps.map(visitExp)
       val constructorTpe = subst(jvar)
@@ -441,7 +500,10 @@ object TypeReconstruction {
   }
 
   /** Reconstructs types in the channel or concurrency expression `exp0`. */
-  private def visitChannelExpr(exp0: InferredAst.Expr.ChannelExpr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr = exp0 match {
+  private def visitChannelExpr(exp0: InferredAst.Expr.ChannelExpr)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case InferredAst.Expr.NewChannel(exp, tpe, eff, loc) =>
       val e = visitExp(exp)
       TypedAst.Expr.NewChannel(e, visitType(tpe), visitType(eff), loc)
@@ -472,7 +534,10 @@ object TypeReconstruction {
   }
 
   /** Reconstructs types in the Datalog expression `exp0`. */
-  private def visitFixpointExpr(exp0: InferredAst.Expr.FixpointExpr)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Expr = exp0 match {
+  private def visitFixpointExpr(exp0: InferredAst.Expr.FixpointExpr)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Expr = exp0 match {
     case InferredAst.Expr.FixpointConstraintSet(cs0, tpe, loc) =>
       val cs = cs0.map(visitConstraint)
       TypedAst.Expr.FixpointConstraintSet(cs, visitType(tpe), loc)
@@ -512,7 +577,9 @@ object TypeReconstruction {
   /**
     * Returns the given arguments `es` with varargs arguments wrapped in a VectorLit if needed.
     */
-  private def getArgumentsWithVarArgs(method: JavaMethod, es: List[TypedAst.Expr], loc: SourceLocation)(implicit flix: Flix): List[TypedAst.Expr] = {
+  private def getArgumentsWithVarArgs(method: JavaMethod, es: List[TypedAst.Expr], loc: SourceLocation)(implicit
+    flix: Flix
+  ): List[TypedAst.Expr] = {
     if (!method.isVarArgs) return es
 
     val descriptor = method.ref.descriptor
@@ -555,7 +622,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given constraint.
     */
-  private def visitConstraint(c0: InferredAst.Constraint)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Constraint = c0 match {
+  private def visitConstraint(c0: InferredAst.Constraint)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Constraint = c0 match {
     case InferredAst.Constraint(cparams0, head0, body0, loc) =>
       val head = visitHeadPredicate(head0)
       val body = body0.map(visitBodyPredicate)
@@ -566,7 +636,9 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given constraint param.
     */
-  private def visitConstraintParam(cparam: InferredAst.ConstraintParam)(implicit subst: SubstitutionTree): TypedAst.ConstraintParam = cparam match {
+  private def visitConstraintParam(cparam: InferredAst.ConstraintParam)(implicit
+    subst: SubstitutionTree
+  ): TypedAst.ConstraintParam = cparam match {
     case InferredAst.ConstraintParam(bnd, tpe, loc) =>
       TypedAst.ConstraintParam(visitBinder(bnd), visitType(tpe), loc)
   }
@@ -574,7 +646,9 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given predicate param.
     */
-  private def visitPredicateParam(pparam: InferredAst.PredicateParam)(implicit subst: SubstitutionTree): TypedAst.PredicateParam = pparam match {
+  private def visitPredicateParam(pparam: InferredAst.PredicateParam)(implicit
+    subst: SubstitutionTree
+  ): TypedAst.PredicateParam = pparam match {
     case InferredAst.PredicateParam(pred, tpe, loc) =>
       TypedAst.PredicateParam(pred, visitType(tpe), loc)
   }
@@ -582,7 +656,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given JVM constructor.
     */
-  private def visitJvmConstructor(constructor: InferredAst.JvmConstructor)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: InferredAst.JvmConstructor)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.JvmConstructor = constructor match {
     case InferredAst.JvmConstructor(exp, retTpe, eff, loc) =>
       val e = visitExp(exp)
       TypedAst.JvmConstructor(e, retTpe, eff, loc)
@@ -591,7 +668,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given JVM method.
     */
-  private def visitJvmMethod(method: InferredAst.JvmMethod)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.JvmMethod = method match {
+  private def visitJvmMethod(method: InferredAst.JvmMethod)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.JvmMethod = method match {
     case InferredAst.JvmMethod(ann, ident, fparams, exp, retTpe, eff, loc) =>
       val fps = fparams.map(visitFormalParam)
       val e = visitExp(exp)
@@ -601,7 +681,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given catch rule.
     */
-  private def visitCatchRule(rule: InferredAst.CatchRule)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.CatchRule = rule match {
+  private def visitCatchRule(rule: InferredAst.CatchRule)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.CatchRule = rule match {
     case InferredAst.CatchRule(bnd, clazz, exp, loc) =>
       val e = visitExp(exp)
       TypedAst.CatchRule(visitBinder(bnd), clazz, e, loc)
@@ -610,7 +693,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given handler rule.
     */
-  private def visitHandlerRule(rule: InferredAst.HandlerRule)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.HandlerRule = rule match {
+  private def visitHandlerRule(rule: InferredAst.HandlerRule)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.HandlerRule = rule match {
     case InferredAst.HandlerRule(symUse, fparams, exp, loc) =>
       val fps = fparams.map(visitFormalParam)
       val e = visitExp(exp)
@@ -620,7 +706,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given match rule.
     */
-  private def visitMatchRule(rule: InferredAst.MatchRule)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.MatchRule = rule match {
+  private def visitMatchRule(rule: InferredAst.MatchRule)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.MatchRule = rule match {
     case InferredAst.MatchRule(pat, guard, exp, loc) =>
       val p = visitPattern(pat)
       val g = guard.map(visitExp)
@@ -631,7 +720,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given restrictable choose rule.
     */
-  private def visitRestrictableChooseRule(rule: InferredAst.RestrictableChooseRule)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.RestrictableChooseRule = rule match {
+  private def visitRestrictableChooseRule(rule: InferredAst.RestrictableChooseRule)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.RestrictableChooseRule = rule match {
     case InferredAst.RestrictableChooseRule(pat, exp) =>
       val p = visitRestrictableChoosePattern(pat)
       val e = visitExp(exp)
@@ -641,7 +733,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given ext-match rule.
     */
-  private def visitExtMatchRule(rule: InferredAst.ExtMatchRule)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.ExtMatchRule = rule match {
+  private def visitExtMatchRule(rule: InferredAst.ExtMatchRule)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.ExtMatchRule = rule match {
     case InferredAst.ExtMatchRule(pat, exp, loc) =>
       val p = visitExtPat(pat)
       val e = visitExp(exp)
@@ -651,7 +746,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given select channel rule.
     */
-  private def visitSelectChannelRule(rule: InferredAst.SelectChannelRule)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.SelectChannelRule = rule match {
+  private def visitSelectChannelRule(rule: InferredAst.SelectChannelRule)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.SelectChannelRule = rule match {
     case InferredAst.SelectChannelRule(bnd, chan, exp, loc) =>
       val c = visitExp(chan)
       val e = visitExp(exp)
@@ -661,7 +759,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given par-yield fragment.
     */
-  private def visitParYieldFragment(frag: InferredAst.ParYieldFragment)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.ParYieldFragment = frag match {
+  private def visitParYieldFragment(frag: InferredAst.ParYieldFragment)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.ParYieldFragment = frag match {
     case InferredAst.ParYieldFragment(pat, exp, loc) =>
       val p = visitPattern(pat)
       val e = visitExp(exp)
@@ -702,7 +803,9 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given restrictable choose pattern.
     */
-  private def visitRestrictableChoosePattern(pat0: InferredAst.RestrictableChoosePattern)(implicit subst: SubstitutionTree): TypedAst.RestrictableChoosePattern = pat0 match {
+  private def visitRestrictableChoosePattern(pat0: InferredAst.RestrictableChoosePattern)(implicit
+    subst: SubstitutionTree
+  ): TypedAst.RestrictableChoosePattern = pat0 match {
     case InferredAst.RestrictableChoosePattern.Tag(symUse, pats, tpe, loc) =>
       val ps = pats.map(visitVarOrWild)
       TypedAst.RestrictableChoosePattern.Tag(symUse, ps, visitType(tpe), loc)
@@ -714,7 +817,9 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given variable or wildcard pattern.
     */
-  private def visitVarOrWild(pat0: InferredAst.RestrictableChoosePattern.VarOrWild)(implicit subst: SubstitutionTree): TypedAst.RestrictableChoosePattern.VarOrWild = pat0 match {
+  private def visitVarOrWild(pat0: InferredAst.RestrictableChoosePattern.VarOrWild)(implicit
+    subst: SubstitutionTree
+  ): TypedAst.RestrictableChoosePattern.VarOrWild = pat0 match {
     case InferredAst.RestrictableChoosePattern.Wild(tpe, loc) =>
       TypedAst.RestrictableChoosePattern.Wild(visitType(tpe), loc)
 
@@ -728,22 +833,25 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given ext pattern.
     */
-  private def visitExtPat(pat0: InferredAst.ExtPattern)(implicit subst: SubstitutionTree): TypedAst.ExtPattern = pat0 match {
-    case InferredAst.ExtPattern.Default(loc) =>
-      TypedAst.ExtPattern.Default(loc)
+  private def visitExtPat(pat0: InferredAst.ExtPattern)(implicit subst: SubstitutionTree): TypedAst.ExtPattern =
+    pat0 match {
+      case InferredAst.ExtPattern.Default(loc) =>
+        TypedAst.ExtPattern.Default(loc)
 
-    case InferredAst.ExtPattern.Tag(label, pats, loc) =>
-      val ps = pats.map(visitExtTagPat)
-      TypedAst.ExtPattern.Tag(label, ps, loc)
+      case InferredAst.ExtPattern.Tag(label, pats, loc) =>
+        val ps = pats.map(visitExtTagPat)
+        TypedAst.ExtPattern.Tag(label, ps, loc)
 
-    case InferredAst.ExtPattern.Error(loc) =>
-      TypedAst.ExtPattern.Error(loc)
-  }
+      case InferredAst.ExtPattern.Error(loc) =>
+        TypedAst.ExtPattern.Error(loc)
+    }
 
   /**
     * Reconstructs types in the given ext tag pattern.
     */
-  private def visitExtTagPat(pat0: InferredAst.ExtTagPattern)(implicit subst: SubstitutionTree): TypedAst.ExtTagPattern = pat0 match {
+  private def visitExtTagPat(pat0: InferredAst.ExtTagPattern)(implicit
+    subst: SubstitutionTree
+  ): TypedAst.ExtTagPattern = pat0 match {
     case InferredAst.ExtTagPattern.Wild(tpe, loc) =>
       TypedAst.ExtTagPattern.Wild(visitType(tpe), loc)
 
@@ -760,7 +868,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given head predicate.
     */
-  private def visitHeadPredicate(head0: InferredAst.Predicate.Head)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Predicate.Head = head0 match {
+  private def visitHeadPredicate(head0: InferredAst.Predicate.Head)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Predicate.Head = head0 match {
     case InferredAst.Predicate.Head.Atom(pred, den, terms, tpe, loc) =>
       val ts = terms.map(visitExp)
       TypedAst.Predicate.Head.Atom(pred, den, ts, visitType(tpe), loc)
@@ -769,7 +880,10 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given body predicate.
     */
-  private def visitBodyPredicate(body0: InferredAst.Predicate.Body)(implicit subst: SubstitutionTree, flix: Flix): TypedAst.Predicate.Body = body0 match {
+  private def visitBodyPredicate(body0: InferredAst.Predicate.Body)(implicit
+    subst: SubstitutionTree,
+    flix: Flix
+  ): TypedAst.Predicate.Body = body0 match {
     case InferredAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, tpe, loc) =>
       val ts = terms.map(visitPattern)
       TypedAst.Predicate.Body.Atom(pred, den, polarity, fixity, ts, visitType(tpe), loc)
@@ -802,7 +916,7 @@ object TypeReconstruction {
     case Type.Apply(Type.Cst(TypeConstructor.Complement, _), tpe, loc) =>
       Type.mkComplement(visitType(tpe), loc)
 
-    case app@Type.Apply(tpe1, tpe2, loc) =>
+    case app @ Type.Apply(tpe1, tpe2, loc) =>
       app.renew(visitType(tpe1), visitType(tpe2), loc)
 
     case _ => subst(tpe0)
@@ -818,7 +932,9 @@ object TypeReconstruction {
   /**
     * Reconstructs types in the given fparam.
     */
-  private def visitFormalParam(fparam: InferredAst.FormalParam)(implicit subst: SubstitutionTree): TypedAst.FormalParam = fparam match {
+  private def visitFormalParam(fparam: InferredAst.FormalParam)(implicit
+    subst: SubstitutionTree
+  ): TypedAst.FormalParam = fparam match {
     case InferredAst.FormalParam(bnd, tpe, src, loc) =>
       TypedAst.FormalParam(visitBinder(bnd), visitType(tpe), src, Decreasing.NonDecreasing, loc)
   }

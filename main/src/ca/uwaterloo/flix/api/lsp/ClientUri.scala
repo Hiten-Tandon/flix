@@ -86,7 +86,8 @@ object ClientUri {
   def addSource(flix: Flix, name: SourceName, text: String): Unit = name match {
     case SourceName.PathName(path) => flix.addSource(path, text, SecurityContext.Unrestricted)
     case SourceName.UriName(uri) => flix.addSource(uri, text, SecurityContext.Unrestricted)
-    case SourceName.PackageEntry(_, _) => throw InternalCompilerException(s"Unexpected package entry '$name' from a client.", SourceLocation.Unknown)
+    case SourceName.PackageEntry(_, _) =>
+      throw InternalCompilerException(s"Unexpected package entry '$name' from a client.", SourceLocation.Unknown)
   }
 
   /**
@@ -95,7 +96,8 @@ object ClientUri {
   def remSource(flix: Flix, name: SourceName): Unit = name match {
     case SourceName.PathName(path) => flix.remSource(path)
     case SourceName.UriName(uri) => flix.remSource(uri)
-    case SourceName.PackageEntry(_, _) => throw InternalCompilerException(s"Unexpected package entry '$name' from a client.", SourceLocation.Unknown)
+    case SourceName.PackageEntry(_, _) =>
+      throw InternalCompilerException(s"Unexpected package entry '$name' from a client.", SourceLocation.Unknown)
   }
 
   /**

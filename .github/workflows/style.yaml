@@ -2,7 +2,6 @@ name: Style
 on:
   pull_request:
     types: [opened, edited, synchronize]
-
 # Checks in this workflow should be cheap,
 # since they run whenever a PR is edited
 jobs:
@@ -16,7 +15,6 @@ jobs:
     steps:
       - name: Check out master
         uses: actions/checkout@v5
-
       - name: Check commit message for semantic tag
         uses: actions/github-script@v7
         with:
@@ -24,8 +22,8 @@ jobs:
           # The PR title is used automatically as the commit message,
           # so we require it to be styled as a semantic commit
           script: >
-            const title = context.payload.pull_request.title;
-            if (title.match(process.env.regex) === null) {
+            const title = context.payload.pull_request.title; if (title.match(process.env.regex) === null) {
+
               throw new Error("Invalid commit message '" + title + "'.")
             }
 

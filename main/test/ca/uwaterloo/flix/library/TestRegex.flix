@@ -1422,13 +1422,13 @@ mod TestRegex {
 
     @Test
     def capture02(): Unit \ Assert =
-        assertEq(expected = List#{"2025","01","02"}, Regex.capture(regex"(-?\\d{4,})-(\\d{2})-(\\d{2})", "2025-01-02"))
+        assertEq(expected = List#{"2025", "01", "02"}, Regex.capture(regex"(-?\\d{4,})-(\\d{2})-(\\d{2})", "2025-01-02"))
 
     @Test
     def capture03(): Unit \ Assert =
-        assertEq(expected = List#{"2025","01","01","02"}, Regex.capture(regex"(-?\\d{4,})-((\\d{2}))-(\\d{2})", "2025-01-02"))
+        assertEq(expected = List#{"2025", "01", "01", "02"}, Regex.capture(regex"(-?\\d{4,})-((\\d{2}))-(\\d{2})", "2025-01-02"))
     @Test
     def capture04(): Unit \ Assert =
-        assertEq(expected = List#{"2025","01",""}, Regex.capture(regex"(\\d{4,})-(\\d{2})-(\\d{2})?", "2025-01-"))
+        assertEq(expected = List#{"2025", "01", ""}, Regex.capture(regex"(\\d{4,})-(\\d{2})-(\\d{2})?", "2025-01-"))
 
 }

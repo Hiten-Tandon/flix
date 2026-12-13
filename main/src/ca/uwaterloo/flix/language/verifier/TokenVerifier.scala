@@ -46,7 +46,10 @@ object TokenVerifier {
   private def checkSemanticTokens(src: Source, tokens: SourceTokens): Unit = {
     val expected = tokens.tokens.filter(_.kind.isSemantic)
     if (!expected.sameElements(tokens.semanticTokens)) {
-      throw InternalCompilerException(s"Semantic tokens of '${src.name}' do not match its tokens.", SourceLocation.Unknown)
+      throw InternalCompilerException(
+        s"Semantic tokens of '${src.name}' do not match its tokens.",
+        SourceLocation.Unknown
+      )
     }
   }
 
@@ -191,7 +194,8 @@ object TokenVerifier {
 
   private def wrongPositionRange(found: Token): Nothing = {
     val loc = found.mkSourceLocation()
-    val positionRangeString = s"${found.start.lineOneIndexed}:${found.start.colOneIndexed} - ${found.end.lineOneIndexed}:${found.end.colOneIndexed}"
+    val positionRangeString =
+      s"${found.start.lineOneIndexed}:${found.start.colOneIndexed} - ${found.end.lineOneIndexed}:${found.end.colOneIndexed}"
     val msg =
       s""">> Invalid position range: $positionRangeString.
          |
@@ -214,8 +218,10 @@ object TokenVerifier {
 
   private def outOfOrderPositions(left: Token, right: Token): Nothing = {
     val loc = left.mkSourceLocation()
-    val leftPos = s"${left.start.lineOneIndexed}:${left.start.colOneIndexed} - ${left.end.lineOneIndexed}:${left.end.colOneIndexed}"
-    val rightPos = s"${right.start.lineOneIndexed}:${right.start.colOneIndexed} - ${right.end.lineOneIndexed}:${right.end.colOneIndexed}"
+    val leftPos =
+      s"${left.start.lineOneIndexed}:${left.start.colOneIndexed} - ${left.end.lineOneIndexed}:${left.end.colOneIndexed}"
+    val rightPos =
+      s"${right.start.lineOneIndexed}:${right.start.colOneIndexed} - ${right.end.lineOneIndexed}:${right.end.colOneIndexed}"
     val msg =
       s""">> Overlapping tokens (position): $leftPos and $rightPos.
          |

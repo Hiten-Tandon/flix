@@ -65,7 +65,8 @@ object AtomicOp {
 
   case object VectorLength extends DataOp
 
-  case class StructNew(sym: Symbol.StructSym, mutability: Mutability, fields: List[Symbol.StructFieldSym]) extends DataOp
+  case class StructNew(sym: Symbol.StructSym, mutability: Mutability, fields: List[Symbol.StructFieldSym])
+      extends DataOp
 
   case class StructGet(sym: Symbol.StructFieldSym) extends DataOp
 

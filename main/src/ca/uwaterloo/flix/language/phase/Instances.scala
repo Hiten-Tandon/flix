@@ -42,10 +42,16 @@ object Instances {
   /**
     * Validates instances and traits in the given AST root.
     */
-  def run(root: TypedAst.Root, oldRoot: TypedAst.Root, changeSet: ChangeSet)(implicit flix: Flix): (TypedAst.Root, List[InstanceError]) = {
+  def run(root: TypedAst.Root, oldRoot: TypedAst.Root, changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): (TypedAst.Root, List[InstanceError]) = {
     implicit val sctx: SharedContext = SharedContext.mk()
     flix.phase("Instances") {
-      val instances = changeSet.updateStaleValueLists(root.instances, oldRoot.instances, (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor)(ParOps.parMapValueList2(_)(checkInstancesOfTrait(_, root)))
+      val instances = changeSet.updateStaleValueLists(
+        root.instances,
+        oldRoot.instances,
+        (i1: TypedAst.Instance, i2: TypedAst.Instance) => i1.tpe.typeConstructor == i2.tpe.typeConstructor
+      )(ParOps.parMapValueList2(_)(checkInstancesOfTrait(_, root)))
       (root.copy(instances = instances), sctx.errors.asScala.toList)
     }
   }
@@ -61,15 +67,17 @@ object Instances {
     case TypedAst.Instance(_, _, _, trt, _, tpe, _, _, _, _, ns, _) =>
       val instNs = ns.idents.map(_.name)
       tpe.typeConstructor match {
-      // Case 1: Enum type in the same namespace or companion module as the instance: not an orphan
-      case Some(TypeConstructor.Enum(enumSym, _)) if enumSym.namespace == instNs || (enumSym.namespace :+ enumSym.name) == instNs => ()
-      // Case 2: Struct type in the same namespace or companion module as the instance: not an orphan
-      case Some(TypeConstructor.Struct(structSym, _)) if structSym.namespace == instNs || (structSym.namespace :+ structSym.name) == instNs => ()
-      // Case 3: Any type in the trait namespace or companion module: not an orphan
-      case _ if trt.sym.namespace == instNs || (trt.sym.namespace :+ trt.sym.name) == instNs => ()
-      // Case 4: Any type outside the trait companion namespace and enum declaration namespace: orphan
-      case _ => sctx.errors.add(InstanceError.OrphanInstance(trt.sym, tpe, trt.loc))
-    }
+        // Case 1: Enum type in the same namespace or companion module as the instance: not an orphan
+        case Some(TypeConstructor.Enum(enumSym, _))
+            if enumSym.namespace == instNs || (enumSym.namespace :+ enumSym.name) == instNs => ()
+        // Case 2: Struct type in the same namespace or companion module as the instance: not an orphan
+        case Some(TypeConstructor.Struct(structSym, _))
+            if structSym.namespace == instNs || (structSym.namespace :+ structSym.name) == instNs => ()
+        // Case 3: Any type in the trait namespace or companion module: not an orphan
+        case _ if trt.sym.namespace == instNs || (trt.sym.namespace :+ trt.sym.name) == instNs => ()
+        // Case 4: Any type outside the trait companion namespace and enum declaration namespace: orphan
+        case _ => sctx.errors.add(InstanceError.OrphanInstance(trt.sym, tpe, trt.loc))
+      }
   }
 
   /**
@@ -81,77 +89,84 @@ object Instances {
     */
   private def checkSimple(inst: TypedAst.Instance)(implicit sctx: SharedContext): Boolean = inst match {
     case TypedAst.Instance(_, _, _, trt, _, tpe, _, _, _, _, _, _) => tpe match {
-      case _: Type.Cst => true
-      case _: Type.Var =>
-        sctx.errors.add(InstanceError.ComplexInstance(tpe, trt.sym, trt.loc))
-        false
-      case _: Type.Apply =>
-        var notFound = true
-        // ensure that the head is a concrete type
-        tpe.typeConstructor match {
-          case None =>
-            sctx.errors.add(InstanceError.ComplexInstance(tpe, trt.sym, trt.loc))
-            notFound = false
-          case Some(_) => ()
-        }
-        tpe.typeArguments.foldLeft(List.empty[Type.Var]) {
-          // Case 1: Type variable
-          case (seen, tvar: Type.Var) =>
-            // Case 1.1 We've seen it already. Error.
-            if (seen.contains(tvar)) {
-              sctx.errors.add(InstanceError.DuplicateTypeVar(tvar, trt.sym, tvar.loc))
+        case _: Type.Cst => true
+        case _: Type.Var =>
+          sctx.errors.add(InstanceError.ComplexInstance(tpe, trt.sym, trt.loc))
+          false
+        case _: Type.Apply =>
+          var notFound = true
+          // ensure that the head is a concrete type
+          tpe.typeConstructor match {
+            case None =>
+              sctx.errors.add(InstanceError.ComplexInstance(tpe, trt.sym, trt.loc))
+              notFound = false
+            case Some(_) => ()
+          }
+          tpe.typeArguments.foldLeft(List.empty[Type.Var]) {
+            // Case 1: Type variable
+            case (seen, tvar: Type.Var) =>
+              // Case 1.1 We've seen it already. Error.
+              if (seen.contains(tvar)) {
+                sctx.errors.add(InstanceError.DuplicateTypeVar(tvar, trt.sym, tvar.loc))
+                notFound = false
+                seen
+              }
+              // Case 1.2 We haven't seen it before. Add it to the list.
+              else
+                tvar :: seen
+            // Case 2: Non-variable. Error.
+            case (seen, _) =>
+              sctx.errors.add(InstanceError.ComplexInstance(tpe, trt.sym, trt.loc))
               notFound = false
               seen
-            }
-            // Case 1.2 We haven't seen it before. Add it to the list.
-            else
-              tvar :: seen
-          // Case 2: Non-variable. Error.
-          case (seen, _) =>
-            sctx.errors.add(InstanceError.ComplexInstance(tpe, trt.sym, trt.loc))
-            notFound = false
-            seen
-        }
-        notFound
+          }
+          notFound
 
-      case Type.Alias(alias, _, _, _) =>
-        sctx.errors.add(InstanceError.IllegalTypeAliasInstance(alias.sym, trt.sym, trt.loc))
-        false
-      case Type.AssocType(assoc, _, _, loc) =>
-        sctx.errors.add(InstanceError.IllegalAssocTypeInstance(assoc.sym, trt.sym, loc))
-        false
+        case Type.Alias(alias, _, _, _) =>
+          sctx.errors.add(InstanceError.IllegalTypeAliasInstance(alias.sym, trt.sym, trt.loc))
+          false
+        case Type.AssocType(assoc, _, _, loc) =>
+          sctx.errors.add(InstanceError.IllegalAssocTypeInstance(assoc.sym, trt.sym, loc))
+          false
 
-      case Type.JvmToType(_, loc) => throw InternalCompilerException("unexpected JVM type in instance declaration", loc)
-      case Type.JvmToEff(_, loc) => throw InternalCompilerException("unexpected JVM eff in instance declaration", loc)
-      case Type.UnresolvedJvmType(_, loc) => throw InternalCompilerException("unexpected JVM type in instance declaration", loc)
-    }
+        case Type.JvmToType(_, loc) =>
+          throw InternalCompilerException("unexpected JVM type in instance declaration", loc)
+        case Type.JvmToEff(_, loc) => throw InternalCompilerException("unexpected JVM eff in instance declaration", loc)
+        case Type.UnresolvedJvmType(_, loc) =>
+          throw InternalCompilerException("unexpected JVM type in instance declaration", loc)
+      }
   }
 
   /**
     * Checks for overlap of instance types, assuming the instances are of the same trait.
     */
-  private def checkOverlap(inst1: TypedAst.Instance, heads: Map[TypeConstructor, TypedAst.Instance])(implicit sctx: SharedContext): Unit = {
+  private def checkOverlap(inst1: TypedAst.Instance, heads: Map[TypeConstructor, TypedAst.Instance])(implicit
+    sctx: SharedContext
+  ): Unit = {
     // Note: We have that Type.Error unifies with any other type, hence we filter such instances here.
     unsafeGetHead(inst1) match {
       case TypeConstructor.Error(_, _) =>
         // Suppress error for Type.Error.
         ()
       case tc => heads.get(tc) match {
-        // Case 1: No match. No Error.
-        case None =>
-          ()
-        // Case 2: An instance matching this type exists. Error.
-        case Some(inst2) =>
-          sctx.errors.add(InstanceError.OverlappingInstances(inst1.trt.sym, tc, inst1.trt.loc, inst2.trt.loc))
-          sctx.errors.add(InstanceError.OverlappingInstances(inst1.trt.sym, tc, inst2.trt.loc, inst1.trt.loc))
-      }
+          // Case 1: No match. No Error.
+          case None =>
+            ()
+          // Case 2: An instance matching this type exists. Error.
+          case Some(inst2) =>
+            sctx.errors.add(InstanceError.OverlappingInstances(inst1.trt.sym, tc, inst1.trt.loc, inst2.trt.loc))
+            sctx.errors.add(InstanceError.OverlappingInstances(inst1.trt.sym, tc, inst2.trt.loc, inst1.trt.loc))
+        }
     }
   }
 
   /**
     * Checks that every signature in `trt` is implemented in `inst`, and that `inst` does not have any extraneous definitions.
     */
-  private def checkSigMatch(inst: TypedAst.Instance, root: TypedAst.Root, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): Unit = {
+  private def checkSigMatch(inst: TypedAst.Instance, root: TypedAst.Root, eqEnv: EqualityEnv)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): Unit = {
     val trt = root.traits(inst.trt.sym)
 
     // Step 1: check that each signature has an implementation.
@@ -163,18 +178,38 @@ object Instances {
           // Case 2: there is no definition with the same name, but there is a default implementation
           case (None, Some(_)) => ()
           // Case 3: there is an implementation marked redef, but no default implementation
-          case (Some(defn), None) if defn.spec.mod.isRedef => sctx.errors.add(InstanceError.IllegalRedef(defn.sym, defn.sym.loc))
+          case (Some(defn), None) if defn.spec.mod.isRedef =>
+            sctx.errors.add(InstanceError.IllegalRedef(defn.sym, defn.sym.loc))
           // Case 4: there is a redefining implementation, but no redef modifier
-          case (Some(defn), Some(_)) if !defn.spec.mod.isRedef => sctx.errors.add(InstanceError.UnmarkedRedef(defn.sym, defn.sym.loc))
+          case (Some(defn), Some(_)) if !defn.spec.mod.isRedef =>
+            sctx.errors.add(InstanceError.UnmarkedRedef(defn.sym, defn.sym.loc))
           // Case 5: there is an implementation with the right modifier
           case (Some(defn), _) =>
-            val expectedScheme = Scheme.partiallyInstantiate(sig.spec.declaredScheme, trt.tparam.sym, inst.tpe, defn.sym.loc)(RegionScope.Top, flix)
-            if (Scheme.equal(expectedScheme, defn.spec.declaredScheme, root.traitEnv, eqEnv, inst.econstrs.flatMap(toShared))) {
+            val expectedScheme = Scheme.partiallyInstantiate(
+              sig.spec.declaredScheme,
+              trt.tparam.sym,
+              inst.tpe,
+              defn.sym.loc
+            )(RegionScope.Top, flix)
+            if (
+              Scheme.equal(
+                expectedScheme,
+                defn.spec.declaredScheme,
+                root.traitEnv,
+                eqEnv,
+                inst.econstrs.flatMap(toShared)
+              )
+            ) {
               // Case 5.1: the schemes match. Success!
               ()
             } else {
               // Case 5.2: the schemes do not match
-              sctx.errors.add(InstanceError.MismatchedSignatures(sig.sym, defn.sym.loc, expectedScheme, defn.spec.declaredScheme))
+              sctx.errors.add(InstanceError.MismatchedSignatures(
+                sig.sym,
+                defn.sym.loc,
+                expectedScheme,
+                defn.spec.declaredScheme
+              ))
             }
         }
     }
@@ -191,7 +226,9 @@ object Instances {
   /**
     * Finds an instance of the trait for a given type.
     */
-  private def findInstanceForType(tpe: Type, trt: Symbol.TraitSym, root: TypedAst.Root)(implicit flix: Flix): Option[(Instance, Substitution)] = {
+  private def findInstanceForType(tpe: Type, trt: Symbol.TraitSym, root: TypedAst.Root)(implicit
+    flix: Flix
+  ): Option[(Instance, Substitution)] = {
     val instOpt = root.traitEnv.getInstance(trt, tpe)
     // lazily find the instance whose type unifies and save the substitution
     instOpt.flatMap {
@@ -208,7 +245,10 @@ object Instances {
     * Checks that there is an instance for each super trait of the trait of `inst`,
     * and that the constraints on `inst` entail the constraints on the super instance.
     */
-  private def checkSuperInstances(inst: TypedAst.Instance, root: TypedAst.Root, eqEnv: EqualityEnv)(implicit sctx: SharedContext, flix: Flix): Unit = inst match {
+  private def checkSuperInstances(inst: TypedAst.Instance, root: TypedAst.Root, eqEnv: EqualityEnv)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): Unit = inst match {
     case TypedAst.Instance(_, _, _, trt, _, tpe, tconstrs, econstrs, _, _, _, _) =>
       val superTraits = root.traitEnv.getSuperTraits(trt.sym)
       superTraits.foreach {
@@ -223,11 +263,15 @@ object Instances {
                   TraitEnvironment.entail(substTconstrs, subst(tconstr), root.traitEnv, eqEnv) match {
                     case Result.Ok(_) => Nil
                     case Result.Err(errors) => errors.foreach {
-                      case TypeConstraint.Trait(sym, traitTpe, loc) =>
-                        sctx.errors.add(InstanceError.MissingTraitConstraint(TraitConstraint(TraitSymUse(sym, loc), traitTpe, loc), superTrait, trt.loc))
-                      case _ =>
-                        throw InternalCompilerException("Unexpected type constraint", inst.loc)
-                    }
+                        case TypeConstraint.Trait(sym, traitTpe, loc) =>
+                          sctx.errors.add(InstanceError.MissingTraitConstraint(
+                            TraitConstraint(TraitSymUse(sym, loc), traitTpe, loc),
+                            superTrait,
+                            trt.loc
+                          ))
+                        case _ =>
+                          throw InternalCompilerException("Unexpected type constraint", inst.loc)
+                      }
                   }
               }
               val substEconstrs = econstrs.flatMap(toShared).map(subst.apply)
@@ -237,11 +281,11 @@ object Instances {
                   EqualityEnvironment.entail(substEconstrs, substEconstr, root.traitEnv, eqEnv) match {
                     case Result.Ok(_) => Nil
                     case Result.Err(errors) => errors.foreach {
-                      case TypeConstraint.Equality(_, _, _) =>
-                        sctx.errors.add(MissingEqualityConstraint(substEconstr, superTrait, trt.loc))
-                      case _ =>
-                        throw InternalCompilerException("Unexpected type constraint", inst.loc)
-                    }
+                        case TypeConstraint.Equality(_, _, _) =>
+                          sctx.errors.add(MissingEqualityConstraint(substEconstr, superTrait, trt.loc))
+                        case _ =>
+                          throw InternalCompilerException("Unexpected type constraint", inst.loc)
+                      }
                   }
               }
             case None =>
@@ -254,7 +298,10 @@ object Instances {
   /**
     * Reassembles an instance
     */
-  private def checkInstance(inst: TypedAst.Instance, root: TypedAst.Root)(implicit sctx: SharedContext, flix: Flix): Unit = {
+  private def checkInstance(inst: TypedAst.Instance, root: TypedAst.Root)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): Unit = {
     val eqEnv = ConstraintSolverInterface.expandEqualityEnv(root.eqEnv, inst.econstrs.flatMap(toShared))
     checkSigMatch(inst, root, eqEnv)
     checkOrphan(inst)
@@ -264,7 +311,10 @@ object Instances {
   /**
     * Reassembles a set of instances of the same trait.
     */
-  private def checkInstancesOfTrait(insts0: List[TypedAst.Instance], root: TypedAst.Root)(implicit sctx: SharedContext, flix: Flix): List[TypedAst.Instance] = {
+  private def checkInstancesOfTrait(insts0: List[TypedAst.Instance], root: TypedAst.Root)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): List[TypedAst.Instance] = {
 
     // Instances can be uniquely identified by their heads,
     // due to the non-complexity rule and non-overlap rule.

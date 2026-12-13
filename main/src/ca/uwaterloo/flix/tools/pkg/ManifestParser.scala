@@ -20,6 +20,7 @@ import scala.collection.mutable
 import scala.jdk.CollectionConverters.{ListHasAsScala, SetHasAsScala}
 
 object ManifestParser {
+
   /**
     * Creates a Manifest from the .toml file
     * at path `p` and returns an error if
@@ -85,7 +86,6 @@ object ManifestParser {
 
       jarDeps <- getOptionalTableProperty("jar-dependencies", parser, p);
       jarDepsList <- collectDependencies(jarDeps, flixDep = false, jarDep = true, p)
-
     ) yield Manifest(versionSemVer, githubProject, flixSemVer, depsList ++ mvnDepsList ++ jarDepsList)
   }
 
@@ -122,7 +122,11 @@ object ManifestParser {
     * and returns the String or an error if the result
     * cannot be found.
     */
-  private def getRequiredStringProperty(prop: String, parser: TomlParseResult, p: Path): Result[String, ManifestError] = {
+  private def getRequiredStringProperty(
+    prop: String,
+    parser: TomlParseResult,
+    p: Path
+  ): Result[String, ManifestError] = {
     try {
       val result = parser.getString(prop)
       if (result == null) {
@@ -131,7 +135,8 @@ object ManifestParser {
       Ok(result)
     } catch {
       case e: IllegalArgumentException => Err(ManifestError.MissingRequiredProperty(p, prop, Some(e.getMessage)))
-      case e: TomlInvalidTypeException => Err(ManifestError.RequiredPropertyHasWrongType(p, prop, "String", e.getMessage))
+      case e: TomlInvalidTypeException =>
+        Err(ManifestError.RequiredPropertyHasWrongType(p, prop, "String", e.getMessage))
     }
   }
 
@@ -139,13 +144,18 @@ object ManifestParser {
     * Parses a String which might be at `prop`
     * and returns the String as an Option.
     */
-  private def getOptionalStringProperty(prop: String, parser: TomlParseResult, p: Path): Result[Option[String], ManifestError] = {
+  private def getOptionalStringProperty(
+    prop: String,
+    parser: TomlParseResult,
+    p: Path
+  ): Result[Option[String], ManifestError] = {
     try {
       val result = parser.getString(prop)
       Ok(Option(result))
     } catch {
       case _: IllegalArgumentException => Ok(None)
-      case e: TomlInvalidTypeException => Err(ManifestError.RequiredPropertyHasWrongType(p, prop, "String", e.getMessage))
+      case e: TomlInvalidTypeException =>
+        Err(ManifestError.RequiredPropertyHasWrongType(p, prop, "String", e.getMessage))
     }
   }
 
@@ -154,13 +164,18 @@ object ManifestParser {
     * and returns the Table or an error if the result
     * cannot be found.
     */
-  private def getOptionalTableProperty(prop: String, parser: TomlParseResult, p: Path): Result[Option[TomlTable], ManifestError] = {
+  private def getOptionalTableProperty(
+    prop: String,
+    parser: TomlParseResult,
+    p: Path
+  ): Result[Option[TomlTable], ManifestError] = {
     try {
       val table = parser.getTable(prop)
       Ok(Option(table))
     } catch {
       case _: IllegalArgumentException => Ok(None)
-      case e: TomlInvalidTypeException => Err(ManifestError.RequiredPropertyHasWrongType(p, prop, "Table", e.getMessage))
+      case e: TomlInvalidTypeException =>
+        Err(ManifestError.RequiredPropertyHasWrongType(p, prop, "Table", e.getMessage))
     }
   }
 
@@ -204,7 +219,12 @@ object ManifestParser {
     * overrides `flixDep` and `prodDep`.
     * Returns an error if anything is not as expected.
     */
-  private def collectDependencies(optDeps: Option[TomlTable], flixDep: Boolean, jarDep: Boolean, p: Path): Result[List[Dependency], ManifestError] = {
+  private def collectDependencies(
+    optDeps: Option[TomlTable],
+    flixDep: Boolean,
+    jarDep: Boolean,
+    p: Path
+  ): Result[List[Dependency], ManifestError] = {
     optDeps match {
       case None => Ok(List.empty)
       case Some(deps) =>
@@ -355,7 +375,12 @@ object ManifestParser {
   /**
     * Returns an error if the dependency table `depTbl` of the dependency `depKey` has a key not in `allowed`.
     */
-  private def checkDependencyKeys(depTbl: TomlTable, depKey: String, allowed: Set[String], p: Path): Result[Unit, ManifestError] = {
+  private def checkDependencyKeys(
+    depTbl: TomlTable,
+    depKey: String,
+    allowed: Set[String],
+    p: Path
+  ): Result[Unit, ManifestError] = {
     val illegalKeys = depTbl.keySet().asScala.toSet.diff(allowed)
     illegalKeys.toList.sorted match {
       case Nil => Ok(())
@@ -368,7 +393,13 @@ object ManifestParser {
     *
     * A dependency that declares no mount is mounted at the name of its repository (see [[deriveMount]]).
     */
-  private def getMount(depTbl: TomlTable, key: String, depKey: String, id: PackageId, p: Path): Result[Mountpoint, ManifestError] = {
+  private def getMount(
+    depTbl: TomlTable,
+    key: String,
+    depKey: String,
+    id: PackageId,
+    p: Path
+  ): Result[Mountpoint, ManifestError] = {
     if (!depTbl.contains(key)) {
       deriveMount(id, p)
     } else if (!depTbl.isString(key)) {

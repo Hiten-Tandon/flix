@@ -223,17 +223,17 @@ class SocketServer(port: Int) extends WebSocketServer(new InetSocketAddress(port
   private def getJSON(result: Result[(String, Long, Long), String]): JObject =
     result match {
       case Ok((msg, compilationTime, evaluationTime)) => JObject(
-        JField("status", JString("success")),
-        JField("result", JString(msg)),
-        JField("version", JString(getVersionWithPort)),
-        JField("compilationTime", JLong(compilationTime)),
-        JField("evaluationTime", JLong(evaluationTime)),
-      )
+          JField("status", JString("success")),
+          JField("result", JString(msg)),
+          JField("version", JString(getVersionWithPort)),
+          JField("compilationTime", JLong(compilationTime)),
+          JField("evaluationTime", JLong(evaluationTime))
+        )
       case Err(msg) => JObject(
-        JField("status", JString("failure")),
-        JField("result", JString(msg)),
-        JField("version", JString(getVersionWithPort)),
-      )
+          JField("status", JString("failure")),
+          JField("result", JString(msg)),
+          JField("version", JString(getVersionWithPort))
+        )
     }
 
   /**

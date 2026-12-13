@@ -1,9 +1,9 @@
 mod TestList {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertNone};
-    use Hash.hash;
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertNone}
+    use Hash.hash
     use Math.Shuffle
-    use ToString.toString;
+    use ToString.toString
 
     /////////////////////////////////////////////////////////////////////////////
     // Collectable.collect                                                     //
@@ -29,7 +29,6 @@ mod TestList {
 
     @Test
     def empty01(): Unit \ Assert = assertEq(expected = (Nil: List[Int32]), List.empty())
-
 
     /////////////////////////////////////////////////////////////////////////////
     // isEmpty                                                                 //
@@ -423,73 +422,73 @@ mod TestList {
     // scan                                                                    //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def scan01(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, Nil))
+    def scan01(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, Nil))
 
     @Test
-    def scan02(): Unit \ Assert = assertEq(expected = 1 :: 3 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, false :: Nil))
+    def scan02(): Unit \ Assert = assertEq(expected = 1 :: 3 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, false :: Nil))
 
     @Test
-    def scan03(): Unit \ Assert = assertEq(expected = 1 :: 2 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, true :: Nil))
+    def scan03(): Unit \ Assert = assertEq(expected = 1 :: 2 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, true :: Nil))
 
     @Test
-    def scan04(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 5 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, false :: false :: Nil))
+    def scan04(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 5 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, false :: false :: Nil))
 
     @Test
-    def scan05(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 4 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, false :: true :: Nil))
+    def scan05(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 4 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, false :: true :: Nil))
 
     @Test
-    def scan06(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 4 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, true :: false :: Nil))
+    def scan06(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 4 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, true :: false :: Nil))
 
     @Test
-    def scan07(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 3 :: Nil, List.scan((i, b) -> if (b) i+1 else i+2, 1, true :: true :: Nil))
+    def scan07(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 3 :: Nil, List.scan((i, b) -> if (b) i + 1 else i + 2, 1, true :: true :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // scanLeft                                                                //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def scanLeft01(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, Nil))
+    def scanLeft01(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, Nil))
 
     @Test
-    def scanLeft02(): Unit \ Assert = assertEq(expected = 1 :: 3 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, false :: Nil))
+    def scanLeft02(): Unit \ Assert = assertEq(expected = 1 :: 3 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, false :: Nil))
 
     @Test
-    def scanLeft03(): Unit \ Assert = assertEq(expected = 1 :: 2 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, true :: Nil))
+    def scanLeft03(): Unit \ Assert = assertEq(expected = 1 :: 2 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, true :: Nil))
 
     @Test
-    def scanLeft04(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 5 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, false :: false :: Nil))
+    def scanLeft04(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 5 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, false :: false :: Nil))
 
     @Test
-    def scanLeft05(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 4 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, false :: true :: Nil))
+    def scanLeft05(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 4 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, false :: true :: Nil))
 
     @Test
-    def scanLeft06(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 4 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, true :: false :: Nil))
+    def scanLeft06(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 4 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, true :: false :: Nil))
 
     @Test
-    def scanLeft07(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 3 :: Nil, List.scanLeft((i, b) -> if (b) i+1 else i+2, 1, true :: true :: Nil))
+    def scanLeft07(): Unit \ Assert = assertEq(expected = 1 :: 2 :: 3 :: Nil, List.scanLeft((i, b) -> if (b) i + 1 else i + 2, 1, true :: true :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // scanRight                                                               //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def scanRight01(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, Nil))
+    def scanRight01(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, Nil))
 
     @Test
-    def scanRight02(): Unit \ Assert = assertEq(expected = 3 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, false :: Nil))
+    def scanRight02(): Unit \ Assert = assertEq(expected = 3 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, false :: Nil))
 
     @Test
-    def scanRight03(): Unit \ Assert = assertEq(expected = 2 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, true :: Nil))
+    def scanRight03(): Unit \ Assert = assertEq(expected = 2 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, true :: Nil))
 
     @Test
-    def scanRight04(): Unit \ Assert = assertEq(expected = 5 :: 3 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, false :: false :: Nil))
+    def scanRight04(): Unit \ Assert = assertEq(expected = 5 :: 3 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, false :: false :: Nil))
 
     @Test
-    def scanRight05(): Unit \ Assert = assertEq(expected = 4 :: 2 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, false :: true :: Nil))
+    def scanRight05(): Unit \ Assert = assertEq(expected = 4 :: 2 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, false :: true :: Nil))
 
     @Test
-    def scanRight06(): Unit \ Assert = assertEq(expected = 4 :: 3 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, true :: false :: Nil))
+    def scanRight06(): Unit \ Assert = assertEq(expected = 4 :: 3 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, true :: false :: Nil))
 
     @Test
-    def scanRight07(): Unit \ Assert = assertEq(expected = 3 :: 2 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i+1 else i+2, 1, true :: true :: Nil))
+    def scanRight07(): Unit \ Assert = assertEq(expected = 3 :: 2 :: 1 :: Nil, List.scanRight((b, i) -> if (b) i + 1 else i + 2, 1, true :: true :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // map                                                                     //
@@ -531,13 +530,13 @@ mod TestList {
     def point04(): Unit \ Assert = assertEq(expected = Some(0) :: Nil, List.point(Some(0)))
 
     @Test
-    def point05(): Unit \ Assert = assertEq(expected = Nil :: Nil, List.point((Nil : List[Bool])))
+    def point05(): Unit \ Assert = assertEq(expected = Nil :: Nil, List.point((Nil: List[Bool])))
 
     @Test
-    def point06(): Unit \ Assert = assertEq(expected = (42 :: Nil) :: Nil, List.point(42::Nil))
+    def point06(): Unit \ Assert = assertEq(expected = (42 :: Nil) :: Nil, List.point(42 :: Nil))
 
     @Test
-    def point07(): Unit \ Assert = assertEq(expected = (1:: Nil) :: Nil, List.point(List.point(1)))
+    def point07(): Unit \ Assert = assertEq(expected = (1 :: Nil) :: Nil, List.point(List.point(1)))
 
     /////////////////////////////////////////////////////////////////////////////
     // ap                                                                      //
@@ -546,55 +545,54 @@ mod TestList {
     def ap01(): Unit \ Assert = assertEq(expected = (Nil: List[Int32]), List.ap(Nil, Nil))
 
     @Test
-    def ap02(): Unit \ Assert = assertEq(expected = Nil, List.ap((x -> x+1) :: Nil, Nil))
+    def ap02(): Unit \ Assert = assertEq(expected = Nil, List.ap((x -> x + 1) :: Nil, Nil))
 
     @Test
     def ap03(): Unit \ Assert = assertEq(expected = (Nil: List[Int32]), List.ap(Nil, 5 :: Nil))
 
     @Test
-    def ap04(): Unit \ Assert = assertEq(expected = 6 :: Nil, List.ap((x -> x+1) :: Nil, 5 :: Nil))
+    def ap04(): Unit \ Assert = assertEq(expected = 6 :: Nil, List.ap((x -> x + 1) :: Nil, 5 :: Nil))
 
     @Test
-    def ap05(): Unit \ Assert = assertEq(expected = 1 :: 6 :: Nil, List.ap((x -> x+1) :: Nil, 0 :: 5 :: Nil))
+    def ap05(): Unit \ Assert = assertEq(expected = 1 :: 6 :: Nil, List.ap((x -> x + 1) :: Nil, 0 :: 5 :: Nil))
 
     @Test
-    def ap06(): Unit \ Assert = assertEq(expected = 1 :: 5 :: 0 :: 8 :: Nil, List.ap((x -> x+1) :: (x -> x*2) :: Nil, 0 :: 4 :: Nil))
+    def ap06(): Unit \ Assert = assertEq(expected = 1 :: 5 :: 0 :: 8 :: Nil, List.ap((x -> x + 1) :: (x -> x * 2) :: Nil, 0 :: 4 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // map2                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map201(): Unit \ Assert = assertEq(expected = (Nil: List[Int32]), List.map2((x,y) -> x+y, Nil, Nil))
+    def map201(): Unit \ Assert = assertEq(expected = (Nil: List[Int32]), List.map2((x, y) -> x + y, Nil, Nil))
 
     @Test
-    def map202(): Unit \ Assert = assertEq(expected = Nil, List.map2((x,y) -> x+y, 10 :: Nil, Nil))
+    def map202(): Unit \ Assert = assertEq(expected = Nil, List.map2((x, y) -> x + y, 10 :: Nil, Nil))
 
     @Test
-    def map203(): Unit \ Assert = assertEq(expected = Nil, List.map2((x,y) -> x+y, Nil, 1 :: Nil))
+    def map203(): Unit \ Assert = assertEq(expected = Nil, List.map2((x, y) -> x + y, Nil, 1 :: Nil))
 
     @Test
-    def map204(): Unit \ Assert = assertEq(expected = 11 :: Nil, List.map2((x,y) -> x+y, 10 :: Nil, 1 :: Nil))
+    def map204(): Unit \ Assert = assertEq(expected = 11 :: Nil, List.map2((x, y) -> x + y, 10 :: Nil, 1 :: Nil))
 
     @Test
-    def map205(): Unit \ Assert = assertEq(expected = 11 :: 21 :: Nil, List.map2((x,y) -> x+y, 10 :: 20 :: Nil, 1 :: Nil))
+    def map205(): Unit \ Assert = assertEq(expected = 11 :: 21 :: Nil, List.map2((x, y) -> x + y, 10 :: 20 :: Nil, 1 :: Nil))
 
     @Test
-    def map206(): Unit \ Assert = assertEq(expected = 11 :: 12 :: 21 :: 22 :: Nil, List.map2((x,y) -> x+y, 10 :: 20 :: Nil, 1 :: 2 :: Nil))
+    def map206(): Unit \ Assert = assertEq(expected = 11 :: 12 :: 21 :: 22 :: Nil, List.map2((x, y) -> x + y, 10 :: 20 :: Nil, 1 :: 2 :: Nil))
 
     @Test
-    def map207(): Unit \ Assert = assertEq(expected = (11 :: Nil) :: (12 :: Nil) :: Nil, List.map2((x,y) -> (x+y) :: Nil, 10 :: Nil, 1 :: 2 :: Nil))
+    def map207(): Unit \ Assert = assertEq(expected = (11 :: Nil) :: (12 :: Nil) :: Nil, List.map2((x, y) -> (x + y) :: Nil, 10 :: Nil, 1 :: 2 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // map3                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def map301(): Unit \ Assert = assertEq(expected = (Nil : List[(Int32, String, String)]), List.map3((x,y,z) -> (x,y,z), Nil, Nil, Nil))
+    def map301(): Unit \ Assert = assertEq(expected = (Nil: List[(Int32, String, String)]), List.map3((x, y, z) -> (x, y, z), Nil, Nil, Nil))
 
     @Test
-    def map302(): Unit \ Assert = assertEq(expected = (1, "a", "A") :: (1, "a", "B") :: (1, "a", "C") :: (1, "b", "A") :: (1, "b", "B") :: (1, "b", "C") :: (1, "c", "A") :: (1, "c", "B") :: (1, "c", "C") :: (2, "a", "A") :: (2, "a", "B") :: (2, "a", "C") :: (2, "b", "A") :: (2, "b", "B") :: (2, "b", "C") :: (2, "c", "A") :: (2, "c", "B") :: (2, "c", "C") :: (3, "a", "A") :: (3, "a", "B") :: (3, "a", "C") :: (3, "b", "A") :: (3, "b", "B") :: (3, "b", "C") :: (3, "c", "A") :: (3, "c", "B") :: (3, "c", "C") :: Nil, List.map3((x,y,z) -> (x,y,z), 1 :: 2 :: 3 :: Nil, "a" :: "b" :: "c" :: Nil, "A" :: "B" :: "C" :: Nil))
-
+    def map302(): Unit \ Assert = assertEq(expected = (1, "a", "A") :: (1, "a", "B") :: (1, "a", "C") :: (1, "b", "A") :: (1, "b", "B") :: (1, "b", "C") :: (1, "c", "A") :: (1, "c", "B") :: (1, "c", "C") :: (2, "a", "A") :: (2, "a", "B") :: (2, "a", "C") :: (2, "b", "A") :: (2, "b", "B") :: (2, "b", "C") :: (2, "c", "A") :: (2, "c", "B") :: (2, "c", "C") :: (3, "a", "A") :: (3, "a", "B") :: (3, "a", "C") :: (3, "b", "A") :: (3, "b", "B") :: (3, "b", "C") :: (3, "c", "A") :: (3, "c", "B") :: (3, "c", "C") :: Nil, List.map3((x, y, z) -> (x, y, z), 1 :: 2 :: 3 :: Nil, "a" :: "b" :: "c" :: Nil, "A" :: "B" :: "C" :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // mapWithIndex                                                            //
@@ -885,9 +883,16 @@ mod TestList {
     def permutations03(): Unit \ Assert = assertEq(expected = (1 :: 2 :: Nil) :: (2 :: 1 :: Nil) :: Nil, List.permutations(1 :: 2 :: Nil))
 
     @Test
-    def permutations04(): Unit \ Assert = assertEq(expected = (1 :: 2 :: 3 :: Nil) :: (1 :: 3 :: 2 :: Nil) ::
-                                                                                 (2 :: 1 :: 3 :: Nil) :: (2 :: 3 :: 1 :: Nil) ::
-                                                                                 (3 :: 1 :: 2 :: Nil) :: (3 :: 2 :: 1 :: Nil) :: Nil, List.permutations(1 :: 2 :: 3 :: Nil))
+    def permutations04(): Unit \ Assert = assertEq(
+        expected = (1 :: 2 :: 3 :: Nil)
+            :: (1 :: 3 :: 2 :: Nil)
+            :: (2 :: 1 :: 3 :: Nil)
+            :: (2 :: 3 :: 1 :: Nil)
+            :: (3 :: 1 :: 2 :: Nil)
+            :: (3 :: 2 :: 1 :: Nil)
+            :: Nil,
+        List.permutations(1 :: 2 :: 3 :: Nil)
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // subsequences                                                            //
@@ -899,14 +904,28 @@ mod TestList {
     def subsequences02(): Unit \ Assert = assertEq(expected = (1 :: Nil) :: Nil :: Nil, List.subsequences(1 :: Nil))
 
     @Test
-    def subsequences03(): Unit \ Assert = assertEq(expected = (1 :: 2 :: Nil) :: (1 :: Nil) ::
-                                                                            (2 :: Nil) :: Nil :: Nil, List.subsequences(1 :: 2 :: Nil))
+    def subsequences03(): Unit \ Assert = assertEq(
+        expected = (1 :: 2 :: Nil)
+            :: (1 :: Nil)
+            :: (2 :: Nil)
+            :: Nil
+            :: Nil,
+        List.subsequences(1 :: 2 :: Nil)
+    )
 
     @Test
-    def subsequences04(): Unit \ Assert = assertEq(expected = (1 :: 2 :: 3 :: Nil) :: (1 :: 2 :: Nil) ::
-                                                                                 (1 :: 3 :: Nil) :: (1 :: Nil) ::
-                                                                                 (2 :: 3 :: Nil) :: (2 :: Nil) ::
-                                                                                 (3 :: Nil) :: Nil :: Nil, List.subsequences(1 :: 2 :: 3 :: Nil))
+    def subsequences04(): Unit \ Assert = assertEq(
+        expected = (1 :: 2 :: 3 :: Nil)
+            :: (1 :: 2 :: Nil)
+            :: (1 :: 3 :: Nil)
+            :: (1 :: Nil)
+            :: (2 :: 3 :: Nil)
+            :: (2 :: Nil)
+            :: (3 :: Nil)
+            :: Nil
+            :: Nil,
+        List.subsequences(1 :: 2 :: 3 :: Nil)
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // intersperse                                                             //
@@ -1140,16 +1159,16 @@ mod TestList {
     // foldLeft                                                                //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def foldLeft01(): Unit \ Assert = assertEq(expected = 100, List.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Nil))
+    def foldLeft01(): Unit \ Assert = assertEq(expected = 100, List.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Nil))
 
     @Test
-    def foldLeft02(): Unit \ Assert = assertEq(expected = 198, List.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, 1 :: Nil))
+    def foldLeft02(): Unit \ Assert = assertEq(expected = 198, List.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, 1 :: Nil))
 
     @Test
-    def foldLeft03(): Unit \ Assert = assertEq(expected = 196, List.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, 1 :: 2 :: Nil))
+    def foldLeft03(): Unit \ Assert = assertEq(expected = 196, List.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, 1 :: 2 :: Nil))
 
     @Test
-    def foldLeft04(): Unit \ Assert = assertEq(expected = 386, List.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, 1 :: 2 :: 3 :: Nil))
+    def foldLeft04(): Unit \ Assert = assertEq(expected = 386, List.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, 1 :: 2 :: 3 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -1182,37 +1201,37 @@ mod TestList {
     // reduceLeft                                                              //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def reduceLeft01(): Unit \ Assert = assertEq(expected = None, List.reduceLeft((a, b) -> a-b, (Nil: List[Int32])))
+    def reduceLeft01(): Unit \ Assert = assertEq(expected = None, List.reduceLeft((a, b) -> a - b, (Nil: List[Int32])))
 
     @Test
-    def reduceLeft02(): Unit \ Assert = assertEq(expected = Some(1), List.reduceLeft((a, b) -> a-b, 1 :: Nil))
+    def reduceLeft02(): Unit \ Assert = assertEq(expected = Some(1), List.reduceLeft((a, b) -> a - b, 1 :: Nil))
 
     @Test
-    def reduceLeft03(): Unit \ Assert = assertEq(expected = Some(-1), List.reduceLeft((a, b) -> a-b, 1 :: 2 :: Nil))
+    def reduceLeft03(): Unit \ Assert = assertEq(expected = Some(-1), List.reduceLeft((a, b) -> a - b, 1 :: 2 :: Nil))
 
     @Test
-    def reduceLeft04(): Unit \ Assert = assertEq(expected = Some(-4), List.reduceLeft((a, b) -> a-b, 1 :: 2 :: 3 :: Nil))
+    def reduceLeft04(): Unit \ Assert = assertEq(expected = Some(-4), List.reduceLeft((a, b) -> a - b, 1 :: 2 :: 3 :: Nil))
 
     @Test
-    def reduceLeft05(): Unit \ Assert = assertEq(expected = Some(-8), List.reduceLeft((a, b) -> a-b, 1 :: 2 :: 3 :: 4 :: Nil))
+    def reduceLeft05(): Unit \ Assert = assertEq(expected = Some(-8), List.reduceLeft((a, b) -> a - b, 1 :: 2 :: 3 :: 4 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // reduceRight                                                             //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def reduceRight01(): Unit \ Assert = assertEq(expected = None, List.reduceRight((a, b) -> a-b, (Nil: List[Int32])))
+    def reduceRight01(): Unit \ Assert = assertEq(expected = None, List.reduceRight((a, b) -> a - b, (Nil: List[Int32])))
 
     @Test
-    def reduceRight02(): Unit \ Assert = assertEq(expected = Some(1), List.reduceRight((a, b) -> a-b, 1 :: Nil))
+    def reduceRight02(): Unit \ Assert = assertEq(expected = Some(1), List.reduceRight((a, b) -> a - b, 1 :: Nil))
 
     @Test
-    def reduceRight03(): Unit \ Assert = assertEq(expected = Some(-1), List.reduceRight((a, b) -> a-b, 1 :: 2 :: Nil))
+    def reduceRight03(): Unit \ Assert = assertEq(expected = Some(-1), List.reduceRight((a, b) -> a - b, 1 :: 2 :: Nil))
 
     @Test
-    def reduceRight04(): Unit \ Assert = assertEq(expected = Some(2), List.reduceRight((a, b) -> a-b, 1 :: 2 :: 3 :: Nil))
+    def reduceRight04(): Unit \ Assert = assertEq(expected = Some(2), List.reduceRight((a, b) -> a - b, 1 :: 2 :: 3 :: Nil))
 
     @Test
-    def reduceRight05(): Unit \ Assert = assertEq(expected = Some(-2), List.reduceRight((a, b) -> a-b, 1 :: 2 :: 3 :: 4 :: Nil))
+    def reduceRight05(): Unit \ Assert = assertEq(expected = Some(-2), List.reduceRight((a, b) -> a - b, 1 :: 2 :: 3 :: 4 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // count                                                                   //
@@ -1686,7 +1705,6 @@ mod TestList {
     def groupWith05(): Unit \ Assert =
         assertEq(expected = listToNel(1, 2 :: Nil) :: listToNel(4, 7 :: 6 :: 9 :: 4 :: 4 :: 8 :: 16 :: Nil) :: listToNel(-1, -5 :: 0 :: Nil) :: Nil, List.groupWith((a, b) -> (a > 3 and b > 3) or (a < 1 and b < 1) or ((a >= 1 and a <= 3) and (b >= 1 and b <= 3)), 1 :: 4 :: 7 :: 6 :: 9 :: 2 :: 4 :: -1 :: 4 :: -5 :: 8 :: 16 :: 0 :: Nil))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // zip                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -1715,29 +1733,35 @@ mod TestList {
     // zipWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def zipWith01(): Unit \ Assert = assertEq(expected = Nil, List.zipWith((a, b) -> if (b) a+1 else a, Nil, Nil))
+    def zipWith01(): Unit \ Assert = assertEq(expected = Nil, List.zipWith((a, b) -> if (b) a + 1 else a, Nil, Nil))
 
     @Test
-    def zipWith02(): Unit \ Assert = assertEq(expected = Nil, List.zipWith((a, b) -> if (b) a+1 else a, 1 :: Nil, Nil))
+    def zipWith02(): Unit \ Assert = assertEq(expected = Nil, List.zipWith((a, b) -> if (b) a + 1 else a, 1 :: Nil, Nil))
 
     @Test
-    def zipWith03(): Unit \ Assert = assertEq(expected = Nil, List.zipWith((a, b) -> if (b) a+1 else a, Nil, true :: Nil))
+    def zipWith03(): Unit \ Assert = assertEq(expected = Nil, List.zipWith((a, b) -> if (b) a + 1 else a, Nil, true :: Nil))
 
     @Test
-    def zipWith04(): Unit \ Assert = assertEq(expected = 2 :: Nil, List.zipWith((a, b) -> if (b) a+1 else a, 1 :: Nil, true :: Nil))
+    def zipWith04(): Unit \ Assert = assertEq(expected = 2 :: Nil, List.zipWith((a, b) -> if (b) a + 1 else a, 1 :: Nil, true :: Nil))
 
     @Test
-    def zipWith05(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.zipWith((a, b) -> if (b) a+1 else a, 1 :: Nil, false :: Nil))
+    def zipWith05(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.zipWith((a, b) -> if (b) a + 1 else a, 1 :: Nil, false :: Nil))
 
     @Test
-    def zipWith06(): Unit \ Assert = assertEq(expected = 1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil, List.zipWith((a, b) -> if (b) a+1 else a, 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil,
-                          false :: true :: true :: false :: false :: true :: true :: true ::Nil))
+    def zipWith06(): Unit \ Assert = assertEq(
+        expected = 1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil,
+        List.zipWith(
+            (a, b) -> if (b) a + 1 else a,
+            1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil,
+            false :: true :: true :: false :: false :: true :: true :: true :: Nil
+        )
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // zipWithIndex                                                            //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def zipWithIndex01(): Unit \ Assert = assertEq(expected = Nil, List.zipWithIndex((Nil : List[Char])))
+    def zipWithIndex01(): Unit \ Assert = assertEq(expected = Nil, List.zipWithIndex((Nil: List[Char])))
 
     @Test
     def zipWithIndex02(): Unit \ Assert = assertEq(expected = (0, 1) :: Nil, List.zipWithIndex(1 :: Nil))
@@ -1752,24 +1776,29 @@ mod TestList {
     // zipWithA                                                                //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def zipWithA01(): Unit \ Assert = assertEq(expected = Identity.Identity(Nil), List.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Nil, Nil))
+    def zipWithA01(): Unit \ Assert = assertEq(expected = Identity.Identity(Nil), List.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Nil, Nil))
 
     @Test
-    def zipWithA02(): Unit \ Assert = assertEq(expected = Identity.Identity(Nil), List.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, 1 :: Nil, Nil))
+    def zipWithA02(): Unit \ Assert = assertEq(expected = Identity.Identity(Nil), List.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, 1 :: Nil, Nil))
 
     @Test
-    def zipWithA03(): Unit \ Assert = assertEq(expected = Identity.Identity(Nil), List.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, Nil, true :: Nil))
+    def zipWithA03(): Unit \ Assert = assertEq(expected = Identity.Identity(Nil), List.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, Nil, true :: Nil))
 
     @Test
-    def zipWithA04(): Unit \ Assert = assertEq(expected = Identity.Identity(2 :: Nil), List.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, 1 :: Nil, true :: Nil))
+    def zipWithA04(): Unit \ Assert = assertEq(expected = Identity.Identity(2 :: Nil), List.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, 1 :: Nil, true :: Nil))
 
     @Test
-    def zipWithA05(): Unit \ Assert = assertEq(expected = Identity.Identity(1 :: Nil), List.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, 1 :: Nil, false :: Nil))
+    def zipWithA05(): Unit \ Assert = assertEq(expected = Identity.Identity(1 :: Nil), List.zipWithA((a, b) -> { if (b) a + 1 else a } |> Identity.Identity, 1 :: Nil, false :: Nil))
 
     @Test
-    def zipWithA06(): Unit \ Assert = assertEq(expected = Identity.Identity(1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil), List.zipWithA((a, b) -> {if (b) a+1 else a} |> Identity.Identity, 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil,
-                          false :: true :: true :: false :: false :: true :: true :: true :: Nil))
-
+    def zipWithA06(): Unit \ Assert = assertEq(
+        expected = Identity.Identity(1 :: 3 :: 4 :: 4 :: 5 :: 7 :: 8 :: 9 :: Nil),
+        List.zipWithA(
+            (a, b) -> { if (b) a + 1 else a } |> Identity.Identity,
+            1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil,
+            false :: true :: true :: false :: false :: true :: true :: true :: Nil
+        )
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // unzip                                                                   //
@@ -1790,7 +1819,7 @@ mod TestList {
     // zip3                                                                    //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def zip301(): Unit \ Assert = assertEq(expected = Nil, List.zip3((Nil: List[Unit]),(Nil: List[Unit]), (Nil: List[Unit])))
+    def zip301(): Unit \ Assert = assertEq(expected = Nil, List.zip3((Nil: List[Unit]), (Nil: List[Unit]), (Nil: List[Unit])))
 
     @Test
     def zip302(): Unit \ Assert = assertEq(expected = Nil, List.zip3(1 :: Nil, (Nil: List[Unit]), (Nil: List[Unit])))
@@ -1835,10 +1864,15 @@ mod TestList {
     def zipWith306(): Unit \ Assert = assertEq(expected = 10 :: Nil, List.zipWith3((a, b, c) -> if (c) a else b, 1 :: Nil, 10 :: Nil, false :: Nil))
 
     @Test
-    def zipWith307(): Unit \ Assert = assertEq(expected = 10 :: 2 :: 3 :: 13 :: 14 :: 6 :: 7 :: 8 :: Nil, List.zipWith3((a, b, c) -> if (c) a else b,
-                                1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil,
-                                10 :: 11 :: 12 :: 13 :: 14 :: 15 :: 16 :: 17 :: Nil,
-                                false :: true :: true :: false :: false :: true :: true :: true ::Nil))
+    def zipWith307(): Unit \ Assert = assertEq(
+        expected = 10 :: 2 :: 3 :: 13 :: 14 :: 6 :: 7 :: 8 :: Nil,
+        List.zipWith3(
+            (a, b, c) -> if (c) a else b,
+            1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil,
+            10 :: 11 :: 12 :: 13 :: 14 :: 15 :: 16 :: 17 :: Nil,
+            false :: true :: true :: false :: false :: true :: true :: true :: Nil
+        )
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // unzip3                                                                  //
@@ -1859,103 +1893,124 @@ mod TestList {
     // fold2                                                                   //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def fold201(): Unit \ Assert = assertEq(expected = 4, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, Nil, Nil))
+    def fold201(): Unit \ Assert = assertEq(expected = 4, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, Nil, Nil))
 
     @Test
-    def fold202(): Unit \ Assert = assertEq(expected = 4, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 1 :: Nil, Nil))
+    def fold202(): Unit \ Assert = assertEq(expected = 4, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 1 :: Nil, Nil))
 
     @Test
-    def fold203(): Unit \ Assert = assertEq(expected = 4, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, Nil, true :: Nil))
+    def fold203(): Unit \ Assert = assertEq(expected = 4, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, Nil, true :: Nil))
 
     @Test
-    def fold204(): Unit \ Assert = assertEq(expected = 6, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 2 :: Nil, true :: Nil))
+    def fold204(): Unit \ Assert = assertEq(expected = 6, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 2 :: Nil, true :: Nil))
 
     @Test
-    def fold205(): Unit \ Assert = assertEq(expected = 8, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 2 :: Nil, false :: Nil))
+    def fold205(): Unit \ Assert = assertEq(expected = 8, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 2 :: Nil, false :: Nil))
 
     @Test
-    def fold206(): Unit \ Assert = assertEq(expected = 9, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, true :: true :: Nil))
+    def fold206(): Unit \ Assert = assertEq(expected = 9, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, true :: true :: Nil))
 
     @Test
-    def fold207(): Unit \ Assert = assertEq(expected = 14, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, true :: false :: Nil))
+    def fold207(): Unit \ Assert = assertEq(expected = 14, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, true :: false :: Nil))
 
     @Test
-    def fold208(): Unit \ Assert = assertEq(expected = 14, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, false :: true :: Nil))
+    def fold208(): Unit \ Assert = assertEq(expected = 14, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, false :: true :: Nil))
 
     @Test
-    def fold209(): Unit \ Assert = assertEq(expected = 24, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, false :: false :: Nil))
+    def fold209(): Unit \ Assert = assertEq(expected = 24, List.fold2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, false :: false :: Nil))
 
     @Test
-    def fold210(): Unit \ Assert = assertEq(expected = -118, List.fold2((c, a, b) -> if (b) a+c else a*c, 4, 6 :: -4 :: 3 :: 2 :: Nil,
-                        true :: false :: false :: true :: Nil))
+    def fold210(): Unit \ Assert = assertEq(
+        expected = -118,
+        List.fold2(
+            (c, a, b) -> if (b) a + c else a * c,
+            4,
+            6 :: -4 :: 3 :: 2 :: Nil,
+            true :: false :: false :: true :: Nil
+        )
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft2                                                               //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def foldLeft201(): Unit \ Assert = assertEq(expected = 4, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, Nil, Nil))
+    def foldLeft201(): Unit \ Assert = assertEq(expected = 4, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Nil, Nil))
 
     @Test
-    def foldLeft202(): Unit \ Assert = assertEq(expected = 4, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 1 :: Nil, Nil))
+    def foldLeft202(): Unit \ Assert = assertEq(expected = 4, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 1 :: Nil, Nil))
 
     @Test
-    def foldLeft203(): Unit \ Assert = assertEq(expected = 4, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, Nil, true :: Nil))
+    def foldLeft203(): Unit \ Assert = assertEq(expected = 4, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Nil, true :: Nil))
 
     @Test
-    def foldLeft204(): Unit \ Assert = assertEq(expected = 6, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 2 :: Nil, true :: Nil))
+    def foldLeft204(): Unit \ Assert = assertEq(expected = 6, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 2 :: Nil, true :: Nil))
 
     @Test
-    def foldLeft205(): Unit \ Assert = assertEq(expected = 8, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 2 :: Nil, false :: Nil))
+    def foldLeft205(): Unit \ Assert = assertEq(expected = 8, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 2 :: Nil, false :: Nil))
 
     @Test
-    def foldLeft206(): Unit \ Assert = assertEq(expected = 9, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, true :: true :: Nil))
+    def foldLeft206(): Unit \ Assert = assertEq(expected = 9, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, true :: true :: Nil))
 
     @Test
-    def foldLeft207(): Unit \ Assert = assertEq(expected = 14, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, true :: false :: Nil))
+    def foldLeft207(): Unit \ Assert = assertEq(expected = 14, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, true :: false :: Nil))
 
     @Test
-    def foldLeft208(): Unit \ Assert = assertEq(expected = 14, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, false :: true :: Nil))
+    def foldLeft208(): Unit \ Assert = assertEq(expected = 14, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, false :: true :: Nil))
 
     @Test
-    def foldLeft209(): Unit \ Assert = assertEq(expected = 24, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, false :: false :: Nil))
+    def foldLeft209(): Unit \ Assert = assertEq(expected = 24, List.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, false :: false :: Nil))
 
     @Test
-    def foldLeft210(): Unit \ Assert = assertEq(expected = -118, List.foldLeft2((c, a, b) -> if (b) a+c else a*c, 4, 6 :: -4 :: 3 :: 2 :: Nil,
-                            true :: false :: false :: true :: Nil))
+    def foldLeft210(): Unit \ Assert = assertEq(
+        expected = -118,
+        List.foldLeft2(
+            (c, a, b) -> if (b) a + c else a * c,
+            4,
+            6 :: -4 :: 3 :: 2 :: Nil,
+            true :: false :: false :: true :: Nil
+        )
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight2                                                              //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def foldRight201(): Unit \ Assert = assertEq(expected = 4, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, Nil, Nil))
+    def foldRight201(): Unit \ Assert = assertEq(expected = 4, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Nil, Nil))
 
     @Test
-    def foldRight202(): Unit \ Assert = assertEq(expected = 4, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 1 :: Nil, Nil))
+    def foldRight202(): Unit \ Assert = assertEq(expected = 4, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 1 :: Nil, Nil))
 
     @Test
-    def foldRight203(): Unit \ Assert = assertEq(expected = 4, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, Nil, true :: Nil))
+    def foldRight203(): Unit \ Assert = assertEq(expected = 4, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Nil, true :: Nil))
 
     @Test
-    def foldRight204(): Unit \ Assert = assertEq(expected = 6, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 2 :: Nil, true :: Nil))
+    def foldRight204(): Unit \ Assert = assertEq(expected = 6, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 2 :: Nil, true :: Nil))
 
     @Test
-    def foldRight205(): Unit \ Assert = assertEq(expected = 8, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 2 :: Nil, false :: Nil))
+    def foldRight205(): Unit \ Assert = assertEq(expected = 8, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 2 :: Nil, false :: Nil))
 
     @Test
-    def foldRight206(): Unit \ Assert = assertEq(expected = 9, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, true :: true :: Nil))
+    def foldRight206(): Unit \ Assert = assertEq(expected = 9, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, true :: true :: Nil))
 
     @Test
-    def foldRight207(): Unit \ Assert = assertEq(expected = 11, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, true :: false :: Nil))
+    def foldRight207(): Unit \ Assert = assertEq(expected = 11, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, true :: false :: Nil))
 
     @Test
-    def foldRight208(): Unit \ Assert = assertEq(expected = 18, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, false :: true :: Nil))
+    def foldRight208(): Unit \ Assert = assertEq(expected = 18, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, false :: true :: Nil))
 
     @Test
-    def foldRight209(): Unit \ Assert = assertEq(expected = 24, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 3 :: 2 :: Nil, false :: false :: Nil))
+    def foldRight209(): Unit \ Assert = assertEq(expected = 24, List.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, 3 :: 2 :: Nil, false :: false :: Nil))
 
     @Test
-    def foldRight210(): Unit \ Assert = assertEq(expected = -66, List.foldRight2((a, b, c) -> if (b) a+c else a*c, 4, 6 :: -4 :: 3 :: 2 :: Nil,
-                             true :: false :: false :: true :: Nil))
+    def foldRight210(): Unit \ Assert = assertEq(
+        expected = -66,
+        List.foldRight2(
+            (a, b, c) -> if (b) a + c else a * c,
+            4,
+            6 :: -4 :: 3 :: 2 :: Nil,
+            true :: false :: false :: true :: Nil
+        )
+    )
 
     /////////////////////////////////////////////////////////////////////////////
     // foldMap                                                                 //
@@ -1985,55 +2040,55 @@ mod TestList {
     // filterMap                                                               //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def filterMap01(): Unit \ Assert = assertEq(expected = Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Nil))
+    def filterMap01(): Unit \ Assert = assertEq(expected = Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Nil))
 
     @Test
-    def filterMap02(): Unit \ Assert = assertEq(expected = Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 1 :: Nil))
+    def filterMap02(): Unit \ Assert = assertEq(expected = Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 1 :: Nil))
 
     @Test
-    def filterMap03(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 2 :: Nil))
+    def filterMap03(): Unit \ Assert = assertEq(expected = 1 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 2 :: Nil))
 
     @Test
-    def filterMap04(): Unit \ Assert = assertEq(expected = Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 1 :: 3 :: Nil))
+    def filterMap04(): Unit \ Assert = assertEq(expected = Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 1 :: 3 :: Nil))
 
     @Test
-    def filterMap05(): Unit \ Assert = assertEq(expected = 2 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 1 :: 4 :: Nil))
+    def filterMap05(): Unit \ Assert = assertEq(expected = 2 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 1 :: 4 :: Nil))
 
     @Test
-    def filterMap06(): Unit \ Assert = assertEq(expected = 3 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 6 :: -1 :: Nil))
+    def filterMap06(): Unit \ Assert = assertEq(expected = 3 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 6 :: -1 :: Nil))
 
     @Test
-    def filterMap07(): Unit \ Assert = assertEq(expected = 4 :: 3 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 8 :: 6 :: Nil))
+    def filterMap07(): Unit \ Assert = assertEq(expected = 4 :: 3 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 8 :: 6 :: Nil))
 
     @Test
-    def filterMap08(): Unit \ Assert = assertEq(expected = 0 :: 1 :: 2 :: 5 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil))
+    def filterMap08(): Unit \ Assert = assertEq(expected = 0 :: 1 :: 2 :: 5 :: Nil, List.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // findMap                                                                 //
     /////////////////////////////////////////////////////////////////////////////
     @Test
-    def findMap01(): Unit \ Assert = assertEq(expected = None, List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Nil))
+    def findMap01(): Unit \ Assert = assertEq(expected = None, List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Nil))
 
     @Test
-    def findMap02(): Unit \ Assert = assertEq(expected = None, List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 1 :: Nil))
+    def findMap02(): Unit \ Assert = assertEq(expected = None, List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 1 :: Nil))
 
     @Test
-    def findMap03(): Unit \ Assert = assertEq(expected = Some(1), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 2 :: Nil))
+    def findMap03(): Unit \ Assert = assertEq(expected = Some(1), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 2 :: Nil))
 
     @Test
-    def findMap04(): Unit \ Assert = assertEq(expected = None, List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 1 :: 3 :: Nil))
+    def findMap04(): Unit \ Assert = assertEq(expected = None, List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 1 :: 3 :: Nil))
 
     @Test
-    def findMap05(): Unit \ Assert = assertEq(expected = Some(2), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 1 :: 4 :: Nil))
+    def findMap05(): Unit \ Assert = assertEq(expected = Some(2), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 1 :: 4 :: Nil))
 
     @Test
-    def findMap06(): Unit \ Assert = assertEq(expected = Some(3), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 6 :: -1 :: Nil))
+    def findMap06(): Unit \ Assert = assertEq(expected = Some(3), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 6 :: -1 :: Nil))
 
     @Test
-    def findMap07(): Unit \ Assert = assertEq(expected = Some(4), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 8 :: 6 :: Nil))
+    def findMap07(): Unit \ Assert = assertEq(expected = Some(4), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 8 :: 6 :: Nil))
 
     @Test
-    def findMap08(): Unit \ Assert = assertEq(expected = Some(0), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil))
+    def findMap08(): Unit \ Assert = assertEq(expected = Some(0), List.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 10 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // toMutDeque                                                              //
@@ -2173,14 +2228,13 @@ mod TestList {
         assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toVector                                                                //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
     def toVector01(): Unit \ Assert =
-        assertTrue((List.toVector(Nil) : Vector[Int32]) `Vector.equals` Vector.empty())
+        assertTrue((List.toVector(Nil): Vector[Int32]) `Vector.equals` Vector.empty())
 
     @Test
     def toVector02(): Unit \ Assert =
@@ -2189,7 +2243,6 @@ mod TestList {
     @Test
     def toVector03(): Unit \ Assert =
         assertTrue(List.toVector(1 :: 2 :: 3 :: Nil) `Vector.equals` Vector.range(1, 4))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toNel                                                                   //
@@ -2234,9 +2287,12 @@ mod TestList {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith01(): Unit \ Assert =
@@ -2294,7 +2350,7 @@ mod TestList {
     // sort                                                                    //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortVsSortWith(xs: List[Int32]) : Unit \ Assert =
+    def testSortVsSortWith(xs: List[Int32]): Unit \ Assert =
         assertEq(expected = List.sortWith(cmp, xs), List.sort(xs))
 
     @Test
@@ -2328,10 +2384,10 @@ mod TestList {
     // sortBy                                                                  //
     /////////////////////////////////////////////////////////////////////////////
 
-    def testSortByVsSort(a: List[Int32]) : Bool =
-        (List.sortBy(identity, a) == List.sort(a)) and
-        (List.sortBy(x -> 4*x+7, a) == List.sort(a)) and
-        (List.sortBy(x -> -x, a) == List.sortWith(flip(cmp),a))
+    def testSortByVsSort(a: List[Int32]): Bool =
+        (List.sortBy(identity, a) == List.sort(a))
+            and (List.sortBy(x -> 4 * x + 7, a) == List.sort(a))
+            and (List.sortBy(x -> -x, a) == List.sortWith(flip(cmp), a))
 
     @Test
     def sortBy01(): Unit \ Assert = assertTrue(testSortByVsSort((Nil: List[Int32])))
@@ -2359,7 +2415,6 @@ mod TestList {
 
     @Test
     def sortBy09(): Unit \ Assert = assertTrue(testSortByVsSort(2 :: 3 :: 0 :: 4 :: 1 :: 2 :: Nil))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // unfold                                                                  //
@@ -2577,7 +2632,7 @@ mod TestList {
 
     @Test
     def distinct09(): Unit \ Assert =
-        assertEq(expected = 4 :: 3 :: 2 :: 1 :: Nil, List.distinct(4 :: 4 :: 3  :: 4 :: 2 :: 1 :: 1 :: Nil))
+        assertEq(expected = 4 :: 3 :: 2 :: 1 :: Nil, List.distinct(4 :: 4 :: 3 :: 4 :: 2 :: 1 :: 1 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // distinctWith                                                            //
@@ -2585,39 +2640,39 @@ mod TestList {
 
     @Test
     def distinctWith01(): Unit \ Assert =
-        assertEq(expected = Nil, List.distinctWith((x,y) -> x == y, (Nil: List[Unit])))
+        assertEq(expected = Nil, List.distinctWith((x, y) -> x == y, (Nil: List[Unit])))
 
     @Test
     def distinctWith02(): Unit \ Assert =
-        assertEq(expected = 1 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: Nil))
+        assertEq(expected = 1 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: Nil))
 
     @Test
     def distinctWith03(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: 2 :: Nil))
+        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: 2 :: Nil))
 
     @Test
     def distinctWith04(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: 1 :: 2 :: Nil))
+        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: 1 :: 2 :: Nil))
 
     @Test
     def distinctWith05(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: 2 :: 1 :: Nil))
+        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: 2 :: 1 :: Nil))
 
     @Test
     def distinctWith06(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: 2 :: 2 :: Nil))
+        assertEq(expected = 1 :: 2 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: 2 :: 2 :: Nil))
 
     @Test
     def distinctWith07(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: 3 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: 2 :: 2 :: 3 :: Nil))
+        assertEq(expected = 1 :: 2 :: 3 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: 2 :: 2 :: 3 :: Nil))
 
     @Test
     def distinctWith08(): Unit \ Assert =
-        assertEq(expected = 1 :: 2 :: 3 :: 4 :: Nil, List.distinctWith((x,y) -> x == y, 1 :: 2 :: 2 :: 3 :: 1 :: 4 :: Nil))
+        assertEq(expected = 1 :: 2 :: 3 :: 4 :: Nil, List.distinctWith((x, y) -> x == y, 1 :: 2 :: 2 :: 3 :: 1 :: 4 :: Nil))
 
     @Test
     def distinctWith09(): Unit \ Assert =
-        assertEq(expected = 4 :: 3 :: 2 :: 1 :: Nil, List.distinctWith((x,y) -> x == y, 4 :: 4 :: 3  :: 4 :: 2 :: 1 :: 1 :: Nil))
+        assertEq(expected = 4 :: 3 :: 2 :: 1 :: Nil, List.distinctWith((x, y) -> x == y, 4 :: 4 :: 3 :: 4 :: 2 :: 1 :: 1 :: Nil))
 
     /////////////////////////////////////////////////////////////////////////////
     // toString                                                                //
@@ -2704,7 +2759,6 @@ mod TestList {
     @Test
     def maximumBy05(): Unit \ Assert = assertEq(expected = Some(98), List.maximumBy((_, _) -> Comparison.LessThan, List.range(0, 99)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toChain                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -2724,7 +2778,6 @@ mod TestList {
     @Test
     def toChain04(): Unit \ Assert =
         assertEq(expected = (1 `Chain.cons` (2 `Chain.cons` (3 `Chain.cons` Chain.empty()))), List.toChain(1 :: 2 :: 3 :: Nil))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
@@ -2758,7 +2811,6 @@ mod TestList {
     def sum07(): Unit \ Assert =
         assertEq(expected = 5050, List.range(1, 101) |> List.sum)
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -2787,7 +2839,6 @@ mod TestList {
     def sumWith06(): Unit \ Assert =
         assertEq(expected = 2, List.sumWith(x -> x + 1, 10 :: -10 :: Nil))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -2806,7 +2857,6 @@ mod TestList {
     def iterator03(): Unit \ Assert = region rc {
         assertEq(expected = List.range(-100, 100), List.range(-100, 100) |> List.iterator(rc) |> Iterator.toList)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sequence                                                                //
@@ -2840,7 +2890,7 @@ mod TestList {
     def traverse01(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = Nil;
-        let ans = List.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = List.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(Nil), ans);
         assertEq(expected = 0, Ref.get(st))
     }
@@ -2849,7 +2899,7 @@ mod TestList {
     def traverse02(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = 1 :: Nil;
-        let ans = List.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = List.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(1 :: Nil), ans);
         assertEq(expected = 1, Ref.get(st))
     }
@@ -2858,7 +2908,7 @@ mod TestList {
     def traverse03(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = 1 :: 2 :: Nil;
-        let ans = List.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = List.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(1 :: 2 :: Nil), ans);
         assertEq(expected = 2, Ref.get(st))
     }
@@ -2867,7 +2917,7 @@ mod TestList {
     def traverse04(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, 0);
         let l = 1 :: 2 :: 3 :: Nil;
-        let ans = List.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, l);
+        let ans = List.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, l);
         assertEq(expected = Identity.Identity(1 :: 2 :: 3 :: Nil), ans);
         assertEq(expected = 3, Ref.get(st))
     }
@@ -2912,13 +2962,12 @@ mod TestList {
         let l2 = 2 :: 3 :: 6 :: 7 :: Nil;
         assertEq(expected = 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: Nil, List.merge(l1, l2))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // shuffle                                                                 //
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def shuffle01(): Unit \ {Assert, NonDet} =
+    def shuffle01(): Unit \ { Assert, NonDet } =
         run {
             let l1: List[Int32] = Nil;
             let l2 = List.shuffle(l1);
@@ -2928,7 +2977,7 @@ mod TestList {
         } with Shuffle.runWithIO
 
     @Test
-    def shuffle02(): Unit \ {Assert, NonDet} =
+    def shuffle02(): Unit \ { Assert, NonDet } =
         run {
             let l1 = 1 :: Nil;
             let l2 = List.shuffle(l1);
@@ -2938,7 +2987,7 @@ mod TestList {
         } with Shuffle.runWithIO
 
     @Test
-    def shuffle03(): Unit \ {Assert, NonDet} =
+    def shuffle03(): Unit \ { Assert, NonDet } =
         run {
             let l1 = 1 :: 2 :: 3 :: Nil;
             let l2 = List.shuffle(l1);
@@ -2948,7 +2997,7 @@ mod TestList {
         } with Shuffle.runWithIO
 
     @Test
-    def shuffle04(): Unit \ {Assert, NonDet} =
+    def shuffle04(): Unit \ { Assert, NonDet } =
         run {
             let l1 = 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: 9 :: Nil;
             let l2 = List.shuffle(l1);
@@ -3012,7 +3061,7 @@ mod TestList {
 
     @Test
     def frequency04(): Unit \ Assert =
-        let l = (List#{}:List[Int32]);
+        let l = (List#{}: List[Int32]);
         let m = Map#{};
         assertEq(expected = m, List.frequency(l))
 }

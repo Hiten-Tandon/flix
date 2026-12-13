@@ -1,6 +1,6 @@
 mod TestInt8 {
 
-    use Assert.{assertEq, assertTrue, assertSome, fail};
+    use Assert.{assertEq, assertTrue, assertSome, fail}
 
     /////////////////////////////////////////////////////////////////////////////
     // mul                                                                     //
@@ -451,7 +451,7 @@ mod TestInt8 {
     def highestOneBitPosition09(): Unit \ Assert = assertEq(expected = -1, Int8.highestOneBitPosition(0i8))
 
     @Test
-    def highestOneBitPosition10(): Unit \ Assert = assertEq(expected = 5, Int8.highestOneBitPosition(Int8.pow(base = 2i8,3i8) + Int8.pow(base = 2i8, 5i8)))
+    def highestOneBitPosition10(): Unit \ Assert = assertEq(expected = 5, Int8.highestOneBitPosition(Int8.pow(base = 2i8, 3i8) + Int8.pow(base = 2i8, 5i8)))
 
     @Test
     def highestOneBitPosition11(): Unit \ Assert = assertEq(expected = 4, Int8.highestOneBitPosition(Int8.pow(base = 2i8, 3i8) + Int8.pow(base = 2i8, 4i8)))
@@ -751,7 +751,7 @@ mod TestInt8 {
     def flipBit10(): Unit \ Assert = assertEq(expected = -33i8, Int8.flipBit(pos = 5, -1i8))
 
     @Test
-    def flipBit11(): Unit \ Assert = assertEq(expected = (-1i8-Int8.leftShift(1i8, 5)), Int8.flipBit(pos = 5, -1i8))
+    def flipBit11(): Unit \ Assert = assertEq(expected = (-1i8 - Int8.leftShift(1i8, 5)), Int8.flipBit(pos = 5, -1i8))
 
     @Test
     def flipBit12(): Unit \ Assert = assertEq(expected = -2i8, Int8.flipBit(pos = 32, -1i8))

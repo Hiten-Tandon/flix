@@ -1,7 +1,7 @@
 mod TestArray {
 
-    use Array.sameElements;
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone};
+    use Array.sameElements
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone}
     use Math.Shuffle
 
     /////////////////////////////////////////////////////////////////////////////
@@ -168,7 +168,6 @@ mod TestArray {
         let pos = Array.binarySearch(0, Array#{4, 3, 2, 1, 0} @ rc);
         assertTrue(pos == None or pos == Some(4))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toString                                                                //
@@ -409,12 +408,12 @@ mod TestArray {
 
     @Test
     def toNel03(): Unit \ Assert = region rc {
-        assertEq(expected = List.toNel(1 :: 2 :: Nil), Array.toNel(Array#{1,2} @ rc))
+        assertEq(expected = List.toNel(1 :: 2 :: Nil), Array.toNel(Array#{1, 2} @ rc))
     }
 
     @Test
     def toNel04(): Unit \ Assert = region rc {
-        assertEq(expected = List.toNel(1 :: 2 :: 3 :: Nil), Array.toNel(Array#{1,2,3} @ rc))
+        assertEq(expected = List.toNel(1 :: 2 :: 3 :: Nil), Array.toNel(Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -427,17 +426,17 @@ mod TestArray {
 
     @Test
     def toVector01(): Unit \ Assert = region rc {
-        assertTrue(Array.toVector((Array#{} @ rc : Array[Int32, _])) `Vector.equals` Vector.empty())
+        assertTrue(Array.toVector((Array#{} @ rc: Array[Int32, _])) `Vector.equals` Vector.empty())
     }
 
     @Test
     def toVector02(): Unit \ Assert = region rc {
-        assertTrue(Array.toVector((Array#{0} @ rc : Array[Int32, _])) `Vector.equals` Vector.singleton(0))
+        assertTrue(Array.toVector((Array#{0} @ rc: Array[Int32, _])) `Vector.equals` Vector.singleton(0))
     }
 
     @Test
     def toVector03(): Unit \ Assert = region rc {
-        assertTrue(Array.toVector((Array#{1, 2, 3} @ rc : Array[Int32, _])) `Vector.equals` List.toVector(1 :: 2 :: 3 :: Nil))
+        assertTrue(Array.toVector((Array#{1, 2, 3} @ rc: Array[Int32, _])) `Vector.equals` List.toVector(1 :: 2 :: 3 :: Nil))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -456,12 +455,12 @@ mod TestArray {
 
     @Test
     def head03(): Unit \ Assert = region rc {
-        assertEq(expected = Some(2), Array.head(Array#{2,1} @ rc))
+        assertEq(expected = Some(2), Array.head(Array#{2, 1} @ rc))
     }
 
     @Test
     def head04(): Unit \ Assert = region rc {
-        assertEq(expected = Some(3), Array.head(Array#{3,2,1} @ rc))
+        assertEq(expected = Some(3), Array.head(Array#{3, 2, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -480,12 +479,12 @@ mod TestArray {
 
     @Test
     def last03(): Unit \ Assert = region rc {
-        assertEq(expected = Some(2), Array.last(Array#{1,2} @ rc))
+        assertEq(expected = Some(2), Array.last(Array#{1, 2} @ rc))
     }
 
     @Test
     def last04(): Unit \ Assert = region rc {
-        assertEq(expected = Some(3), Array.last(Array#{1,2,3} @ rc))
+        assertEq(expected = Some(3), Array.last(Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -506,8 +505,8 @@ mod TestArray {
 
     @Test
     def append03(): Unit \ Assert = region rc {
-        let a = Array.append(rc, ((Array#{} @ rc): Array[Int32, _]), Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.append(rc, ((Array#{} @ rc): Array[Int32, _]), Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
@@ -518,26 +517,26 @@ mod TestArray {
 
     @Test
     def append05(): Unit \ Assert = region rc {
-        let a = Array.append(rc, Array#{1,2} @ rc, ((Array#{} @ rc): Array[Int32, _]));
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.append(rc, Array#{1, 2} @ rc, ((Array#{} @ rc): Array[Int32, _]));
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def append06(): Unit \ Assert = region rc {
         let a = Array.append(rc, Array#{1} @ rc, Array#{2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def append07(): Unit \ Assert = region rc {
-        let a = Array.append(rc, Array#{1,2} @ rc, Array#{3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.append(rc, Array#{1, 2} @ rc, Array#{3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def append08(): Unit \ Assert = region rc {
-        let a = Array.append(rc, Array#{1} @ rc, Array#{2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.append(rc, Array#{1} @ rc, Array#{2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -561,22 +560,22 @@ mod TestArray {
 
     @Test
     def memberOf04(): Unit \ Assert = region rc {
-        assertFalse(Array.memberOf(0, Array#{1,2} @ rc))
+        assertFalse(Array.memberOf(0, Array#{1, 2} @ rc))
     }
 
     @Test
     def memberOf05(): Unit \ Assert = region rc {
-        assertTrue(Array.memberOf(1, Array#{1,2} @ rc))
+        assertTrue(Array.memberOf(1, Array#{1, 2} @ rc))
     }
 
     @Test
     def memberOf06(): Unit \ Assert = region rc {
-        assertTrue(Array.memberOf(2, Array#{1,2} @ rc))
+        assertTrue(Array.memberOf(2, Array#{1, 2} @ rc))
     }
 
     @Test
     def memberOf07(): Unit \ Assert = region rc {
-        assertFalse(Array.memberOf(3, Array#{1,2} @ rc))
+        assertFalse(Array.memberOf(3, Array#{1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -600,17 +599,17 @@ mod TestArray {
 
     @Test
     def indexOf04(): Unit \ Assert = region rc {
-        assertNone(Array.indexOf(0, Array#{1,2} @ rc))
+        assertNone(Array.indexOf(0, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOf05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.indexOf(1, Array#{1,2} @ rc))
+        assertEq(expected = Some(0), Array.indexOf(1, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOf06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.indexOf(2, Array#{1,2} @ rc))
+        assertEq(expected = Some(1), Array.indexOf(2, Array#{1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -634,22 +633,22 @@ mod TestArray {
 
     @Test
     def indexOfLeft04(): Unit \ Assert = region rc {
-        assertNone(Array.indexOfLeft(0, Array#{1,2} @ rc))
+        assertNone(Array.indexOfLeft(0, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOfLeft05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.indexOfLeft(1, Array#{1,2} @ rc))
+        assertEq(expected = Some(0), Array.indexOfLeft(1, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOfLeft06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.indexOfLeft(2, Array#{1,2} @ rc))
+        assertEq(expected = Some(1), Array.indexOfLeft(2, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOfLeft07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.indexOfLeft(1, Array#{1,1} @ rc))
+        assertEq(expected = Some(0), Array.indexOfLeft(1, Array#{1, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -673,22 +672,22 @@ mod TestArray {
 
     @Test
     def indexOfRight04(): Unit \ Assert = region rc {
-        assertNone(Array.indexOfRight(0, Array#{1,2} @ rc))
+        assertNone(Array.indexOfRight(0, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOfRight05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.indexOfRight(1, Array#{1,2} @ rc))
+        assertEq(expected = Some(0), Array.indexOfRight(1, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOfRight06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.indexOfRight(2, Array#{1,2} @ rc))
+        assertEq(expected = Some(1), Array.indexOfRight(2, Array#{1, 2} @ rc))
     }
 
     @Test
     def indexOfRight07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.indexOfRight(1, Array#{1,1} @ rc))
+        assertEq(expected = Some(1), Array.indexOfRight(1, Array#{1, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -715,26 +714,26 @@ mod TestArray {
 
     @Test
     def indicesOf04(): Unit \ Assert = region rc {
-        let a = Array.indicesOf(0, Array#{1,2} @ rc);
+        let a = Array.indicesOf(0, Array#{1, 2} @ rc);
         assertEq(expected = Vector#{}, a)
     }
 
     @Test
     def indicesOf05(): Unit \ Assert = region rc {
-        let a = Array.indicesOf(1, Array#{1,2} @ rc);
+        let a = Array.indicesOf(1, Array#{1, 2} @ rc);
         assertEq(expected = Vector#{0}, a)
     }
 
     @Test
     def indicesOf06(): Unit \ Assert = region rc {
-        let a = Array.indicesOf(2, Array#{1,2} @ rc);
+        let a = Array.indicesOf(2, Array#{1, 2} @ rc);
         assertEq(expected = Vector#{1}, a)
     }
 
     @Test
     def indicesOf07(): Unit \ Assert = region rc {
-        let a = Array.indicesOf(1, Array#{1,1} @ rc);
-        assertEq(expected = Vector#{0,1}, a)
+        let a = Array.indicesOf(1, Array#{1, 1} @ rc);
+        assertEq(expected = Vector#{0, 1}, a)
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -772,22 +771,22 @@ mod TestArray {
 
     @Test
     def find04(): Unit \ Assert = region rc {
-        assertNone(Array.find(i -> i > 2, Array#{1,2} @ rc))
+        assertNone(Array.find(i -> i > 2, Array#{1, 2} @ rc))
     }
 
     @Test
     def find05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.find(i -> i > 2, Array#{6,-6} @ rc))
+        assertEq(expected = Some(6), Array.find(i -> i > 2, Array#{6, -6} @ rc))
     }
 
     @Test
     def find06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.find(i -> i > 2, Array#{-6,6} @ rc))
+        assertEq(expected = Some(6), Array.find(i -> i > 2, Array#{-6, 6} @ rc))
     }
 
     @Test
     def find07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.find(i -> i > 2, Array#{6,7} @ rc))
+        assertEq(expected = Some(6), Array.find(i -> i > 2, Array#{6, 7} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -811,22 +810,22 @@ mod TestArray {
 
     @Test
     def findLeft04(): Unit \ Assert = region rc {
-        assertNone(Array.findLeft(i -> i > 2, Array#{1,2} @ rc))
+        assertNone(Array.findLeft(i -> i > 2, Array#{1, 2} @ rc))
     }
 
     @Test
     def findLeft05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.findLeft(i -> i > 2, Array#{6,-6} @ rc))
+        assertEq(expected = Some(6), Array.findLeft(i -> i > 2, Array#{6, -6} @ rc))
     }
 
     @Test
     def findLeft06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.findLeft(i -> i > 2, Array#{-6,6} @ rc))
+        assertEq(expected = Some(6), Array.findLeft(i -> i > 2, Array#{-6, 6} @ rc))
     }
 
     @Test
     def findLeft07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.findLeft(i -> i > 2, Array#{6,7} @ rc))
+        assertEq(expected = Some(6), Array.findLeft(i -> i > 2, Array#{6, 7} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -850,22 +849,22 @@ mod TestArray {
 
     @Test
     def findRight04(): Unit \ Assert = region rc {
-        assertNone(Array.findRight(i -> i > 2, Array#{1,2} @ rc))
+        assertNone(Array.findRight(i -> i > 2, Array#{1, 2} @ rc))
     }
 
     @Test
     def findRight05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.findRight(i -> i > 2, Array#{6,-6} @ rc))
+        assertEq(expected = Some(6), Array.findRight(i -> i > 2, Array#{6, -6} @ rc))
     }
 
     @Test
     def findRight06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(6), Array.findRight(i -> i > 2, Array#{-6,6} @ rc))
+        assertEq(expected = Some(6), Array.findRight(i -> i > 2, Array#{-6, 6} @ rc))
     }
 
     @Test
     def findRight07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(7), Array.findRight(i -> i > 2, Array#{6,7} @ rc))
+        assertEq(expected = Some(7), Array.findRight(i -> i > 2, Array#{6, 7} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -893,19 +892,19 @@ mod TestArray {
     @Test
     def range04(): Unit \ Assert = region rc {
         let a = Array.range(rc, 1, 3);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def range05(): Unit \ Assert = region rc {
         let a = Array.range(rc, 1, 4);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def range06(): Unit \ Assert = region rc {
         let a = Array.range(rc, -1, 3);
-        assertTrue(Array.sameElements(a, Array#{-1,0,1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{-1, 0, 1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -933,13 +932,13 @@ mod TestArray {
     @Test
     def repeat04(): Unit \ Assert = region rc {
         let a = Array.repeat(rc, 2, 1);
-        assertTrue(Array.sameElements(a, Array#{1,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 1} @ rc))
     }
 
     @Test
     def repeat05(): Unit \ Assert = region rc {
         let a = Array.repeat(rc, 3, 1);
-        assertTrue(Array.sameElements(a, Array#{1,1,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 1, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -955,37 +954,37 @@ mod TestArray {
     @Test
     def scan02(): Unit \ Assert = region rc {
         let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,3} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 3} @ rc))
     }
 
     @Test
     def scan03(): Unit \ Assert = region rc {
         let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def scan04(): Unit \ Assert = region rc {
-        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false,false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,3,5} @ rc))
+        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false, false} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 3, 5} @ rc))
     }
 
     @Test
     def scan05(): Unit \ Assert = region rc {
-        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false,true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,3,4} @ rc))
+        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false, true} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 3, 4} @ rc))
     }
 
     @Test
     def scan06(): Unit \ Assert = region rc {
-        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true,false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,4} @ rc))
+        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true, false} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 4} @ rc))
     }
 
     @Test
     def scan07(): Unit \ Assert = region rc {
-        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true,true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.scan(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true, true} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1001,37 +1000,37 @@ mod TestArray {
     @Test
     def scanLeft02(): Unit \ Assert = region rc {
         let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,3} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 3} @ rc))
     }
 
     @Test
     def scanLeft03(): Unit \ Assert = region rc {
         let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def scanLeft04(): Unit \ Assert = region rc {
-        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false,false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,3,5} @ rc))
+        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false, false} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 3, 5} @ rc))
     }
 
     @Test
     def scanLeft05(): Unit \ Assert = region rc {
-        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false,true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,3,4} @ rc))
+        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{false, true} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 3, 4} @ rc))
     }
 
     @Test
     def scanLeft06(): Unit \ Assert = region rc {
-        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true,false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,4} @ rc))
+        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true, false} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 4} @ rc))
     }
 
     @Test
     def scanLeft07(): Unit \ Assert = region rc {
-        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true,true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.scanLeft(rc, (i, b) -> if (b) i + 1 else i + 2, 1, Array#{true, true} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1047,37 +1046,37 @@ mod TestArray {
     @Test
     def scanRight02(): Unit \ Assert = region rc {
         let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{3, 1} @ rc))
     }
 
     @Test
     def scanRight03(): Unit \ Assert = region rc {
         let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def scanRight04(): Unit \ Assert = region rc {
-        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{false,false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,3,1} @ rc))
+        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{false, false} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 3, 1} @ rc))
     }
 
     @Test
     def scanRight05(): Unit \ Assert = region rc {
-        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{false,true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{4,2,1} @ rc))
+        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{false, true} @ rc);
+        assertTrue(Array.sameElements(a, Array#{4, 2, 1} @ rc))
     }
 
     @Test
     def scanRight06(): Unit \ Assert = region rc {
-        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{true,false} @ rc);
-        assertTrue(Array.sameElements(a, Array#{4,3,1} @ rc))
+        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{true, false} @ rc);
+        assertTrue(Array.sameElements(a, Array#{4, 3, 1} @ rc))
     }
 
     @Test
     def scanRight07(): Unit \ Assert = region rc {
-        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{true,true} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,2,1} @ rc))
+        let a = Array.scanRight(rc, (b, i) -> if (b) i + 1 else i + 2, 1, Array#{true, true} @ rc);
+        assertTrue(Array.sameElements(a, Array#{3, 2, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1104,26 +1103,26 @@ mod TestArray {
 
     @Test
     def map04(): Unit \ Assert = region rc {
-        let a = Array.map(rc, i -> i > 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{false,false} @ rc))
+        let a = Array.map(rc, i -> i > 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{false, false} @ rc))
     }
 
     @Test
     def map05(): Unit \ Assert = region rc {
-        let a = Array.map(rc, i -> i > 2, Array#{1,8} @ rc);
+        let a = Array.map(rc, i -> i > 2, Array#{1, 8} @ rc);
         assertTrue(Array.sameElements(a, Array#{false, true} @ rc))
     }
 
     @Test
     def map06(): Unit \ Assert = region rc {
-        let a = Array.map(rc, i -> i > 2, Array#{8,1} @ rc);
-        assertTrue(Array.sameElements(a, Array#{true,false} @ rc))
+        let a = Array.map(rc, i -> i > 2, Array#{8, 1} @ rc);
+        assertTrue(Array.sameElements(a, Array#{true, false} @ rc))
     }
 
     @Test
     def map07(): Unit \ Assert = region rc {
-        let a = Array.map(rc, i -> i > 2, Array#{7,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{true,true} @ rc))
+        let a = Array.map(rc, i -> i > 2, Array#{7, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{true, true} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1133,29 +1132,29 @@ mod TestArray {
     @Test
     def transform01(): Unit \ Assert = region rc {
         let a: Array[Int32, _] = Array#{} @ rc;
-        Array.transform(x -> x+1, a);
+        Array.transform(x -> x + 1, a);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def transform02(): Unit \ Assert = region rc {
         let a = Array#{0} @ rc;
-        Array.transform(x -> x+1, a);
+        Array.transform(x -> x + 1, a);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def transform03(): Unit \ Assert = region rc {
-        let a = Array#{0,1} @ rc;
-        Array.transform(x -> x+1, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{0, 1} @ rc;
+        Array.transform(x -> x + 1, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def transform04(): Unit \ Assert = region rc {
-        let a = Array#{0,1,2} @ rc;
-        Array.transform(x -> x+1, a);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array#{0, 1, 2} @ rc;
+        Array.transform(x -> x + 1, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1182,26 +1181,26 @@ mod TestArray {
 
     @Test
     def mapWithIndex04(): Unit \ Assert = region rc {
-        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{false,true} @ rc))
+        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{false, true} @ rc))
     }
 
     @Test
     def mapWithIndex05(): Unit \ Assert = region rc {
-        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{1,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{false,false} @ rc))
+        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{1, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{false, false} @ rc))
     }
 
     @Test
     def mapWithIndex06(): Unit \ Assert = region rc {
-        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{8,1} @ rc);
-        assertTrue(Array.sameElements(a, Array#{true,true} @ rc))
+        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{8, 1} @ rc);
+        assertTrue(Array.sameElements(a, Array#{true, true} @ rc))
     }
 
     @Test
     def mapWithIndex07(): Unit \ Assert = region rc {
-        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{7,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{true,false} @ rc))
+        let a = Array.mapWithIndex(rc, (i, e) -> if (i < 1) e > 2 else e <= 2, Array#{7, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{true, false} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1231,30 +1230,30 @@ mod TestArray {
 
     @Test
     def transformWithIndex04(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         Array.transformWithIndex((i, e) -> if (i < 1) e + 10 else e, a);
-        assertTrue(Array.sameElements(a, Array#{11,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{11, 2} @ rc))
     }
 
     @Test
     def transformWithIndex05(): Unit \ Assert = region rc {
-        let a = Array#{1,8} @ rc;
+        let a = Array#{1, 8} @ rc;
         Array.transformWithIndex((i, e) -> if (i < 1) e + 10 else e, a);
-        assertTrue(Array.sameElements(a, Array#{11,8} @ rc))
+        assertTrue(Array.sameElements(a, Array#{11, 8} @ rc))
     }
 
     @Test
     def transformWithIndex06(): Unit \ Assert = region rc {
-        let a = Array#{8,1} @ rc;
+        let a = Array#{8, 1} @ rc;
         Array.transformWithIndex((i, e) -> if (i < 1) e + 10 else e, a);
-        assertTrue(Array.sameElements(a, Array#{18,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{18, 1} @ rc))
     }
 
     @Test
     def transformWithIndex07(): Unit \ Assert = region rc {
-        let a = Array#{7,8,9} @ rc;
+        let a = Array#{7, 8, 9} @ rc;
         Array.transformWithIndex((i, e) -> if (i < 1) e + 10 else e, a);
-        assertTrue(Array.sameElements(a, Array#{17,8,9} @ rc))
+        assertTrue(Array.sameElements(a, Array#{17, 8, 9} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1284,19 +1283,19 @@ mod TestArray {
     @Test
     def flatMap04(): Unit \ Assert = region rc {
         let a = Array.flatMap(rc, i -> Array.repeat(rc, i, i), Array#{2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{2, 2} @ rc))
     }
 
     @Test
     def flatMap05(): Unit \ Assert = region rc {
-        let a = Array.flatMap(rc, i -> Array.repeat(rc, i, i), Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,2} @ rc))
+        let a = Array.flatMap(rc, i -> Array.repeat(rc, i, i), Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 2} @ rc))
     }
 
     @Test
     def flatMap06(): Unit \ Assert = region rc {
-        let a = Array.flatMap(rc, i -> Array.repeat(rc, i, i), Array#{2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,2,3,3,3} @ rc))
+        let a = Array.flatMap(rc, i -> Array.repeat(rc, i, i), Array#{2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 2, 3, 3, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1319,30 +1318,30 @@ mod TestArray {
 
     @Test
     def reverse03(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         Array.reverse(a);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def reverse04(): Unit \ Assert = region rc {
-        let a = Array#{1,1} @ rc;
+        let a = Array#{1, 1} @ rc;
         Array.reverse(a);
-        assertTrue(Array.sameElements(a, Array#{1,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 1} @ rc))
     }
 
     @Test
     def reverse05(): Unit \ Assert = region rc {
-        let a = Array#{1,2,3} @ rc;
+        let a = Array#{1, 2, 3} @ rc;
         Array.reverse(a);
-        assertTrue(Array.sameElements(a, Array#{3,2,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{3, 2, 1} @ rc))
     }
 
     @Test
     def reverse06(): Unit \ Assert = region rc {
-        let a = Array#{1,2,3,4} @ rc;
+        let a = Array#{1, 2, 3, 4} @ rc;
         Array.reverse(a);
-        assertTrue(Array.sameElements(a, Array#{4,3,2,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{4, 3, 2, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1369,50 +1368,50 @@ mod TestArray {
 
     @Test
     def rotateLeft04(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 0, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.rotateLeft(rc, 0, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def rotateLeft05(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 1, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        let a = Array.rotateLeft(rc, 1, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def rotateLeft06(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.rotateLeft(rc, 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def rotateLeft07(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 3, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        let a = Array.rotateLeft(rc, 3, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def rotateLeft08(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, -1, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        let a = Array.rotateLeft(rc, -1, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def rotateLeft09(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 0, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.rotateLeft(rc, 0, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def rotateLeft10(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 1, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,3,1} @ rc))
+        let a = Array.rotateLeft(rc, 1, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 3, 1} @ rc))
     }
 
     @Test
     def rotateLeft11(): Unit \ Assert = region rc {
-        let a = Array.rotateLeft(rc, 2, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,1,2} @ rc))
+        let a = Array.rotateLeft(rc, 2, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{3, 1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1439,50 +1438,50 @@ mod TestArray {
 
     @Test
     def rotateRight04(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 0, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.rotateRight(rc, 0, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def rotateRight05(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 1, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        let a = Array.rotateRight(rc, 1, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def rotateRight06(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.rotateRight(rc, 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def rotateRight07(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 3, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        let a = Array.rotateRight(rc, 3, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def rotateRight08(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, -1, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,1} @ rc))
+        let a = Array.rotateRight(rc, -1, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 1} @ rc))
     }
 
     @Test
     def rotateRight09(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 0, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.rotateRight(rc, 0, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def rotateRight10(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 1, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,1,2} @ rc))
+        let a = Array.rotateRight(rc, 1, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{3, 1, 2} @ rc))
     }
 
     @Test
     def rotateRight11(): Unit \ Assert = region rc {
-        let a = Array.rotateRight(rc, 2, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{2,3,1} @ rc))
+        let a = Array.rotateRight(rc, 2, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{2, 3, 1} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1515,20 +1514,20 @@ mod TestArray {
 
     @Test
     def update05(): Unit \ Assert = region rc {
-        let a = Array.update(rc, 0, 5, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,2} @ rc))
+        let a = Array.update(rc, 0, 5, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 2} @ rc))
     }
 
     @Test
     def update06(): Unit \ Assert = region rc {
-        let a = Array.update(rc, 1, 5, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,5} @ rc))
+        let a = Array.update(rc, 1, 5, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 5} @ rc))
     }
 
     @Test
     def update07(): Unit \ Assert = region rc {
-        let a = Array.update(rc, 2, 5, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.update(rc, 2, 5, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1538,57 +1537,57 @@ mod TestArray {
     @Test
     def replace01(): Unit \ Assert = region rc {
         let a: Array[Int32, _] = Array#{} @ rc;
-        Array.replace(src = 3, dst =  4, a);
+        Array.replace(src = 3, dst = 4, a);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def replace02(): Unit \ Assert = region rc {
         let a = Array#{1} @ rc;
-        Array.replace(src = 3, dst =  4, a);
+        Array.replace(src = 3, dst = 4, a);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def replace03(): Unit \ Assert = region rc {
         let a = Array#{3} @ rc;
-        Array.replace(src = 3, dst =  4, a);
+        Array.replace(src = 3, dst = 4, a);
         assertTrue(Array.sameElements(a, Array#{4} @ rc))
     }
 
     @Test
     def replace04(): Unit \ Assert = region rc {
         let a = Array#{4} @ rc;
-        Array.replace(src = 3, dst =  4, a);
+        Array.replace(src = 3, dst = 4, a);
         assertTrue(Array.sameElements(a, Array#{4} @ rc))
     }
 
     @Test
     def replace05(): Unit \ Assert = region rc {
         let a = Array#{1, 2} @ rc;
-        Array.replace(src = 3, dst =  4, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        Array.replace(src = 3, dst = 4, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def replace06(): Unit \ Assert = region rc {
-        let a = Array#{1,3} @ rc;
-        Array.replace(src = 3, dst =  4, a);
-        assertTrue(Array.sameElements(a, Array#{1,4} @ rc))
+        let a = Array#{1, 3} @ rc;
+        Array.replace(src = 3, dst = 4, a);
+        assertTrue(Array.sameElements(a, Array#{1, 4} @ rc))
     }
 
     @Test
     def replace07(): Unit \ Assert = region rc {
-        let a = Array#{3,4} @ rc;
-        Array.replace(src = 3, dst =  4, a);
-        assertTrue(Array.sameElements(a, Array#{4,4} @ rc))
+        let a = Array#{3, 4} @ rc;
+        Array.replace(src = 3, dst = 4, a);
+        assertTrue(Array.sameElements(a, Array#{4, 4} @ rc))
     }
 
     @Test
     def replace08(): Unit \ Assert = region rc {
-        let a = Array#{3,3} @ rc;
-        Array.replace(src = 3, dst =  4, a);
-        assertTrue(Array.sameElements(a, Array#{4,4} @ rc))
+        let a = Array#{3, 3} @ rc;
+        Array.replace(src = 3, dst = 4, a);
+        assertTrue(Array.sameElements(a, Array#{4, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1605,29 +1604,29 @@ mod TestArray {
     @Test
     def patch02(): Unit \ Assert = region rc {
         let a = ((Array#{} @ rc): Array[Int32, _]);
-        Array.patch(0, 2, Array#{1,2} @ rc, a);
+        Array.patch(0, 2, Array#{1, 2} @ rc, a);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def patch03(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         Array.patch(0, 2, Array#{} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def patch04(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(-3, 3, Array#{1,2,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(-3, 3, Array#{1, 2, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def patch05(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(2, 3, Array#{1,2,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(2, 3, Array#{1, 2, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
@@ -1654,57 +1653,57 @@ mod TestArray {
     @Test
     def patch09(): Unit \ Assert = region rc {
         let a = Array#{1} @ rc;
-        Array.patch(0, 2, Array#{2,4} @ rc, a);
+        Array.patch(0, 2, Array#{2, 4} @ rc, a);
         assertTrue(Array.sameElements(a, Array#{2} @ rc))
     }
 
     @Test
     def patch10(): Unit \ Assert = region rc {
         let a = Array#{1} @ rc;
-        Array.patch(-1, 2, Array#{2,4} @ rc, a);
+        Array.patch(-1, 2, Array#{2, 4} @ rc, a);
         assertTrue(Array.sameElements(a, Array#{4} @ rc))
     }
 
     @Test
     def patch11(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(-1, 2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{4,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(-1, 2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{4, 2} @ rc))
     }
 
     @Test
     def patch12(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(1, 2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,3} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(1, 2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 3} @ rc))
     }
 
     @Test
     def patch13(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(-2, 2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(-2, 2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def patch14(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(2, 2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(2, 2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def patch15(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         Array.patch(1, 1, Array#{3} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,3} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 3} @ rc))
     }
 
     @Test
     def patch16(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.patch(0, 2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{3,4} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.patch(0, 2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{3, 4} @ rc))
     }
 
     @Test
@@ -1809,22 +1808,21 @@ mod TestArray {
 
     @Test
     def intersperse03(): Unit \ Assert = region rc {
-        let a = Array.intersperse(rc, 11, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,11,2} @ rc))
+        let a = Array.intersperse(rc, 11, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 11, 2} @ rc))
     }
 
     @Test
     def intersperse04(): Unit \ Assert = region rc {
-        let a = Array.intersperse(rc, 11, Array#{1,2,3} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,11,2,11,3} @ rc))
+        let a = Array.intersperse(rc, 11, Array#{1, 2, 3} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 11, 2, 11, 3} @ rc))
     }
 
     @Test
     def intersperse05(): Unit \ Assert = region rc {
-        let a = Array.intersperse(rc, 11, Array#{1,2,3,4} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,11,2,11,3,11,4} @ rc))
+        let a = Array.intersperse(rc, 11, Array#{1, 2, 3, 4} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 11, 2, 11, 3, 11, 4} @ rc))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // intercalate                                                             //
@@ -1844,32 +1842,32 @@ mod TestArray {
 
     @Test
     def intercalate03(): Unit \ Assert = region rc {
-        let a = Array.intercalate(rc, Array#{11,12,13} @ rc, ((Array#{} @ rc): Array[Array[Int32, rc], rc]));
+        let a = Array.intercalate(rc, Array#{11, 12, 13} @ rc, ((Array#{} @ rc): Array[Array[Int32, rc], rc]));
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, rc])))
     }
 
     @Test
     def intercalate04(): Unit \ Assert = region rc {
-        let a = Array.intercalate(rc, ((Array#{} @ rc): Array[Int32, rc]), Array#{Array#{1} @ rc, Array#{2,3} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc))
+        let a = Array.intercalate(rc, ((Array#{} @ rc): Array[Int32, rc]), Array#{Array#{1} @ rc, Array#{2, 3} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def intercalate05(): Unit \ Assert = region rc {
-        let a = Array.intercalate(rc, Array#{11,12,13} @ rc, Array#{Array#{1} @ rc, Array#{2,3} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,11,12,13,2,3} @ rc))
+        let a = Array.intercalate(rc, Array#{11, 12, 13} @ rc, Array#{Array#{1} @ rc, Array#{2, 3} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 11, 12, 13, 2, 3} @ rc))
     }
 
     @Test
     def intercalate06(): Unit \ Assert = region rc {
-        let a = Array.intercalate(rc, ((Array#{} @ rc): Array[Int32, rc]), Array#{Array#{1} @ rc, Array#{2,3} @ rc, Array#{4} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3,4} @ rc))
+        let a = Array.intercalate(rc, ((Array#{} @ rc): Array[Int32, rc]), Array#{Array#{1} @ rc, Array#{2, 3} @ rc, Array#{4} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3, 4} @ rc))
     }
 
     @Test
     def intercalate07(): Unit \ Assert = region rc {
-        let a = Array.intercalate(rc, Array#{11,12,13} @ rc, Array#{Array#{1} @ rc, Array#{2,3} @ rc, Array#{4} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,11,12,13,2,3,11,12,13,4} @ rc))
+        let a = Array.intercalate(rc, Array#{11, 12, 13} @ rc, Array#{Array#{1} @ rc, Array#{2, 3} @ rc, Array#{4} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 11, 12, 13, 2, 3, 11, 12, 13, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1907,14 +1905,14 @@ mod TestArray {
 
     @Test
     def transpose05(): Unit \ Assert = region rc {
-        let a = Array.transpose(rc, Array#{ Array#{1} @ rc } @ rc);
+        let a = Array.transpose(rc, Array#{Array#{1} @ rc} @ rc);
         let b = Array.toList(a) |> List.map(Array.toList);
         assertEq(expected = (1 :: Nil) :: Nil, b)
     }
 
     @Test
     def transpose06(): Unit \ Assert = region rc {
-        let a = Array.transpose(rc, Array#{Array#{1,2} @ rc} @ rc);
+        let a = Array.transpose(rc, Array#{Array#{1, 2} @ rc} @ rc);
         let b = Array.toList(a) |> List.map(Array.toList);
         assertEq(expected = (1 :: Nil) :: (2 :: Nil) :: Nil, b)
     }
@@ -1991,7 +1989,7 @@ mod TestArray {
 
     @Test
     def transpose17(): Unit \ Assert = region rc {
-        let a = Array.transpose(rc, Array#{Array#{1, 2} @ rc, Array#{3, 4} @ rc, Array#{5, 6} @ rc, Array#{7,8} @ rc} @ rc);
+        let a = Array.transpose(rc, Array#{Array#{1, 2} @ rc, Array#{3, 4} @ rc, Array#{5, 6} @ rc, Array#{7, 8} @ rc} @ rc);
         let b = Array.toList(a) |> List.map(Array.toList);
         assertEq(expected = (1 :: 3 :: 5 :: 7 :: Nil) :: (2 :: 4 :: 6 :: 8 :: Nil) :: Nil, b)
     }
@@ -2062,42 +2060,42 @@ mod TestArray {
 
     @Test
     def isPrefixOf06(): Unit \ Assert = region rc {
-        assertFalse(Array.isPrefixOf(Array#{1,2} @ rc, Array#{1} @ rc))
+        assertFalse(Array.isPrefixOf(Array#{1, 2} @ rc, Array#{1} @ rc))
     }
 
     @Test
     def isPrefixOf07(): Unit \ Assert = region rc {
-        assertTrue(Array.isPrefixOf(((Array#{} @ rc): Array[Int32, _]), Array#{1,2} @ rc))
+        assertTrue(Array.isPrefixOf(((Array#{} @ rc): Array[Int32, _]), Array#{1, 2} @ rc))
     }
 
     @Test
     def isPrefixOf08(): Unit \ Assert = region rc {
-        assertTrue(Array.isPrefixOf(Array#{1} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isPrefixOf(Array#{1} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isPrefixOf09(): Unit \ Assert = region rc {
-        assertFalse(Array.isPrefixOf(Array#{2} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isPrefixOf(Array#{2} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isPrefixOf10(): Unit \ Assert = region rc {
-        assertTrue(Array.isPrefixOf(Array#{1,2} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isPrefixOf(Array#{1, 2} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isPrefixOf11(): Unit \ Assert = region rc {
-        assertFalse(Array.isPrefixOf(Array#{1,3} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isPrefixOf(Array#{1, 3} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isPrefixOf12(): Unit \ Assert = region rc {
-        assertFalse(Array.isPrefixOf(Array#{1,2,3} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isPrefixOf(Array#{1, 2, 3} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isPrefixOf13(): Unit \ Assert = region rc {
-        assertFalse(Array.isPrefixOf(Array#{1,2,3} @ rc, Array#{89,11,1,2,3,4} @ rc))
+        assertFalse(Array.isPrefixOf(Array#{1, 2, 3} @ rc, Array#{89, 11, 1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2131,42 +2129,42 @@ mod TestArray {
 
     @Test
     def isInfixOf06(): Unit \ Assert = region rc {
-        assertFalse(Array.isInfixOf(Array#{1,2} @ rc, Array#{1} @ rc))
+        assertFalse(Array.isInfixOf(Array#{1, 2} @ rc, Array#{1} @ rc))
     }
 
     @Test
     def isInfixOf07(): Unit \ Assert = region rc {
-        assertTrue(Array.isInfixOf(((Array#{} @ rc): Array[Int32, _]), Array#{1,2} @ rc))
+        assertTrue(Array.isInfixOf(((Array#{} @ rc): Array[Int32, _]), Array#{1, 2} @ rc))
     }
 
     @Test
     def isInfixOf08(): Unit \ Assert = region rc {
-        assertTrue(Array.isInfixOf(Array#{1} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isInfixOf(Array#{1} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isInfixOf09(): Unit \ Assert = region rc {
-        assertTrue(Array.isInfixOf(Array#{2} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isInfixOf(Array#{2} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isInfixOf10(): Unit \ Assert = region rc {
-        assertTrue(Array.isInfixOf(Array#{1,2} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isInfixOf(Array#{1, 2} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isInfixOf11(): Unit \ Assert = region rc {
-        assertFalse(Array.isInfixOf(Array#{1,3} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isInfixOf(Array#{1, 3} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isInfixOf12(): Unit \ Assert = region rc {
-        assertFalse(Array.isInfixOf(Array#{1,2,3} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isInfixOf(Array#{1, 2, 3} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isInfixOf13(): Unit \ Assert = region rc {
-        assertTrue(Array.isInfixOf(Array#{1,2,3} @ rc, Array#{89,11,1,2,3,4} @ rc))
+        assertTrue(Array.isInfixOf(Array#{1, 2, 3} @ rc, Array#{89, 11, 1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2200,42 +2198,42 @@ mod TestArray {
 
     @Test
     def isSuffixOf06(): Unit \ Assert = region rc {
-        assertFalse(Array.isSuffixOf(Array#{1,2} @ rc, Array#{1} @ rc))
+        assertFalse(Array.isSuffixOf(Array#{1, 2} @ rc, Array#{1} @ rc))
     }
 
     @Test
     def isSuffixOf07(): Unit \ Assert = region rc {
-        assertTrue(Array.isSuffixOf(((Array#{} @ rc): Array[Int32, _]), Array#{1,2} @ rc))
+        assertTrue(Array.isSuffixOf(((Array#{} @ rc): Array[Int32, _]), Array#{1, 2} @ rc))
     }
 
     @Test
     def isSuffixOf08(): Unit \ Assert = region rc {
-        assertFalse(Array.isSuffixOf(Array#{1} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isSuffixOf(Array#{1} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isSuffixOf09(): Unit \ Assert = region rc {
-        assertTrue(Array.isSuffixOf(Array#{2} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isSuffixOf(Array#{2} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isSuffixOf10(): Unit \ Assert = region rc {
-        assertTrue(Array.isSuffixOf(Array#{1,2} @ rc, Array#{1,2} @ rc))
+        assertTrue(Array.isSuffixOf(Array#{1, 2} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isSuffixOf11(): Unit \ Assert = region rc {
-        assertFalse(Array.isSuffixOf(Array#{1,3} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isSuffixOf(Array#{1, 3} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isSuffixOf12(): Unit \ Assert = region rc {
-        assertFalse(Array.isSuffixOf(Array#{1,2,3} @ rc, Array#{1,2} @ rc))
+        assertFalse(Array.isSuffixOf(Array#{1, 2, 3} @ rc, Array#{1, 2} @ rc))
     }
 
     @Test
     def isSuffixOf13(): Unit \ Assert = region rc {
-        assertTrue(Array.isSuffixOf(Array#{1,2,3} @ rc, Array#{89,11,1,2,3} @ rc))
+        assertTrue(Array.isSuffixOf(Array#{1, 2, 3} @ rc, Array#{89, 11, 1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2269,17 +2267,17 @@ mod TestArray {
 
     @Test
     def testSameElements06(): Unit \ Assert = region rc {
-        assertFalse((Array#{1,2} @ rc) `sameElements` Array#{1} @ rc)
+        assertFalse((Array#{1, 2} @ rc) `sameElements` Array#{1} @ rc)
     }
 
     @Test
     def testSameElements07(): Unit \ Assert = region rc {
-        assertFalse((Array#{1} @ rc) `sameElements` Array#{1,2} @ rc)
+        assertFalse((Array#{1} @ rc) `sameElements` Array#{1, 2} @ rc)
     }
 
     @Test
     def testSameElements08(): Unit \ Assert = region rc {
-        assertTrue((Array#{1,2,3,4} @ rc) `sameElements` Array#{1,2,3,4} @ rc)
+        assertTrue((Array#{1, 2, 3, 4} @ rc) `sameElements` Array#{1, 2, 3, 4} @ rc)
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2318,37 +2316,37 @@ mod TestArray {
 
     @Test
     def testCompare07(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.LessThan, (Array#{1} @ rc) `Array.compare` (Array#{1,2} @ rc))
+        assertEq(expected = Comparison.LessThan, (Array#{1} @ rc) `Array.compare` (Array#{1, 2} @ rc))
     }
 
     @Test
     def testCompare08(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.GreaterThan, (Array#{1,2} @ rc) `Array.compare` (Array#{1} @ rc))
+        assertEq(expected = Comparison.GreaterThan, (Array#{1, 2} @ rc) `Array.compare` (Array#{1} @ rc))
     }
 
     @Test
     def testCompare09(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.GreaterThan, (Array#{1} @ rc) `Array.compare` (Array#{0,0} @ rc))
+        assertEq(expected = Comparison.GreaterThan, (Array#{1} @ rc) `Array.compare` (Array#{0, 0} @ rc))
     }
 
     @Test
     def testCompare10(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.LessThan, (Array#{0,0} @ rc) `Array.compare` (Array#{1} @ rc))
+        assertEq(expected = Comparison.LessThan, (Array#{0, 0} @ rc) `Array.compare` (Array#{1} @ rc))
     }
 
     @Test
     def testCompare11(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.GreaterThan, (Array#{1,2} @ rc) `Array.compare` (Array#{1,1} @ rc))
+        assertEq(expected = Comparison.GreaterThan, (Array#{1, 2} @ rc) `Array.compare` (Array#{1, 1} @ rc))
     }
 
     @Test
     def testCompare12(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.LessThan, (Array#{1,2} @ rc) `Array.compare` (Array#{1,3} @ rc))
+        assertEq(expected = Comparison.LessThan, (Array#{1, 2} @ rc) `Array.compare` (Array#{1, 3} @ rc))
     }
 
     @Test
     def testCompare13(): Unit \ Assert = region rc {
-        assertEq(expected = Comparison.EqualTo, (Array#{1,2,3,4} @ rc) `Array.compare` (Array#{1,2,3,4} @ rc))
+        assertEq(expected = Comparison.EqualTo, (Array#{1, 2, 3, 4} @ rc) `Array.compare` (Array#{1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2391,12 +2389,12 @@ mod TestArray {
 
     @Test
     def foldLeft03(): Unit \ Assert = region rc {
-        assertEq(expected = 196, Array.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1,2} @ rc))
+        assertEq(expected = 196, Array.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1, 2} @ rc))
     }
 
     @Test
     def foldLeft04(): Unit \ Assert = region rc {
-        assertEq(expected = 386, Array.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1,2,3} @ rc))
+        assertEq(expected = 386, Array.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2415,12 +2413,12 @@ mod TestArray {
 
     @Test
     def foldRight03(): Unit \ Assert = region rc {
-        assertEq(expected = 194, Array.foldRight((e, i) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1,2} @ rc))
+        assertEq(expected = 194, Array.foldRight((e, i) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1, 2} @ rc))
     }
 
     @Test
     def foldRight04(): Unit \ Assert = region rc {
-        assertEq(expected = 382, Array.foldRight((e, i) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1,2,3} @ rc))
+        assertEq(expected = 382, Array.foldRight((e, i) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2468,17 +2466,17 @@ mod TestArray {
 
     @Test
     def reduceLeft03(): Unit \ Assert = region rc {
-        assertEq(expected = Some(-1), Array.reduceLeft((a, b) -> a - b, Array#{1,2} @ rc))
+        assertEq(expected = Some(-1), Array.reduceLeft((a, b) -> a - b, Array#{1, 2} @ rc))
     }
 
     @Test
     def reduceLeft04(): Unit \ Assert = region rc {
-        assertEq(expected = Some(-4), Array.reduceLeft((a, b) -> a - b, Array#{1,2,3} @ rc))
+        assertEq(expected = Some(-4), Array.reduceLeft((a, b) -> a - b, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def reduceLeft05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(-8), Array.reduceLeft((a, b) -> a - b, Array#{1,2,3,4} @ rc))
+        assertEq(expected = Some(-8), Array.reduceLeft((a, b) -> a - b, Array#{1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2497,17 +2495,17 @@ mod TestArray {
 
     @Test
     def reduceRight03(): Unit \ Assert = region rc {
-        assertEq(expected = Some(-1), Array.reduceRight((a, b) -> a - b, Array#{1,2} @ rc))
+        assertEq(expected = Some(-1), Array.reduceRight((a, b) -> a - b, Array#{1, 2} @ rc))
     }
 
     @Test
     def reduceRight04(): Unit \ Assert = region rc {
-        assertEq(expected = Some(2), Array.reduceRight((a, b) -> a - b, Array#{1,2,3} @ rc))
+        assertEq(expected = Some(2), Array.reduceRight((a, b) -> a - b, Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def reduceRight05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(-2), Array.reduceRight((a, b) -> a - b, Array#{1,2,3,4} @ rc))
+        assertEq(expected = Some(-2), Array.reduceRight((a, b) -> a - b, Array#{1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2531,24 +2529,23 @@ mod TestArray {
 
     @Test
     def count04(): Unit \ Assert = region rc {
-        assertEq(expected = 0, Array.count(i -> i > 3, Array#{1,2} @ rc))
+        assertEq(expected = 0, Array.count(i -> i > 3, Array#{1, 2} @ rc))
     }
 
     @Test
     def count05(): Unit \ Assert = region rc {
-        assertEq(expected = 1, Array.count(i -> i > 3, Array#{1,8} @ rc))
+        assertEq(expected = 1, Array.count(i -> i > 3, Array#{1, 8} @ rc))
     }
 
     @Test
     def count06(): Unit \ Assert = region rc {
-        assertEq(expected = 1, Array.count(i -> i > 3, Array#{8,1} @ rc))
+        assertEq(expected = 1, Array.count(i -> i > 3, Array#{8, 1} @ rc))
     }
 
     @Test
     def count07(): Unit \ Assert = region rc {
-        assertEq(expected = 2, Array.count(i -> i > 3, Array#{6,7} @ rc))
+        assertEq(expected = 2, Array.count(i -> i > 3, Array#{6, 7} @ rc))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                                 //
@@ -2574,44 +2571,44 @@ mod TestArray {
 
     @Test
     def flatten04(): Unit \ Assert = region rc {
-        let a= Array.flatten(rc, Array#{Array#{1,2} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.flatten(rc, Array#{Array#{1, 2} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def flatten05(): Unit \ Assert = region rc {
-        let a = Array.flatten(rc, ((Array#{Array#{} @ rc,Array#{} @ rc} @ rc): Array[Array[Int32, rc], rc]));
+        let a = Array.flatten(rc, ((Array#{Array#{} @ rc, Array#{} @ rc} @ rc): Array[Array[Int32, rc], rc]));
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, rc])))
     }
 
     @Test
     def flatten06(): Unit \ Assert = region rc {
-        let a = Array.flatten(rc, Array#{Array#{1} @ rc,Array#{} @ rc} @ rc);
+        let a = Array.flatten(rc, Array#{Array#{1} @ rc, Array#{} @ rc} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def flatten07(): Unit \ Assert = region rc {
-        let a = Array.flatten(rc, Array#{Array#{} @ rc,Array#{1} @ rc} @ rc);
+        let a = Array.flatten(rc, Array#{Array#{} @ rc, Array#{1} @ rc} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def flatten08(): Unit \ Assert = region rc {
-        let a = Array.flatten(rc, Array#{Array#{1} @ rc,Array#{2} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.flatten(rc, Array#{Array#{1} @ rc, Array#{2} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def flatten09(): Unit \ Assert = region rc {
-        let a = Array.flatten(rc, Array#{Array#{1,2} @ rc,Array#{3,4,5} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3,4,5} @ rc))
+        let a = Array.flatten(rc, Array#{Array#{1, 2} @ rc, Array#{3, 4, 5} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3, 4, 5} @ rc))
     }
 
     @Test
     def flatten10(): Unit \ Assert = region rc {
-        let a = Array.flatten(rc, Array#{Array#{1} @ rc,Array#{2,3} @ rc,Array#{4} @ rc} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3,4} @ rc))
+        let a = Array.flatten(rc, Array#{Array#{1} @ rc, Array#{2, 3} @ rc, Array#{4} @ rc} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3, 4} @ rc))
     }
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
@@ -2634,32 +2631,32 @@ mod TestArray {
 
     @Test
     def exists04(): Unit \ Assert = region rc {
-        assertFalse(Array.exists(i -> i > 3, Array#{1,2} @ rc))
+        assertFalse(Array.exists(i -> i > 3, Array#{1, 2} @ rc))
     }
 
     @Test
     def exists05(): Unit \ Assert = region rc {
-        assertTrue(Array.exists(i -> i > 3, Array#{1,6} @ rc))
+        assertTrue(Array.exists(i -> i > 3, Array#{1, 6} @ rc))
     }
 
     @Test
     def exists06(): Unit \ Assert = region rc {
-        assertTrue(Array.exists(i -> i > 3, Array#{6,1} @ rc))
+        assertTrue(Array.exists(i -> i > 3, Array#{6, 1} @ rc))
     }
 
     @Test
     def exists07(): Unit \ Assert = region rc {
-        assertTrue(Array.exists(i -> i > 3, Array#{16,6} @ rc))
+        assertTrue(Array.exists(i -> i > 3, Array#{16, 6} @ rc))
     }
 
     @Test
     def exists08(): Unit \ Assert = region rc {
-        assertFalse(Array.exists(i -> i > 3, Array#{1,-9,3} @ rc))
+        assertFalse(Array.exists(i -> i > 3, Array#{1, -9, 3} @ rc))
     }
 
     @Test
     def exists09(): Unit \ Assert = region rc {
-        assertTrue(Array.exists(i -> i > 3, Array#{1,9,3} @ rc))
+        assertTrue(Array.exists(i -> i > 3, Array#{1, 9, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2683,37 +2680,37 @@ mod TestArray {
 
     @Test
     def forAll04(): Unit \ Assert = region rc {
-        assertFalse(Array.forAll(i -> i > 3, Array#{1,2} @ rc))
+        assertFalse(Array.forAll(i -> i > 3, Array#{1, 2} @ rc))
     }
 
     @Test
     def forAll05(): Unit \ Assert = region rc {
-        assertFalse(Array.forAll(i -> i > 3, Array#{1,6} @ rc))
+        assertFalse(Array.forAll(i -> i > 3, Array#{1, 6} @ rc))
     }
 
     @Test
     def forAll06(): Unit \ Assert = region rc {
-        assertFalse(Array.forAll(i -> i > 3, Array#{6,1} @ rc))
+        assertFalse(Array.forAll(i -> i > 3, Array#{6, 1} @ rc))
     }
 
     @Test
     def forAll07(): Unit \ Assert = region rc {
-        assertTrue(Array.forAll(i -> i > 3, Array#{16,6} @ rc))
+        assertTrue(Array.forAll(i -> i > 3, Array#{16, 6} @ rc))
     }
 
     @Test
     def forAll08(): Unit \ Assert = region rc {
-        assertFalse(Array.forAll(i -> i > 3, Array#{1,-9,3} @ rc))
+        assertFalse(Array.forAll(i -> i > 3, Array#{1, -9, 3} @ rc))
     }
 
     @Test
     def forAll09(): Unit \ Assert = region rc {
-        assertFalse(Array.forAll(i -> i > 3, Array#{1,9,3} @ rc))
+        assertFalse(Array.forAll(i -> i > 3, Array#{1, 9, 3} @ rc))
     }
 
     @Test
     def forAll10(): Unit \ Assert = region rc {
-        assertTrue(Array.forAll(i -> i > 3, Array#{11,9,31} @ rc))
+        assertTrue(Array.forAll(i -> i > 3, Array#{11, 9, 31} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2740,32 +2737,32 @@ mod TestArray {
 
     @Test
     def filter04(): Unit \ Assert = region rc {
-        let a = Array.filter(rc, i -> i > 3, Array#{1,3} @ rc);
+        let a = Array.filter(rc, i -> i > 3, Array#{1, 3} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def filter05(): Unit \ Assert = region rc {
-        let a = Array.filter(rc, i -> i > 3, Array#{1,8} @ rc);
+        let a = Array.filter(rc, i -> i > 3, Array#{1, 8} @ rc);
         assertTrue(Array.sameElements(a, Array#{8} @ rc))
     }
 
     @Test
     def filter06(): Unit \ Assert = region rc {
-        let a = Array.filter(rc, i -> i > 3, Array#{8,1} @ rc);
+        let a = Array.filter(rc, i -> i > 3, Array#{8, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{8} @ rc))
     }
 
     @Test
     def filter07(): Unit \ Assert = region rc {
-        let a = Array.filter(rc, i -> i > 3, Array#{8,9} @ rc);
-        assertTrue(Array.sameElements(a, Array#{8,9} @ rc))
+        let a = Array.filter(rc, i -> i > 3, Array#{8, 9} @ rc);
+        assertTrue(Array.sameElements(a, Array#{8, 9} @ rc))
     }
 
     @Test
     def filter08(): Unit \ Assert = region rc {
-        let a = Array.filter(rc, i -> i > 3, Array#{1,4,11,2,-22,17} @ rc);
-        assertTrue(Array.sameElements(a, Array#{4,11,17} @ rc))
+        let a = Array.filter(rc, i -> i > 3, Array#{1, 4, 11, 2, -22, 17} @ rc);
+        assertTrue(Array.sameElements(a, Array#{4, 11, 17} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2774,56 +2771,56 @@ mod TestArray {
 
     @Test
     def partition01(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, ((Array#{} @ rc): Array[Int32, _]));
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, ((Array#{} @ rc): Array[Int32, _]));
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
         assertTrue(Array.sameElements(b, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def partition02(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{1} @ rc);
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{1} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
         assertTrue(Array.sameElements(b, Array#{1} @ rc))
     }
 
     @Test
     def partition03(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{4} @ rc);
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{4} @ rc);
         assertTrue(Array.sameElements(a, Array#{4} @ rc));
         assertTrue(Array.sameElements(b, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def partition04(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{1,2} @ rc);
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
-        assertTrue(Array.sameElements(b, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(b, Array#{1, 2} @ rc))
     }
 
     @Test
     def partition05(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{1,5} @ rc);
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{1, 5} @ rc);
         assertTrue(Array.sameElements(a, Array#{5} @ rc));
         assertTrue(Array.sameElements(b, Array#{1} @ rc))
     }
 
     @Test
     def partition06(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{5,1} @ rc);
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{5} @ rc));
         assertTrue(Array.sameElements(b, Array#{1} @ rc))
     }
 
     @Test
     def partition07(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{5,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,8} @ rc));
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{5, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 8} @ rc));
         assertTrue(Array.sameElements(b, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def partition08(): Unit \ Assert = region rc {
-        let (a,b) = Array.partition(rc, rc, i -> i > 3, Array#{4, -3, -5, 1, 2, 16, 7, 1, 7} @ rc);
+        let (a, b) = Array.partition(rc, rc, i -> i > 3, Array#{4, -3, -5, 1, 2, 16, 7, 1, 7} @ rc);
         assertTrue(Array.sameElements(a, Array#{4, 16, 7, 7} @ rc));
         assertTrue(Array.sameElements(b, Array#{-3, -5, 1, 2, 1} @ rc))
     }
@@ -2834,56 +2831,56 @@ mod TestArray {
 
     @Test
     def span01(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, ((Array#{} @ rc): Array[Int32, _]));
+        let (a, b) = Array.span(rc, rc, i -> i > 3, ((Array#{} @ rc): Array[Int32, _]));
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
         assertTrue(Array.sameElements(b, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def span02(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{1} @ rc);
-        assertTrue(Array.sameElements(a,((Array#{} @ rc): Array[Int32, _])));
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{1} @ rc);
+        assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
         assertTrue(Array.sameElements(b, Array#{1} @ rc))
     }
 
     @Test
     def span03(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{4} @ rc);
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{4} @ rc);
         assertTrue(Array.sameElements(a, Array#{4} @ rc));
         assertTrue(Array.sameElements(b, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def span04(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{1,2} @ rc);
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
-        assertTrue(Array.sameElements(b, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(b, Array#{1, 2} @ rc))
     }
 
     @Test
     def span05(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{1,5} @ rc);
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{1, 5} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])));
-        assertTrue(Array.sameElements(b, Array#{1,5} @ rc))
+        assertTrue(Array.sameElements(b, Array#{1, 5} @ rc))
     }
 
     @Test
     def span06(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{5,1} @ rc);
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{5} @ rc));
         assertTrue(Array.sameElements(b, Array#{1} @ rc))
     }
 
     @Test
     def span07(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{5,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,8} @ rc));
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{5, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 8} @ rc));
         assertTrue(Array.sameElements(b, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def span08(): Unit \ Assert = region rc {
-        let (a,b) = Array.span(rc, rc, i -> i > 3, Array#{4, 6, -3, 11, -5, 1, 2, 16, 7, 1, 7} @ rc);
+        let (a, b) = Array.span(rc, rc, i -> i > 3, Array#{4, 6, -3, 11, -5, 1, 2, 16, 7, 1, 7} @ rc);
         assertTrue(Array.sameElements(a, Array#{4, 6} @ rc));
         assertTrue(Array.sameElements(b, Array#{-3, 11, -5, 1, 2, 16, 7, 1, 7} @ rc))
     }
@@ -2936,32 +2933,32 @@ mod TestArray {
 
     @Test
     def drop08(): Unit \ Assert = region rc {
-        let a = Array.drop(rc, 0, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.drop(rc, 0, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def drop09(): Unit \ Assert = region rc {
-        let a = Array.drop(rc, 1, Array#{1,2} @ rc);
+        let a = Array.drop(rc, 1, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, Array#{2} @ rc))
     }
 
     @Test
     def drop10(): Unit \ Assert = region rc {
-        let a = Array.drop(rc, 2, Array#{1,2} @ rc);
+        let a = Array.drop(rc, 2, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def drop11(): Unit \ Assert = region rc {
-        let a = Array.drop(rc, 2, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,4,5,6} @ rc))
+        let a = Array.drop(rc, 2, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{3, 4, 5, 6} @ rc))
     }
 
     @Test
     def drop12(): Unit \ Assert = region rc {
-        let a = Array.drop(rc, 4, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,6} @ rc))
+        let a = Array.drop(rc, 4, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 6} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3012,32 +3009,32 @@ mod TestArray {
 
     @Test
     def dropLeft08(): Unit \ Assert = region rc {
-        let a = Array.dropLeft(rc, 0, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.dropLeft(rc, 0, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def dropLeft09(): Unit \ Assert = region rc {
-        let a = Array.dropLeft(rc, 1, Array#{1,2} @ rc);
+        let a = Array.dropLeft(rc, 1, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, Array#{2} @ rc))
     }
 
     @Test
     def dropLeft10(): Unit \ Assert = region rc {
-        let a = Array.dropLeft(rc, 2, Array#{1,2} @ rc);
+        let a = Array.dropLeft(rc, 2, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def dropLeft11(): Unit \ Assert = region rc {
-        let a = Array.dropLeft(rc, 2, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,4,5,6} @ rc))
+        let a = Array.dropLeft(rc, 2, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{3, 4, 5, 6} @ rc))
     }
 
     @Test
     def dropLeft12(): Unit \ Assert = region rc {
-        let a = Array.dropLeft(rc, 4, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,6} @ rc))
+        let a = Array.dropLeft(rc, 4, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 6} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3088,32 +3085,32 @@ mod TestArray {
 
     @Test
     def dropRight08(): Unit \ Assert = region rc {
-        let a = Array.dropRight(rc, 0, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.dropRight(rc, 0, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def dropRight09(): Unit \ Assert = region rc {
-        let a = Array.dropRight(rc, 1, Array#{1,2} @ rc);
+        let a = Array.dropRight(rc, 1, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def dropRight10(): Unit \ Assert = region rc {
-        let a = Array.dropRight(rc, 2, Array#{1,2} @ rc);
+        let a = Array.dropRight(rc, 2, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def dropRight11(): Unit \ Assert = region rc {
-        let a = Array.dropRight(rc, 2, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3,4} @ rc))
+        let a = Array.dropRight(rc, 2, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3, 4} @ rc))
     }
 
     @Test
     def dropRight12(): Unit \ Assert = region rc {
-        let a = Array.dropRight(rc, 4, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.dropRight(rc, 4, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3140,25 +3137,25 @@ mod TestArray {
 
     @Test
     def dropWhile04(): Unit \ Assert = region rc {
-        let a = Array.dropWhile(rc, i -> i > 3, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.dropWhile(rc, i -> i > 3, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def dropWhile05(): Unit \ Assert = region rc {
-        let a = Array.dropWhile(rc, i -> i > 3, Array#{1,5} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,5} @ rc))
+        let a = Array.dropWhile(rc, i -> i > 3, Array#{1, 5} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 5} @ rc))
     }
 
     @Test
     def dropWhile06(): Unit \ Assert = region rc {
-        let a = Array.dropWhile(rc, i -> i > 3, Array#{5,1} @ rc);
+        let a = Array.dropWhile(rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def dropWhile07(): Unit \ Assert = region rc {
-        let a = Array.dropWhile(rc, i -> i > 3, Array#{5,8} @ rc);
+        let a = Array.dropWhile(rc, i -> i > 3, Array#{5, 8} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
@@ -3192,25 +3189,25 @@ mod TestArray {
 
     @Test
     def dropWhileLeft04(): Unit \ Assert = region rc {
-        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def dropWhileLeft05(): Unit \ Assert = region rc {
-        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{1,5} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,5} @ rc))
+        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{1, 5} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 5} @ rc))
     }
 
     @Test
     def dropWhileLeft06(): Unit \ Assert = region rc {
-        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{5,1} @ rc);
+        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def dropWhileLeft07(): Unit \ Assert = region rc {
-        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{5,8} @ rc);
+        let a = Array.dropWhileLeft(rc, i -> i > 3, Array#{5, 8} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
@@ -3244,25 +3241,25 @@ mod TestArray {
 
     @Test
     def dropWhileRight04(): Unit \ Assert = region rc {
-        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def dropWhileRight05(): Unit \ Assert = region rc {
-        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{1,5} @ rc);
+        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{1, 5} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def dropWhileRight06(): Unit \ Assert = region rc {
-        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{5,1} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,1} @ rc))
+        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{5, 1} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 1} @ rc))
     }
 
     @Test
     def dropWhileRight07(): Unit \ Assert = region rc {
-        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{5,8} @ rc);
+        let a = Array.dropWhileRight(rc, i -> i > 3, Array#{5, 8} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
@@ -3304,7 +3301,6 @@ mod TestArray {
     def take05(): Unit \ Assert = region rc {
         let a = Array.take(rc, 0, Array#{1} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
-
     }
     @Test
     def take06(): Unit \ Assert = region rc {
@@ -3318,32 +3314,32 @@ mod TestArray {
     }
     @Test
     def take08(): Unit \ Assert = region rc {
-        let a = Array.take(rc, 0, Array#{1,2} @ rc);
+        let a = Array.take(rc, 0, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def take09(): Unit \ Assert = region rc {
-        let a = Array.take(rc, 1, Array#{1,2} @ rc);
+        let a = Array.take(rc, 1, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def take10(): Unit \ Assert = region rc {
-        let a = Array.take(rc, 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.take(rc, 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def take11(): Unit \ Assert = region rc {
-        let a = Array.take(rc, 2, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.take(rc, 2, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def take12(): Unit \ Assert = region rc {
-        let a = Array.take(rc, 4, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3,4} @ rc))
+        let a = Array.take(rc, 4, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3394,32 +3390,32 @@ mod TestArray {
 
     @Test
     def takeLeft08(): Unit \ Assert = region rc {
-        let a = Array.takeLeft(rc, 0, Array#{1,2} @ rc);
+        let a = Array.takeLeft(rc, 0, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeLeft09(): Unit \ Assert = region rc {
-        let a = Array.takeLeft(rc, 1, Array#{1,2} @ rc);
+        let a = Array.takeLeft(rc, 1, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def takeLeft10(): Unit \ Assert = region rc {
-        let a = Array.takeLeft(rc, 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.takeLeft(rc, 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def takeLeft11(): Unit \ Assert = region rc {
-        let a = Array.takeLeft(rc, 2, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.takeLeft(rc, 2, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def takeLeft12(): Unit \ Assert = region rc {
-        let a = Array.takeLeft(rc, 4, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3,4} @ rc))
+        let a = Array.takeLeft(rc, 4, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3, 4} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3470,32 +3466,32 @@ mod TestArray {
 
     @Test
     def takeRight08(): Unit \ Assert = region rc {
-        let a = Array.takeRight(rc, 0, Array#{1,2} @ rc);
+        let a = Array.takeRight(rc, 0, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeRight09(): Unit \ Assert = region rc {
-        let a = Array.takeRight(rc, 1, Array#{1,2} @ rc);
+        let a = Array.takeRight(rc, 1, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, Array#{2} @ rc))
     }
 
     @Test
     def takeRight10(): Unit \ Assert = region rc {
-        let a = Array.takeRight(rc, 2, Array#{1,2} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array.takeRight(rc, 2, Array#{1, 2} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def takeRight11(): Unit \ Assert = region rc {
-        let a = Array.takeRight(rc, 2, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,6} @ rc))
+        let a = Array.takeRight(rc, 2, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 6} @ rc))
     }
 
     @Test
     def takeRight12(): Unit \ Assert = region rc {
-        let a = Array.takeRight(rc, 4, Array#{1,2,3,4,5,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{3,4,5,6} @ rc))
+        let a = Array.takeRight(rc, 4, Array#{1, 2, 3, 4, 5, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{3, 4, 5, 6} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3522,26 +3518,26 @@ mod TestArray {
 
     @Test
     def takeWhile04(): Unit \ Assert = region rc {
-        let a = Array.takeWhile(rc, i -> i > 3, Array#{1,2} @ rc);
+        let a = Array.takeWhile(rc, i -> i > 3, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeWhile05(): Unit \ Assert = region rc {
-        let a = Array.takeWhile(rc, i -> i > 3, Array#{1,5} @ rc);
+        let a = Array.takeWhile(rc, i -> i > 3, Array#{1, 5} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeWhile06(): Unit \ Assert = region rc {
-        let a = Array.takeWhile(rc, i -> i > 3, Array#{5,1} @ rc);
+        let a = Array.takeWhile(rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{5} @ rc))
     }
 
     @Test
     def takeWhile07(): Unit \ Assert = region rc {
-        let a = Array.takeWhile(rc, i -> i > 3, Array#{5,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,8} @ rc))
+        let a = Array.takeWhile(rc, i -> i > 3, Array#{5, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 8} @ rc))
     }
 
     @Test
@@ -3574,26 +3570,26 @@ mod TestArray {
 
     @Test
     def takeWhileLeft04(): Unit \ Assert = region rc {
-        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{1,2} @ rc);
+        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeWhileLeft05(): Unit \ Assert = region rc {
-        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{1,5} @ rc);
+        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{1, 5} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeWhileLeft06(): Unit \ Assert = region rc {
-        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{5,1} @ rc);
+        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, Array#{5} @ rc))
     }
 
     @Test
     def takeWhileLeft07(): Unit \ Assert = region rc {
-        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{5,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,8} @ rc))
+        let a = Array.takeWhileLeft(rc, i -> i > 3, Array#{5, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 8} @ rc))
     }
 
     @Test
@@ -3626,26 +3622,26 @@ mod TestArray {
 
     @Test
     def takeWhileRight04(): Unit \ Assert = region rc {
-        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{1,2} @ rc);
+        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{1, 2} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeWhileRight05(): Unit \ Assert = region rc {
-        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{1,5} @ rc);
+        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{1, 5} @ rc);
         assertTrue(Array.sameElements(a, Array#{5} @ rc))
     }
 
     @Test
     def takeWhileRight06(): Unit \ Assert = region rc {
-        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{5,1} @ rc);
+        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{5, 1} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def takeWhileRight07(): Unit \ Assert = region rc {
-        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{5,8} @ rc);
-        assertTrue(Array.sameElements(a, Array#{5,8} @ rc))
+        let a = Array.takeWhileRight(rc, i -> i > 3, Array#{5, 8} @ rc);
+        assertTrue(Array.sameElements(a, Array#{5, 8} @ rc))
     }
 
     @Test
@@ -3758,19 +3754,19 @@ mod TestArray {
 
     @Test
     def zip05(): Unit \ Assert = region rc {
-        let a = Array.zip(rc, Array#{1,3} @ rc, Array#{2,4} @ rc);
+        let a = Array.zip(rc, Array#{1, 3} @ rc, Array#{2, 4} @ rc);
         assertTrue(Array.sameElements(a, Array#{(1, 2), (3, 4)} @ rc))
     }
 
     @Test
     def zip06(): Unit \ Assert = region rc {
-        let a = Array.zip(rc, Array#{1,3,5} @ rc, Array#{2,4,6} @ rc);
+        let a = Array.zip(rc, Array#{1, 3, 5} @ rc, Array#{2, 4, 6} @ rc);
         assertTrue(Array.sameElements(a, Array#{(1, 2), (3, 4), (5, 6)} @ rc))
     }
 
     @Test
     def zip07(): Unit \ Assert = region rc {
-        let a = Array.zip(rc, Array#{1,3,5,7} @ rc, Array#{2,4,6,8} @ rc);
+        let a = Array.zip(rc, Array#{1, 3, 5, 7} @ rc, Array#{2, 4, 6, 8} @ rc);
         assertTrue(Array.sameElements(a, Array#{(1, 2), (3, 4), (5, 6), (7, 8)} @ rc))
     }
 
@@ -3810,9 +3806,12 @@ mod TestArray {
 
     @Test
     def zipWith06(): Unit \ Assert = region rc {
-        let arr = Array.zipWith(rc, (a, b) -> if (b) a + 1 else a,
-                        Array#{1, 2, 3, 4, 5, 6, 7, 8} @ rc,
-                        Array#{false, true, true, false, false, true, true, true} @ rc);
+        let arr = Array.zipWith(
+            rc,
+            (a, b) -> if (b) a + 1 else a,
+            Array#{1, 2, 3, 4, 5, 6, 7, 8} @ rc,
+            Array#{false, true, true, false, false, true, true, true} @ rc
+        );
         assertTrue(Array.sameElements(arr, Array#{1, 3, 4, 4, 5, 7, 8, 9} @ rc))
     }
 
@@ -3822,36 +3821,38 @@ mod TestArray {
 
     @Test
     def unzip01(): Unit \ Assert = region rc {
-        let (a,b) = Array.unzip(rc, rc, ((Array#{} @ rc): Array[(Unit, Unit), _]));
+        let (a, b) = Array.unzip(rc, rc, ((Array#{} @ rc): Array[(Unit, Unit), _]));
         assertTrue(Array.sameElements(a, Array#{} @ rc));
         assertTrue(Array.sameElements(b, Array#{} @ rc))
     }
 
     @Test
     def unzip02(): Unit \ Assert = region rc {
-        let (a,b) = Array.unzip(rc, rc, Array#{(1, true)} @ rc);
+        let (a, b) = Array.unzip(rc, rc, Array#{(1, true)} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc));
         assertTrue(Array.sameElements(b, Array#{true} @ rc))
     }
 
     @Test
     def unzip03(): Unit \ Assert = region rc {
-        let (a,b) = Array.unzip(rc, rc, Array#{(1, true), (2, true)} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc));
-        assertTrue(Array.sameElements(b, Array#{true,true} @ rc))
+        let (a, b) = Array.unzip(rc, rc, Array#{(1, true), (2, true)} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc));
+        assertTrue(Array.sameElements(b, Array#{true, true} @ rc))
     }
 
     @Test
     def unzip04(): Unit \ Assert = region rc {
-        let (a,b) = Array.unzip(rc, rc, Array#{(1, true), (2, true), (3, false)} @ rc);
-        assertTrue(Array.sameElements(a, Array#{1,2,3} @ rc));
-        assertTrue(Array.sameElements(b, Array#{true,true,false} @ rc))
+        let (a, b) = Array.unzip(rc, rc, Array#{(1, true), (2, true), (3, false)} @ rc);
+        assertTrue(Array.sameElements(a, Array#{1, 2, 3} @ rc));
+        assertTrue(Array.sameElements(b, Array#{true, true, false} @ rc))
     }
 
     @Test
-    def unzip05(): Unit \ Assert = region rc1 { region rc2 {
-        assertTrue(unzip05Aux(rc1, Array#{(1, "1"), (2, "2"), (3, "3")} @ rc2) `Array.sameElements` (Array#{1, 2, 3} @ rc2))
-    }}
+    def unzip05(): Unit \ Assert = region rc1 {
+        region rc2 {
+            assertTrue(unzip05Aux(rc1, Array#{(1, "1"), (2, "2"), (3, "3")} @ rc2) `Array.sameElements` (Array#{1, 2, 3} @ rc2))
+        }
+    }
 
     def unzip05Aux(rc1: Region[r1], a: Array[(a, b), r2]): Array[a, r1] \ Read[r2] + Write[r1] =
         region rc3 {
@@ -3890,28 +3891,35 @@ mod TestArray {
 
     @Test
     def fold206(): Unit \ Assert = region rc {
-        assertEq(expected = 9, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{true,true} @ rc))
+        assertEq(expected = 9, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{true, true} @ rc))
     }
 
     @Test
     def fold207(): Unit \ Assert = region rc {
-        assertEq(expected = 14, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{true,false} @ rc))
+        assertEq(expected = 14, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{true, false} @ rc))
     }
 
     @Test
     def fold208(): Unit \ Assert = region rc {
-        assertEq(expected = 14, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{false,true} @ rc))
+        assertEq(expected = 14, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{false, true} @ rc))
     }
 
     @Test
     def fold209(): Unit \ Assert = region rc {
-        assertEq(expected = 24, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{false,false} @ rc))
+        assertEq(expected = 24, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{false, false} @ rc))
     }
 
     @Test
     def fold210(): Unit \ Assert = region rc {
-        assertEq(expected = -118, Array.fold2((c, a, b) -> if (b) a + c else a * c, 4, Array#{6,-4,3,2} @ rc,
-            Array#{true,false,false,true} @ rc))
+        assertEq(
+            expected = -118,
+            Array.fold2(
+                (c, a, b) -> if (b) a + c else a * c,
+                4,
+                Array#{6, -4, 3, 2} @ rc,
+                Array#{true, false, false, true} @ rc
+            )
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -3945,28 +3953,35 @@ mod TestArray {
 
     @Test
     def foldLeft206(): Unit \ Assert = region rc {
-        assertEq(expected = 9, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{true,true} @ rc))
+        assertEq(expected = 9, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{true, true} @ rc))
     }
 
     @Test
     def foldLeft207(): Unit \ Assert = region rc {
-        assertEq(expected = 14, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{true,false} @ rc))
+        assertEq(expected = 14, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{true, false} @ rc))
     }
 
     @Test
     def foldLeft208(): Unit \ Assert = region rc {
-        assertEq(expected = 14, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{false,true} @ rc))
+        assertEq(expected = 14, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{false, true} @ rc))
     }
 
     @Test
     def foldLeft209(): Unit \ Assert = region rc {
-        assertEq(expected = 24, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{false,false} @ rc))
+        assertEq(expected = 24, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{false, false} @ rc))
     }
 
     @Test
     def foldLeft210(): Unit \ Assert = region rc {
-        assertEq(expected = -118, Array.foldLeft2((c, a, b) -> if (b) a + c else a * c, 4, Array#{6,-4,3,2} @ rc,
-            Array#{true,false,false,true} @ rc))
+        assertEq(
+            expected = -118,
+            Array.foldLeft2(
+                (c, a, b) -> if (b) a + c else a * c,
+                4,
+                Array#{6, -4, 3, 2} @ rc,
+                Array#{true, false, false, true} @ rc
+            )
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4000,28 +4015,35 @@ mod TestArray {
 
     @Test
     def foldRight206(): Unit \ Assert = region rc {
-        assertEq(expected = 9, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{true,true} @ rc))
+        assertEq(expected = 9, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{true, true} @ rc))
     }
 
     @Test
     def foldRight207(): Unit \ Assert = region rc {
-        assertEq(expected = 11, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{true,false} @ rc))
+        assertEq(expected = 11, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{true, false} @ rc))
     }
 
     @Test
     def foldRight208(): Unit \ Assert = region rc {
-        assertEq(expected = 18, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{false,true} @ rc))
+        assertEq(expected = 18, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{false, true} @ rc))
     }
 
     @Test
     def foldRight209(): Unit \ Assert = region rc {
-        assertEq(expected = 24, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3,2} @ rc, Array#{false,false} @ rc))
+        assertEq(expected = 24, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{3, 2} @ rc, Array#{false, false} @ rc))
     }
 
     @Test
     def foldRight210(): Unit \ Assert = region rc {
-        assertEq(expected = -66, Array.foldRight2((a, b, c) -> if (b) a + c else a * c, 4, Array#{6,-4,3,2} @ rc,
-            Array#{true,false,false,true} @ rc))
+        assertEq(
+            expected = -66,
+            Array.foldRight2(
+                (a, b, c) -> if (b) a + c else a * c,
+                4,
+                Array#{6, -4, 3, 2} @ rc,
+                Array#{true, false, false, true} @ rc
+            )
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4030,50 +4052,50 @@ mod TestArray {
 
     @Test
     def filterMap01(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, ((Array#{} @ rc): Array[Int32, _]));
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, ((Array#{} @ rc): Array[Int32, _]));
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def filterMap02(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{1} @ rc);
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{1} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def filterMap03(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{2} @ rc);
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{2} @ rc);
         assertTrue(Array.sameElements(a, Array#{1} @ rc))
     }
 
     @Test
     def filterMap04(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{1,3} @ rc);
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{1, 3} @ rc);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def filterMap05(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{1,4} @ rc);
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{1, 4} @ rc);
         assertTrue(Array.sameElements(a, Array#{2} @ rc))
     }
 
     @Test
     def filterMap06(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{6,-1} @ rc);
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{6, -1} @ rc);
         assertTrue(Array.sameElements(a, Array#{3} @ rc))
     }
 
     @Test
     def filterMap07(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{8,6} @ rc);
-        assertTrue(Array.sameElements(a, Array#{4,3} @ rc))
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{8, 6} @ rc);
+        assertTrue(Array.sameElements(a, Array#{4, 3} @ rc))
     }
 
     @Test
     def filterMap08(): Unit \ Assert = region rc {
-        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{0,1,2,3,4,5,10} @ rc);
-        assertTrue(Array.sameElements(a, Array#{0,1,2,5} @ rc))
+        let a = Array.filterMap(rc, i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{0, 1, 2, 3, 4, 5, 10} @ rc);
+        assertTrue(Array.sameElements(a, Array#{0, 1, 2, 5} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4082,42 +4104,42 @@ mod TestArray {
 
     @Test
     def findMap01(): Unit \ Assert = region rc {
-        assertEq(expected = None, Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, ((Array#{} @ rc): Array[Int32, _])))
+        assertEq(expected = None, Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def findMap02(): Unit \ Assert = region rc {
-        assertEq(expected = None, Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{1} @ rc))
+        assertEq(expected = None, Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{1} @ rc))
     }
 
     @Test
     def findMap03(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{2} @ rc))
+        assertEq(expected = Some(1), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{2} @ rc))
     }
 
     @Test
     def findMap04(): Unit \ Assert = region rc {
-        assertEq(expected = None, Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{1,3} @ rc))
+        assertEq(expected = None, Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{1, 3} @ rc))
     }
 
     @Test
     def findMap05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(2), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{1,4} @ rc))
+        assertEq(expected = Some(2), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{1, 4} @ rc))
     }
 
     @Test
     def findMap06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(3), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{6,-1} @ rc))
+        assertEq(expected = Some(3), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{6, -1} @ rc))
     }
 
     @Test
     def findMap07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(4), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{8,6} @ rc))
+        assertEq(expected = Some(4), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{8, 6} @ rc))
     }
 
     @Test
     def findMap08(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Array#{0,1,2,3,4,5,10} @ rc))
+        assertEq(expected = Some(0), Array.findMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Array#{0, 1, 2, 3, 4, 5, 10} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4136,32 +4158,32 @@ mod TestArray {
 
     @Test
     def toSet03(): Unit \ Assert = region rc {
-        assertEq(expected = Set#{1, 2}, Array.toSet(Array#{1,2} @ rc))
+        assertEq(expected = Set#{1, 2}, Array.toSet(Array#{1, 2} @ rc))
     }
 
     @Test
     def toSet04(): Unit \ Assert = region rc {
-        assertEq(expected = Set#{1}, Array.toSet(Array#{1,1} @ rc))
+        assertEq(expected = Set#{1}, Array.toSet(Array#{1, 1} @ rc))
     }
 
     @Test
     def toSet05(): Unit \ Assert = region rc {
-        assertEq(expected = Set#{1, 2, 3}, Array.toSet(Array#{1,2,3} @ rc))
+        assertEq(expected = Set#{1, 2, 3}, Array.toSet(Array#{1, 2, 3} @ rc))
     }
 
     @Test
     def toSet06(): Unit \ Assert = region rc {
-        assertEq(expected = Set#{1, 2}, Array.toSet(Array#{1,2,1} @ rc))
+        assertEq(expected = Set#{1, 2}, Array.toSet(Array#{1, 2, 1} @ rc))
     }
 
     @Test
     def toSet07(): Unit \ Assert = region rc {
-        assertEq(expected = Set#{1, 2}, Array.toSet(Array#{1,1,2} @ rc))
+        assertEq(expected = Set#{1, 2}, Array.toSet(Array#{1, 1, 2} @ rc))
     }
 
     @Test
     def toSet08(): Unit \ Assert = region rc {
-        assertEq(expected = Set#{1, 2, 3, 4, 5, 6}, Array.toSet(Array#{2,1,2,3,4,5,6,3,3} @ rc))
+        assertEq(expected = Set#{1, 2, 3, 4, 5, 6}, Array.toSet(Array#{2, 1, 2, 3, 4, 5, 6, 3, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4209,22 +4231,22 @@ mod TestArray {
 
     @Test
     def findIndexOf04(): Unit \ Assert = region rc {
-        assertEq(expected = None, Array.findIndexOf(i -> i > 2, Array#{1,2} @ rc))
+        assertEq(expected = None, Array.findIndexOf(i -> i > 2, Array#{1, 2} @ rc))
     }
 
     @Test
     def findIndexOf05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.findIndexOf(i -> i > 2, Array#{6,-6} @ rc))
+        assertEq(expected = Some(0), Array.findIndexOf(i -> i > 2, Array#{6, -6} @ rc))
     }
 
     @Test
     def findIndexOf06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.findIndexOf(i -> i > 2, Array#{-6,6} @ rc))
+        assertEq(expected = Some(1), Array.findIndexOf(i -> i > 2, Array#{-6, 6} @ rc))
     }
 
     @Test
     def findIndexOf07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.findIndexOf(i -> i > 2, Array#{6,7} @ rc))
+        assertEq(expected = Some(0), Array.findIndexOf(i -> i > 2, Array#{6, 7} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4248,22 +4270,22 @@ mod TestArray {
 
     @Test
     def findIndexOfLeft04(): Unit \ Assert = region rc {
-        assertEq(expected = None, Array.findIndexOfLeft(i -> i > 2, Array#{1,2} @ rc))
+        assertEq(expected = None, Array.findIndexOfLeft(i -> i > 2, Array#{1, 2} @ rc))
     }
 
     @Test
     def findIndexOfLeft05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.findIndexOfLeft(i -> i > 2, Array#{6,-6} @ rc))
+        assertEq(expected = Some(0), Array.findIndexOfLeft(i -> i > 2, Array#{6, -6} @ rc))
     }
 
     @Test
     def findIndexOfLeft06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.findIndexOfLeft(i -> i > 2, Array#{-6,6} @ rc))
+        assertEq(expected = Some(1), Array.findIndexOfLeft(i -> i > 2, Array#{-6, 6} @ rc))
     }
 
     @Test
     def findIndexOfLeft07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.findIndexOfLeft(i -> i > 2, Array#{6,7} @ rc))
+        assertEq(expected = Some(0), Array.findIndexOfLeft(i -> i > 2, Array#{6, 7} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4287,22 +4309,22 @@ mod TestArray {
 
     @Test
     def findIndexOfRight04(): Unit \ Assert = region rc {
-        assertEq(expected = None, Array.findIndexOfRight(i -> i > 2, Array#{1,2} @ rc))
+        assertEq(expected = None, Array.findIndexOfRight(i -> i > 2, Array#{1, 2} @ rc))
     }
 
     @Test
     def findIndexOfRight05(): Unit \ Assert = region rc {
-        assertEq(expected = Some(0), Array.findIndexOfRight(i -> i > 2, Array#{6,-6} @ rc))
+        assertEq(expected = Some(0), Array.findIndexOfRight(i -> i > 2, Array#{6, -6} @ rc))
     }
 
     @Test
     def findIndexOfRight06(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.findIndexOfRight(i -> i > 2, Array#{-6,6} @ rc))
+        assertEq(expected = Some(1), Array.findIndexOfRight(i -> i > 2, Array#{-6, 6} @ rc))
     }
 
     @Test
     def findIndexOfRight07(): Unit \ Assert = region rc {
-        assertEq(expected = Some(1), Array.findIndexOfRight(i -> i > 2, Array#{6,7} @ rc))
+        assertEq(expected = Some(1), Array.findIndexOfRight(i -> i > 2, Array#{6, 7} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4329,25 +4351,25 @@ mod TestArray {
 
     @Test
     def findIndices04(): Unit \ Assert = region rc {
-        let v = Array.findIndices(i -> i > 2, Array#{1,2} @ rc);
+        let v = Array.findIndices(i -> i > 2, Array#{1, 2} @ rc);
         assertEq(expected = Vector#{}, v)
     }
 
     @Test
     def findIndices05(): Unit \ Assert = region rc {
-        let v = Array.findIndices(i -> i > 2, Array#{6,-6} @ rc);
+        let v = Array.findIndices(i -> i > 2, Array#{6, -6} @ rc);
         assertEq(expected = Vector#{0}, v)
     }
 
     @Test
     def findIndices06(): Unit \ Assert = region rc {
-        let v = Array.findIndices(i -> i > 2, Array#{-6,6} @ rc);
+        let v = Array.findIndices(i -> i > 2, Array#{-6, 6} @ rc);
         assertEq(expected = Vector#{1}, v)
     }
 
     @Test
     def findIndices07(): Unit \ Assert = region rc {
-        let v = Array.findIndices(i -> i > 2, Array#{6,7} @ rc);
+        let v = Array.findIndices(i -> i > 2, Array#{6, 7} @ rc);
         assertEq(expected = Vector#{0, 1}, v)
     }
 
@@ -4376,7 +4398,7 @@ mod TestArray {
     @Test
     def init04(): Unit \ Assert = region rc {
         let a = Array.init(rc, x -> x, 2);
-        assertTrue(Array.sameElements(a, Array#{0,1} @ rc))
+        assertTrue(Array.sameElements(a, Array#{0, 1} @ rc))
     }
 
     @Test
@@ -4393,49 +4415,49 @@ mod TestArray {
     def sameElements01(): Unit \ Assert = region rc {
         let a = ((Array#{} @ rc): Array[Int32, _]);
         let b = ((Array#{} @ rc): Array[Int32, _]);
-        assertTrue(Array.sameElements(a,b))
+        assertTrue(Array.sameElements(a, b))
     }
 
     @Test
     def sameElements02(): Unit \ Assert = region rc {
         let a = (Array#{1} @ rc: Array[Int32, _]);
         let b = (Array#{} @ rc: Array[Int32, _]);
-        assertFalse(Array.sameElements(a,b))
+        assertFalse(Array.sameElements(a, b))
     }
 
     @Test
     def sameElements03(): Unit \ Assert = region rc {
         let a = ((Array#{} @ rc): Array[Int32, _]);
         let b = ((Array#{1} @ rc): Array[Int32, _]);
-        assertFalse(Array.sameElements(a,b))
+        assertFalse(Array.sameElements(a, b))
     }
 
     @Test
     def sameElements04(): Unit \ Assert = region rc {
         let a = ((Array#{1} @ rc): Array[Int32, _]);
         let b = ((Array#{1} @ rc): Array[Int32, _]);
-        assertTrue(Array.sameElements(a,b))
+        assertTrue(Array.sameElements(a, b))
     }
 
     @Test
     def sameElements05(): Unit \ Assert = region rc {
         let a = ((Array#{1} @ rc): Array[Int32, _]);
         let b = ((Array#{0} @ rc): Array[Int32, _]);
-        assertFalse(Array.sameElements(a,b))
+        assertFalse(Array.sameElements(a, b))
     }
 
     @Test
     def sameElements06(): Unit \ Assert = region rc {
-        let a = ((Array#{1,2} @ rc): Array[Int32, _]);
-        let b = ((Array#{1,2} @ rc): Array[Int32, _]);
-        assertTrue(Array.sameElements(a,b))
+        let a = ((Array#{1, 2} @ rc): Array[Int32, _]);
+        let b = ((Array#{1, 2} @ rc): Array[Int32, _]);
+        assertTrue(Array.sameElements(a, b))
     }
 
     @Test
     def sameElements07(): Unit \ Assert = region rc {
-        let a = ((Array#{1,2} @ rc): Array[Int32, _]);
-        let b = ((Array#{2,1} @ rc): Array[Int32, _]);
-        assertFalse(Array.sameElements(a,b))
+        let a = ((Array#{1, 2} @ rc): Array[Int32, _]);
+        let b = ((Array#{2, 1} @ rc): Array[Int32, _]);
+        assertFalse(Array.sameElements(a, b))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4471,7 +4493,7 @@ mod TestArray {
 
     @Test
     def forEach04(): Unit \ Assert = region rc {
-        let a = Array#{0,1} @ rc;
+        let a = Array#{0, 1} @ rc;
         let sb = StringBuilder.empty(rc);
         let fn = x -> if (x > 0) StringBuilder.append('T', sb) else StringBuilder.append('F', sb);
         Array.forEach(fn, a);
@@ -4533,37 +4555,37 @@ mod TestArray {
 
     @Test
     def updateSequence01(): Unit \ Assert = region rc {
-         let a = ((Array#{} @ rc): Array[Int32, _]);
-         Array.updateSequence(0, ((Array#{} @ rc): Array[Int32, _]), a);
-         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
-     }
+        let a = ((Array#{} @ rc): Array[Int32, _]);
+        Array.updateSequence(0, ((Array#{} @ rc): Array[Int32, _]), a);
+        assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
+    }
 
     @Test
     def updateSequence02(): Unit \ Assert = region rc {
         let a = ((Array#{} @ rc): Array[Int32, _]);
-        Array.updateSequence(0, Array#{1,2} @ rc, a);
+        Array.updateSequence(0, Array#{1, 2} @ rc, a);
         assertTrue(Array.sameElements(a, ((Array#{} @ rc): Array[Int32, _])))
     }
 
     @Test
     def updateSequence03(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         Array.updateSequence(0, Array#{} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def updateSequence04(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(-3, Array#{1,2,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(-3, Array#{1, 2, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def updateSequence05(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(2, Array#{1,2,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(2, Array#{1, 2, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
@@ -4590,57 +4612,57 @@ mod TestArray {
     @Test
     def updateSequence09(): Unit \ Assert = region rc {
         let a = Array#{1} @ rc;
-        Array.updateSequence(0, Array#{2,4} @ rc, a);
+        Array.updateSequence(0, Array#{2, 4} @ rc, a);
         assertTrue(Array.sameElements(a, Array#{2} @ rc))
     }
 
     @Test
     def updateSequence10(): Unit \ Assert = region rc {
         let a = Array#{1} @ rc;
-        Array.updateSequence(-1, Array#{2,4} @ rc, a);
+        Array.updateSequence(-1, Array#{2, 4} @ rc, a);
         assertTrue(Array.sameElements(a, Array#{4} @ rc))
     }
 
     @Test
     def updateSequence11(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(-1, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{4,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(-1, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{4, 2} @ rc))
     }
 
     @Test
     def updateSequence12(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(1, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,3} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(1, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 3} @ rc))
     }
 
     @Test
     def updateSequence13(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(-2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(-2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def updateSequence14(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(2, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,2} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(2, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{1, 2} @ rc))
     }
 
     @Test
     def updateSequence15(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         Array.updateSequence(1, Array#{3} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{1,3} @ rc))
+        assertTrue(Array.sameElements(a, Array#{1, 3} @ rc))
     }
 
     @Test
     def updateSequence16(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
-        Array.updateSequence(0, Array#{3,4} @ rc, a);
-        assertTrue(Array.sameElements(a, Array#{3,4} @ rc))
+        let a = Array#{1, 2} @ rc;
+        Array.updateSequence(0, Array#{3, 4} @ rc, a);
+        assertTrue(Array.sameElements(a, Array#{3, 4} @ rc))
     }
 
     @Test
@@ -4760,9 +4782,12 @@ mod TestArray {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith01(): Unit \ Assert = region rc {
@@ -4780,79 +4805,79 @@ mod TestArray {
 
     @Test
     def sortWith03(): Unit \ Assert = region rc {
-        let a = Array#{0,1} @ rc;
+        let a = Array#{0, 1} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{0,1} @ rc)
+        assertTrue(a `sameElements` Array#{0, 1} @ rc)
     }
 
     @Test
     def sortWith04(): Unit \ Assert = region rc {
-        let a = Array#{1,0} @ rc;
+        let a = Array#{1, 0} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{0,1} @ rc)
+        assertTrue(a `sameElements` Array#{0, 1} @ rc)
     }
 
     @Test
     def sortWith05(): Unit \ Assert = region rc {
-        let a = Array#{1,1} @ rc;
+        let a = Array#{1, 1} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{1,1} @ rc)
+        assertTrue(a `sameElements` Array#{1, 1} @ rc)
     }
 
     @Test
     def sortWith06(): Unit \ Assert = region rc {
-        let a = Array#{0,1,2,3,4,5} @ rc;
+        let a = Array#{0, 1, 2, 3, 4, 5} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{0,1,2,3,4,5} @ rc)
+        assertTrue(a `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
     }
 
     @Test
     def sortWith07(): Unit \ Assert = region rc {
-        let a = Array#{5,4,3,2,1,0} @ rc;
+        let a = Array#{5, 4, 3, 2, 1, 0} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{0,1,2,3,4,5} @ rc)
+        assertTrue(a `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
     }
 
     @Test
     def sortWith08(): Unit \ Assert = region rc {
-        let a = Array#{5,3,0,4,1,2} @ rc;
+        let a = Array#{5, 3, 0, 4, 1, 2} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{0,1,2,3,4,5} @ rc)
+        assertTrue(a `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
     }
 
     @Test
     def sortWith09(): Unit \ Assert = region rc {
-        let a = Array#{2,3,0,4,1,2} @ rc;
+        let a = Array#{2, 3, 0, 4, 1, 2} @ rc;
         Array.sortWith(cmp, a);
-        assertTrue(a `sameElements` Array#{0,1,2,2,3,4} @ rc)
+        assertTrue(a `sameElements` Array#{0, 1, 2, 2, 3, 4} @ rc)
     }
 
     @Test
     def sortWith10(): Unit \ Assert = region rc {
-        let a = Array#{0,1,2,3,4,5} @ rc;
+        let a = Array#{0, 1, 2, 3, 4, 5} @ rc;
         Array.sortWith(flip(cmp), a);
-        assertTrue(a `sameElements` Array#{5,4,3,2,1,0} @ rc)
+        assertTrue(a `sameElements` Array#{5, 4, 3, 2, 1, 0} @ rc)
     }
 
     @Test
     def sortWith11(): Unit \ Assert = region rc {
-        let a = Array#{5,4,3,2,1,0} @ rc;
+        let a = Array#{5, 4, 3, 2, 1, 0} @ rc;
         Array.sortWith(flip(cmp), a);
-        assertTrue(a `sameElements` Array#{5,4,3,2,1,0} @ rc)
+        assertTrue(a `sameElements` Array#{5, 4, 3, 2, 1, 0} @ rc)
     }
 
     @Test
     def sortWith12(): Unit \ Assert = region rc {
-        let a = Array#{5,3,0,4,1,2} @ rc;
+        let a = Array#{5, 3, 0, 4, 1, 2} @ rc;
         Array.sortWith(flip(cmp), a);
-        assertTrue(a `sameElements` Array#{5,4,3,2,1,0} @ rc)
+        assertTrue(a `sameElements` Array#{5, 4, 3, 2, 1, 0} @ rc)
     }
 
     @Test
     def sortWith13(): Unit \ Assert = region rc {
-        let a = Array#{2,3,0,4,1,2} @ rc;
+        let a = Array#{2, 3, 0, 4, 1, 2} @ rc;
         Array.sortWith(flip(cmp), a);
-        assertTrue(a `sameElements` Array#{4,3,2,2,1,0} @ rc)
+        assertTrue(a `sameElements` Array#{4, 3, 2, 2, 1, 0} @ rc)
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4879,37 +4904,37 @@ mod TestArray {
 
     @Test
     def sort03(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{0,1} @ rc))
+        assertTrue(testSortVsSortWith(Array#{0, 1} @ rc))
     }
 
     @Test
     def sort04(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{1,0} @ rc))
+        assertTrue(testSortVsSortWith(Array#{1, 0} @ rc))
     }
 
     @Test
     def sort05(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{1,1} @ rc))
+        assertTrue(testSortVsSortWith(Array#{1, 1} @ rc))
     }
 
     @Test
     def sort06(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{0,1,2,3,4,5} @ rc))
+        assertTrue(testSortVsSortWith(Array#{0, 1, 2, 3, 4, 5} @ rc))
     }
 
     @Test
     def sort07(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{5,4,3,2,1,0} @ rc))
+        assertTrue(testSortVsSortWith(Array#{5, 4, 3, 2, 1, 0} @ rc))
     }
 
     @Test
     def sort08(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{5,3,0,4,1,2} @ rc))
+        assertTrue(testSortVsSortWith(Array#{5, 3, 0, 4, 1, 2} @ rc))
     }
 
     @Test
     def sort09(): Unit \ Assert = region rc {
-        assertTrue(testSortVsSortWith(Array#{2,3,0,4,1,2} @ rc))
+        assertTrue(testSortVsSortWith(Array#{2, 3, 0, 4, 1, 2} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -4922,8 +4947,10 @@ mod TestArray {
         Array.sortBy(identity, a);
         let b: Array[Int32, rc] = Array#{} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{} @ rc)
-            and (b `sameElements` Array#{} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{} @ rc)
+                and (b `sameElements` Array#{} @ rc)
+        )
     }
 
     @Test
@@ -4932,78 +4959,94 @@ mod TestArray {
         Array.sortBy(identity, a);
         let b = Array#{0} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0} @ rc)
-            and (b `sameElements` Array#{0} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0} @ rc)
+                and (b `sameElements` Array#{0} @ rc)
+        )
     }
 
     @Test
     def sortBy03(): Unit \ Assert = region rc {
-        let a = Array#{0,1} @ rc;
+        let a = Array#{0, 1} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{0,1} @ rc;
+        let b = Array#{0, 1} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0,1} @ rc)
-            and (b `sameElements` Array#{0,1} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0, 1} @ rc)
+                and (b `sameElements` Array#{0, 1} @ rc)
+        )
     }
 
     @Test
     def sortBy04(): Unit \ Assert = region rc {
-        let a = Array#{1,0} @ rc;
+        let a = Array#{1, 0} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{1,0} @ rc;
+        let b = Array#{1, 0} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0,1} @ rc)
-            and (b `sameElements` Array#{0,1} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0, 1} @ rc)
+                and (b `sameElements` Array#{0, 1} @ rc)
+        )
     }
 
     @Test
     def sortBy05(): Unit \ Assert = region rc {
-        let a = Array#{1,1} @ rc;
+        let a = Array#{1, 1} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{1,1} @ rc;
+        let b = Array#{1, 1} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{1,1} @ rc)
-            and (b `sameElements` Array#{1,1} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{1, 1} @ rc)
+                and (b `sameElements` Array#{1, 1} @ rc)
+        )
     }
 
     @Test
     def sortBy06(): Unit \ Assert = region rc {
-        let a = Array#{0,1,2,3,4,5} @ rc;
+        let a = Array#{0, 1, 2, 3, 4, 5} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{0,1,2,3,4,5} @ rc;
+        let b = Array#{0, 1, 2, 3, 4, 5} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0,1,2,3,4,5} @ rc)
-            and (b `sameElements` Array#{0,1,2,3,4,5} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
+                and (b `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
+        )
     }
 
     @Test
     def sortBy07(): Unit \ Assert = region rc {
-        let a = Array#{5,4,3,2,1,0} @ rc;
+        let a = Array#{5, 4, 3, 2, 1, 0} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{5,4,3,2,1,0} @ rc;
+        let b = Array#{5, 4, 3, 2, 1, 0} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0,1,2,3,4,5} @ rc)
-            and (b `sameElements` Array#{0,1,2,3,4,5} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
+                and (b `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
+        )
     }
 
     @Test
     def sortBy08(): Unit \ Assert = region rc {
-        let a = Array#{5,3,0,4,1,2} @ rc;
+        let a = Array#{5, 3, 0, 4, 1, 2} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{5,3,0,4,1,2} @ rc;
+        let b = Array#{5, 3, 0, 4, 1, 2} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0,1,2,3,4,5} @ rc)
-            and (b `sameElements` Array#{0,1,2,3,4,5} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
+                and (b `sameElements` Array#{0, 1, 2, 3, 4, 5} @ rc)
+        )
     }
 
     @Test
     def sortBy09(): Unit \ Assert = region rc {
-        let a = Array#{2,3,0,4,1,2} @ rc;
+        let a = Array#{2, 3, 0, 4, 1, 2} @ rc;
         Array.sortBy(identity, a);
-        let b = Array#{2,3,0,4,1,2} @ rc;
+        let b = Array#{2, 3, 0, 4, 1, 2} @ rc;
         Array.sortBy(x -> 4 * x + 7, b);
-        assertTrue((a `sameElements` Array#{0,1,2,2,3,4} @ rc)
-            and (b `sameElements` Array#{0,1,2,2,3,4} @ rc))
+        assertTrue(
+            (a `sameElements` Array#{0, 1, 2, 2, 3, 4} @ rc)
+                and (b `sameElements` Array#{0, 1, 2, 2, 3, 4} @ rc)
+        )
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -5058,7 +5101,6 @@ mod TestArray {
         assertEq(expected = Some(42), Array.maximumBy((x, y) -> x <=> y, a))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -5097,7 +5139,6 @@ mod TestArray {
         assertEq(expected = 5050, Array.range(rc, 1, 101) |> Array.sum)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -5132,7 +5173,6 @@ mod TestArray {
         assertEq(expected = 2, Array.sumWith(x -> x + 1, Array#{10, -10} @ rc))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toChain                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -5149,12 +5189,12 @@ mod TestArray {
 
     @Test
     def toChain03(): Unit \ Assert = region rc {
-        assertEq(expected = List.toChain(1 :: 2 :: Nil), Array.toChain(Array#{1,2} @ rc))
+        assertEq(expected = List.toChain(1 :: 2 :: Nil), Array.toChain(Array#{1, 2} @ rc))
     }
 
     @Test
     def toChain04(): Unit \ Assert = region rc {
-        assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), Array.toChain(Array#{1,2,3} @ rc))
+        assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), Array.toChain(Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -5173,12 +5213,12 @@ mod TestArray {
 
     @Test
     def toNec03(): Unit \ Assert = region rc {
-        assertEq(expected = List.toNec(1 :: 2 :: Nil), Array.toNec(Array#{1,2} @ rc))
+        assertEq(expected = List.toNec(1 :: 2 :: Nil), Array.toNec(Array#{1, 2} @ rc))
     }
 
     @Test
     def toNec04(): Unit \ Assert = region rc {
-        assertEq(expected = List.toNec(1 :: 2 :: 3 :: Nil), Array.toNec(Array#{1,2,3} @ rc))
+        assertEq(expected = List.toNec(1 :: 2 :: 3 :: Nil), Array.toNec(Array#{1, 2, 3} @ rc))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -5218,7 +5258,6 @@ mod TestArray {
         assertTrue(src `sameElements` dst)
     }
 
-
     @Test
     def copyInto06(): Unit \ Assert = region rc {
         let src = Array#{1i64, 4i64, 5i64, 42i64, 123i64} @ rc;
@@ -5226,7 +5265,6 @@ mod TestArray {
         Array.copyInto(srcPos = 0, dstPos = 0, len = 5, src = src, dst);
         assertTrue(src `sameElements` dst)
     }
-
 
     @Test
     def copyInto07(): Unit \ Assert = region rc {
@@ -5258,9 +5296,9 @@ mod TestArray {
     @Test
     def copyInto10(): Unit \ Assert = region rc {
         let src = Array#{1, 2, 3, 4, 5, 6, 7, 8, 9, 10} @ rc;
-        let dst = Array#{0,0,0,0} @ rc;
+        let dst = Array#{0, 0, 0, 0} @ rc;
         Array.copyInto(srcPos = 3, dstPos = 1, len = 0, src = src, dst);
-        assertTrue(dst `sameElements` Array#{0,0,0,0} @ rc)
+        assertTrue(dst `sameElements` Array#{0, 0, 0, 0} @ rc)
     }
 
     @Test
@@ -5280,7 +5318,7 @@ mod TestArray {
     @Test
     def copyInto13(): Unit \ Assert = region rc {
         let src = Array#{Some(1), None, Some(2), None, Some(3), None, Some(4)} @ rc;
-        let dst = Array#{Some(-1),Some(-1),Some(-1),Some(-1),Some(-1),Some(-1)} @ rc;
+        let dst = Array#{Some(-1), Some(-1), Some(-1), Some(-1), Some(-1), Some(-1)} @ rc;
         Array.copyInto(srcPos = 1, dstPos = 2, len = 4, src = src, dst);
         assertTrue(dst `sameElements` Array#{Some(-1), Some(-1), None, Some(2), None, Some(3)} @ rc)
     }
@@ -5478,7 +5516,7 @@ mod TestArray {
     @Test
     def copyOfRange26(): Unit \ Assert = region rc {
         let a = Array.copyOfRange(rc, 1, 3, Array#{Array#{'a', 'b', 'c'} @ rc, Array#{'d', 'e', 'f', 'g'} @ rc, Array#{'h'} @ rc} @ rc);
-        let b = Array#{Array#{'d', 'e', 'f', 'g'} @ rc, Array#{'h'} @ rc } @ rc;
+        let b = Array#{Array#{'d', 'e', 'f', 'g'} @ rc, Array#{'h'} @ rc} @ rc;
         assertTrue(Array.flatten(rc, a) `sameElements` Array.flatten(rc, b))
     }
 
@@ -5501,7 +5539,7 @@ mod TestArray {
     @Test
     def copyOfRange30(): Unit \ Assert = region rc {
         let a = Array.copyOfRange(rc, 0, 3, Array#{Array#{Some('a'), Some('b'), Some('c')} @ rc, Array#{Some('d'), Some('e'), Some('f'), Some('g')} @ rc, Array#{None} @ rc} @ rc);
-        let b = Array#{Array#{Some('a'), Some('b'), Some('c')} @ rc, Array#{Some('d'), Some('e'), Some('f'), Some('g')} @ rc, Array#{None} @ rc } @ rc;
+        let b = Array#{Array#{Some('a'), Some('b'), Some('c')} @ rc, Array#{Some('d'), Some('e'), Some('f'), Some('g')} @ rc, Array#{None} @ rc} @ rc;
         assertTrue(Array.flatten(rc, a) `sameElements` Array.flatten(rc, b))
     }
 
@@ -5536,7 +5574,6 @@ mod TestArray {
         assertTrue(Array.range(rc, -100, 100) |> Array.iterator(rc) |> Iterator.toArray(rc) `sameElements` Array.range(rc, -100, 100))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // join                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -5560,7 +5597,6 @@ mod TestArray {
     def join04(): Unit \ Assert = region rc {
         assertEq(expected = "1,2,3", Array.join(",", Array#{"1", "2", "3"} @ rc))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -5602,32 +5638,31 @@ mod TestArray {
 
     @Test
     def joinWith07(): Unit \ Assert = region rc {
-        let a = Array#{1,2} @ rc;
+        let a = Array#{1, 2} @ rc;
         let s = Array.joinWith(Int32.toString, ",", a);
         assertEq(expected = "1,2", s)
     }
 
     @Test
     def joinWith08(): Unit \ Assert = region rc {
-        let a = Array#{1,2,3} @ rc;
+        let a = Array#{1, 2, 3} @ rc;
         let s = Array.joinWith(Int32.toString, ",", a);
         assertEq(expected = "1,2,3", s)
     }
 
     @Test
     def joinWith09(): Unit \ Assert = region rc {
-        let a = Array#{1,2,3} @ rc;
+        let a = Array#{1, 2, 3} @ rc;
         let s = Array.joinWith(Int32.toString, "", a);
         assertEq(expected = "123", s)
     }
 
     @Test
     def joinWith10(): Unit \ Assert = region rc {
-        let a = Array#{1,2,3} @ rc;
+        let a = Array#{1, 2, 3} @ rc;
         let s = Array.joinWith(Int32.toString, "..", a);
         assertEq(expected = "1..2..3", s)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // shuffle                                                                 //

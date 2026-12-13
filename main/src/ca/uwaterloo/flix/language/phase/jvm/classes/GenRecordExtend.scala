@@ -40,7 +40,13 @@ object GenRecordExtend {
     cm.mkField(LabelField(value), IsPublic, NotFinal, NotVolatile)
     cm.mkField(ValueField(value), IsPublic, NotFinal, NotVolatile)
     cm.mkField(RestField(value), IsPublic, NotFinal, NotVolatile)
-    cm.mkMethod(Nil, GenRecord.LookupFieldMethod.implementation(desc(value)), IsPublic, IsFinal, lookupFieldIns(value)(_))
+    cm.mkMethod(
+      Nil,
+      GenRecord.LookupFieldMethod.implementation(desc(value)),
+      IsPublic,
+      IsFinal,
+      lookupFieldIns(value)(_)
+    )
     cm.mkMethod(Nil, RestrictFieldMethod(value), IsPublic, IsFinal, restrictFieldIns(value)(_))
 
     cm.closeClassMaker()

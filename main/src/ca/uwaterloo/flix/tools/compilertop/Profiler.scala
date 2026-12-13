@@ -66,6 +66,7 @@ import scala.jdk.CollectionConverters.*
   * | CodeGen            | Partial      | Only the per-def cases in `GenFunAndClosureClasses` are instrumented; top-level orchestration is not.         |
   */
 object Profiler {
+
   /**
     * A snapshot of per-`DefnSym` statistics produced by [[Profiler.snapshot]].
     *
@@ -83,7 +84,22 @@ object Profiler {
     * @param allocBytes   total compiler-side heap allocation (Hotspot per-thread allocated bytes) summed across `track` calls for this sym. 0 when the JVM doesn't support [[com.sun.management.ThreadMXBean.getThreadAllocatedBytes]].
     * @param loc          the source location of the def's body, used to compute LOC.
     */
-  final case class DefnStats(sym: Symbol.DefnSym, isActive: Boolean, totalNanos: Long, byPhase: Map[String, Long], byPhaseCount: Map[String, Long], byPhaseAlloc: Map[String, Long], cns: Long, tvars: Long, evars: Long, inlined: Long, classBytes: Long, allocBytes: Long, loc: SourceLocation) {
+  final case class DefnStats(
+    sym: Symbol.DefnSym,
+    isActive: Boolean,
+    totalNanos: Long,
+    byPhase: Map[String, Long],
+    byPhaseCount: Map[String, Long],
+    byPhaseAlloc: Map[String, Long],
+    cns: Long,
+    tvars: Long,
+    evars: Long,
+    inlined: Long,
+    classBytes: Long,
+    allocBytes: Long,
+    loc: SourceLocation
+  ) {
+
     /** Returns the phase that consumed the most time, or None if empty. */
     def dominantPhase: Option[String] =
       if (byPhase.isEmpty) None else Some(byPhase.maxBy(_._2)._1)
@@ -105,7 +121,20 @@ object Profiler {
     * @param allocBytes    accumulator: summed Hotspot per-thread allocation deltas across `track` calls for this sym. Captures compiler-side heap pressure, independent of wall time.
     * @param loc           set on first `track` call; carries the def-body span so we can show LOC.
     */
-  private final case class Counters(inFlight: AtomicReference[InFlight], totalNanos: AtomicLong, perPhaseNanos: ConcurrentHashMap[String, AtomicLong], perPhaseCount: ConcurrentHashMap[String, AtomicLong], perPhaseAlloc: ConcurrentHashMap[String, AtomicLong], constraints: AtomicLong, tvars: AtomicLong, evars: AtomicLong, inlined: AtomicLong, classBytes: AtomicLong, allocBytes: AtomicLong, loc: AtomicReference[SourceLocation])
+  private final case class Counters(
+    inFlight: AtomicReference[InFlight],
+    totalNanos: AtomicLong,
+    perPhaseNanos: ConcurrentHashMap[String, AtomicLong],
+    perPhaseCount: ConcurrentHashMap[String, AtomicLong],
+    perPhaseAlloc: ConcurrentHashMap[String, AtomicLong],
+    constraints: AtomicLong,
+    tvars: AtomicLong,
+    evars: AtomicLong,
+    inlined: AtomicLong,
+    classBytes: AtomicLong,
+    allocBytes: AtomicLong,
+    loc: AtomicReference[SourceLocation]
+  )
 
   /**
     * A marker for the outermost in-flight `track` call: the wall-clock start
@@ -150,14 +179,14 @@ object Profiler {
   private def countVars(cs: List[TypeConstraint]): (Long, Long) = {
     val vars = scala.collection.mutable.HashSet.empty[Type.Var]
     def collect(c: TypeConstraint): Unit = c match {
-      case TypeConstraint.Equality(t1, t2, _)         => vars ++= t1.typeVars; vars ++= t2.typeVars
-      case TypeConstraint.SubEff(e1, e2, _)           => vars ++= e1.typeVars; vars ++= e2.typeVars
-      case TypeConstraint.Trait(_, t, _)              => vars ++= t.typeVars
-      case TypeConstraint.Conflicted(t1, t2, _)       => vars ++= t1.typeVars; vars ++= t2.typeVars
+      case TypeConstraint.Equality(t1, t2, _) => vars ++= t1.typeVars; vars ++= t2.typeVars
+      case TypeConstraint.SubEff(e1, e2, _) => vars ++= e1.typeVars; vars ++= e2.typeVars
+      case TypeConstraint.Trait(_, t, _) => vars ++= t.typeVars
+      case TypeConstraint.Conflicted(t1, t2, _) => vars ++= t1.typeVars; vars ++= t2.typeVars
       case TypeConstraint.Purification(_, e1, e2, _, nested) =>
         vars ++= e1.typeVars; vars ++= e2.typeVars
         nested.foreach(collect)
-      case TypeConstraint.EffConflicted(_)            => ()
+      case TypeConstraint.EffConflicted(_) => ()
     }
     cs.foreach(collect)
     var tv = 0L
@@ -165,8 +194,8 @@ object Profiler {
     vars.foreach { v =>
       v.kind match {
         case Kind.Star => tv += 1L
-        case Kind.Eff  => ev += 1L
-        case _         => ()
+        case Kind.Eff => ev += 1L
+        case _ => ()
       }
     }
     (tv, ev)
@@ -205,7 +234,7 @@ final class Profiler(phaseProvider: () => Option[String]) extends FlixListener {
   private def allocatedBytes(): Long =
     allocationMxBean match {
       case Some(b) => b.getThreadAllocatedBytes(Thread.currentThread().threadId())
-      case None    => 0L
+      case None => 0L
     }
 
   /**
@@ -317,9 +346,21 @@ final class Profiler(phaseProvider: () => Option[String]) extends FlixListener {
         case _ => basePhase
       }
       val loc = Option(c.loc.get()).getOrElse(key.loc)
-      Profiler.DefnStats(key.sym, isActive = inFlight.isDefined,
-        committed + liveNanos, byPhase, byPhaseCount, byPhaseAlloc,
-        c.constraints.get(), c.tvars.get(), c.evars.get(), c.inlined.get(), c.classBytes.get(), c.allocBytes.get(), loc)
+      Profiler.DefnStats(
+        key.sym,
+        isActive = inFlight.isDefined,
+        committed + liveNanos,
+        byPhase,
+        byPhaseCount,
+        byPhaseAlloc,
+        c.constraints.get(),
+        c.tvars.get(),
+        c.evars.get(),
+        c.inlined.get(),
+        c.classBytes.get(),
+        c.allocBytes.get(),
+        loc
+      )
     }.toVector
   }
 
@@ -328,20 +369,24 @@ final class Profiler(phaseProvider: () => Option[String]) extends FlixListener {
     * zero-initialized entry on first use. Atomic in the underlying map.
     */
   private def countersFor(sym: Symbol.DefnSym): Profiler.Counters =
-    stats.computeIfAbsent(Profiler.DefnSymWithLoc(sourceOf(sym), sym.loc), _ => Profiler.Counters(
-      inFlight = new AtomicReference[Profiler.InFlight](null),
-      totalNanos = new AtomicLong(0L),
-      perPhaseNanos = new ConcurrentHashMap[String, AtomicLong](),
-      perPhaseCount = new ConcurrentHashMap[String, AtomicLong](),
-      perPhaseAlloc = new ConcurrentHashMap[String, AtomicLong](),
-      constraints = new AtomicLong(0L),
-      tvars = new AtomicLong(0L),
-      evars = new AtomicLong(0L),
-      inlined = new AtomicLong(0L),
-      classBytes = new AtomicLong(0L),
-      allocBytes = new AtomicLong(0L),
-      loc = new AtomicReference[SourceLocation](null)
-    ))
+    stats.computeIfAbsent(
+      Profiler.DefnSymWithLoc(sourceOf(sym), sym.loc),
+      _ =>
+        Profiler.Counters(
+          inFlight = new AtomicReference[Profiler.InFlight](null),
+          totalNanos = new AtomicLong(0L),
+          perPhaseNanos = new ConcurrentHashMap[String, AtomicLong](),
+          perPhaseCount = new ConcurrentHashMap[String, AtomicLong](),
+          perPhaseAlloc = new ConcurrentHashMap[String, AtomicLong](),
+          constraints = new AtomicLong(0L),
+          tvars = new AtomicLong(0L),
+          evars = new AtomicLong(0L),
+          inlined = new AtomicLong(0L),
+          classBytes = new AtomicLong(0L),
+          allocBytes = new AtomicLong(0L),
+          loc = new AtomicReference[SourceLocation](null)
+        )
+    )
 
   /**
     * Returns the source-equivalent sym for `sym`: same `(namespace, text,
@@ -358,4 +403,3 @@ final class Profiler(phaseProvider: () => Option[String]) extends FlixListener {
     if (sym.id.isEmpty) sym
     else new Symbol.DefnSym(None, sym.namespace, sym.text, sym.loc)
 }
-

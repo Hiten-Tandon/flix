@@ -19,11 +19,13 @@ import org.eclipse.lsp4j
   * @param insertFinalNewline       Insert a newline character at the end of the file if one does not exist.
   * @param trimFinalNewlines        Trim all newlines after the final newline at the end of the file.
   */
-case class FormattingOptions(tabSize: Int,
-                              insertSpaces: Boolean,
-                              trimTrailingWhitespace: Option[Boolean] = None,
-                              insertFinalNewline: Option[Boolean] = None,
-                              trimFinalNewlines: Option[Boolean] = None) {}
+case class FormattingOptions(
+  tabSize: Int,
+  insertSpaces: Boolean,
+  trimTrailingWhitespace: Option[Boolean] = None,
+  insertFinalNewline: Option[Boolean] = None,
+  trimFinalNewlines: Option[Boolean] = None
+) {}
 
 object FormattingOptions {
   def fromLsp4j(options: lsp4j.FormattingOptions): FormattingOptions = {

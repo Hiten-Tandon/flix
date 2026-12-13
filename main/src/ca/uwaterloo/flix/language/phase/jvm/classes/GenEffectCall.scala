@@ -30,6 +30,7 @@ object GenEffectCall {
     cm.closeClassMaker()
   }
 
-  def ApplyMethod: InterfaceMethod = InterfaceMethod(this.Desc, "apply", mkDescriptor(GenHandler.Desc, GenResumption.Desc)(GenResult.Desc))
+  def ApplyMethod: InterfaceMethod =
+    InterfaceMethod(this.Desc, "apply", mkDescriptor(GenHandler.Desc, GenResumption.Desc)(GenResult.Desc))
 
 }

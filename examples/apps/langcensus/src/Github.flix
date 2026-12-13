@@ -41,9 +41,9 @@ mod Github {
     def buildHeader(): Map[String, List[String]] \ Config = {
         let token = Config.getToken();
         Map#{
-            "Accept"                => "application/vnd.github+json" :: Nil,
-            "Authorization"         => "Bearer ${token}" :: Nil,
-            "X-Github-Api-Version"  => "2022-11-28" :: Nil
+            "Accept"               => "application/vnd.github+json" :: Nil,
+            "Authorization"        => "Bearer ${token}" :: Nil,
+            "X-Github-Api-Version" => "2022-11-28" :: Nil
         }
     }
 
@@ -56,15 +56,21 @@ mod Github {
         } with handler Github {
             def getRepos(resume) = {
                 Common.getAllPages("https://api.github.com/user/repos?affiliation=owner,collaborator&per_page=100", buildHeader())
-                |> List.map(repoJson -> Common.accessJson("full_name", repoJson)) |> resume
+                    |> List.map(repoJson -> Common.accessJson("full_name", repoJson))
+                    |> resume
             }
 
             def getCommits(repos, resume) = {
-                List.foldLeft((acc, repo) -> {
-                    let url = "https://api.github.com/repos/${repo}/commits?author=${Config.getName()}&per_page=100";
-                    let shas = Common.getAllPages(url, buildHeader()) |> List.map(Common.accessJson("sha"));
-                    Map.insert(repo, shas, acc)
-                }, Map.empty(), repos) |> resume
+                List.foldLeft(
+                    (acc, repo) -> {
+                        let url = "https://api.github.com/repos/${repo}/commits?author=${Config.getName()}&per_page=100";
+                        let shas = Common.getAllPages(url, buildHeader()) |> List.map(Common.accessJson("sha"));
+                        Map.insert(repo, shas, acc)
+                    },
+                    Map.empty(),
+                    repos
+                )
+                    |> resume
             }
 
             def getLanguages(repo, resume) = {
@@ -72,10 +78,10 @@ mod Github {
                 Common.getAndParse(url, buildHeader()) |> resume
             }
 
-           def getCommit(repo, sha, resume) = {
+            def getCommit(repo, sha, resume) = {
                 let url = "https://api.github.com/repos/${repo}/commits/${sha}";
                 Common.getAndParse(url, buildHeader()) |> resume
-           }
+            }
         }
     }
 }

@@ -136,7 +136,10 @@ object LockfileParser {
     * A lock file with no `packages` table records no packages, which is what a project with no
     * Flix dependencies locks.
     */
-  private def collectPackages(parser: TomlParseResult, p: Path): Result[Map[(PackageId, SemVer), LockEntry], LockError] = {
+  private def collectPackages(
+    parser: TomlParseResult,
+    p: Path
+  ): Result[Map[(PackageId, SemVer), LockEntry], LockError] = {
     val packages = try {
       parser.getTable("packages")
     } catch {
@@ -162,7 +165,11 @@ object LockfileParser {
     * is simply not one that any dependency matches, and it is dropped the next time the file is
     * written.
     */
-  private def collectVersions(packages: TomlTable, id: PackageId, p: Path): Result[List[((PackageId, SemVer), LockEntry)], LockError] = {
+  private def collectVersions(
+    packages: TomlTable,
+    id: PackageId,
+    p: Path
+  ): Result[List[((PackageId, SemVer), LockEntry)], LockError] = {
     val identifier = id.toString
     // The identifier contains `:` and `/`, so it has to be quoted to be looked up as one key.
     val key = s"\"$identifier\""
@@ -191,7 +198,12 @@ object LockfileParser {
     * Returns the entry that `versions`, the table of the package `identifier`, holds for the
     * version written as `versionKey`.
     */
-  private def collectEntry(versions: TomlTable, identifier: String, versionKey: String, p: Path): Result[LockEntry, LockError] = {
+  private def collectEntry(
+    versions: TomlTable,
+    identifier: String,
+    versionKey: String,
+    p: Path
+  ): Result[LockEntry, LockError] = {
     val qualified = s"packages.\"$identifier\".\"$versionKey\""
     // The version contains `.`, so it has to be quoted to be looked up as one key.
     val key = s"\"$versionKey\""
@@ -231,12 +243,18 @@ object LockfileParser {
     * holds something that is not a string. The `qualified` name is that of `entry`, and is used
     * to report errors.
     */
-  private def getString(entry: TomlTable, qualified: String, property: String, p: Path): Result[Option[String], LockError] = {
+  private def getString(
+    entry: TomlTable,
+    qualified: String,
+    property: String,
+    p: Path
+  ): Result[Option[String], LockError] = {
     try {
       Ok(Option(entry.getString(property)))
     } catch {
       case _: IllegalArgumentException => Ok(None)
-      case e: TomlInvalidTypeException => Err(LockError.PropertyHasWrongType(p, s"$qualified.$property", "String", e.getMessage))
+      case e: TomlInvalidTypeException =>
+        Err(LockError.PropertyHasWrongType(p, s"$qualified.$property", "String", e.getMessage))
     }
   }
 
@@ -252,9 +270,10 @@ object LockfileParser {
     * Returns the digest that `s` denotes, and an error if it denotes none. The `property` names
     * the file the digest belongs to, and is used to report errors.
     */
-  private def toDigest(s: String, identifier: String, property: String, p: Path): Result[Sha256, LockError] = Sha256.parse(s) match {
-    case Some(digest) => Ok(digest)
-    case None => Err(LockError.IllegalDigest(p, identifier, property, s))
-  }
+  private def toDigest(s: String, identifier: String, property: String, p: Path): Result[Sha256, LockError] =
+    Sha256.parse(s) match {
+      case Some(digest) => Ok(digest)
+      case None => Err(LockError.IllegalDigest(p, identifier, property, s))
+    }
 
 }

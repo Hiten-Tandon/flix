@@ -16,6 +16,7 @@ import ca.uwaterloo.flix.language.ast.TypedAst
 import ca.uwaterloo.flix.language.fmt.{Pretty, RichText}
 
 object LspUtil {
+
   /**
     * Returns the stack of AST nodes that contains the given position.
     *

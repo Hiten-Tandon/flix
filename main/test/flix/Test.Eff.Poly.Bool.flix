@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Bool {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.Bool {
                 if (x == true) {
                     discard k(false);
                     k(true)
-                } else k(false)
+                } else
+                    k(false)
         };
         assertEq(expected = true, result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.Bool {
             State.put(true);
             State.get()
         } with handler State {
-            def get(k) = k(false)
+            def get(k)     = k(false)
             def put(x, _k) = if (x == true) false else false
         };
         assertEq(expected = false, result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.Bool {
             State.put(true);
             State.get()
         } with handler State {
-            def get(k) = k(false)
+            def get(k)    = k(false)
             def put(x, k) = if (x == true) k(()) else false
         };
         assertEq(expected = false, result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.Bool {
                 if (x == true) {
                     discard k(());
                     k(())
-                } else false
+                } else
+                    false
         };
         assertEq(expected = false, result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.Bool {
                 if (error == "boom") {
                     discard k(false);
                     k(true)
-                } else k(false)
+                } else
+                    k(false)
         };
         assertEq(expected = true, result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.Bool {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(true) with handler AskTell {
             def askTell(x, k) =
-                if (x == true) k(false)
-                else if (x == false) k(true)
-                else k(false)
+                if (x == true)
+                    k(false)
+                else if (x == false)
+                    k(true)
+                else
+                    k(false)
         };
         assertEq(expected = true, result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.Bool {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth(true, "before") with handler AskTell {
             def askTell(x, k) = if (x == true) k(false) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                                 with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = (false, "after"), result)

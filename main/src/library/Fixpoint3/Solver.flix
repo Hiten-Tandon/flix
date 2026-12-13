@@ -477,7 +477,7 @@ pub mod Fixpoint3.Solver {
                     ts
                 );
                 toModel(db)
-        // Remove the heap effects from dealing with `Static`.
+                // Remove the heap effects from dealing with `Static`.
             }
         }: _ \ { ef, Foldable.Aef[f], Read[Global], Write[Global] }) as _ \ ef + Foldable.Aef[f])
 

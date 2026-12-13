@@ -1,16 +1,12 @@
 name: Fuzz Autocomplete
-
-on: [ pull_request, merge_group ]
-
+on: [pull_request, merge_group]
 # Cancel previous runs if the PR is updated
 concurrency:
   cancel-in-progress: true
   group: ide-completion-tests-${{ github.ref }}
-
 jobs:
   build-and-fuzz:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out master
         uses: actions/checkout@v5

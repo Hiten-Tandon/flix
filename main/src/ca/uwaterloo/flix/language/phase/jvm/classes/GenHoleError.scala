@@ -43,7 +43,8 @@ object GenHoleError {
 
   private def LocationField: InstanceField = InstanceField(this.Desc, "location", GenReifiedSourceLocation.Desc)
 
-  def Constructor: ConstructorMethod = ConstructorMethod(this.Desc, List(JavaClasses.String, GenReifiedSourceLocation.Desc))
+  def Constructor: ConstructorMethod =
+    ConstructorMethod(this.Desc, List(JavaClasses.String, GenReifiedSourceLocation.Desc))
 
   private def constructorIns(implicit mv: MethodVisitor): Unit = {
     withName(1, JavaClasses.String) { hole =>

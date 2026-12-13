@@ -416,7 +416,7 @@ mod TestMutHashSet {
         MutHashSet.add(1, s);
         MutHashSet.add(2, s);
         MutHashSet.add(3, s);
-        MutHashSet.add(2, s);  // Re-add existing element
+        MutHashSet.add(2, s); // Re-add existing element
         let list = MutHashSet.toList(s);
         // Order should remain 1, 2, 3
         assertEq(expected = 1 :: 2 :: 3 :: Nil, list)
@@ -428,7 +428,7 @@ mod TestMutHashSet {
         MutHashSet.add(1, s);
         MutHashSet.add(2, s);
         MutHashSet.add(3, s);
-        MutHashSet.remove(2, s);  // Remove middle element
+        MutHashSet.remove(2, s); // Remove middle element
         let list = MutHashSet.toList(s);
         assertEq(expected = 1 :: 3 :: Nil, list)
     }
@@ -1118,7 +1118,7 @@ mod TestMutHashSet {
     @Test
     def largeDataset01(): Unit \ Assert = region rc {
         let s = MutHashSet.empty(rc);
-        foreach(i <- List.range(0, 100)) {
+        foreach (i <- List.range(0, 100)) {
             MutHashSet.add(i, s)
         };
         assertEq(expected = 100, MutHashSet.size(s))
@@ -1127,10 +1127,10 @@ mod TestMutHashSet {
     @Test
     def largeDataset02(): Unit \ Assert = region rc {
         let s = MutHashSet.empty(rc);
-        foreach(i <- List.range(0, 100)) {
+        foreach (i <- List.range(0, 100)) {
             MutHashSet.add(i, s)
         };
-        foreach(i <- List.range(0, 50)) {
+        foreach (i <- List.range(0, 50)) {
             MutHashSet.remove(i, s)
         };
         assertEq(expected = 50, MutHashSet.size(s))

@@ -1,6 +1,6 @@
 mod Test.Handler.Ask.Float32 {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Ask {
         def ask(x: Float32): Unit

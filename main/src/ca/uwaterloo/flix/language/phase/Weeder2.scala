@@ -10,7 +10,9 @@ import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.CompilationMessage
 import ca.uwaterloo.flix.language.ast.SyntaxTree.{Tree, TreeKind}
 import ca.uwaterloo.flix.language.ast.shared.*
-import ca.uwaterloo.flix.language.ast.{ChangeSet, Name, ReadAst, SemanticOp, SourceLocation, SourcePosition, Symbol, SyntaxTree, Token, TokenKind, WeededAst}
+import ca.uwaterloo.flix.language.ast.{
+  ChangeSet, Name, ReadAst, SemanticOp, SourceLocation, SourcePosition, Symbol, SyntaxTree, Token, TokenKind, WeededAst
+}
 import ca.uwaterloo.flix.language.dbg.AstPrinter.*
 import ca.uwaterloo.flix.language.errors.ParseError.NamedTokenSet
 import ca.uwaterloo.flix.language.errors.WeederError
@@ -45,7 +47,13 @@ object Weeder2 {
     * Returns the weeded root and the errors. The root is `None` if any compilation unit
     * failed hard, in which case the list of errors is non-empty.
     */
-  def run(readRoot: ReadAst.Root, entryPoint: Option[Symbol.DefnSym], root: SyntaxTree.Root, oldRoot: WeededAst.Root, changeSet: ChangeSet)(implicit flix: Flix): (Option[WeededAst.Root], List[CompilationMessage]) = {
+  def run(
+    readRoot: ReadAst.Root,
+    entryPoint: Option[Symbol.DefnSym],
+    root: SyntaxTree.Root,
+    oldRoot: WeededAst.Root,
+    changeSet: ChangeSet
+  )(implicit flix: Flix): (Option[WeededAst.Root], List[CompilationMessage]) = {
     flix.phase("Weeder2") {
       implicit val sctx: SharedContext = SharedContext.mk()
       val (stale, fresh) = changeSet.partition(root.units, oldRoot.units)
@@ -101,15 +109,15 @@ object Weeder2 {
     tryPickQName(tree) match {
       // case: No name. The use many follows the package directly, e.g. `use flixball::{Game, Board}`.
       case None => maybeUseMany match {
-        case Some(useMany) => visitUseMany(useMany, Name.NName(Nil, useMany.loc), pkg)
-        // The parser has already reported the missing name. A dangling `use flixball::` keeps its
-        // package, followed by an empty name, so that the name can be completed.
-        case None => maybePackage.toList.map { t =>
-          val loc = SourceLocation(isReal = true, t.loc.source, t.loc.end, t.loc.end)
-          val ident = Name.Ident("", loc)
-          UseOrImport.Use(pkg, Name.QName(Name.NName(Nil, loc), ident, loc), ident, loc)
+          case Some(useMany) => visitUseMany(useMany, Name.NName(Nil, useMany.loc), pkg)
+          // The parser has already reported the missing name. A dangling `use flixball::` keeps its
+          // package, followed by an empty name, so that the name can be completed.
+          case None => maybePackage.toList.map { t =>
+              val loc = SourceLocation(isReal = true, t.loc.source, t.loc.end, t.loc.end)
+              val ident = Name.Ident("", loc)
+              UseOrImport.Use(pkg, Name.QName(Name.NName(Nil, loc), ident, loc), ident, loc)
+            }
         }
-      }
 
       case Some(qname) =>
         val isTopLevelName = qname.namespace.idents.isEmpty
@@ -134,7 +142,9 @@ object Weeder2 {
     }
   }
 
-  private def visitUseMany(tree: Tree, namespace: Name.NName, pkg: Option[Name.Ident])(implicit sctx: SharedContext): List[UseOrImport] = {
+  private def visitUseMany(tree: Tree, namespace: Name.NName, pkg: Option[Name.Ident])(implicit
+    sctx: SharedContext
+  ): List[UseOrImport] = {
     expect(tree, TreeKind.UsesOrImports.UseMany)
     val uses = pickAllMulti(tree, TreeKind.Ident, TreeKind.UsesOrImports.Alias).map { t =>
       t.kind match {
@@ -151,17 +161,22 @@ object Weeder2 {
     uses
   }
 
-  private def visitUseIdent(tree: Tree, namespace: Name.NName, pkg: Option[Name.Ident])(implicit sctx: SharedContext): UseOrImport.Use = {
+  private def visitUseIdent(tree: Tree, namespace: Name.NName, pkg: Option[Name.Ident])(implicit
+    sctx: SharedContext
+  ): UseOrImport.Use = {
     val ident = tokenToIdent(tree)
     UseOrImport.Use(pkg, Name.QName(namespace, ident, tree.loc), ident, ident.loc)
   }
 
-  private def visitUseAlias(tree: Tree, namespace: Name.NName, pkg: Option[Name.Ident])(implicit sctx: SharedContext): UseOrImport.Use = {
+  private def visitUseAlias(tree: Tree, namespace: Name.NName, pkg: Option[Name.Ident])(implicit
+    sctx: SharedContext
+  ): UseOrImport.Use = {
     val idents = pickAll(TreeKind.Ident, tree).map(tokenToIdent)
     idents match {
       case ident :: alias :: _ =>
         // Check for illegal alias
-        val isIllegalAlias = (ident.name.nonEmpty && alias.name.nonEmpty) && ident.name.charAt(0).isUpper != alias.name.charAt(0).isUpper
+        val isIllegalAlias =
+          (ident.name.nonEmpty && alias.name.nonEmpty) && ident.name.charAt(0).isUpper != alias.name.charAt(0).isUpper
         if (isIllegalAlias) {
           val error = IllegalUse(ident.name, alias.name, tree.loc)
           sctx.errors.add(error)
@@ -171,7 +186,11 @@ object Weeder2 {
 
       // recover from missing alias by using ident
       case ident :: _ =>
-        val error = Malformed(NamedTokenSet.Alias, hint = Some(s"Give an alias after ${TokenKind.ArrowThickR.display}."), loc = tree.loc)
+        val error = Malformed(
+          NamedTokenSet.Alias,
+          hint = Some(s"Give an alias after ${TokenKind.ArrowThickR.display}."),
+          loc = tree.loc
+        )
         sctx.errors.add(error)
         val qname = Name.QName(namespace, ident, tree.loc)
         UseOrImport.Use(pkg, qname, ident, ident.loc)
@@ -201,7 +220,9 @@ object Weeder2 {
     }
   }
 
-  private def visitImportMany(tree: Tree, namespace: Seq[String])(implicit sctx: SharedContext): List[UseOrImport.Import] = {
+  private def visitImportMany(tree: Tree, namespace: Seq[String])(implicit
+    sctx: SharedContext
+  ): List[UseOrImport.Import] = {
     expect(tree, TreeKind.UsesOrImports.ImportMany)
     pickAllMulti(tree, TreeKind.Ident, TreeKind.UsesOrImports.Alias).map { t =>
       t.kind match {
@@ -225,7 +246,11 @@ object Weeder2 {
         UseOrImport.Import(jname, alias, tree.loc)
       // recover from missing alias by using ident
       case ident :: _ =>
-        val error = Malformed(NamedTokenSet.Alias, hint = Some(s"Give an alias after ${TokenKind.ArrowThickR.display}."), loc = tree.loc)
+        val error = Malformed(
+          NamedTokenSet.Alias,
+          hint = Some(s"Give an alias after ${TokenKind.ArrowThickR.display}."),
+          loc = tree.loc
+        )
         sctx.errors.add(error)
         UseOrImport.Import(Name.JavaName(Seq(ident.name), tree.loc), ident, ident.loc)
       case _ => throw InternalCompilerException("Parser passed malformed use with alias", tree.loc)
@@ -235,7 +260,8 @@ object Weeder2 {
   private object Decls {
     def pickAllDeclarations(tree: Tree)(implicit sctx: SharedContext, flix: Flix): List[Declaration] = {
       expectAny(tree, List(TreeKind.Root, TreeKind.Decl.Module))
-      pickAllMulti(tree,
+      pickAllMulti(
+        tree,
         TreeKind.Decl.Module,
         TreeKind.Decl.Trait,
         TreeKind.Decl.Instance,
@@ -306,7 +332,10 @@ object Weeder2 {
       val tconstrs = Types.pickConstraints(tree)
       val econstrs = pickEqualityConstraints(tree)
       val assocs = pickAll(TreeKind.Decl.AssociatedTypeDef, tree).map(visitAssociatedTypeDefDecl(_, tpe))
-      val defs = pickAll(TreeKind.Decl.Def, tree).map(visitDefinitionDecl(_, allowedModifiers = allowedDefModifiers, mustBePublic = true))
+      val defs = pickAll(
+        TreeKind.Decl.Def,
+        tree
+      ).map(visitDefinitionDecl(_, allowedModifiers = allowedDefModifiers, mustBePublic = true))
       val redefs = pickAll(TreeKind.Decl.Redef, tree).map(visitRedefinitionDecl)
       Declaration.Instance(doc, ann, mod, clazz, tpe, tconstrs, econstrs, assocs, defs, redefs, tree.loc)
     }
@@ -328,7 +357,11 @@ object Weeder2 {
       Declaration.Sig(doc, ann, mod, ident, tparams, fparams, expr, tpe, eff, tconstrs, econstrs, tree.loc)
     }
 
-    private def visitDefinitionDecl(tree: Tree, allowedModifiers: Set[TokenKind] = Set(TokenKind.KeywordPub), mustBePublic: Boolean = false)(implicit sctx: SharedContext): Declaration.Def = {
+    private def visitDefinitionDecl(
+      tree: Tree,
+      allowedModifiers: Set[TokenKind] = Set(TokenKind.KeywordPub),
+      mustBePublic: Boolean = false
+    )(implicit sctx: SharedContext): Declaration.Def = {
       expect(tree, TreeKind.Decl.Def)
       val doc = pickDocumentation(tree)
       val ann = pickAnnotations(tree)
@@ -476,7 +509,8 @@ object Weeder2 {
       val fields = pickAll(TreeKind.StructField, tree).map(visitStructField)
       // Ensure that each name is unique
       val errors = SeqOps.getDuplicates(fields, (f: StructField) => f.name.name).map {
-        case (field1, field2) => DuplicateStructField(ident.name, field1.name.name, field1.name.loc, field2.name.loc, ident.loc)
+        case (field1, field2) =>
+          DuplicateStructField(ident.name, field1.name.name, field1.name.loc, field2.name.loc, ident.loc)
       }
       errors.foreach(sctx.errors.add)
       // For each field, only keep the first occurrence of the name
@@ -506,7 +540,9 @@ object Weeder2 {
       Declaration.TypeAlias(doc, ann, mod, ident, tparams, tpe, tree.loc)
     }
 
-    private def visitAssociatedTypeSigDecl(tree: Tree, classTypeParam: TypeParam)(implicit sctx: SharedContext): Declaration.AssocTypeSig = {
+    private def visitAssociatedTypeSigDecl(tree: Tree, classTypeParam: TypeParam)(implicit
+      sctx: SharedContext
+    ): Declaration.AssocTypeSig = {
       expect(tree, TreeKind.Decl.AssociatedTypeSig)
       val doc = pickDocumentation(tree)
       val mod = pickModifiers(tree, allowed = Set(TokenKind.KeywordPub))
@@ -518,7 +554,7 @@ object Weeder2 {
         // Single type parameter
         case head :: Nil => head
         // Multiple type parameters. Soft fail by picking the first parameter
-        case ts@head :: _ :: _ =>
+        case ts @ head :: _ :: _ =>
           val error = NonUnaryAssocType(ts.length, ident.loc)
           sctx.errors.add(error)
           head
@@ -528,7 +564,9 @@ object Weeder2 {
       Declaration.AssocTypeSig(doc, mod, ident, tparam, kind, tpe, tree.loc)
     }
 
-    private def visitAssociatedTypeDefDecl(tree: Tree, instType: Type)(implicit sctx: SharedContext): Declaration.AssocTypeDef = {
+    private def visitAssociatedTypeDefDecl(tree: Tree, instType: Type)(implicit
+      sctx: SharedContext
+    ): Declaration.AssocTypeDef = {
       expect(tree, TreeKind.Decl.AssociatedTypeDef)
       val doc = pickDocumentation(tree)
       val mod = pickModifiers(tree, Set(TokenKind.KeywordPub))
@@ -597,33 +635,33 @@ object Weeder2 {
 
     def pickAnnotations(tree: Tree)(implicit sctx: SharedContext): Annotations = {
       val optAnn = tryPick(TreeKind.AnnotationList, tree)
-      val ann = optAnn.map(
-          tree => {
-            val trees = pickAll(TreeKind.Annotation, tree)
-            val tokens = trees.map(pickToken(TokenKind.Annotation, _))
-            // Check for duplicate annotations
-            val errors = SeqOps.getDuplicates(tokens, (t: Token) => t.text).map(pair => {
-              val name = pair._1.text
-              val loc1 = pair._1.mkSourceLocation()
-              val loc2 = pair._2.mkSourceLocation()
-              DuplicateAnnotation(name.stripPrefix("@"), loc1, loc2)
-            })
-            errors.foreach(sctx.errors.add)
-            val result = trees.map(visitAnnotation)
-            checkInlineAndDontInline(result)
-            result
-          })
+      val ann = optAnn.map(tree => {
+        val trees = pickAll(TreeKind.Annotation, tree)
+        val tokens = trees.map(pickToken(TokenKind.Annotation, _))
+        // Check for duplicate annotations
+        val errors = SeqOps.getDuplicates(tokens, (t: Token) => t.text).map(pair => {
+          val name = pair._1.text
+          val loc1 = pair._1.mkSourceLocation()
+          val loc2 = pair._2.mkSourceLocation()
+          DuplicateAnnotation(name.stripPrefix("@"), loc1, loc2)
+        })
+        errors.foreach(sctx.errors.add)
+        val result = trees.map(visitAnnotation)
+        checkInlineAndDontInline(result)
+        result
+      })
         .getOrElse(List.empty)
 
       Annotations(ann)
     }
 
     private def checkInlineAndDontInline(annotations: List[Annotation])(implicit sctx: SharedContext): Unit = {
-      val (optInline, optDontInline) = annotations.foldLeft((None: Option[SourceLocation], None: Option[SourceLocation])) {
-        case ((None, right), Annotation.Inline(loc)) => (Some(loc), right)
-        case ((left, None), Annotation.DontInline(loc)) => (left, Some(loc))
-        case (acc, _) => acc
-      }
+      val (optInline, optDontInline) =
+        annotations.foldLeft((None: Option[SourceLocation], None: Option[SourceLocation])) {
+          case ((None, right), Annotation.Inline(loc)) => (Some(loc), right)
+          case ((left, None), Annotation.DontInline(loc)) => (left, Some(loc))
+          case (acc, _) => acc
+        }
       (optInline, optDontInline) match {
         case (Some(leftLoc), Some(rightLoc)) =>
           sctx.errors.add(InlineAndDontInline(leftLoc, rightLoc))
@@ -680,12 +718,14 @@ object Weeder2 {
       *
       * Returns [[Annotation.Error]] if the argument is missing or malformed.
       */
-    private def visitMaxEffVars(tree: Tree, name: String, loc: SourceLocation)(implicit sctx: SharedContext): Annotation = {
+    private def visitMaxEffVars(tree: Tree, name: String, loc: SourceLocation)(implicit
+      sctx: SharedContext
+    ): Annotation = {
       tryPickToken(TokenKind.LiteralInt, tree) match {
         case Some(arg) => Constants.toInt32(arg) match {
-          case Expr.Cst(Constant.Int32(limit), _) => Annotation.MaxEffVars(limit, loc)
-          case _ => Annotation.Error(name, loc) // The malformed literal has already been reported.
-        }
+            case Expr.Cst(Constant.Int32(limit), _) => Annotation.MaxEffVars(limit, loc)
+            case _ => Annotation.Error(name, loc) // The malformed literal has already been reported.
+          }
         case None =>
           // The parser has already reported an argument that is not an integer.
           if (!hasAnnotationArgument(tree)) {
@@ -727,9 +767,14 @@ object Weeder2 {
     private val ALL_MODIFIERS: Set[TokenKind] = Set(
       TokenKind.KeywordSealed,
       TokenKind.KeywordPub,
-      TokenKind.KeywordMut)
+      TokenKind.KeywordMut
+    )
 
-    private def pickModifiers(tree: Tree, allowed: Set[TokenKind] = ALL_MODIFIERS, mustBePublic: Boolean = false)(implicit sctx: SharedContext): Modifiers = {
+    private def pickModifiers(
+      tree: Tree,
+      allowed: Set[TokenKind] = ALL_MODIFIERS,
+      mustBePublic: Boolean = false
+    )(implicit sctx: SharedContext): Modifiers = {
       tryPick(TreeKind.ModifierList, tree) match {
         case None => Modifiers(List.empty)
         case Some(modTree) =>
@@ -763,7 +808,8 @@ object Weeder2 {
         case TokenKind.KeywordSealed => Modifier.Sealed
         case TokenKind.KeywordPub => Modifier.Public
         case TokenKind.KeywordMut => Modifier.Mutable
-        case kind => throw InternalCompilerException(s"Parser passed unknown modifier '$kind'", token.mkSourceLocation())
+        case kind =>
+          throw InternalCompilerException(s"Parser passed unknown modifier '$kind'", token.mkSourceLocation())
       }
     }
 
@@ -777,7 +823,9 @@ object Weeder2 {
       FormalParam(Name.Ident("_unit", SourceLocation.Unknown), Some(Type.Unit(l)), l)
     }
 
-    def pickFormalParameters(tree: Tree, presence: Presence = Presence.Required)(implicit sctx: SharedContext): Nel[FormalParam] = {
+    def pickFormalParameters(tree: Tree, presence: Presence = Presence.Required)(implicit
+      sctx: SharedContext
+    ): Nel[FormalParam] = {
       tryPick(TreeKind.ParameterList, tree) match {
         case Some(t) =>
           val params = pickAll(TreeKind.Parameter, t)
@@ -863,7 +911,7 @@ object Weeder2 {
         case TreeKind.Expr.Region => visitRegionExpr(tree)
         case TreeKind.Expr.Match => visitMatchExpr(tree)
         case TreeKind.Expr.RestrictableChoose
-             | TreeKind.Expr.RestrictableChooseStar => visitRestrictableChooseExpr(tree)
+            | TreeKind.Expr.RestrictableChooseStar => visitRestrictableChooseExpr(tree)
         case TreeKind.Expr.ForApplicative => visitForApplicativeExpr(tree)
         case TreeKind.Expr.Foreach => visitForeachExpr(tree)
         case TreeKind.Expr.ForMonadic => visitForMonadicExpr(tree)
@@ -954,7 +1002,7 @@ object Weeder2 {
 
       tree.children.foldLeft(init: WeededAst.Expr) {
         // A string part: Concat it onto the result
-        case (acc, token@Token(_, _, _, _, _, _)) =>
+        case (acc, token @ Token(_, _, _, _, _, _)) =>
           val loc = token.mkSourceLocation()
           val lit0 = token.text.stripPrefix("\"").stripSuffix("\"").stripPrefix("}")
           val lit = lit0.stripSuffix("${")
@@ -997,8 +1045,8 @@ object Weeder2 {
         case _ => false
       }
       children.sliding(2).collect {
-        case Array(opener@Token(_, _, _, _, _, _), next)
-          if opener.kind == TokenKind.LiteralStringInterpolationL && !isExpr(next) =>
+        case Array(opener @ Token(_, _, _, _, _, _), next)
+            if opener.kind == TokenKind.LiteralStringInterpolationL && !isExpr(next) =>
           EmptyInterpolatedExpression(opener.mkSourceLocation())
       }.toList
     }
@@ -1042,39 +1090,39 @@ object Weeder2 {
       // Note: This visitor is used by both expression literals and pattern literals.
       expectAny(tree, List(TreeKind.Expr.Literal, TreeKind.Pattern.Literal))
       tree.children(0) match {
-        case token@Token(_, _, _, _, _, _) => token.kind match {
-          case TokenKind.DebugInterpolator =>
-            val loc = tree.loc
-            val file = loc.source.name
-            val line = loc.start.lineOneIndexed
-            val text = token.text.stripPrefix("d\"").stripSuffix("\"")
-            Expr.Cst(Constant.Str(s"[$file:$line] $text"), loc)
-          case TokenKind.KeywordNull => Expr.Cst(Constant.Null, token.mkSourceLocation())
-          case TokenKind.KeywordTrue => Expr.Cst(Constant.Bool(true), token.mkSourceLocation())
-          case TokenKind.KeywordFalse => Expr.Cst(Constant.Bool(false), token.mkSourceLocation())
-          case TokenKind.LiteralString => Constants.toStringCst(token)
-          case TokenKind.LiteralChar => Constants.toChar(token)
-          case TokenKind.LiteralInt => Constants.toInt32(token)
-          case TokenKind.LiteralInt8 => Constants.toInt8(token)
-          case TokenKind.LiteralInt16 => Constants.toInt16(token)
-          case TokenKind.LiteralInt32 => Constants.toInt32(token)
-          case TokenKind.LiteralInt64 => Constants.toInt64(token)
-          case TokenKind.LiteralBigInt => Constants.toBigInt(token)
-          case TokenKind.LiteralFloat => Constants.toFloat64(token)
-          case TokenKind.LiteralFloat32 => Constants.toFloat32(token)
-          case TokenKind.LiteralFloat64 => Constants.toFloat64(token)
-          case TokenKind.LiteralBigDecimal => Constants.toBigDecimal(token)
-          case TokenKind.LiteralRegex => Constants.toRegex(token)
-          case TokenKind.NameLowercase
-               | TokenKind.NameUppercase
-               | TokenKind.NameMath =>
-            val ident = pickNameIdent(tree)
-            Expr.Ambiguous(Name.QName(Name.RootNS, ident, ident.loc), tree.loc)
-          case _ =>
-            val error = Missing(expected = NamedTokenSet.Literal, loc = tree.loc)
-            sctx.errors.add(error)
-            Expr.Error(error)
-        }
+        case token @ Token(_, _, _, _, _, _) => token.kind match {
+            case TokenKind.DebugInterpolator =>
+              val loc = tree.loc
+              val file = loc.source.name
+              val line = loc.start.lineOneIndexed
+              val text = token.text.stripPrefix("d\"").stripSuffix("\"")
+              Expr.Cst(Constant.Str(s"[$file:$line] $text"), loc)
+            case TokenKind.KeywordNull => Expr.Cst(Constant.Null, token.mkSourceLocation())
+            case TokenKind.KeywordTrue => Expr.Cst(Constant.Bool(true), token.mkSourceLocation())
+            case TokenKind.KeywordFalse => Expr.Cst(Constant.Bool(false), token.mkSourceLocation())
+            case TokenKind.LiteralString => Constants.toStringCst(token)
+            case TokenKind.LiteralChar => Constants.toChar(token)
+            case TokenKind.LiteralInt => Constants.toInt32(token)
+            case TokenKind.LiteralInt8 => Constants.toInt8(token)
+            case TokenKind.LiteralInt16 => Constants.toInt16(token)
+            case TokenKind.LiteralInt32 => Constants.toInt32(token)
+            case TokenKind.LiteralInt64 => Constants.toInt64(token)
+            case TokenKind.LiteralBigInt => Constants.toBigInt(token)
+            case TokenKind.LiteralFloat => Constants.toFloat64(token)
+            case TokenKind.LiteralFloat32 => Constants.toFloat32(token)
+            case TokenKind.LiteralFloat64 => Constants.toFloat64(token)
+            case TokenKind.LiteralBigDecimal => Constants.toBigDecimal(token)
+            case TokenKind.LiteralRegex => Constants.toRegex(token)
+            case TokenKind.NameLowercase
+                | TokenKind.NameUppercase
+                | TokenKind.NameMath =>
+              val ident = pickNameIdent(tree)
+              Expr.Ambiguous(Name.QName(Name.RootNS, ident, ident.loc), tree.loc)
+            case _ =>
+              val error = Missing(expected = NamedTokenSet.Literal, loc = tree.loc)
+              sctx.errors.add(error)
+              Expr.Error(error)
+          }
         case _ => throw InternalCompilerException(s"Literal had tree child", tree.loc)
       }
     }
@@ -1160,7 +1208,11 @@ object Weeder2 {
       expect(tree, TreeKind.Expr.IndexMut)
       pickAll(TreeKind.Expr.Expr, tree).map(visitExpr) match {
         case exp1 :: exp2 :: exp3 :: Nil =>
-          Expr.Apply(Expr.Ambiguous(Name.mkQName("IndexableMut.put", exp1.loc), exp1.loc), List(exp1, exp2, exp3), tree.loc)
+          Expr.Apply(
+            Expr.Ambiguous(Name.mkQName("IndexableMut.put", exp1.loc), exp1.loc),
+            List(exp1, exp2, exp3),
+            tree.loc
+          )
         case other => throw InternalCompilerException(s"Expr.IndexMut tree with ${other.length} operands", tree.loc)
       }
     }
@@ -1180,7 +1232,7 @@ object Weeder2 {
       val op = pick(TreeKind.Operator, tree)
       op.children.head match {
         // User-defined operators - use the operator text directly
-        case t@Token(TokenKind.GenericOperator, _, _, _, _, _) =>
+        case t @ Token(TokenKind.GenericOperator, _, _, _, _, _) =>
           Expr.Ambiguous(Name.mkQName(t.text, loc), loc)
 
         // Built-in operators - lookup
@@ -1210,7 +1262,7 @@ object Weeder2 {
       val opTree = pick(TreeKind.Operator, tree)
       val exprTree = pick(TreeKind.Expr.Expr, tree)
       opTree.children.headOption match {
-        case Some(opToken@Token(_, _, _, _, _, _)) =>
+        case Some(opToken @ Token(_, _, _, _, _, _)) =>
           val literalToken = tryPickNumberLiteralToken(exprTree)
           literalToken match {
             // fold unary minus into a constant
@@ -1226,7 +1278,8 @@ object Weeder2 {
                 case "force" => Expr.Force(expr, tree.loc)
                 case "lazy" => Expr.Lazy(expr, tree.loc)
                 case "not" => Expr.Unary(SemanticOp.BoolOp.Not, expr, tree.loc)
-                case "-" => Expr.Apply(Expr.Ambiguous(Name.mkQName("Neg.neg", tree.loc), opTree.loc), List(expr), tree.loc)
+                case "-" =>
+                  Expr.Apply(Expr.Ambiguous(Name.mkQName("Neg.neg", tree.loc), opTree.loc), List(expr), tree.loc)
                 case "+" =>
                   val error = IllegalUnaryPlus(opTree.loc)
                   sctx.errors.add(error)
@@ -1240,10 +1293,21 @@ object Weeder2 {
     }
 
     private def tryPickNumberLiteralToken(tree: Tree): Option[Token] = {
-      val NumberLiteralKinds = List(TokenKind.LiteralInt, TokenKind.LiteralInt8, TokenKind.LiteralInt16, TokenKind.LiteralInt32, TokenKind.LiteralInt64, TokenKind.LiteralBigInt, TokenKind.LiteralFloat, TokenKind.LiteralFloat32, TokenKind.LiteralFloat64, TokenKind.LiteralBigDecimal)
+      val NumberLiteralKinds = List(
+        TokenKind.LiteralInt,
+        TokenKind.LiteralInt8,
+        TokenKind.LiteralInt16,
+        TokenKind.LiteralInt32,
+        TokenKind.LiteralInt64,
+        TokenKind.LiteralBigInt,
+        TokenKind.LiteralFloat,
+        TokenKind.LiteralFloat32,
+        TokenKind.LiteralFloat64,
+        TokenKind.LiteralBigDecimal
+      )
       val maybeTree = tryPick(TreeKind.Expr.Literal, tree)
       maybeTree.flatMap(_.children(0) match {
-        case t@Token(_, _, _, _, _, _) if NumberLiteralKinds.contains(t.kind) => Some(t)
+        case t @ Token(_, _, _, _, _, _) if NumberLiteralKinds.contains(t.kind) => Some(t)
         case _ => None
       })
     }
@@ -1255,7 +1319,8 @@ object Weeder2 {
       exprs.map(visitExpr) match {
         case e1 :: e2 :: Nil =>
           def mkApply(name: String): Expr.Apply = Expr.Apply(
-            Expr.Ambiguous(Name.mkQName(name, op.loc), op.loc), List(e1, e2),
+            Expr.Ambiguous(Name.mkQName(name, op.loc), op.loc),
+            List(e1, e2),
             tree.loc
           )
 
@@ -1285,7 +1350,8 @@ object Weeder2 {
                 // Special cases that create different AST nodes
                 case Token(TokenKind.KeywordAnd, _, _, _, _, _) => Expr.Binary(SemanticOp.BoolOp.And, e1, e2, tree.loc)
                 case Token(TokenKind.KeywordOr, _, _, _, _, _) => Expr.Binary(SemanticOp.BoolOp.Or, e1, e2, tree.loc)
-                case Token(TokenKind.ColonColon | TokenKind.ColonColonTight, _, _, _, _, _) => Expr.FCons(e1, e2, tree.loc)
+                case Token(TokenKind.ColonColon | TokenKind.ColonColonTight, _, _, _, _, _) =>
+                  Expr.FCons(e1, e2, tree.loc)
                 case Token(TokenKind.AngledPlus, _, _, _, _, _) => Expr.FixpointMerge(e1, e2, tree.loc)
                 case Token(TokenKind.KeywordInstanceOf, _, _, _, _, _) =>
                   tryPickQName(exprs(1)) match {
@@ -1305,10 +1371,10 @@ object Weeder2 {
                       sctx.errors.add(error)
                       Expr.Error(error)
                   }
-                case token@Token(TokenKind.GenericOperator, _, _, _, _, _) =>
+                case token @ Token(TokenKind.GenericOperator, _, _, _, _, _) =>
                   val ident = Name.Ident(token.text, op.loc)
                   Expr.Apply(Expr.Ambiguous(Name.QName(Name.RootNS, ident, ident.loc), op.loc), List(e1, e2), tree.loc)
-                case token@Token(TokenKind.NameMath, _, _, _, _, _) =>
+                case token @ Token(TokenKind.NameMath, _, _, _, _, _) =>
                   val ident = Name.Ident(token.text, op.loc)
                   Expr.Apply(Expr.Ambiguous(Name.QName(Name.RootNS, ident, ident.loc), op.loc), List(e1, e2), tree.loc)
                 case _ =>
@@ -1351,7 +1417,10 @@ object Weeder2 {
         case condition :: tthen :: Nil =>
           Expr.IfThenElse(condition, tthen, None, tree.loc)
         case exprs =>
-          throw InternalCompilerException(s"Parser error. Expected 2 expressions in statement but found '${exprs.length}'.", tree.loc)
+          throw InternalCompilerException(
+            s"Parser error. Expected 2 expressions in statement but found '${exprs.length}'.",
+            tree.loc
+          )
       }
     }
 
@@ -1379,7 +1448,10 @@ object Weeder2 {
               done = true
             }
           case exprs =>
-            throw InternalCompilerException(s"Parser error. Expected 2 expressions in statement but found '${exprs.length}'.", current.loc)
+            throw InternalCompilerException(
+              s"Parser error. Expected 2 expressions in statement but found '${exprs.length}'.",
+              current.loc
+            )
         }
       }
       (heads.toList, tail)
@@ -1398,8 +1470,8 @@ object Weeder2 {
           // Only @Terminates and @Tailrec are allowed on local defs
           for (a <- as) a match {
             case _: Annotation.TailRecursive => () // allowed
-            case _: Annotation.Terminates    => () // allowed
-            case _                           => sctx.errors.add(IllegalAnnotation(a.toString, a.loc))
+            case _: Annotation.Terminates => () // allowed
+            case _ => sctx.errors.add(IllegalAnnotation(a.toString, a.loc))
           }
           Annotations(as.filter(a => a.isInstanceOf[Annotation.TailRecursive] || a.isInstanceOf[Annotation.Terminates]))
       }
@@ -1411,7 +1483,11 @@ object Weeder2 {
           (defBody, continuation)
         case e =>
           // Fall back on Expr.Error. Parser has reported an error here.
-          val error = Malformed(NamedTokenSet.FromKinds(Set(TokenKind.KeywordDef)), hint = Some("Internal definitions must be followed by an expression"), loc = e.loc)
+          val error = Malformed(
+            NamedTokenSet.FromKinds(Set(TokenKind.KeywordDef)),
+            hint = Some("Internal definitions must be followed by an expression"),
+            loc = e.loc
+          )
           (e, Expr.Error(error))
       }
 
@@ -1469,19 +1545,26 @@ object Weeder2 {
         case Nil =>
           val error = NeedAtleastOne(NamedTokenSet.MatchRule, None, tree.loc)
           sctx.errors.add(error)
-          val rules = RestrictableChooseRule(WeededAst.RestrictableChoosePattern.Error(tree.loc.asSynthetic), Expr.Error(error)) :: Nil
+          val rules = RestrictableChooseRule(
+            WeededAst.RestrictableChoosePattern.Error(tree.loc.asSynthetic),
+            Expr.Error(error)
+          ) :: Nil
           Expr.RestrictableChoose(isStar, expr, rules, tree.loc)
         case rules => Expr.RestrictableChoose(isStar, expr, rules, tree.loc)
       }
     }
 
-    private def visitRestrictableChooseRule(isStar: Boolean, tree: Tree)(implicit sctx: SharedContext): RestrictableChooseRule = {
+    private def visitRestrictableChooseRule(isStar: Boolean, tree: Tree)(implicit
+      sctx: SharedContext
+    ): RestrictableChooseRule = {
       expect(tree, TreeKind.Expr.MatchRuleFragment)
       val pat = pickRestrictableChoosePattern(isStar, tree)
       RestrictableChooseRule(pat, pickExpr(tree))
     }
 
-    private def pickRestrictableChoosePattern(isStar: Boolean, tree: Tree)(implicit sctx: SharedContext): RestrictableChoosePattern = {
+    private def pickRestrictableChoosePattern(isStar: Boolean, tree: Tree)(implicit
+      sctx: SharedContext
+    ): RestrictableChoosePattern = {
       expect(tree, TreeKind.Expr.MatchRuleFragment)
       Patterns.pickPattern(tree) match {
         case Pattern.Tag(qname, pats, loc0) =>
@@ -1572,9 +1655,13 @@ object Weeder2 {
       }
     }
 
-
     private def pickForFragments(tree: Tree)(implicit sctx: SharedContext): List[ForFragment] = {
-      pickAllMulti(tree, TreeKind.Expr.ForFragmentGuard, TreeKind.Expr.ForFragmentGenerator, TreeKind.Expr.ForFragmentLet).map { t =>
+      pickAllMulti(
+        tree,
+        TreeKind.Expr.ForFragmentGuard,
+        TreeKind.Expr.ForFragmentGenerator,
+        TreeKind.Expr.ForFragmentLet
+      ).map { t =>
         t.kind match {
           case TreeKind.Expr.ForFragmentGuard => visitForFragmentGuard(t)
           case TreeKind.Expr.ForFragmentGenerator => visitForFragmentGenerator(t)
@@ -1614,7 +1701,11 @@ object Weeder2 {
         case e =>
           // The location of the error is the end of the expression, zero-width.
           val loc = e.loc.copy(start = e.loc.end).asSynthetic
-          val error = Malformed(NamedTokenSet.FromKinds(Set(TokenKind.KeywordLet)), hint = Some("let-bindings must be followed by an expression"), loc)
+          val error = Malformed(
+            NamedTokenSet.FromKinds(Set(TokenKind.KeywordLet)),
+            hint = Some("let-bindings must be followed by an expression"),
+            loc
+          )
           (e, Expr.Error(error))
       }
       Expr.LetMatch(Patterns.restrictToNonConstant(pattern), tpe, boundValue, continuation, tree.loc)
@@ -1697,7 +1788,9 @@ object Weeder2 {
       }
     }
 
-    private def visitLiteralRecordField(tree: Tree)(implicit sctx: SharedContext): (Name.Label, Expr, SourceLocation) = {
+    private def visitLiteralRecordField(tree: Tree)(implicit
+      sctx: SharedContext
+    ): (Name.Label, Expr, SourceLocation) = {
       val ident = pickNameIdent(tree)
       (Name.mkLabel(ident), pickExpr(tree), tree.loc)
     }
@@ -1724,9 +1817,14 @@ object Weeder2 {
 
     private def visitRecordOperationExpr(tree: Tree)(implicit sctx: SharedContext): Expr = {
       expect(tree, TreeKind.Expr.RecordOperation)
-      val ops = pickAllMulti(tree, TreeKind.Expr.RecordOpUpdate, TreeKind.Expr.RecordOpExtend, TreeKind.Expr.RecordOpRestrict)
+      val ops =
+        pickAllMulti(tree, TreeKind.Expr.RecordOpUpdate, TreeKind.Expr.RecordOpExtend, TreeKind.Expr.RecordOpRestrict)
       if (ops.isEmpty) {
-        val error = NeedAtleastOne(NamedTokenSet.FromKinds(Set(TokenKind.Plus, TokenKind.Minus, TokenKind.NameLowercase)), hint = Some("Record operations must contain at least one operation"), tree.loc)
+        val error = NeedAtleastOne(
+          NamedTokenSet.FromKinds(Set(TokenKind.Plus, TokenKind.Minus, TokenKind.NameLowercase)),
+          hint = Some("Record operations must contain at least one operation"),
+          tree.loc
+        )
         sctx.errors.add(error)
       }
       ops.foldRight(pickExpr(tree))((op, acc) => {
@@ -1839,7 +1937,6 @@ object Weeder2 {
       Expr.Unsafe(pickExpr(tree), eff, asEff, tree.loc)
     }
 
-
     private def visitRunExpr(tree: Tree)(implicit sctx: SharedContext): Expr = {
       expect(tree, TreeKind.Expr.Run)
       val maybeWith = pickAll(TreeKind.Expr.RunWithBodyExpr, tree)
@@ -1850,7 +1947,8 @@ object Weeder2 {
           // Fall back on Expr.Error
           val error = Missing(
             expected = NamedTokenSet.FromKinds(Set(TokenKind.KeywordCatch, TokenKind.KeywordWith)),
-            loc = tree.loc)
+            loc = tree.loc
+          )
           sctx.errors.add(error)
           Expr.RunWith(expr, List(Expr.Error(error)), tree.loc)
         // Case: run expr [with expr]...
@@ -2073,7 +2171,9 @@ object Weeder2 {
       }
     }
 
-    private def visitSelectRule(tree: Tree)(implicit sctx: SharedContext): Result[SelectChannelRule, UnexpectedSelectChannelRuleFunction] = {
+    private def visitSelectRule(tree: Tree)(implicit
+      sctx: SharedContext
+    ): Result[SelectChannelRule, UnexpectedSelectChannelRuleFunction] = {
       expect(tree, TreeKind.Expr.SelectRuleFragment)
       val exprs = pickAll(TreeKind.Expr.Expr, tree).map(visitExpr)
       val qname = pickQName(tree)
@@ -2111,7 +2211,11 @@ object Weeder2 {
       expect(tree, TreeKind.Expr.ParYield)
       val fragments = pickAll(TreeKind.Expr.ParYieldFragment, tree)
       if (fragments.isEmpty) {
-        val error = NeedAtleastOne(NamedTokenSet.Pattern, Some("Valid par-yield syntax looks like `par (x <- e) yield x` "), loc = tree.loc)
+        val error = NeedAtleastOne(
+          NamedTokenSet.Pattern,
+          Some("Valid par-yield syntax looks like `par (x <- e) yield x` "),
+          loc = tree.loc
+        )
         sctx.errors.add(error)
         Expr.Error(error)
       } else {
@@ -2140,7 +2244,11 @@ object Weeder2 {
 
     private def visitFixpointLambdaExpr(tree: Tree)(implicit sctx: SharedContext): Expr = {
       expect(tree, TreeKind.Expr.FixpointLambda)
-      val paramTrees = pickAllMulti(pick(TreeKind.Predicate.ParamList, tree), TreeKind.Predicate.ParamUntyped, TreeKind.Predicate.Param)
+      val paramTrees = pickAllMulti(
+        pick(TreeKind.Predicate.ParamList, tree),
+        TreeKind.Predicate.ParamUntyped,
+        TreeKind.Predicate.Param
+      )
       val params = paramTrees.map(Predicates.visitParam)
       Expr.FixpointLambda(params, pickExpr(tree), tree.loc)
     }
@@ -2162,7 +2270,8 @@ object Weeder2 {
     }
 
     private def visitFixpointSolveExpr(tree: Tree, isPSolve: Boolean)(implicit sctx: SharedContext): Expr = {
-      val expectedTree = if (isPSolve) TreeKind.Expr.FixpointSolveWithProvenance else TreeKind.Expr.FixpointSolveWithProject
+      val expectedTree =
+        if (isPSolve) TreeKind.Expr.FixpointSolveWithProvenance else TreeKind.Expr.FixpointSolveWithProject
       val solveMode = if (isPSolve) SolveMode.WithProvenance else SolveMode.Default
       expect(tree, expectedTree)
       val expressions = pickAll(TreeKind.Expr.Expr, tree)
@@ -2176,7 +2285,8 @@ object Weeder2 {
       expect(tree, TreeKind.Expr.FixpointQuery)
       val expressions = pickAll(TreeKind.Expr.Expr, tree).map(visitExpr)
       val selects = pickAll(TreeKind.Expr.Expr, pick(TreeKind.Expr.FixpointSelect, tree)).map(visitExpr)
-      val froms = pickAll(TreeKind.Predicate.Atom, pick(TreeKind.Expr.FixpointFromFragment, tree)).map(Predicates.visitAtom)
+      val froms =
+        pickAll(TreeKind.Predicate.Atom, pick(TreeKind.Expr.FixpointFromFragment, tree)).map(Predicates.visitAtom)
       val where = tryPick(TreeKind.Expr.FixpointWhere, tree).map(pickExpr)
       val whereList = where.map(w => List(w)).getOrElse(List.empty)
       Expr.FixpointQueryWithSelect(expressions, selects, froms, whereList, tree.loc)
@@ -2201,7 +2311,9 @@ object Weeder2 {
       *   - `args = Some(Nil)` is an applied intrinsic with zero arguments (e.g. `%%EXAMPLE%%()`)
       *   - `args = Some(Cons(.., ..))` is an applied intrinsic with some arguments (e.g. `%%VECTOR_LENGTH%%(v)`)
       */
-    private def visitIntrinsic(tree: Tree, args: Option[List[Expr]], loc: SourceLocation)(implicit sctx: SharedContext): Expr = {
+    private def visitIntrinsic(tree: Tree, args: Option[List[Expr]], loc: SourceLocation)(implicit
+      sctx: SharedContext
+    ): Expr = {
       expect(tree, TreeKind.Expr.Intrinsic)
       val intrinsic = text(tree).head.stripPrefix("%%").stripSuffix("%%")
       args match {
@@ -2217,16 +2329,19 @@ object Weeder2 {
     /**
       * Returns the expression corresponding to the unapplied intrinsic `intrinsic` (e.g. `%%LINE%%`).
       */
-    private def visitUnappliedIntrinsic(intrinsic: String, loc: SourceLocation)(implicit sctx: SharedContext): Expr = intrinsic match {
-      case "FILE" => Expr.Cst(Constant.Str(s"${loc.source.name}"), loc)
-      case "LINE" => Expr.Cst(Constant.Str(s"${loc.startLine}"), loc)
-      case _ => mkUndefinedIntrinsic(loc)
-    }
+    private def visitUnappliedIntrinsic(intrinsic: String, loc: SourceLocation)(implicit sctx: SharedContext): Expr =
+      intrinsic match {
+        case "FILE" => Expr.Cst(Constant.Str(s"${loc.source.name}"), loc)
+        case "LINE" => Expr.Cst(Constant.Str(s"${loc.startLine}"), loc)
+        case _ => mkUndefinedIntrinsic(loc)
+      }
 
     /**
       * Returns the expression corresponding to the intrinsic `intrinsic` applied to the argument `e1`.
       */
-    private def visitUnaryIntrinsic(intrinsic: String, e1: Expr, loc: SourceLocation)(implicit sctx: SharedContext): Expr = intrinsic match {
+    private def visitUnaryIntrinsic(intrinsic: String, e1: Expr, loc: SourceLocation)(implicit
+      sctx: SharedContext
+    ): Expr = intrinsic match {
       case "ARRAY_LENGTH" => Expr.ArrayLength(e1, loc)
       case "BOOL_NOT" => Expr.Unary(SemanticOp.BoolOp.Not, e1, loc)
       case "CHANNEL_GET" => Expr.GetChannel(e1, loc)
@@ -2251,7 +2366,9 @@ object Weeder2 {
     /**
       * Returns the expression corresponding to the intrinsic `intrinsic` applied to the arguments `e1` and `e2`.
       */
-    private def visitBinaryIntrinsic(intrinsic: String, e1: Expr, e2: Expr, loc: SourceLocation)(implicit sctx: SharedContext): Expr = intrinsic match {
+    private def visitBinaryIntrinsic(intrinsic: String, e1: Expr, e2: Expr, loc: SourceLocation)(implicit
+      sctx: SharedContext
+    ): Expr = intrinsic match {
       case "ARRAY_LOAD" => Expr.ArrayLoad(e1, e2, loc)
       case "BOOL_AND" => Expr.Binary(SemanticOp.BoolOp.And, e1, e2, loc)
       case "BOOL_EQ" => Expr.Binary(SemanticOp.BoolOp.Eq, e1, e2, loc)
@@ -2361,7 +2478,9 @@ object Weeder2 {
     /**
       * Returns the expression corresponding to the intrinsic `intrinsic` applied to the arguments `e1`, `e2` and `e3`.
       */
-    private def visitTernaryIntrinsic(intrinsic: String, e1: Expr, e2: Expr, e3: Expr, loc: SourceLocation)(implicit sctx: SharedContext): Expr = intrinsic match {
+    private def visitTernaryIntrinsic(intrinsic: String, e1: Expr, e2: Expr, e3: Expr, loc: SourceLocation)(implicit
+      sctx: SharedContext
+    ): Expr = intrinsic match {
       case "ARRAY_NEW" => Expr.ArrayNew(e1, e2, e3, loc)
       case "ARRAY_STORE" => Expr.ArrayStore(e1, e2, e3, loc)
       case _ => mkUndefinedIntrinsic(loc)
@@ -2370,7 +2489,14 @@ object Weeder2 {
     /**
       * Returns the expression corresponding to the intrinsic `intrinsic` applied to the arguments `e1`, `e2`, `e3` and `e4`.
       */
-    private def visitQuaternaryIntrinsic(intrinsic: String, e1: Expr, e2: Expr, e3: Expr, e4: Expr, loc: SourceLocation)(implicit sctx: SharedContext): Expr = intrinsic match {
+    private def visitQuaternaryIntrinsic(
+      intrinsic: String,
+      e1: Expr,
+      e2: Expr,
+      e3: Expr,
+      e4: Expr,
+      loc: SourceLocation
+    )(implicit sctx: SharedContext): Expr = intrinsic match {
       case "ARRAY_SLICE" => Expr.ArraySlice(e1, e2, e3, e4, loc)
       case _ => mkUndefinedIntrinsic(loc)
     }
@@ -2394,24 +2520,27 @@ object Weeder2 {
       visitExtPattern(pick(TreeKind.Pattern.Pattern, tree))
     }
 
-    def visitPattern(tree: Tree, seen: collection.mutable.Map[String, Name.Ident] = collection.mutable.Map.empty)(implicit sctx: SharedContext): Pattern = {
+    def visitPattern(
+      tree: Tree,
+      seen: collection.mutable.Map[String, Name.Ident] = collection.mutable.Map.empty
+    )(implicit sctx: SharedContext): Pattern = {
       expect(tree, TreeKind.Pattern.Pattern)
       tree.children.headOption match {
         case Some(tree: Tree) => tree.kind match {
-          case TreeKind.Pattern.Variable => visitVariablePat(tree, seen)
-          case TreeKind.Pattern.Literal => visitLiteralPat(tree)
-          case TreeKind.Pattern.Tag => visitTagPat(tree, seen)
-          case TreeKind.Pattern.Tuple => visitTuplePat(tree, seen)
-          case TreeKind.Pattern.Record => visitRecordPat(tree, seen)
-          case TreeKind.Pattern.Unary => visitUnaryPat(tree)
-          case TreeKind.Pattern.FCons => visitFConsPat(tree, seen)
-          // Avoid double reporting errors by returning a success here
-          case TreeKind.ErrorTree(_) => Pattern.Error(tree.loc)
-          case _ =>
-            val error = Missing(NamedTokenSet.Pattern, loc = tree.loc)
-            sctx.errors.add(error)
-            Pattern.Error(tree.loc)
-        }
+            case TreeKind.Pattern.Variable => visitVariablePat(tree, seen)
+            case TreeKind.Pattern.Literal => visitLiteralPat(tree)
+            case TreeKind.Pattern.Tag => visitTagPat(tree, seen)
+            case TreeKind.Pattern.Tuple => visitTuplePat(tree, seen)
+            case TreeKind.Pattern.Record => visitRecordPat(tree, seen)
+            case TreeKind.Pattern.Unary => visitUnaryPat(tree)
+            case TreeKind.Pattern.FCons => visitFConsPat(tree, seen)
+            // Avoid double reporting errors by returning a success here
+            case TreeKind.ErrorTree(_) => Pattern.Error(tree.loc)
+            case _ =>
+              val error = Missing(NamedTokenSet.Pattern, loc = tree.loc)
+              sctx.errors.add(error)
+              Pattern.Error(tree.loc)
+          }
         case _ => throw InternalCompilerException(s"Expected Pattern.Pattern to have tree child", tree.loc)
       }
     }
@@ -2443,24 +2572,29 @@ object Weeder2 {
       case _ => pat
     }
 
-    private def visitExtPattern(tree: Tree, seen: collection.mutable.Map[String, Name.Ident] = collection.mutable.Map.empty)(implicit sctx: SharedContext): ExtPattern = {
+    private def visitExtPattern(
+      tree: Tree,
+      seen: collection.mutable.Map[String, Name.Ident] = collection.mutable.Map.empty
+    )(implicit sctx: SharedContext): ExtPattern = {
       expect(tree, TreeKind.Pattern.Pattern)
       tree.children.headOption match {
         case Some(subtree: Tree) => subtree.kind match {
-          case TreeKind.Pattern.Tag => visitExtTagPattern(subtree, seen)
-          case TreeKind.Pattern.Variable => visitExtTagDefaultPattern(subtree)
-          // Avoid double reporting errors by returning a success here
-          case TreeKind.ErrorTree(_) => ExtPattern.Error(subtree.loc)
-          case _ =>
-            val error = IllegalExtPattern(subtree.loc)
-            sctx.errors.add(error)
-            ExtPattern.Error(subtree.loc)
-        }
+            case TreeKind.Pattern.Tag => visitExtTagPattern(subtree, seen)
+            case TreeKind.Pattern.Variable => visitExtTagDefaultPattern(subtree)
+            // Avoid double reporting errors by returning a success here
+            case TreeKind.ErrorTree(_) => ExtPattern.Error(subtree.loc)
+            case _ =>
+              val error = IllegalExtPattern(subtree.loc)
+              sctx.errors.add(error)
+              ExtPattern.Error(subtree.loc)
+          }
         case _ => throw InternalCompilerException(s"Expected Pattern.Pattern to have tree child", tree.loc)
       }
     }
 
-    private def visitExtTagPattern(tree: SyntaxTree.Tree, seen: mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): ExtPattern = {
+    private def visitExtTagPattern(tree: SyntaxTree.Tree, seen: mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): ExtPattern = {
       expect(tree, TreeKind.Pattern.Tag)
       val maybePat = tryPick(TreeKind.Pattern.TagBody, tree)
       val qname = pickQName(tree)
@@ -2487,7 +2621,9 @@ object Weeder2 {
       }
     }
 
-    private def visitVariablePat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Pattern = {
+    private def visitVariablePat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Pattern = {
       expect(tree, TreeKind.Pattern.Variable)
       val ident = pickNameIdent(tree)
       if (ident.name == "_")
@@ -2509,28 +2645,30 @@ object Weeder2 {
       expect(tree, TreeKind.Pattern.Literal)
       Exprs.visitLiteralExpr(tree) match {
         case Expr.Cst(cst, _) => cst match {
-          case Constant.Null =>
-            val error = IllegalNullPattern(tree.loc)
-            sctx.errors.add(error)
-            WeededAst.Pattern.Error(tree.loc)
-          case Constant.Regex(_) =>
-            val error = IllegalRegexPattern(tree.loc)
-            sctx.errors.add(error)
-            WeededAst.Pattern.Error(tree.loc)
-          case Constant.BigDecimal(_) =>
-            val error = IllegalBigDecimalPattern(tree.loc)
-            sctx.errors.add(error)
-            WeededAst.Pattern.Error(tree.loc)
-          case c =>
-            Pattern.Cst(c, tree.loc)
-        }
+            case Constant.Null =>
+              val error = IllegalNullPattern(tree.loc)
+              sctx.errors.add(error)
+              WeededAst.Pattern.Error(tree.loc)
+            case Constant.Regex(_) =>
+              val error = IllegalRegexPattern(tree.loc)
+              sctx.errors.add(error)
+              WeededAst.Pattern.Error(tree.loc)
+            case Constant.BigDecimal(_) =>
+              val error = IllegalBigDecimalPattern(tree.loc)
+              sctx.errors.add(error)
+              WeededAst.Pattern.Error(tree.loc)
+            case c =>
+              Pattern.Cst(c, tree.loc)
+          }
         // Avoid double reporting errors
         case Expr.Error(_) => Pattern.Error(tree.loc)
         case e => throw InternalCompilerException(s"Malformed Pattern.Literal. Expected literal but found $e", e.loc)
       }
     }
 
-    private def visitTagPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Pattern = {
+    private def visitTagPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Pattern = {
       expect(tree, TreeKind.Pattern.Tag)
       val maybePat = tryPick(TreeKind.Pattern.TagBody, tree)
       val qname = pickQName(tree)
@@ -2541,7 +2679,9 @@ object Weeder2 {
     }
 
     /** Extracts a tag body pattern as a list, expanding `()` to be `List(Unit)`. */
-    private def visitTagTermsPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Nel[Pattern] = {
+    private def visitTagTermsPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Nel[Pattern] = {
       expect(tree, TreeKind.Pattern.TagBody)
       val patterns = pickAll(TreeKind.Pattern.Pattern, tree)
       patterns.map(visitPattern(_, seen)) match {
@@ -2550,7 +2690,9 @@ object Weeder2 {
       }
     }
 
-    private def visitExtTagTermsPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): List[ExtTagPattern] = {
+    private def visitExtTagTermsPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): List[ExtTagPattern] = {
       expect(tree, TreeKind.Pattern.TagBody)
       val patterns = pickAll(TreeKind.Pattern.Pattern, tree)
       patterns.map(visitPattern(_, seen)) match {
@@ -2568,7 +2710,9 @@ object Weeder2 {
         ExtTagPattern.Error(pat.loc)
     }
 
-    private def visitTuplePat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Pattern = {
+    private def visitTuplePat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Pattern = {
       expect(tree, TreeKind.Pattern.Tuple)
       val patterns = pickAll(TreeKind.Pattern.Pattern, tree)
       patterns.map(visitPattern(_, seen)) match {
@@ -2578,7 +2722,9 @@ object Weeder2 {
       }
     }
 
-    private def visitRecordPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Pattern = {
+    private def visitRecordPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Pattern = {
       expect(tree, TreeKind.Pattern.Record)
       val fields = pickAll(TreeKind.Pattern.RecordFieldFragment, tree)
       val maybePattern = tryPick(TreeKind.Pattern.Pattern, tree)
@@ -2610,7 +2756,9 @@ object Weeder2 {
       }
     }
 
-    private def visitRecordField(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Pattern.Record.RecordLabelPattern = {
+    private def visitRecordField(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Pattern.Record.RecordLabelPattern = {
       expect(tree, TreeKind.Pattern.RecordFieldFragment)
       val maybePattern = tryPick(TreeKind.Pattern.Pattern, tree)
       val ident = pickNameIdent(tree)
@@ -2632,13 +2780,24 @@ object Weeder2 {
 
     private def visitUnaryPat(tree: Tree)(implicit sctx: SharedContext): Pattern = {
       expect(tree, TreeKind.Pattern.Unary)
-      val NumberLiteralKinds = List(TokenKind.LiteralInt, TokenKind.LiteralInt8, TokenKind.LiteralInt16, TokenKind.LiteralInt32, TokenKind.LiteralInt64, TokenKind.LiteralBigInt, TokenKind.LiteralFloat, TokenKind.LiteralFloat32, TokenKind.LiteralFloat64, TokenKind.LiteralBigDecimal)
+      val NumberLiteralKinds = List(
+        TokenKind.LiteralInt,
+        TokenKind.LiteralInt8,
+        TokenKind.LiteralInt16,
+        TokenKind.LiteralInt32,
+        TokenKind.LiteralInt64,
+        TokenKind.LiteralBigInt,
+        TokenKind.LiteralFloat,
+        TokenKind.LiteralFloat32,
+        TokenKind.LiteralFloat64,
+        TokenKind.LiteralBigDecimal
+      )
       val literalToken = ArrayOps.getOption(tree.children, 1) match {
-        case Some(t@Token(_, _, _, _, _, _)) if NumberLiteralKinds.contains(t.kind) => Some(t)
+        case Some(t @ Token(_, _, _, _, _, _)) if NumberLiteralKinds.contains(t.kind) => Some(t)
         case _ => None
       }
       pick(TreeKind.Operator, tree).children(0) match {
-        case opToken@Token(_, _, _, _, _, _) =>
+        case opToken @ Token(_, _, _, _, _, _) =>
           literalToken match {
             // fold unary minus into a constant, and visit it like any other constant
             case Some(lit) if opToken.text == "-" =>
@@ -2654,7 +2813,9 @@ object Weeder2 {
       }
     }
 
-    private def visitFConsPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit sctx: SharedContext): Pattern = {
+    private def visitFConsPat(tree: Tree, seen: collection.mutable.Map[String, Name.Ident])(implicit
+      sctx: SharedContext
+    ): Pattern = {
       expect(tree, TreeKind.Pattern.FCons)
       // FCons are rewritten into tag patterns
       val patterns = pickAll(TreeKind.Pattern.Pattern, tree)
@@ -2662,13 +2823,16 @@ object Weeder2 {
         case pat1 :: pat2 :: Nil =>
           val qname = Name.mkQName("List.Cons", tree.loc)
           Pattern.Tag(qname, List(pat1, pat2), tree.loc)
-        case pats => throw InternalCompilerException(s"Pattern.FCons expected 2 but found '${pats.length}' sub-patterns", tree.loc)
+        case pats =>
+          throw InternalCompilerException(s"Pattern.FCons expected 2 but found '${pats.length}' sub-patterns", tree.loc)
       }
     }
   }
 
   private object Constants {
-    private def tryParseFloat(token: Token, after: (String, SourceLocation) => Expr)(implicit sctx: SharedContext): Expr = {
+    private def tryParseFloat(token: Token, after: (String, SourceLocation) => Expr)(implicit
+      sctx: SharedContext
+    ): Expr = {
       val loc = token.mkSourceLocation()
       try {
         after(token.text.filterNot(_ == '_'), loc)
@@ -2680,7 +2844,9 @@ object Weeder2 {
       }
     }
 
-    private def tryParseInt(token: Token, suffix: String, after: (Int, String, SourceLocation) => Expr)(implicit sctx: SharedContext): Expr = {
+    private def tryParseInt(token: Token, suffix: String, after: (Int, String, SourceLocation) => Expr)(implicit
+      sctx: SharedContext
+    ): Expr = {
       val loc = token.mkSourceLocation()
       try {
         val radix = if (token.text.startsWith("0x")) 16 else 10
@@ -2698,49 +2864,64 @@ object Weeder2 {
       * Attempts to parse the given tree to a float32.
       */
     def toFloat32(token: Token)(implicit sctx: SharedContext): Expr =
-      tryParseFloat(token, (text, loc) => {
-        val value = java.lang.Float.parseFloat(text.stripSuffix("f32"))
-        if (java.lang.Float.isInfinite(value)) {
-          throw new NumberFormatException()
+      tryParseFloat(
+        token,
+        (text, loc) => {
+          val value = java.lang.Float.parseFloat(text.stripSuffix("f32"))
+          if (java.lang.Float.isInfinite(value)) {
+            throw new NumberFormatException()
+          }
+          Expr.Cst(Constant.Float32(value), loc)
         }
-        Expr.Cst(Constant.Float32(value), loc)
-      })
+      )
 
     /**
       * Attempts to parse the given tree to a float64.
       */
     def toFloat64(token: Token)(implicit sctx: SharedContext): Expr =
-      tryParseFloat(token, (text, loc) => {
-        val value = java.lang.Double.parseDouble(text.stripSuffix("f64"))
-        if (java.lang.Double.isInfinite(value)) {
-          throw new NumberFormatException()
+      tryParseFloat(
+        token,
+        (text, loc) => {
+          val value = java.lang.Double.parseDouble(text.stripSuffix("f64"))
+          if (java.lang.Double.isInfinite(value)) {
+            throw new NumberFormatException()
+          }
+          Expr.Cst(Constant.Float64(value), loc)
         }
-        Expr.Cst(Constant.Float64(value), loc)
-      })
+      )
 
     /**
       * Attempts to parse the given tree to a big decimal.
       */
     def toBigDecimal(token: Token)(implicit sctx: SharedContext): Expr =
-      tryParseFloat(token, (text, loc) => {
-        val bigDecimal = new java.math.BigDecimal(text.stripSuffix("ff"))
-        Expr.Cst(Constant.BigDecimal(bigDecimal), loc)
-      })
+      tryParseFloat(
+        token,
+        (text, loc) => {
+          val bigDecimal = new java.math.BigDecimal(text.stripSuffix("ff"))
+          Expr.Cst(Constant.BigDecimal(bigDecimal), loc)
+        }
+      )
 
     /**
       * Attempts to parse the given tree to a int8.
       */
     def toInt8(token: Token)(implicit sctx: SharedContext): Expr =
-      tryParseInt(token, "i8", (radix, digits, loc) =>
-        Expr.Cst(Constant.Int8(JByte.parseByte(digits, radix)), loc)
+      tryParseInt(
+        token,
+        "i8",
+        (radix, digits, loc) =>
+          Expr.Cst(Constant.Int8(JByte.parseByte(digits, radix)), loc)
       )
 
     /**
       * Attempts to parse the given tree to a int16.
       */
     def toInt16(token: Token)(implicit sctx: SharedContext): Expr = {
-      tryParseInt(token, "i16", (radix, digits, loc) =>
-        Expr.Cst(Constant.Int16(JShort.parseShort(digits, radix)), loc)
+      tryParseInt(
+        token,
+        "i16",
+        (radix, digits, loc) =>
+          Expr.Cst(Constant.Int16(JShort.parseShort(digits, radix)), loc)
       )
     }
 
@@ -2748,16 +2929,22 @@ object Weeder2 {
       * Attempts to parse the given tree to a int32.
       */
     def toInt32(token: Token)(implicit sctx: SharedContext): Expr =
-      tryParseInt(token, "i32", (radix, digits, loc) =>
-        Expr.Cst(Constant.Int32(JInt.parseInt(digits, radix)), loc)
+      tryParseInt(
+        token,
+        "i32",
+        (radix, digits, loc) =>
+          Expr.Cst(Constant.Int32(JInt.parseInt(digits, radix)), loc)
       )
 
     /**
       * Attempts to parse the given tree to a int64.
       */
     def toInt64(token: Token)(implicit sctx: SharedContext): Expr = {
-      tryParseInt(token, "i64", (radix, digits, loc) =>
-        Expr.Cst(Constant.Int64(JLong.parseLong(digits, radix)), loc)
+      tryParseInt(
+        token,
+        "i64",
+        (radix, digits, loc) =>
+          Expr.Cst(Constant.Int64(JLong.parseLong(digits, radix)), loc)
       )
     }
 
@@ -2765,8 +2952,11 @@ object Weeder2 {
       * Attempts to parse the given tree to a int64.
       */
     def toBigInt(token: Token)(implicit sctx: SharedContext): Expr =
-      tryParseInt(token, "ii", (radix, digits, loc) =>
-        Expr.Cst(Constant.BigInt(new java.math.BigInteger(digits, radix)), loc)
+      tryParseInt(
+        token,
+        "ii",
+        (radix, digits, loc) =>
+          Expr.Cst(Constant.BigInt(new java.math.BigInteger(digits, radix)), loc)
       )
 
     /**
@@ -2790,7 +2980,11 @@ object Weeder2 {
 
     def visitChars(str: String, loc: SourceLocation): (String, List[CompilationMessage]) = {
       @tailrec
-      def visit(chars: List[Char], acc: List[Char], accErr: List[CompilationMessage]): (String, List[CompilationMessage]) = {
+      def visit(
+        chars: List[Char],
+        acc: List[Char],
+        accErr: List[CompilationMessage]
+      ): (String, List[CompilationMessage]) = {
         chars match {
           // Case 1: End of the sequence
           case Nil => (acc.reverse.mkString, accErr)
@@ -2808,18 +3002,18 @@ object Weeder2 {
               case '%' => visit(rest, '%' :: acc, accErr)
               // Case unicode escape "\u1234".
               case 'u' => rest match {
-                case d1 :: d2 :: d3 :: d4 :: rest2 =>
-                  // Doing manual flatMap here to keep recursive call in tail-position
-                  visitHex(d1, d2, d3, d4) match {
-                    case Result.Ok(c) => visit(rest2, c :: acc, accErr)
-                    case Result.Err(error) => visit(rest2, d1 :: d2 :: d3 :: d4 :: acc, error :: accErr)
-                  }
-                // less than 4 chars were left in the string
-                case rest2 =>
-                  val malformedCode = rest2.takeWhile(_ != '\\').mkString("")
-                  val err = MalformedUnicodeEscapeSequence(malformedCode, loc)
-                  visit(rest2, malformedCode.toList ++ acc, err :: accErr)
-              }
+                  case d1 :: d2 :: d3 :: d4 :: rest2 =>
+                    // Doing manual flatMap here to keep recursive call in tail-position
+                    visitHex(d1, d2, d3, d4) match {
+                      case Result.Ok(c) => visit(rest2, c :: acc, accErr)
+                      case Result.Err(error) => visit(rest2, d1 :: d2 :: d3 :: d4 :: acc, error :: accErr)
+                    }
+                  // less than 4 chars were left in the string
+                  case rest2 =>
+                    val malformedCode = rest2.takeWhile(_ != '\\').mkString("")
+                    val err = MalformedUnicodeEscapeSequence(malformedCode, loc)
+                    visit(rest2, malformedCode.toList ++ acc, err :: accErr)
+                }
               case c => visit(rest, c :: acc, IllegalEscapeSequence(c, loc) :: accErr)
             }
           // Case 2: Simple character literal
@@ -2918,7 +3112,14 @@ object Weeder2 {
           }
           Predicate.Body.Atom(Name.mkPred(ident), Denotation.Relational, polarity, fixity, pats, tree.loc)
         case Some((pats, Some(term))) =>
-          Predicate.Body.Atom(Name.mkPred(ident), Denotation.Latticenal, polarity, fixity, pats ::: term :: Nil, tree.loc)
+          Predicate.Body.Atom(
+            Name.mkPred(ident),
+            Denotation.Latticenal,
+            polarity,
+            fixity,
+            pats ::: term :: Nil,
+            tree.loc
+          )
       }
     }
 
@@ -2950,8 +3151,10 @@ object Weeder2 {
       val maybeLatTerm = tryPickLatticeTermType(tree)
       (tps, maybeLatTerm) match {
         case (Nil, _) => PredicateParam.PredicateParamUntyped(Name.mkPred(ident), tree.loc)
-        case (types, None) => PredicateParam.PredicateParamWithType(Name.mkPred(ident), Denotation.Relational, types, tree.loc)
-        case (types, Some(latTerm)) => PredicateParam.PredicateParamWithType(Name.mkPred(ident), Denotation.Latticenal, types :+ latTerm, tree.loc)
+        case (types, None) =>
+          PredicateParam.PredicateParamWithType(Name.mkPred(ident), Denotation.Relational, types, tree.loc)
+        case (types, Some(latTerm)) =>
+          PredicateParam.PredicateParamWithType(Name.mkPred(ident), Denotation.Latticenal, types :+ latTerm, tree.loc)
       }
     }
 
@@ -3178,17 +3381,18 @@ object Weeder2 {
             case "rvand" => Type.CaseIntersection(t1, t2, tree.loc)
             case "rvsub" => Type.CaseIntersection(t1, Type.CaseComplement(t2, tree.loc.asSynthetic), tree.loc)
             case "xor" => Type.Or(
-              Type.And(t1, Type.Not(t2, tree.loc), tree.loc),
-              Type.And(Type.Not(t1, tree.loc), t2, tree.loc),
-              tree.loc
-            )
+                Type.And(t1, Type.Not(t2, tree.loc), tree.loc),
+                Type.And(Type.Not(t1, tree.loc), t2, tree.loc),
+                tree.loc
+              )
             // UNRECOGNIZED
             case kind =>
               sctx.errors.add(WeederError.UnexpectedBinaryTypeOperator(kind, tree.loc))
               Type.Error(tree.loc)
           }
 
-        case operands => throw InternalCompilerException(s"Type.Binary tree with ${operands.length} operands: $operands", tree.loc)
+        case operands =>
+          throw InternalCompilerException(s"Type.Binary tree with ${operands.length} operands: $operands", tree.loc)
       }
     }
 
@@ -3211,7 +3415,8 @@ object Weeder2 {
           Type.Arrow(List(onlyParam), eff, tresult, loc)
         case firstParam :: restParams =>
           val innermost = Type.Arrow(List(restParams.last), eff, tresult, synthLoc)
-          val inner = restParams.init.foldRight(innermost: Type)((param, acc) => Type.Arrow(List(param), None, acc, synthLoc))
+          val inner =
+            restParams.init.foldRight(innermost: Type)((param, acc) => Type.Arrow(List(param), None, acc, synthLoc))
           Type.Arrow(List(firstParam), None, inner, loc)
       }
     }
@@ -3229,8 +3434,8 @@ object Weeder2 {
         case Nil => Type.Pure(tree.loc)
         // Otherwise reduce effects into a union type
         case effects => effects.reduceLeft({
-          case (acc, tpe) => Type.Union(acc, tpe, tree.loc)
-        }: (Type, Type) => Type)
+            case (acc, tpe) => Type.Union(acc, tpe, tree.loc)
+          }: (Type, Type) => Type)
       }
     }
 
@@ -3341,8 +3546,8 @@ object Weeder2 {
 
     def pickConstraints(tree: Tree)(implicit sctx: SharedContext): List[TraitConstraint] = {
       val maybeWithClause = tryPick(TreeKind.Type.ConstraintList, tree)
-      maybeWithClause.map(
-        withClauseTree => pickAll(TreeKind.Type.Constraint, withClauseTree).map(visitTraitConstraint)
+      maybeWithClause.map(withClauseTree =>
+        pickAll(TreeKind.Type.Constraint, withClauseTree).map(visitTraitConstraint)
       ).getOrElse(List.empty)
     }
 
@@ -3465,7 +3670,6 @@ object Weeder2 {
     */
   private def expect(tree: Tree, kind: TreeKind): Unit = assert(tree.kind == kind)
 
-
   /**
     * Checks that tree has one of expected kinds by wrapping assert.
     * This provides an isolated spot for deciding what to do with unexpected kinds.
@@ -3479,7 +3683,7 @@ object Weeder2 {
     */
   private def tokenToIdent(tree: Tree)(implicit sctx: SharedContext): Name.Ident = {
     tree.children.headOption match {
-      case Some(token@Token(_, src, _, _, sp1, sp2)) =>
+      case Some(token @ Token(_, src, _, _, sp1, sp2)) =>
         val loc = SourceLocation(isReal = true, src, sp1, sp2)
         val isNameLowercase = token.kind == TokenKind.NameLowercase
         val isEscaped = src.data(token.startIndex) == '$'
@@ -3500,7 +3704,10 @@ object Weeder2 {
       case Some(t: Tree) if t.kind.isInstanceOf[TreeKind.ErrorTree] =>
         val name = text(tree).mkString("")
         Name.Ident(name, tree.loc)
-      case _ => throw InternalCompilerException(s"Parse failure: expected first child of '${tree.kind}' to be Child.Token", tree.loc)
+      case _ => throw InternalCompilerException(
+          s"Parse failure: expected first child of '${tree.kind}' to be Child.Token",
+          tree.loc
+        )
     }
   }
 
@@ -3551,7 +3758,7 @@ object Weeder2 {
     * Collects all immediate child tokens from a tree.
     */
   private def pickAllTokens(tree: Tree): Array[Token] = {
-    tree.children.collect { case token@Token(_, _, _, _, _, _) => token }
+    tree.children.collect { case token @ Token(_, _, _, _, _, _) => token }
   }
 
   /**
@@ -3562,7 +3769,7 @@ object Weeder2 {
     */
   private def docCommentText(tree: Tree): List[String] = {
     tree.children.collect {
-      case token@Token(TokenKind.CommentDoc, _, _, _, _, _) => token.text
+      case token @ Token(TokenKind.CommentDoc, _, _, _, _, _) => token.text
     }.toList
   }
 
@@ -3570,10 +3777,12 @@ object Weeder2 {
     * Collects the text in immediate token children
     */
   private def text(tree: Tree): List[String] = {
-    tree.children.foldLeft[List[String]](List.empty)((acc, c) => c match {
-      case token@Token(_, _, _, _, _, _) => acc :+ token.text
-      case _ => acc
-    })
+    tree.children.foldLeft[List[String]](List.empty)((acc, c) =>
+      c match {
+        case token @ Token(_, _, _, _, _, _) => acc :+ token.text
+        case _ => acc
+      }
+    )
   }
 
   /**
@@ -3626,10 +3835,12 @@ object Weeder2 {
     * Picks out all the sub-trees of a specific [[TreeKind]].
     */
   private def pickAll(kind: TreeKind, tree: Tree): List[Tree] = {
-    tree.children.foldLeft[List[Tree]](List.empty)((acc, child) => child match {
-      case tree: Tree if tree.kind == kind => acc.appended(tree)
-      case _ => acc
-    })
+    tree.children.foldLeft[List[Tree]](List.empty)((acc, child) =>
+      child match {
+        case tree: Tree if tree.kind == kind => acc.appended(tree)
+        case _ => acc
+      }
+    )
   }
 
   /**
@@ -3637,10 +3848,12 @@ object Weeder2 {
     */
   private def pickAllMulti(tree: Tree, kinds: TreeKind*): List[Tree] = {
     val kindSet = kinds.toSet
-    tree.children.foldLeft[List[Tree]](List.empty)((acc, child) => child match {
-      case tree: Tree if kindSet.contains(tree.kind) => acc.appended(tree)
-      case _ => acc
-    })
+    tree.children.foldLeft[List[Tree]](List.empty)((acc, child) =>
+      child match {
+        case tree: Tree if kindSet.contains(tree.kind) => acc.appended(tree)
+        case _ => acc
+      }
+    )
   }
 
   /**
@@ -3649,6 +3862,7 @@ object Weeder2 {
   private sealed trait Presence
 
   private object Presence {
+
     /**
       * Indicates that the thing is required.
       */
@@ -3669,6 +3883,7 @@ object Weeder2 {
     * Companion object for [[SharedContext]]
     */
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */

@@ -1,6 +1,6 @@
 mod TestStringBuilder {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /////////////////////////////////////////////////////////////////////////////
     // appendString                                                            //
@@ -504,7 +504,6 @@ mod TestStringBuilder {
         assertEq(expected = "abc::def::ghi", StringBuilder.toString(sb))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -607,7 +606,6 @@ mod TestStringBuilder {
         assertEq(expected = 12, StringBuilder.size(sb))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // setLength                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -675,7 +673,7 @@ mod TestStringBuilder {
     @Test
     def writable03(): Unit \ Assert = region rc {
         let sb = StringBuilder.empty(rc);
-        let result = forM(
+        let result = forM (
             _ <- Writable.writeString("hello", sb);
             _ <- Writable.writeString(" ", sb);
             _ <- Writable.writeString("world", sb)
@@ -685,7 +683,7 @@ mod TestStringBuilder {
     }
 
     @Test
-    def writable04(): Unit \ {Assert, IO} = region rc {
+    def writable04(): Unit \ { Assert, IO } = region rc {
         let sb = StringBuilder.empty(rc);
         let result = Writable.writeNewLine(sb);
         assertEq(expected = Ok(()), result);
@@ -693,9 +691,9 @@ mod TestStringBuilder {
     }
 
     @Test
-    def writable05(): Unit \ {Assert, IO} = region rc {
+    def writable05(): Unit \ { Assert, IO } = region rc {
         let sb = StringBuilder.empty(rc);
-        let result = forM(
+        let result = forM (
             _ <- Writable.writeString("hello", sb);
             _ <- Writable.writeNewLine(sb)
         ) yield ();
@@ -704,7 +702,7 @@ mod TestStringBuilder {
     }
 
     @Test
-    def writable06(): Unit \ {Assert, IO} = region rc {
+    def writable06(): Unit \ { Assert, IO } = region rc {
         let sb = StringBuilder.empty(rc);
         let result = Writable.writeLine("hello", sb);
         assertEq(expected = Ok(()), result);
@@ -712,9 +710,9 @@ mod TestStringBuilder {
     }
 
     @Test
-    def writable07(): Unit \ {Assert, IO} = region rc {
+    def writable07(): Unit \ { Assert, IO } = region rc {
         let sb = StringBuilder.empty(rc);
-        let result = forM(
+        let result = forM (
             _ <- Writable.writeLine("line1", sb);
             _ <- Writable.writeLine("line2", sb);
             _ <- Writable.writeLine("line3", sb)

@@ -52,21 +52,25 @@ mod Test.Exp.Let.Simple {
 
     @Test
     def testLet07(): Unit \ Assert =
-        assertTrue(if (true) {
-            let x = 1;
-            x == 1
-        } else {
-            false
-        })
+        assertTrue(
+            if (true) {
+                let x = 1;
+                x == 1
+            } else {
+                false
+            }
+        )
 
     @Test
     def testLet08(): Unit \ Assert =
-        assertTrue(if (false) {
-            false
-        } else {
-            let x = 1;
-            x == 1
-        })
+        assertTrue(
+            if (false) {
+                false
+            } else {
+                let x = 1;
+                x == 1
+            }
+        )
 
     @Test
     def testLetUnit01(): Unit \ Assert =

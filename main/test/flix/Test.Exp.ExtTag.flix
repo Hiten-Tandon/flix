@@ -3,7 +3,6 @@ mod Test.Exp.ExtTag {
     ///////////////////////////////////////////////////////////////////////////
     /// Flix should support extensible variants with CLOSED rows.
     ///////////////////////////////////////////////////////////////////////////
-
     @CompileTest
     def testExtTagUnit01(): #| A(Unit) |# = xvar A(())
 
@@ -108,7 +107,6 @@ mod Test.Exp.ExtTag {
     ///////////////////////////////////////////////////////////////////////////
 
     // NOTE: The following functions are polymorphic and hence cannot be marked with @CompileTest.
-
     def _testExtTagUnit01(): #| A(Unit) | r |# = xvar A(())
 
     def _testExtTagBool01(): #| A(Bool) | r |# = xvar A(true)
@@ -142,7 +140,6 @@ mod Test.Exp.ExtTag {
     ///////////////////////////////////////////////////////////////////////////
     /// Flix should support extensible variants with multiple arities.
     ///////////////////////////////////////////////////////////////////////////
-
     @CompileTest
     def testExtTagArity01(): #| A |# = xvar A
 
@@ -155,7 +152,6 @@ mod Test.Exp.ExtTag {
     ///////////////////////////////////////////////////////////////////////////
     /// Flix should support extensible variants with multiple variants.
     ///////////////////////////////////////////////////////////////////////////
-
     @CompileTest
     def testExtTagMultiple01(): #| A(Bool), B(Char) |# = if (true) xvar A(true) else xvar B('a')
 
@@ -181,4 +177,3 @@ mod Test.Exp.ExtTag {
     def testExtTagMultiple08(): #| A(Float32, Char), B(Int8) |# = if (false) xvar A(1.5f32, 'y') else xvar B(-128i8)
 
 }
-

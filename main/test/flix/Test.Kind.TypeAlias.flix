@@ -12,7 +12,7 @@ mod Test.Kind.TypeAlias {
 
         type alias TBool[a: Eff] = Int32 -> Int32 \ a
 
-        type alias TRecordRow[a: RecordRow] = { l = Int32 | a }
+        type alias TRecordRow[a: RecordRow] = {l = Int32 | a}
 
         type alias TSchemaRow[a: SchemaRow] = #{ R(Int32) | a }
 

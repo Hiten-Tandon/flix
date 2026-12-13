@@ -29,13 +29,15 @@ import scala.jdk.CollectionConverters.*
   *                       provides an edit and a command, first the edit is
   *                       executed and then the command.
   */
-case class CodeAction(title: String,
-                      kind: CodeActionKind,
-                      diagnostics: List[Diagnostic] = Nil,
-                      isPreferred: Boolean = false,
-                      disabledReason: Option[String] = None,
-                      edit: Option[WorkspaceEdit],
-                      command: Option[Command]) {
+case class CodeAction(
+  title: String,
+  kind: CodeActionKind,
+  diagnostics: List[Diagnostic] = Nil,
+  isPreferred: Boolean = false,
+  disabledReason: Option[String] = None,
+  edit: Option[WorkspaceEdit],
+  command: Option[Command]
+) {
 
   def toJSON: JValue =
     ("title" -> title) ~

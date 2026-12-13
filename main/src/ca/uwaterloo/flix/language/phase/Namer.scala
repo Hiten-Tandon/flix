@@ -65,7 +65,21 @@ object Namer {
 
       val errors = sctx.errors.asScala.toList ++ checkOrphanModules(symbols)
 
-      (NamedAst.Root(symbols, instances, uses, units, modules, mounts, rootMounts, program.mainEntryPoint, locations, program.tokens), errors)
+      (
+        NamedAst.Root(
+          symbols,
+          instances,
+          uses,
+          units,
+          modules,
+          mounts,
+          rootMounts,
+          program.mainEntryPoint,
+          locations,
+          program.tokens
+        ),
+        errors
+      )
     }
 
   /**
@@ -85,18 +99,20 @@ object Namer {
     * placed in the map. Any subsequent site for the same symbol is reported as a
     * [[NameError.DuplicateModule]] error against the winner.
     */
-  private def buildModuleMap(units: Map[Source, NamedAst.CompilationUnit])(implicit sctx: SharedContext): Map[Symbol.ModuleSym, NamedAst.Declaration.Mod] = {
+  private def buildModuleMap(units: Map[Source, NamedAst.CompilationUnit])(implicit
+    sctx: SharedContext
+  ): Map[Symbol.ModuleSym, NamedAst.Declaration.Mod] = {
     val ordered = units.values.toList
       .flatMap(u => collectModNodes(u.decls))
       .sortBy(m => (m.loc.source.name, m.loc.startLine))
 
     ordered.foldLeft(Map.empty[Symbol.ModuleSym, NamedAst.Declaration.Mod]) {
       case (acc, modDecl) => acc.get(modDecl.sym) match {
-        case None => acc + (modDecl.sym -> modDecl)
-        case Some(prev) =>
-          sctx.errors.add(NameError.DuplicateModule(modDecl.sym.toString, prev.nameLoc, modDecl.nameLoc))
-          acc
-      }
+          case None => acc + (modDecl.sym -> modDecl)
+          case Some(prev) =>
+            sctx.errors.add(NameError.DuplicateModule(modDecl.sym.toString, prev.nameLoc, modDecl.nameLoc))
+            acc
+        }
     }
   }
 
@@ -173,7 +189,10 @@ object Namer {
   /**
     * Performs naming on the given compilation unit `unit` under the given (partial) program `prog0`.
     */
-  private def visitUnit(unit: DesugaredAst.CompilationUnit)(implicit sctx: SharedContext, flix: Flix): NamedAst.CompilationUnit = unit match {
+  private def visitUnit(unit: DesugaredAst.CompilationUnit)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.CompilationUnit = unit match {
     case DesugaredAst.CompilationUnit(usesAndImports0, decls, loc) =>
       val usesAndImports = usesAndImports0.map(visitUseOrImport)
       val ds = decls.map(visitDecl(_, Name.rootOf(loc.source.origin))(sctx, flix))
@@ -183,7 +202,10 @@ object Namer {
   /**
     * Performs naming on the given declaration.
     */
-  private def visitDecl(decl0: DesugaredAst.Declaration, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration = decl0 match {
+  private def visitDecl(decl0: DesugaredAst.Declaration, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration = decl0 match {
     case decl: DesugaredAst.Declaration.Mod => visitMod(decl, ns0)
     case decl: DesugaredAst.Declaration.Trait => visitTrait(decl, ns0)
     case decl: DesugaredAst.Declaration.Instance => visitInstance(decl, ns0)
@@ -199,7 +221,10 @@ object Namer {
   /**
     * Performs naming on the given module.
     */
-  private def visitMod(decl: DesugaredAst.Declaration.Mod, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Mod = decl match {
+  private def visitMod(decl: DesugaredAst.Declaration.Mod, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Mod = decl match {
     case DesugaredAst.Declaration.Mod(doc, ann, mod, qname, usesAndImports0, decls, loc) =>
 
       val ns = Name.NName(ns0.idents ++ qname.namespace.idents ++ List(qname.ident), qname.loc)
@@ -263,7 +288,9 @@ object Namer {
     * module. It is lifted into the parent namespace (see [[liftCompanion]]), so the module and its
     * companion name the same entity and must have the same visibility.
     */
-  private def checkCompanionVisibility(mod: Modifiers, qname: Name.QName, decls: List[NamedAst.Declaration])(implicit sctx: SharedContext): Unit = {
+  private def checkCompanionVisibility(mod: Modifiers, qname: Name.QName, decls: List[NamedAst.Declaration])(implicit
+    sctx: SharedContext
+  ): Unit = {
     val name = qname.ident.name
     val companionOpt: Option[(Modifiers, SourceLocation)] = decls.collectFirst {
       case d: NamedAst.Declaration.Enum if d.sym.name == name => (d.mod, d.sym.loc)
@@ -283,79 +310,84 @@ object Namer {
   /**
     * Adds symbols from the compilation unit to the table.
     */
-  private def tableUnit(table0: SymbolTable, unit: NamedAst.CompilationUnit)(implicit sctx: SharedContext): SymbolTable = unit match {
+  private def tableUnit(table0: SymbolTable, unit: NamedAst.CompilationUnit)(implicit
+    sctx: SharedContext
+  ): SymbolTable = unit match {
     case NamedAst.CompilationUnit(_, decls, _) => decls.foldLeft(table0)(tableDecl)
   }
 
-  private def tableDecl(table0: SymbolTable, decl: NamedAst.Declaration)(implicit sctx: SharedContext): SymbolTable = decl match {
-    case NamedAst.Declaration.Mod(_, _, _, sym, _, usesAndImports, decls, _) =>
-      // Add the namespace to the table (no validation needed)
-      val table1 = addDeclToTable(table0, sym.ns.init, sym.ns.last, decl)
-      val table2 = decls.foldLeft(table1)(tableDecl)
-      val table3 = addUsesToTable(table2, sym.ns, usesAndImports)
-      liftCompanion(table3, sym, decls)
+  private def tableDecl(table0: SymbolTable, decl: NamedAst.Declaration)(implicit sctx: SharedContext): SymbolTable =
+    decl match {
+      case NamedAst.Declaration.Mod(_, _, _, sym, _, usesAndImports, decls, _) =>
+        // Add the namespace to the table (no validation needed)
+        val table1 = addDeclToTable(table0, sym.ns.init, sym.ns.last, decl)
+        val table2 = decls.foldLeft(table1)(tableDecl)
+        val table3 = addUsesToTable(table2, sym.ns, usesAndImports)
+        liftCompanion(table3, sym, decls)
 
-    case NamedAst.Declaration.Trait(_, _, _, sym, _, _, assocs, sigs, _) =>
-      val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
-      val assocsAndSigs = assocs ++ sigs
-      assocsAndSigs.foldLeft(table1)(tableDecl)
+      case NamedAst.Declaration.Trait(_, _, _, sym, _, _, assocs, sigs, _) =>
+        val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
+        val assocsAndSigs = assocs ++ sigs
+        assocsAndSigs.foldLeft(table1)(tableDecl)
 
-    case inst@NamedAst.Declaration.Instance(_, _, _, clazz, _, _, _, _, _, _, ns, _) =>
-      addInstanceToTable(table0, ns, clazz.ident.name, inst)
+      case inst @ NamedAst.Declaration.Instance(_, _, _, clazz, _, _, _, _, _, _, ns, _) =>
+        addInstanceToTable(table0, ns, clazz.ident.name, inst)
 
-    case NamedAst.Declaration.Sig(sym, _, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, decl)
+      case NamedAst.Declaration.Sig(sym, _, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, decl)
 
-    case NamedAst.Declaration.Def(sym, _, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, decl)
+      case NamedAst.Declaration.Def(sym, _, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, decl)
 
-    case NamedAst.Declaration.Val(sym, _, _, _, _, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, decl)
+      case NamedAst.Declaration.Val(sym, _, _, _, _, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, decl)
 
-    case NamedAst.Declaration.Enum(_, _, _, sym, _, _, cases, _) =>
-      val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
-      cases.foldLeft(table1)(tableDecl)
+      case NamedAst.Declaration.Enum(_, _, _, sym, _, _, cases, _) =>
+        val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
+        cases.foldLeft(table1)(tableDecl)
 
-    case NamedAst.Declaration.Struct(_, _, _, sym, _, fields, _) =>
-      val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
-      fields.foldLeft(table1)(tableDecl)
+      case NamedAst.Declaration.Struct(_, _, _, sym, _, fields, _) =>
+        val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
+        fields.foldLeft(table1)(tableDecl)
 
-    case NamedAst.Declaration.StructField(_, _, sym, _, _) =>
-      // Add a `€` to the beginning of the name to prevent collisions with other kinds of names
-      tryAddToTable(table0, sym.namespace, "€" + sym.name, decl)
+      case NamedAst.Declaration.StructField(_, _, sym, _, _) =>
+        // Add a `€` to the beginning of the name to prevent collisions with other kinds of names
+        tryAddToTable(table0, sym.namespace, "€" + sym.name, decl)
 
-    case NamedAst.Declaration.RestrictableEnum(_, _, _, sym, _, _, _, cases, _) =>
-      val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
-      cases.foldLeft(table1)(tableDecl)
+      case NamedAst.Declaration.RestrictableEnum(_, _, _, sym, _, _, _, cases, _) =>
+        val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
+        cases.foldLeft(table1)(tableDecl)
 
-    case NamedAst.Declaration.TypeAlias(_, _, _, sym, _, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, decl)
+      case NamedAst.Declaration.TypeAlias(_, _, _, sym, _, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, decl)
 
-    case NamedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, decl)
+      case NamedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, decl)
 
-    case NamedAst.Declaration.Effect(_, _, _, sym, _, ops, _) =>
-      val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
-      ops.foldLeft(table1)(tableDecl)
+      case NamedAst.Declaration.Effect(_, _, _, sym, _, ops, _) =>
+        val table1 = tryAddToTable(table0, sym.namespace, sym.name, decl)
+        ops.foldLeft(table1)(tableDecl)
 
-    case NamedAst.Declaration.Op(sym, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, decl)
+      case NamedAst.Declaration.Op(sym, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, decl)
 
-    case caze@NamedAst.Declaration.Case(_, sym, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, caze)
+      case caze @ NamedAst.Declaration.Case(_, sym, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, caze)
 
-    case caze@NamedAst.Declaration.RestrictableCase(sym, _, _) =>
-      tryAddToTable(table0, sym.namespace, sym.name, caze)
+      case caze @ NamedAst.Declaration.RestrictableCase(sym, _, _) =>
+        tryAddToTable(table0, sym.namespace, sym.name, caze)
 
-    case NamedAst.Declaration.AssocTypeDef(_, _, _, _, _, loc) =>
-      throw InternalCompilerException("unexpected tabling of associated type definition", loc)
+      case NamedAst.Declaration.AssocTypeDef(_, _, _, _, _, loc) =>
+        throw InternalCompilerException("unexpected tabling of associated type definition", loc)
 
-  }
+    }
 
   /**
     * Tries to add the given declaration to the table.
     */
-  private def tryAddToTable(table: SymbolTable, ns: List[String], name: String, decl: NamedAst.Declaration)(implicit sctx: SharedContext): SymbolTable = {
+  private def tryAddToTable(table: SymbolTable, ns: List[String], name: String, decl: NamedAst.Declaration)(implicit
+    sctx: SharedContext
+  ): SymbolTable = {
     lookupName(name, ns, table) match {
       case LookupResult.NotDefined => addDeclToTable(table, ns, name, decl)
       case LookupResult.AlreadyDefined(loc) =>
@@ -389,7 +421,12 @@ object Namer {
   /**
     * Adds the given declaration to the table.
     */
-  private def addDeclToTable(table: SymbolTable, ns: List[String], name: String, decl: NamedAst.Declaration): SymbolTable = table match {
+  private def addDeclToTable(
+    table: SymbolTable,
+    ns: List[String],
+    name: String,
+    decl: NamedAst.Declaration
+  ): SymbolTable = table match {
     case SymbolTable(symbols0, instances, uses) =>
       val oldMap = symbols0.getOrElse(ns, ListMap.empty)
       val newMap = oldMap + (name -> decl)
@@ -414,7 +451,9 @@ object Namer {
     *    at `[A]["B"]` so that `infallableLookupSym` on the EnumSym finds both the type
     *    and the constructor.
     */
-  private def liftCompanion(table: SymbolTable, modSym: Symbol.ModuleSym, decls: List[NamedAst.Declaration])(implicit sctx: SharedContext): SymbolTable = {
+  private def liftCompanion(table: SymbolTable, modSym: Symbol.ModuleSym, decls: List[NamedAst.Declaration])(implicit
+    sctx: SharedContext
+  ): SymbolTable = {
     if (modSym.ns.isEmpty) return table // root module, nothing to lift
 
     val moduleName = modSym.ns.last
@@ -453,7 +492,13 @@ object Namer {
     * shares its name with the enum, we alias it at `A` alongside the enum so that
     * `infallableLookupSym` on the EnumSym finds both type and constructor.
     */
-  private def aliasChildDeclarations(table: SymbolTable, modSym: Symbol.ModuleSym, parentNs: List[String], moduleName: String, companion: NamedAst.Declaration): SymbolTable = {
+  private def aliasChildDeclarations(
+    table: SymbolTable,
+    modSym: Symbol.ModuleSym,
+    parentNs: List[String],
+    moduleName: String,
+    companion: NamedAst.Declaration
+  ): SymbolTable = {
     val oldChildNs = modSym.ns :+ moduleName // [A, B, B] — the old path where cases used to live
     companion match {
       case NamedAst.Declaration.Enum(_, _, _, _, _, _, cases, _) =>
@@ -476,7 +521,12 @@ object Namer {
   /**
     * Adds the given declaration to the table by appending to the end of the list.
     */
-  private def appendDeclToTable(table: SymbolTable, ns: List[String], name: String, decl: NamedAst.Declaration): SymbolTable = table match {
+  private def appendDeclToTable(
+    table: SymbolTable,
+    ns: List[String],
+    name: String,
+    decl: NamedAst.Declaration
+  ): SymbolTable = table match {
     case SymbolTable(symbols0, instances, uses) =>
       val oldMap = symbols0.getOrElse(ns, ListMap.empty)
       val oldList = oldMap.m.getOrElse(name, Nil)
@@ -488,7 +538,12 @@ object Namer {
   /**
     * Adds the given instance to the table.
     */
-  private def addInstanceToTable(table: SymbolTable, ns: List[String], name: String, decl: NamedAst.Declaration.Instance): SymbolTable = table match {
+  private def addInstanceToTable(
+    table: SymbolTable,
+    ns: List[String],
+    name: String,
+    decl: NamedAst.Declaration.Instance
+  ): SymbolTable = table match {
     case SymbolTable(symbols, instances0, uses) =>
       val oldMap = instances0.getOrElse(ns, Map.empty)
       val newMap = oldMap.updatedWith(name) {
@@ -502,7 +557,11 @@ object Namer {
   /**
     * Adds the given uses to the table.
     */
-  private def addUsesToTable(table: SymbolTable, ns: List[String], usesAndImports: List[NamedAst.UseOrImport]): SymbolTable = table match {
+  private def addUsesToTable(
+    table: SymbolTable,
+    ns: List[String],
+    usesAndImports: List[NamedAst.UseOrImport]
+  ): SymbolTable = table match {
     case SymbolTable(symbols, instances, uses0) =>
       val oldList = uses0.getOrElse(ns, Nil)
       val newList = usesAndImports ::: oldList
@@ -513,7 +572,9 @@ object Namer {
   /**
     * Creates a pair of errors reporting a duplicate type declaration at each location.
     */
-  private def mkDuplicateNamePair(name: String, loc1: SourceLocation, loc2: SourceLocation)(implicit sctx: SharedContext): Unit = {
+  private def mkDuplicateNamePair(name: String, loc1: SourceLocation, loc2: SourceLocation)(implicit
+    sctx: SharedContext
+  ): Unit = {
     // NB: We report an error at both source locations.
     // NB: Sometimes `name` can be empty so we carefully check this
     if (name.nonEmpty && name.charAt(0).isUpper) {
@@ -560,7 +621,11 @@ object Namer {
   /**
     * Performs naming on the given constraint `c0`.
     */
-  private def visitConstraint(c0: DesugaredAst.Constraint)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Constraint = c0 match {
+  private def visitConstraint(c0: DesugaredAst.Constraint)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Constraint = c0 match {
     case DesugaredAst.Constraint(h, bs, loc) =>
 
       // Introduce a symbol for every unique ident in the body, removing wildcards
@@ -585,7 +650,10 @@ object Namer {
   /**
     * Performs naming on the given enum `enum0`.
     */
-  private def visitEnum(enum0: DesugaredAst.Declaration.Enum, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Enum = enum0 match {
+  private def visitEnum(enum0: DesugaredAst.Declaration.Enum, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Enum = enum0 match {
     case DesugaredAst.Declaration.Enum(doc, ann, mod0, ident, tparams0, derives0, cases0, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -612,7 +680,10 @@ object Namer {
   /**
     * Performs the naming on the given struct `struct0`.
     */
-  private def visitStruct(struct0: DesugaredAst.Declaration.Struct, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Struct = struct0 match {
+  private def visitStruct(struct0: DesugaredAst.Declaration.Struct, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Struct = struct0 match {
     case DesugaredAst.Declaration.Struct(doc, ann, mod0, ident, tparams0, fields0, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -634,7 +705,10 @@ object Namer {
   /**
     * Performs naming on the given enum `enum0`.
     */
-  private def visitRestrictableEnum(enum0: DesugaredAst.Declaration.RestrictableEnum, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.RestrictableEnum = enum0 match {
+  private def visitRestrictableEnum(enum0: DesugaredAst.Declaration.RestrictableEnum, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.RestrictableEnum = enum0 match {
     case DesugaredAst.Declaration.RestrictableEnum(doc, ann, mod0, ident, index0, tparams0, derives0, cases, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -662,7 +736,10 @@ object Namer {
   /**
     * Performs naming on the given enum case.
     */
-  private def visitCase(case0: DesugaredAst.Case, enumSym: Symbol.EnumSym, ordinal: Int)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Case = case0 match {
+  private def visitCase(case0: DesugaredAst.Case, enumSym: Symbol.EnumSym, ordinal: Int)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Case = case0 match {
     case DesugaredAst.Case(doc, ident, tpes, loc) =>
       val ts = tpes.map(visitType)
       val caseSym = Symbol.mkCaseSym(enumSym, ident, ordinal)
@@ -672,7 +749,10 @@ object Namer {
   /**
     * Performs naming on the given field.
     */
-  private def visitField(struct: Symbol.StructSym, field0: DesugaredAst.StructField)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.StructField = field0 match {
+  private def visitField(struct: Symbol.StructSym, field0: DesugaredAst.StructField)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.StructField = field0 match {
     case DesugaredAst.StructField(doc, mod, name, tpe, loc) =>
       val t = visitType(tpe)
       val sym = Symbol.mkStructFieldSym(struct, name)
@@ -682,7 +762,10 @@ object Namer {
   /**
     * Performs naming on the given enum case.
     */
-  private def visitRestrictableCase(case0: DesugaredAst.RestrictableCase, enumSym: Symbol.RestrictableEnumSym)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.RestrictableCase = case0 match {
+  private def visitRestrictableCase(case0: DesugaredAst.RestrictableCase, enumSym: Symbol.RestrictableEnumSym)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.RestrictableCase = case0 match {
     case DesugaredAst.RestrictableCase(ident, tpes, loc) =>
       val ts = tpes.map(visitType)
       val caseSym = Symbol.mkRestrictableCaseSym(enumSym, ident)
@@ -692,7 +775,10 @@ object Namer {
   /**
     * Performs naming on the given type alias `alias0`.
     */
-  private def visitTypeAlias(alias0: DesugaredAst.Declaration.TypeAlias, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.TypeAlias = alias0 match {
+  private def visitTypeAlias(alias0: DesugaredAst.Declaration.TypeAlias, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.TypeAlias = alias0 match {
     case DesugaredAst.Declaration.TypeAlias(doc, ann, mod0, ident, tparams0, tpe, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -707,7 +793,10 @@ object Namer {
   /**
     * Performs naming on the given associated type signature `s0`.
     */
-  private def visitAssocTypeSig(s0: DesugaredAst.Declaration.AssocTypeSig, trt: Symbol.TraitSym)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.AssocTypeSig = s0 match {
+  private def visitAssocTypeSig(s0: DesugaredAst.Declaration.AssocTypeSig, trt: Symbol.TraitSym)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.AssocTypeSig = s0 match {
     case DesugaredAst.Declaration.AssocTypeSig(doc, mod, ident, tparams0, kind0, tpe, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -722,7 +811,10 @@ object Namer {
   /**
     * Performs naming on the given associated type definition `d0`.
     */
-  private def visitAssocTypeDef(d0: DesugaredAst.Declaration.AssocTypeDef)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.AssocTypeDef = d0 match {
+  private def visitAssocTypeDef(d0: DesugaredAst.Declaration.AssocTypeDef)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.AssocTypeDef = d0 match {
     case DesugaredAst.Declaration.AssocTypeDef(doc, mod, ident, arg, tpe, loc) =>
       val t1 = visitType(arg)
       val t2 = visitType(tpe)
@@ -732,7 +824,10 @@ object Namer {
   /**
     * Performs naming on the given trait `trt`.
     */
-  private def visitTrait(trt: DesugaredAst.Declaration.Trait, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Trait = trt match {
+  private def visitTrait(trt: DesugaredAst.Declaration.Trait, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Trait = trt match {
     case DesugaredAst.Declaration.Trait(doc, ann, mod0, ident, tparams0, superTraits, assocs, signatures, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -758,7 +853,10 @@ object Namer {
   /**
     * Performs naming on the given instance `instance`.
     */
-  private def visitInstance(instance: DesugaredAst.Declaration.Instance, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Instance = instance match {
+  private def visitInstance(instance: DesugaredAst.Declaration.Instance, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Instance = instance match {
     case DesugaredAst.Declaration.Instance(doc, ann, mod, clazz, tpe, tconstrs, econstrs, assocs, defs, loc) =>
       val tparams = getImplicitTypeParamsFromTypes(List(tpe))
       val t = visitType(tpe)
@@ -772,7 +870,10 @@ object Namer {
   /**
     * Performs naming on the given trait constraint `tconstr`.
     */
-  private def visitTraitConstraint(tconstr: DesugaredAst.TraitConstraint)(implicit sctx: SharedContext, flix: Flix): NamedAst.TraitConstraint = tconstr match {
+  private def visitTraitConstraint(tconstr: DesugaredAst.TraitConstraint)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.TraitConstraint = tconstr match {
     case DesugaredAst.TraitConstraint(trt, tparam, loc) =>
       val t = visitType(tparam)
       NamedAst.TraitConstraint(trt, t, loc)
@@ -781,7 +882,10 @@ object Namer {
   /**
     * Performs naming on the given equality constraint `econstr`.
     */
-  private def visitEqualityConstraint(econstr: DesugaredAst.EqualityConstraint)(implicit sctx: SharedContext, flix: Flix): NamedAst.EqualityConstraint = econstr match {
+  private def visitEqualityConstraint(econstr: DesugaredAst.EqualityConstraint)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.EqualityConstraint = econstr match {
     case DesugaredAst.EqualityConstraint(qname, tpe1, tpe2, loc) =>
       val t1 = visitType(tpe1)
       val t2 = visitType(tpe2)
@@ -791,8 +895,24 @@ object Namer {
   /**
     * Performs naming on the given signature declaration `sig`.
     */
-  private def visitSig(sig: DesugaredAst.Declaration.Sig, ns0: Name.NName, traitSym: Symbol.TraitSym)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Sig = sig match {
-    case DesugaredAst.Declaration.Sig(doc, ann, mod0, ident, tparams0, fparams, exp, tpe, eff, tconstrs, econstrs, loc) =>
+  private def visitSig(sig: DesugaredAst.Declaration.Sig, ns0: Name.NName, traitSym: Symbol.TraitSym)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Sig = sig match {
+    case DesugaredAst.Declaration.Sig(
+          doc,
+          ann,
+          mod0,
+          ident,
+          tparams0,
+          fparams,
+          exp,
+          tpe,
+          eff,
+          tconstrs,
+          econstrs,
+          loc
+        ) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
       }
@@ -817,8 +937,24 @@ object Namer {
   /**
     * Performs naming on the given definition declaration `decl0`.
     */
-  private def visitDef(decl0: DesugaredAst.Declaration.Def, ns0: Name.NName, defKind: DefKind)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Def = decl0 match {
-    case DesugaredAst.Declaration.Def(doc, ann, mod0, ident, tparams0, fparams, exp, tpe, eff, tconstrs, econstrs, loc) =>
+  private def visitDef(decl0: DesugaredAst.Declaration.Def, ns0: Name.NName, defKind: DefKind)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Def = decl0 match {
+    case DesugaredAst.Declaration.Def(
+          doc,
+          ann,
+          mod0,
+          ident,
+          tparams0,
+          fparams,
+          exp,
+          tpe,
+          eff,
+          tconstrs,
+          econstrs,
+          loc
+        ) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
       }
@@ -849,7 +985,10 @@ object Namer {
   /**
     * Performs naming on the given val declaration `decl0`.
     */
-  private def visitVal(decl0: DesugaredAst.Declaration.Val, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Val = decl0 match {
+  private def visitVal(decl0: DesugaredAst.Declaration.Val, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Val = decl0 match {
     case DesugaredAst.Declaration.Val(doc, ann, mod0, ident, tpe, exp, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -873,7 +1012,10 @@ object Namer {
   /**
     * Performs naming on the given effect `eff0`.
     */
-  private def visitEffect(eff0: DesugaredAst.Declaration.Effect, ns0: Name.NName)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Effect = eff0 match {
+  private def visitEffect(eff0: DesugaredAst.Declaration.Effect, ns0: Name.NName)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Effect = eff0 match {
     case DesugaredAst.Declaration.Effect(doc, ann, mod0, ident, tparams0, ops0, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -891,7 +1033,10 @@ object Namer {
   /**
     * Performs naming on the given effect operation `op0`.
     */
-  private def visitOp(op0: DesugaredAst.Declaration.Op, ns0: Name.NName, effSym: Symbol.EffSym)(implicit sctx: SharedContext, flix: Flix): NamedAst.Declaration.Op = op0 match {
+  private def visitOp(op0: DesugaredAst.Declaration.Op, ns0: Name.NName, effSym: Symbol.EffSym)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Declaration.Op = op0 match {
     case DesugaredAst.Declaration.Op(doc, ann, mod0, ident, fparams, tpe, tconstrs, loc) =>
       if (isReservedName(ident.name)) {
         sctx.errors.add(NameError.IllegalReservedName(ident))
@@ -914,7 +1059,11 @@ object Namer {
   /**
     * Performs naming on the given expression `exp0`.
     */
-  private def visitExp(exp0: DesugaredAst.Expr)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Expr = exp0 match {
+  private def visitExp(exp0: DesugaredAst.Expr)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Expr = exp0 match {
     case DesugaredAst.Expr.Ambiguous(name, loc) =>
       NamedAst.Expr.Ambiguous(name, loc)
 
@@ -1086,7 +1235,11 @@ object Namer {
   }
 
   /** Performs naming on the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(exp0: DesugaredAst.Expr.DataExpr)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Expr = exp0 match {
+  private def visitDataExpr(exp0: DesugaredAst.Expr.DataExpr)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Expr = exp0 match {
     case DesugaredAst.Expr.ExtTag(label, exps, loc) =>
       val es = exps.map(visitExp(_))
       NamedAst.Expr.ExtTag(label, es, loc)
@@ -1173,7 +1326,11 @@ object Namer {
   }
 
   /** Performs naming on the Java interop expression `exp0`. */
-  private def visitJvmExpr(exp0: DesugaredAst.Expr.JvmExpr)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Expr = exp0 match {
+  private def visitJvmExpr(exp0: DesugaredAst.Expr.JvmExpr)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Expr = exp0 match {
     case DesugaredAst.Expr.InvokeConstructor(className, exps, loc) =>
       val es = exps.map(visitExp(_))
       NamedAst.Expr.InvokeConstructor(className, es, loc)
@@ -1197,7 +1354,11 @@ object Namer {
   }
 
   /** Performs naming on the channel or concurrency expression `exp0`. */
-  private def visitChannelExpr(exp0: DesugaredAst.Expr.ChannelExpr)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Expr = exp0 match {
+  private def visitChannelExpr(exp0: DesugaredAst.Expr.ChannelExpr)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Expr = exp0 match {
     case DesugaredAst.Expr.NewChannel(exp, loc) =>
       val e = visitExp(exp)
       NamedAst.Expr.NewChannel(e, loc)
@@ -1228,7 +1389,11 @@ object Namer {
   }
 
   /** Performs naming on the Datalog expression `exp0`. */
-  private def visitFixpointExpr(exp0: DesugaredAst.Expr.FixpointExpr)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Expr = exp0 match {
+  private def visitFixpointExpr(exp0: DesugaredAst.Expr.FixpointExpr)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Expr = exp0 match {
     case DesugaredAst.Expr.FixpointConstraintSet(cs0, loc) =>
       val cs = cs0.map(visitConstraint)
       NamedAst.Expr.FixpointConstraintSet(cs, loc)
@@ -1268,7 +1433,11 @@ object Namer {
   /**
     * Performs naming on the given match rule `rule0`.
     */
-  private def visitMatchRule(rule0: DesugaredAst.MatchRule)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.MatchRule = rule0 match {
+  private def visitMatchRule(rule0: DesugaredAst.MatchRule)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.MatchRule = rule0 match {
     case DesugaredAst.MatchRule(pat, exp1, exp2, loc) =>
       val p = visitPattern(pat)
       val e1 = exp1.map(visitExp(_))
@@ -1279,7 +1448,11 @@ object Namer {
   /**
     * Performs naming on the given ext match rule `rule0`.
     */
-  private def visitExtMatchRule(rule0: DesugaredAst.ExtMatchRule)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.ExtMatchRule = rule0 match {
+  private def visitExtMatchRule(rule0: DesugaredAst.ExtMatchRule)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.ExtMatchRule = rule0 match {
     case DesugaredAst.ExtMatchRule(pat, exp, loc) =>
       val p = visitExtPattern(pat)
       val e = visitExp(exp)
@@ -1289,7 +1462,11 @@ object Namer {
   /**
     * Performs naming on the given restrictable choose rule `rule0`.
     */
-  private def visitRestrictableChooseRule(rule0: DesugaredAst.RestrictableChooseRule)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.RestrictableChooseRule = rule0 match {
+  private def visitRestrictableChooseRule(rule0: DesugaredAst.RestrictableChooseRule)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.RestrictableChooseRule = rule0 match {
     case DesugaredAst.RestrictableChooseRule(pat, exp1) =>
       val p = visitRestrictablePattern(pat)
       val e1 = visitExp(exp1)
@@ -1299,7 +1476,11 @@ object Namer {
   /**
     * Performs naming on the given struct field expression `exp0`.
     */
-  private def visitStructField(field: (Name.Label, DesugaredAst.Expr))(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): (Name.Label, NamedAst.Expr) = field match {
+  private def visitStructField(field: (Name.Label, DesugaredAst.Expr))(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): (Name.Label, NamedAst.Expr) = field match {
     case (n, exp0) =>
       val e = visitExp(exp0)
       (n, e)
@@ -1308,7 +1489,11 @@ object Namer {
   /**
     * Performs naming on the given try-catch rule `rule0`.
     */
-  private def visitTryCatchRule(rule0: DesugaredAst.CatchRule)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.CatchRule = rule0 match {
+  private def visitTryCatchRule(rule0: DesugaredAst.CatchRule)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.CatchRule = rule0 match {
     case DesugaredAst.CatchRule(ident, className, body, loc) =>
       val sym = Symbol.freshVarSym(ident, BoundBy.CatchRule)
       val b = visitExp(body)
@@ -1318,7 +1503,11 @@ object Namer {
   /**
     * Performs naming on the given handler rule `rule0`.
     */
-  private def visitRunWithRule(rule0: DesugaredAst.HandlerRule)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.HandlerRule = rule0 match {
+  private def visitRunWithRule(rule0: DesugaredAst.HandlerRule)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.HandlerRule = rule0 match {
     case DesugaredAst.HandlerRule(op, fparams, body0, loc) =>
       val fps = fparams.map(visitFormalParam)
       val b = visitExp(body0)
@@ -1328,7 +1517,11 @@ object Namer {
   /**
     * Performs naming on the given select channel rule `rule0`.
     */
-  private def visitSelectChannelRule(rule0: DesugaredAst.SelectChannelRule)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.SelectChannelRule = rule0 match {
+  private def visitSelectChannelRule(rule0: DesugaredAst.SelectChannelRule)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.SelectChannelRule = rule0 match {
     case DesugaredAst.SelectChannelRule(ident, exp1, exp2, loc) =>
       // make a fresh variable symbol for the local recursive variable.
       val sym = Symbol.freshVarSym(ident, BoundBy.SelectRule)
@@ -1340,7 +1533,11 @@ object Namer {
   /**
     * Performs naming on the given par-yield fragment `frag0`.
     */
-  private def visitParYieldFragment(frag0: DesugaredAst.ParYieldFragment)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.ParYieldFragment = frag0 match {
+  private def visitParYieldFragment(frag0: DesugaredAst.ParYieldFragment)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.ParYieldFragment = frag0 match {
     case DesugaredAst.ParYieldFragment(pat, exp1, l) =>
       val p = visitPattern(pat)
       val e1 = visitExp(exp1)
@@ -1350,7 +1547,11 @@ object Namer {
   /**
     * Names the given pattern `pat0`.
     */
-  private def visitPattern(pat0: DesugaredAst.Pattern)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Pattern = pat0 match {
+  private def visitPattern(pat0: DesugaredAst.Pattern)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Pattern = pat0 match {
     case DesugaredAst.Pattern.Wild(loc) => NamedAst.Pattern.Wild(loc)
     case DesugaredAst.Pattern.Var(ident, loc) =>
       // make a fresh variable symbol for the local variable.
@@ -1386,7 +1587,10 @@ object Namer {
   /**
     * Names the given ext pattern `pat0`.
     */
-  private def visitExtPattern(pat0: DesugaredAst.ExtPattern)(implicit scope: RegionScope, flix: Flix): NamedAst.ExtPattern = pat0 match {
+  private def visitExtPattern(pat0: DesugaredAst.ExtPattern)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): NamedAst.ExtPattern = pat0 match {
     case DesugaredAst.ExtPattern.Default(loc) =>
       NamedAst.ExtPattern.Default(loc)
 
@@ -1401,7 +1605,10 @@ object Namer {
   /**
     * Names the given ext tag pattern `pat0`.
     */
-  private def visitExtTagPattern(pat0: DesugaredAst.ExtTagPattern)(implicit scope: RegionScope, flix: Flix): NamedAst.ExtTagPattern = pat0 match {
+  private def visitExtTagPattern(pat0: DesugaredAst.ExtTagPattern)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): NamedAst.ExtTagPattern = pat0 match {
     case DesugaredAst.ExtTagPattern.Wild(loc) =>
       NamedAst.ExtTagPattern.Wild(loc)
 
@@ -1420,8 +1627,12 @@ object Namer {
   /**
     * Names the given pattern `pat0`
     */
-  private def visitRestrictablePattern(pat0: DesugaredAst.RestrictableChoosePattern)(implicit scope: RegionScope, flix: Flix): NamedAst.RestrictableChoosePattern = {
-    def visitVarPlace(vp: DesugaredAst.RestrictableChoosePattern.VarOrWild): NamedAst.RestrictableChoosePattern.VarOrWild = vp match {
+  private def visitRestrictablePattern(pat0: DesugaredAst.RestrictableChoosePattern)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): NamedAst.RestrictableChoosePattern = {
+    def visitVarPlace(vp: DesugaredAst.RestrictableChoosePattern.VarOrWild)
+      : NamedAst.RestrictableChoosePattern.VarOrWild = vp match {
       case DesugaredAst.RestrictableChoosePattern.Wild(loc) => NamedAst.RestrictableChoosePattern.Wild(loc)
       case DesugaredAst.RestrictableChoosePattern.Var(ident, loc) =>
         // make a fresh variable symbol for the local variable.
@@ -1441,7 +1652,11 @@ object Namer {
   /**
     * Names the given head predicate `head`.
     */
-  private def visitHeadPredicate(head: DesugaredAst.Predicate.Head)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Predicate.Head = head match {
+  private def visitHeadPredicate(head: DesugaredAst.Predicate.Head)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Predicate.Head = head match {
     case DesugaredAst.Predicate.Head.Atom(pred, den, exps, loc) =>
       val es = exps.map(visitExp)
       NamedAst.Predicate.Head.Atom(pred, den, es, loc)
@@ -1450,7 +1665,11 @@ object Namer {
   /**
     * Names the given body predicate `body`.
     */
-  private def visitBodyPredicate(body: DesugaredAst.Predicate.Body)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.Predicate.Body = body match {
+  private def visitBodyPredicate(body: DesugaredAst.Predicate.Body)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.Predicate.Body = body match {
     case DesugaredAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, loc) =>
       val ts = terms.map(visitPattern)
       NamedAst.Predicate.Body.Atom(pred, den, polarity, fixity, ts, loc)
@@ -1651,7 +1870,8 @@ object Namer {
     * Returns the free variables in the list of [[DesugaredAst.Pattern.Record.RecordLabelPattern]] `pats`.
     */
   private def recordPatternFreeVars(pats: List[DesugaredAst.Pattern.Record.RecordLabelPattern]): List[Name.Ident] = {
-    def optFreeVars(rfp: DesugaredAst.Pattern.Record.RecordLabelPattern): List[Name.Ident] = rfp.pat.map(freeVars).getOrElse(Nil)
+    def optFreeVars(rfp: DesugaredAst.Pattern.Record.RecordLabelPattern): List[Name.Ident] =
+      rfp.pat.map(freeVars).getOrElse(Nil)
 
     pats.flatMap(optFreeVars)
   }
@@ -1675,7 +1895,8 @@ object Namer {
     case DesugaredAst.Type.SchemaRowExtendByAlias(_, ts, r, _) => ts.flatMap(freeTypeVars) ::: freeTypeVars(r)
     case DesugaredAst.Type.Schema(row, _) => freeTypeVars(row)
     case DesugaredAst.Type.Extensible(row, _) => freeTypeVars(row)
-    case DesugaredAst.Type.Arrow(tparams, eff, tresult, _) => tparams.flatMap(freeTypeVars) ::: eff.toList.flatMap(freeTypeVars) ::: freeTypeVars(tresult)
+    case DesugaredAst.Type.Arrow(tparams, eff, tresult, _) => tparams.flatMap(freeTypeVars) :::
+        eff.toList.flatMap(freeTypeVars) ::: freeTypeVars(tresult)
     case DesugaredAst.Type.Apply(tpe1, tpe2, _) => freeTypeVars(tpe1) ++ freeTypeVars(tpe2)
     case DesugaredAst.Type.True(_) => Nil
     case DesugaredAst.Type.False(_) => Nil
@@ -1711,7 +1932,11 @@ object Namer {
   /**
     * Translates the given weeded formal parameter to a named formal parameter.
     */
-  private def visitFormalParam(fparam: DesugaredAst.FormalParam)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.FormalParam = fparam match {
+  private def visitFormalParam(fparam: DesugaredAst.FormalParam)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.FormalParam = fparam match {
     case DesugaredAst.FormalParam(ident, tpe, loc) =>
       // Generate a fresh variable symbol for the identifier.
       val freshSym = Symbol.freshVarSym(ident, BoundBy.FormalParam)
@@ -1726,7 +1951,10 @@ object Namer {
   /**
     * Translates the given weeded predicate parameter to a named predicate parameter.
     */
-  private def visitPredicateParam(pparam: DesugaredAst.PredicateParam)(implicit sctx: SharedContext, flix: Flix): NamedAst.PredicateParam = pparam match {
+  private def visitPredicateParam(pparam: DesugaredAst.PredicateParam)(implicit
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.PredicateParam = pparam match {
     case DesugaredAst.PredicateParam.PredicateParamUntyped(pred, loc) =>
       NamedAst.PredicateParam.PredicateParamUntyped(pred, loc)
 
@@ -1738,7 +1966,11 @@ object Namer {
   /**
     * Translates the given weeded JvmMethod to a named JvmMethod.
     */
-  private def visitJvmMethod(method: DesugaredAst.JvmMethod)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.JvmMethod = method match {
+  private def visitJvmMethod(method: DesugaredAst.JvmMethod)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.JvmMethod = method match {
     case DesugaredAst.JvmMethod(ann, ident, fparams, exp0, tpe, eff, loc) =>
       val a = ann.map(visitJvmAnnotation)
       val fps = fparams.map(visitFormalParam)
@@ -1757,7 +1989,11 @@ object Namer {
   /**
     * Translates the given weeded JvmConstructor to a named JvmConstructor.
     */
-  private def visitJvmConstructor(constructor: DesugaredAst.JvmConstructor)(implicit scope: RegionScope, sctx: SharedContext, flix: Flix): NamedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: DesugaredAst.JvmConstructor)(implicit
+    scope: RegionScope,
+    sctx: SharedContext,
+    flix: Flix
+  ): NamedAst.JvmConstructor = constructor match {
     case DesugaredAst.JvmConstructor(exp0, tpe, eff, loc) =>
       val t = visitType(tpe)
       val ef = eff.map(visitType)
@@ -1778,17 +2014,25 @@ object Namer {
   /**
     * Performs naming on the given type parameters `tparams0` from the given formal params `fparams` and overall type `tpe`.
     */
-  private def getTypeParamsFromFormalParams(tparams0: List[DesugaredAst.TypeParam], fparams: Nel[DesugaredAst.FormalParam], tpe: DesugaredAst.Type, eff: Option[DesugaredAst.Type], econstrs: List[DesugaredAst.EqualityConstraint])(implicit flix: Flix): List[NamedAst.TypeParam] = {
+  private def getTypeParamsFromFormalParams(
+    tparams0: List[DesugaredAst.TypeParam],
+    fparams: Nel[DesugaredAst.FormalParam],
+    tpe: DesugaredAst.Type,
+    eff: Option[DesugaredAst.Type],
+    econstrs: List[DesugaredAst.EqualityConstraint]
+  )(implicit flix: Flix): List[NamedAst.TypeParam] = {
     tparams0 match {
       case Nil => visitImplicitTypeParamsFromFormalParams(fparams, tpe, eff, econstrs)
-      case tparams@(_ :: _) => visitExplicitTypeParams(tparams)
+      case tparams @ (_ :: _) => visitExplicitTypeParams(tparams)
     }
   }
 
   /**
     * Returns the explicit type parameters from the given type parameter names.
     */
-  private def visitExplicitTypeParams(tparams0: List[DesugaredAst.TypeParam])(implicit flix: Flix): List[NamedAst.TypeParam] = {
+  private def visitExplicitTypeParams(tparams0: List[DesugaredAst.TypeParam])(implicit
+    flix: Flix
+  ): List[NamedAst.TypeParam] = {
     tparams0.map {
       case DesugaredAst.TypeParam.Kinded(ident, kind) =>
         NamedAst.TypeParam.Kinded(ident, mkTypeVarSym(ident), visitKind(kind), ident.loc)
@@ -1800,7 +2044,9 @@ object Namer {
   /**
     * Returns the implicit type parameters constructed from the given types.
     */
-  private def getImplicitTypeParamsFromTypes(types: List[DesugaredAst.Type])(implicit flix: Flix): List[NamedAst.TypeParam] = {
+  private def getImplicitTypeParamsFromTypes(types: List[DesugaredAst.Type])(implicit
+    flix: Flix
+  ): List[NamedAst.TypeParam] = {
     val tvars = types.flatMap(freeTypeVars).distinct
     tvars.map {
       ident => NamedAst.TypeParam.Implicit(ident, mkTypeVarSym(ident), ident.loc)
@@ -1812,7 +2058,12 @@ object Namer {
     *
     * Does not include wildcard parameters. These are handled by the Resolver.
     */
-  private def visitImplicitTypeParamsFromFormalParams(fparams: Nel[DesugaredAst.FormalParam], tpe: DesugaredAst.Type, eff: Option[DesugaredAst.Type], econstrs: List[DesugaredAst.EqualityConstraint])(implicit flix: Flix): List[NamedAst.TypeParam] = {
+  private def visitImplicitTypeParamsFromFormalParams(
+    fparams: Nel[DesugaredAst.FormalParam],
+    tpe: DesugaredAst.Type,
+    eff: Option[DesugaredAst.Type],
+    econstrs: List[DesugaredAst.EqualityConstraint]
+  )(implicit flix: Flix): List[NamedAst.TypeParam] = {
     // Compute the type variables that occur in the formal parameters.
     val fparamTvars = fparams.flatMap {
       case DesugaredAst.FormalParam(_, Some(tpe1), _) => freeTypeVars(tpe1)
@@ -1851,9 +2102,12 @@ object Namer {
     case NamedAst.Declaration.Case(_, sym, _, _) => sym.loc
     case NamedAst.Declaration.RestrictableCase(sym, _, _) => sym.loc
     case NamedAst.Declaration.AssocTypeSig(_, _, sym, _, _, _, _) => sym.loc
-    case NamedAst.Declaration.AssocTypeDef(_, _, _, _, _, loc) => throw InternalCompilerException("Unexpected associated type definition", loc)
-    case NamedAst.Declaration.Instance(_, _, _, _, _, _, _, _, _, _, _, loc) => throw InternalCompilerException("Unexpected instance", loc)
-    case NamedAst.Declaration.Mod(_, _, _, _, _, _, _, loc) => throw InternalCompilerException("Unexpected namespace", loc)
+    case NamedAst.Declaration.AssocTypeDef(_, _, _, _, _, loc) =>
+      throw InternalCompilerException("Unexpected associated type definition", loc)
+    case NamedAst.Declaration.Instance(_, _, _, _, _, _, _, _, _, _, _, loc) =>
+      throw InternalCompilerException("Unexpected instance", loc)
+    case NamedAst.Declaration.Mod(_, _, _, _, _, _, _, loc) =>
+      throw InternalCompilerException("Unexpected namespace", loc)
   }
 
   /**
@@ -1875,7 +2129,11 @@ object Namer {
   /**
     * A structure holding the symbols and instances in the program.
     */
-  case class SymbolTable(symbols: Map[List[String], ListMap[String, NamedAst.Declaration]], instances: Map[List[String], Map[String, List[NamedAst.Declaration.Instance]]], uses: Map[List[String], List[NamedAst.UseOrImport]])
+  case class SymbolTable(
+    symbols: Map[List[String], ListMap[String, NamedAst.Declaration]],
+    instances: Map[List[String], Map[String, List[NamedAst.Declaration.Instance]]],
+    uses: Map[List[String], List[NamedAst.UseOrImport]]
+  )
 
   object SymbolTable {
 
@@ -1889,6 +2147,7 @@ object Namer {
   private sealed trait DefKind
 
   private object DefKind {
+
     /**
       * A def that is a member of an instance or trait.
       */
@@ -1904,6 +2163,7 @@ object Namer {
     * Companion object for [[SharedContext]]
     */
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */

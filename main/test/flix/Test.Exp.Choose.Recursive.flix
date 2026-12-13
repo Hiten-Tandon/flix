@@ -38,8 +38,8 @@ mod Test.Exp.Choose.Recursive {
         let cstOrVar = if (true) open_variant Expr.Cst(true) else open_variant Expr.Var(123);
         choose cstOrVar {
             case Expr.Xor(_, _) => false
-            case Expr.Cst(_) => true
-            case Expr.Var(_) => false
+            case Expr.Cst(_)    => true
+            case Expr.Var(_)    => false
         }
     }
 
@@ -50,7 +50,7 @@ mod Test.Exp.Choose.Recursive {
             case Expr.Var(_) => true
         };
         let g = x -> choose x {
-            case Expr.Cst(_) => false
+            case Expr.Cst(_)    => false
             case Expr.Xor(_, _) => true
         };
         let h = if (true) f else g;
@@ -65,9 +65,9 @@ mod Test.Exp.Choose.Recursive {
             case Expr.Not(_) => false
         };
         let g = x -> choose x {
-            case Expr.Cst(_) => false
+            case Expr.Cst(_)    => false
             case Expr.Xor(_, _) => true
-            case Expr.Not(_) => false
+            case Expr.Not(_)    => false
         };
         let h = if (true) f else g;
 

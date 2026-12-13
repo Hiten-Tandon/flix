@@ -10,7 +10,10 @@ package ca.uwaterloo.flix.language.phase
 import ca.uwaterloo.flix.TestUtils
 import ca.uwaterloo.flix.language.ast.shared.SecurityContext
 import ca.uwaterloo.flix.language.errors.SafetyError
-import ca.uwaterloo.flix.language.errors.SafetyError.{Forbidden, IllegalCatchType, IllegalMethodEffect, IllegalNegativelyBoundWildCard, IllegalNonPositivelyBoundVar, IllegalPatternInBodyAtom, IllegalRelationalUseOfLatticeVar, IllegalThrowType}
+import ca.uwaterloo.flix.language.errors.SafetyError.{
+  Forbidden, IllegalCatchType, IllegalMethodEffect, IllegalNegativelyBoundWildCard, IllegalNonPositivelyBoundVar,
+  IllegalPatternInBodyAtom, IllegalRelationalUseOfLatticeVar, IllegalThrowType
+}
 import ca.uwaterloo.flix.util.Options
 import org.scalatest.funsuite.AnyFunSuite
 
@@ -191,7 +194,6 @@ class TestSafety extends AnyFunSuite with TestUtils {
     val result = check(input, DefaultOptions)
     expectError[IllegalNegativelyBoundWildCard](result)
   }
-
 
   // TODO NS-REFACTOR find out if wildcard and wild variable are different
   test("NegativelyBoundWildVariable.02") {

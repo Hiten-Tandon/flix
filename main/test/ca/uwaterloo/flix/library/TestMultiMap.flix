@@ -1,6 +1,6 @@
 mod TestMultiMap {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse}
     use MultiMap.{empty, singleton, insert, toAssocList, MultiMap}
 
     def isEven(i: Int32): Bool = i `Int32.remainder` 2 == 0
@@ -204,7 +204,6 @@ mod TestMultiMap {
     def keysOf04(): Unit \ Assert =
         assertEq(expected = Set#{1, 2}, MultiMap.keysOf(singleton(1, 'a') |> insert(2, 'b') |> insert(1, 'c')))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // valuesOf                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -275,23 +274,23 @@ mod TestMultiMap {
 
     @Test
     def adjust01(): Unit \ Assert =
-        assertEq(expected = empty(), MultiMap.adjust(v -> 2*v, 1, empty()))
+        assertEq(expected = empty(), MultiMap.adjust(v -> 2 * v, 1, empty()))
 
     @Test
     def adjust02(): Unit \ Assert =
-        assertEq(expected = (1, Set#{8}) :: Nil, MultiMap.adjust(v -> 2*v, 1, MultiMap.singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{8}) :: Nil, MultiMap.adjust(v -> 2 * v, 1, MultiMap.singleton(1, 4)) |> toAssocList)
 
     @Test
     def adjust03(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.adjust(v -> 2*v, 3, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.adjust(v -> 2 * v, 3, singleton(1, 4)) |> toAssocList)
 
     @Test
     def adjust04(): Unit \ Assert =
-        assertEq(expected = (1, Set#{8, 10}) :: (2, Set#{4}) :: Nil, MultiMap.adjust(v -> 2*v, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{8, 10}) :: (2, Set#{4}) :: Nil, MultiMap.adjust(v -> 2 * v, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     @Test
     def adjust05(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{8}) :: Nil, MultiMap.adjust(v -> 2*v, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{8}) :: Nil, MultiMap.adjust(v -> 2 * v, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     /////////////////////////////////////////////////////////////////////////////
     // adjustWithKey                                                           //
@@ -299,23 +298,23 @@ mod TestMultiMap {
 
     @Test
     def adjustWithKey01(): Unit \ Assert =
-        assertEq(expected = empty(), MultiMap.adjustWithKey((k, v) -> k+v, 1, empty()))
+        assertEq(expected = empty(), MultiMap.adjustWithKey((k, v) -> k + v, 1, empty()))
 
     @Test
     def adjustWithKey02(): Unit \ Assert =
-        assertEq(expected = (1, Set#{5}) :: Nil, MultiMap.adjustWithKey((k, v) -> k+v, 1, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{5}) :: Nil, MultiMap.adjustWithKey((k, v) -> k + v, 1, singleton(1, 4)) |> toAssocList)
 
     @Test
     def adjustWithKey03(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.adjustWithKey((k, v) -> k+v, 3, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.adjustWithKey((k, v) -> k + v, 3, singleton(1, 4)) |> toAssocList)
 
     @Test
     def adjustWithKey04(): Unit \ Assert =
-        assertEq(expected = (1, Set#{5, 6}) :: (2, Set#{4}) :: Nil, MultiMap.adjustWithKey((k, v) -> k+v, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{5, 6}) :: (2, Set#{4}) :: Nil, MultiMap.adjustWithKey((k, v) -> k + v, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     @Test
     def adjustWithKey05(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{6}) :: Nil, MultiMap.adjustWithKey((k, v) -> k+v, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{6}) :: Nil, MultiMap.adjustWithKey((k, v) -> k + v, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     /////////////////////////////////////////////////////////////////////////////
     // update                                                                  //
@@ -323,23 +322,23 @@ mod TestMultiMap {
 
     @Test
     def update01(): Unit \ Assert =
-        assertEq(expected = empty(), MultiMap.update(v -> if (isEven(v)) Some(2*v) else None, 1, empty()))
+        assertEq(expected = empty(), MultiMap.update(v -> if (isEven(v)) Some(2 * v) else None, 1, empty()))
 
     @Test
     def update02(): Unit \ Assert =
-        assertEq(expected = (1, Set#{8}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2*v) else None, 1, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{8}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2 * v) else None, 1, singleton(1, 4)) |> toAssocList)
 
     @Test
     def update03(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2*v) else None, 3, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2 * v) else None, 3, singleton(1, 4)) |> toAssocList)
 
     @Test
     def update04(): Unit \ Assert =
-        assertEq(expected = (1, Set#{5, 8}) :: (2, Set#{4}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2*v) else None, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{5, 8}) :: (2, Set#{4}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2 * v) else None, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     @Test
     def update05(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{8}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2*v) else None, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{8}) :: Nil, MultiMap.update(v -> if (isEven(v)) Some(2 * v) else None, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     /////////////////////////////////////////////////////////////////////////////
     // updateWithKey                                                           //
@@ -347,39 +346,39 @@ mod TestMultiMap {
 
     @Test
     def updateWithKey01(): Unit \ Assert =
-        assertEq(expected = empty(), MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k+v) else None, 1, empty()))
+        assertEq(expected = empty(), MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k + v) else None, 1, empty()))
 
     @Test
     def updateWithKey02(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k+v) else None, 1, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k + v) else None, 1, singleton(1, 4)) |> toAssocList)
 
     @Test
     def updateWithKey03(): Unit \ Assert =
-        assertEq(expected = (1, Set#{5}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k+v) else None, 1, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{5}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k + v) else None, 1, singleton(1, 4)) |> toAssocList)
 
     @Test
     def updateWithKey04(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k+v) else None, 3, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k + v) else None, 3, singleton(1, 4)) |> toAssocList)
 
     @Test
     def updateWithKey05(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k+v) else None, 3, singleton(1, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k + v) else None, 3, singleton(1, 4)) |> toAssocList)
 
     @Test
     def updateWithKey06(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k+v) else None, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k + v) else None, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     @Test
     def updateWithKey07(): Unit \ Assert =
-        assertEq(expected = (1, Set#{5, 6}) :: (2, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k+v) else None, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{5, 6}) :: (2, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k + v) else None, 1, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     @Test
     def updateWithKey08(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{6}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k+v) else None, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{6}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isEven(k)) Some(k + v) else None, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     @Test
     def updateWithKey09(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k+v) else None, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 5}) :: (2, Set#{4}) :: Nil, MultiMap.updateWithKey((k, v) -> if (isOdd(k)) Some(k + v) else None, 2, singleton(1, 4) |> insert(2, 4) |> insert(1, 5)) |> toAssocList)
 
     /////////////////////////////////////////////////////////////////////////////
     // remove                                                                  //
@@ -529,7 +528,6 @@ mod TestMultiMap {
     def filter05(): Unit \ Assert =
         assertEq(expected = (1, Set#{4}) :: (2, Set#{2}) :: Nil, MultiMap.filter(isEven, singleton(1, 4) |> insert(2, 2) |> insert(1, 3)) |> toAssocList)
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterWithKey                                                           //
     /////////////////////////////////////////////////////////////////////////////
@@ -560,24 +558,23 @@ mod TestMultiMap {
 
     @Test
     def map01(): Unit \ Assert =
-        assertEq(expected = empty(), MultiMap.map(v -> v*3, (empty(): MultiMap[Int32, Int32])))
+        assertEq(expected = empty(), MultiMap.map(v -> v * 3, (empty(): MultiMap[Int32, Int32])))
 
     @Test
     def map02(): Unit \ Assert =
-        assertEq(expected = (1, Set#{6}) :: Nil, MultiMap.map(v -> v*3, singleton(1, 2)) |> toAssocList)
+        assertEq(expected = (1, Set#{6}) :: Nil, MultiMap.map(v -> v * 3, singleton(1, 2)) |> toAssocList)
 
     @Test
     def map03(): Unit \ Assert =
-        assertEq(expected = (1, Set#{3}) :: Nil, MultiMap.map(v -> v*3, singleton(1, 1)) |> toAssocList)
+        assertEq(expected = (1, Set#{3}) :: Nil, MultiMap.map(v -> v * 3, singleton(1, 1)) |> toAssocList)
 
     @Test
     def map04(): Unit \ Assert =
-        assertEq(expected = (1, Set#{12}) :: (2, Set#{12}) :: Nil, MultiMap.map(v -> v*3, singleton(1, 4) |> insert(2, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{12}) :: (2, Set#{12}) :: Nil, MultiMap.map(v -> v * 3, singleton(1, 4) |> insert(2, 4)) |> toAssocList)
 
     @Test
     def map05(): Unit \ Assert =
-        assertEq(expected = (1, Set#{3, 12}) :: (2, Set#{6}) :: Nil, MultiMap.map(v -> v*3, singleton(1, 4) |> insert(2, 2) |> insert(1, 1)) |> toAssocList)
-
+        assertEq(expected = (1, Set#{3, 12}) :: (2, Set#{6}) :: Nil, MultiMap.map(v -> v * 3, singleton(1, 4) |> insert(2, 2) |> insert(1, 1)) |> toAssocList)
 
     /////////////////////////////////////////////////////////////////////////////
     // mapWithKey                                                              //
@@ -585,23 +582,23 @@ mod TestMultiMap {
 
     @Test
     def mapWithKey01(): Unit \ Assert =
-        assertEq(expected = empty(), MultiMap.mapWithKey((k, v) -> v*3+k, (empty(): MultiMap[Int32, Int32])))
+        assertEq(expected = empty(), MultiMap.mapWithKey((k, v) -> v * 3 + k, (empty(): MultiMap[Int32, Int32])))
 
     @Test
     def mapWithKey02(): Unit \ Assert =
-        assertEq(expected = (1, Set#{7}) :: Nil, MultiMap.mapWithKey((k, v) -> v*3+k, singleton(1, 2)) |> toAssocList)
+        assertEq(expected = (1, Set#{7}) :: Nil, MultiMap.mapWithKey((k, v) -> v * 3 + k, singleton(1, 2)) |> toAssocList)
 
     @Test
     def mapWithKey03(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.mapWithKey((k, v) -> v*3+k, singleton(1, 1)) |> toAssocList)
+        assertEq(expected = (1, Set#{4}) :: Nil, MultiMap.mapWithKey((k, v) -> v * 3 + k, singleton(1, 1)) |> toAssocList)
 
     @Test
     def mapWithKey04(): Unit \ Assert =
-        assertEq(expected = (1, Set#{13}) :: (2, Set#{14}) :: Nil, MultiMap.mapWithKey((k, v) -> v*3+k, singleton(1, 4) |> insert(2, 4)) |> toAssocList)
+        assertEq(expected = (1, Set#{13}) :: (2, Set#{14}) :: Nil, MultiMap.mapWithKey((k, v) -> v * 3 + k, singleton(1, 4) |> insert(2, 4)) |> toAssocList)
 
     @Test
     def mapWithKey05(): Unit \ Assert =
-        assertEq(expected = (1, Set#{4, 13}) :: (2, Set#{8}) :: Nil, MultiMap.mapWithKey((k, v) -> v*3+k, singleton(1, 4) |> insert(2, 2) |> insert(1, 1)) |> toAssocList)
+        assertEq(expected = (1, Set#{4, 13}) :: (2, Set#{8}) :: Nil, MultiMap.mapWithKey((k, v) -> v * 3 + k, singleton(1, 4) |> insert(2, 2) |> insert(1, 1)) |> toAssocList)
 
     /////////////////////////////////////////////////////////////////////////////
     // foldWithKey                                                             //
@@ -650,7 +647,6 @@ mod TestMultiMap {
     @Test
     def foldLeft05(): Unit \ Assert =
         assertEq(expected = 3 :: 2 :: 4 :: 1 :: Nil, MultiMap.foldLeft((acc, v) -> v :: acc, Nil, singleton(1, 4) |> insert(2, 2) |> insert(1, 1) |> insert(3, 3)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // foldLeftWithKey                                                         //
@@ -756,7 +752,6 @@ mod TestMultiMap {
     def foldMapWithKey05(): Unit \ Assert =
         assertEq(expected = ((2 * (1 + 2)) + (2 * (1 + 3)) + 2 * (4 + 5)), MultiMap.foldMapWithKey((k, v) -> 2 * (k + v), MultiMap(Map#{1 => Set#{2, 3}, 4 => Set#{5}})))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // foldMap                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -780,7 +775,6 @@ mod TestMultiMap {
     @Test
     def foldMap05(): Unit \ Assert =
         assertEq(expected = (2 * 2) + (2 * 3) + (2 * 5), MultiMap.foldMap(v -> 2 * v, MultiMap(Map#{1 => Set#{2, 3}, 4 => Set#{5}})))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // reduceLeft                                                              //
@@ -818,13 +812,11 @@ mod TestMultiMap {
     def reduceLeft07(): Unit \ Assert =
         assertEq(expected = Some(3), MultiMap.reduceLeft((_, v2) -> v2, singleton(1, 4) |> insert(2, 2) |> insert(1, 1) |> insert(3, 3)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // reduceLeftWithKey                                                       //
     /////////////////////////////////////////////////////////////////////////////
 
     /// Leftmost key, rightmost value
-
     @Test
     def reduceLeftWithKey01(): Unit \ Assert =
         assertEq(expected = None, MultiMap.reduceLeftWithKey((k1, _, _, v2) -> (k1, v2), (empty(): MultiMap[Int32, Int32])))
@@ -880,13 +872,11 @@ mod TestMultiMap {
     def reduceRight07(): Unit \ Assert =
         assertEq(expected = Some(1), MultiMap.reduceRight((v, _) -> v, singleton(1, 4) |> insert(2, 2) |> insert(1, 1) |> insert(3, 3)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // reduceRightWithKey                                                      //
     /////////////////////////////////////////////////////////////////////////////
 
     /// Rightmost key, leftmost value
-
     @Test
     def reduceRightWithKey01(): Unit \ Assert =
         assertEq(expected = None, MultiMap.reduceRightWithKey((_, v1, k2, _) -> (k2, v1), (empty(): MultiMap[Int32, Int32])))
@@ -930,7 +920,6 @@ mod TestMultiMap {
     @Test
     def count05(): Unit \ Assert =
         assertEq(expected = 1, MultiMap.count((k, v) -> v > k, singleton(1, 4) |> insert(2, 2) |> insert(1, 1) |> insert(3, 3)))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
@@ -978,11 +967,11 @@ mod TestMultiMap {
 
     @Test
     def forAll05(): Unit \ Assert =
-        assertFalse(MultiMap.forAll((k, v) -> v > k, singleton(1, 4) |> insert(2, 2) |> insert(1, 1)  |> insert(3, 3)))
+        assertFalse(MultiMap.forAll((k, v) -> v > k, singleton(1, 4) |> insert(2, 2) |> insert(1, 1) |> insert(3, 3)))
 
     @Test
     def forAll06(): Unit \ Assert =
-        assertTrue(MultiMap.forAll((k, v) -> v > k, singleton(1, 4) |> insert(2, 3) |> insert(1, 2)  |> insert(3, 4)))
+        assertTrue(MultiMap.forAll((k, v) -> v > k, singleton(1, 4) |> insert(2, 3) |> insert(1, 2) |> insert(3, 4)))
 
     /////////////////////////////////////////////////////////////////////////////
     // union                                                                   //
@@ -1220,7 +1209,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4);
-            MultiMap.forEach((k, v) -> {Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEach((k, v) -> { Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 1, Ref.get(rk));
             assertEq(expected = 4, Ref.get(rv))
         }
@@ -1231,7 +1220,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4) |> insert(2, 4);
-            MultiMap.forEach((k, v) -> {Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEach((k, v) -> { Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 2, Ref.get(rk));
             assertEq(expected = 4, Ref.get(rv))
         }
@@ -1242,7 +1231,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4) |> insert(2, 4) |> insert(1, 1);
-            MultiMap.forEach((k, v) -> {Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEach((k, v) -> { Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 2, Ref.get(rk));
             assertEq(expected = 4, Ref.get(rv))
         }
@@ -1253,7 +1242,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4) |> insert(2, 4) |> insert(1, 1) |> insert(3, 3);
-            MultiMap.forEach((k, v) -> {Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEach((k, v) -> { Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 3, Ref.get(rk));
             assertEq(expected = 3, Ref.get(rv))
         }
@@ -1269,7 +1258,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = (empty(): MultiMap[Int32, Int32]);
-            MultiMap.forEachWithIndex((i, k, v) -> {Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEachWithIndex((i, k, v) -> { Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 0, Ref.get(ri));
             assertEq(expected = 0, Ref.get(rk));
             assertEq(expected = 0, Ref.get(rv))
@@ -1282,7 +1271,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4);
-            MultiMap.forEachWithIndex((i, k, v) -> {Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEachWithIndex((i, k, v) -> { Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 0, Ref.get(ri));
             assertEq(expected = 1, Ref.get(rk));
             assertEq(expected = 4, Ref.get(rv))
@@ -1295,7 +1284,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4) |> insert(2, 4);
-            MultiMap.forEachWithIndex((i, k, v) -> {Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEachWithIndex((i, k, v) -> { Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 1, Ref.get(ri));
             assertEq(expected = 2, Ref.get(rk));
             assertEq(expected = 4, Ref.get(rv))
@@ -1308,7 +1297,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4) |> insert(2, 4) |> insert(1, 1);
-            MultiMap.forEachWithIndex((i, k, v) -> {Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEachWithIndex((i, k, v) -> { Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 2, Ref.get(ri));
             assertEq(expected = 2, Ref.get(rk));
             assertEq(expected = 4, Ref.get(rv))
@@ -1321,7 +1310,7 @@ mod TestMultiMap {
             let rk = Ref.fresh(rc, 0);
             let rv = Ref.fresh(rc, 0);
             let m = singleton(1, 4) |> insert(2, 4) |> insert(1, 1) |> insert(3, 3);
-            MultiMap.forEachWithIndex((i, k, v) -> {Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv)}, m);
+            MultiMap.forEachWithIndex((i, k, v) -> { Ref.put(i, ri); Ref.put(k, rk); Ref.put(v, rv) }, m);
             assertEq(expected = 3, Ref.get(ri));
             assertEq(expected = 3, Ref.get(rk));
             assertEq(expected = 3, Ref.get(rv))

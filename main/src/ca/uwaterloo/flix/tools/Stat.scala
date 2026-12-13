@@ -44,6 +44,7 @@ object Stat {
     * @param blank   the number of lines that contain only whitespace.
     */
   case class LineStat(files: Int, code: Int, comment: Int, blank: Int) {
+
     /** The total number of lines. */
     def lines: Int = code + comment + blank
 
@@ -64,6 +65,7 @@ object Stat {
     * @param polymorphic the number of defs whose effect contains an effect variable, e.g. `ef` or `IO + ef`.
     */
   case class DefStat(modules: Int, pure: Int, effectful: Int, polymorphic: Int) {
+
     /** The total number of defs. */
     def defs: Int = pure + effectful + polymorphic
   }

@@ -8,9 +8,9 @@ mod Test.Exp.Jvm.Generic.NewObject.Super {
     // Tests for calling super methods on generic abstract classes
 
     @Test
-    def testGenericSuperGetValue01(): Unit \ {Assert, IO} =
+    def testGenericSuperGetValue01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("original")
+            def new() : TestGenericAbstractClass[String] \ IO = super("original")
             def transform(_this: TestGenericAbstractClass[String], input: String): String \ IO =
                 let v: String = super.getValue();
                 v + "+" + input
@@ -19,9 +19,9 @@ mod Test.Exp.Jvm.Generic.NewObject.Super {
         assertEq(expected = "original+added", r)
 
     @Test
-    def testGenericSuperGetValue02(): Unit \ {Assert, IO} =
+    def testGenericSuperGetValue02(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[JInteger] {
-            def new(): TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(10i32))
+            def new() : TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(10i32))
             def transform(_this: TestGenericAbstractClass[JInteger], input: JInteger): JInteger \ IO =
                 let v: JInteger = super.getValue();
                 JInteger.valueOf(v.intValue() + input.intValue())
@@ -30,9 +30,9 @@ mod Test.Exp.Jvm.Generic.NewObject.Super {
         assertEq(expected = 42, r.intValue())
 
     @Test
-    def testGenericSuperDescribe01(): Unit \ {Assert, IO} =
+    def testGenericSuperDescribe01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("test")
+            def new() : TestGenericAbstractClass[String] \ IO = super("test")
             def transform(_this: TestGenericAbstractClass[String], input: String): String =
                 input
             def describe(_this: TestGenericAbstractClass[String]): String \ IO =
@@ -43,10 +43,10 @@ mod Test.Exp.Jvm.Generic.NewObject.Super {
         assertEq(expected = "overridden(value=test)", r)
 
     @Test
-    def testGenericSuperWithCapture01(): Unit \ {Assert, IO} =
+    def testGenericSuperWithCapture01(): Unit \ { Assert, IO } =
         let bonus = 100;
         let obj = new TestGenericAbstractClass[JInteger] {
-            def new(): TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(5i32))
+            def new() : TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(5i32))
             def transform(_this: TestGenericAbstractClass[JInteger], input: JInteger): JInteger \ IO =
                 let v: JInteger = super.getValue();
                 JInteger.valueOf(v.intValue() + input.intValue() + bonus)

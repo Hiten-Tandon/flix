@@ -26,6 +26,7 @@ object FileWatcher {
   sealed trait WatchEvent
 
   object WatchEvent {
+
     /** A new file was created. */
     case class Created(path: Path) extends WatchEvent
 
@@ -135,7 +136,8 @@ class FileWatcher {
     */
   private def registerDirectory(dir: Path): Unit = {
     try {
-      val key = dir.register(watchService,
+      val key = dir.register(
+        watchService,
         StandardWatchEventKinds.ENTRY_CREATE,
         StandardWatchEventKinds.ENTRY_DELETE,
         StandardWatchEventKinds.ENTRY_MODIFY
@@ -153,12 +155,15 @@ class FileWatcher {
   private def registerTree(root: Path): Unit = {
     if (!Files.isDirectory(root)) return
     try {
-      Files.walkFileTree(root, new SimpleFileVisitor[Path] {
-        override def preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult = {
-          registerDirectory(dir)
-          FileVisitResult.CONTINUE
+      Files.walkFileTree(
+        root,
+        new SimpleFileVisitor[Path] {
+          override def preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult = {
+            registerDirectory(dir)
+            FileVisitResult.CONTINUE
+          }
         }
-      })
+      )
     } catch {
       case _: java.io.IOException => // best-effort
     }
@@ -171,12 +176,15 @@ class FileWatcher {
     */
   private def scanNewDirectory(root: Path): Unit = {
     try {
-      Files.walkFileTree(root, new SimpleFileVisitor[Path] {
-        override def visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult = {
-          events.add(WatchEvent.Created(file))
-          FileVisitResult.CONTINUE
+      Files.walkFileTree(
+        root,
+        new SimpleFileVisitor[Path] {
+          override def visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult = {
+            events.add(WatchEvent.Created(file))
+            FileVisitResult.CONTINUE
+          }
         }
-      })
+      )
     } catch {
       case _: java.io.IOException => // best-effort
     }

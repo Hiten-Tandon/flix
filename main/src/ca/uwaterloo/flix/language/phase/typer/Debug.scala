@@ -34,7 +34,6 @@ object Debug {
     */
   private var index = 0
 
-
   /**
     * Activates recording of constraint resolution.
     */
@@ -75,7 +74,7 @@ object Debug {
         contents :::
         edges :::
         List("}")
-      ).mkString("\n"))
+    ).mkString("\n"))
   }
 
   /**
@@ -105,7 +104,7 @@ object Debug {
         substSubgraph :::
         constrsSubgraph :::
         List("}")
-      ).mkString("\n"))
+    ).mkString("\n"))
   }
 
   /**
@@ -146,9 +145,9 @@ object Debug {
     case SubstitutionTree(subst, branches) =>
 
       val header = List(
-        s"subgraph cluster_${treeId{tree}} {",
+        s"subgraph cluster_${treeId { tree }} {",
         "label=\"\";",
-        s"handle_${treeId{tree}} [shape=point, style=invis]" // create a dummy node for connecting clusters
+        s"handle_${treeId { tree }} [shape=point, style=invis]" // create a dummy node for connecting clusters
       )
 
       val contents = subst.m.toList.sortBy(_._1).flatMap {
@@ -189,7 +188,6 @@ object Debug {
     * Returns a probably-unique ID for the substitution tree.
     */
   private def treeId(tree: SubstitutionTree): Int = System.identityHashCode(tree)
-
 
   /**
     * Escapes slashes in the string for use with GraphViz.

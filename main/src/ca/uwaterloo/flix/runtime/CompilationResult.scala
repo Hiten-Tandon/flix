@@ -22,10 +22,11 @@ import java.lang.constant.ClassDesc
   * @param totalTime the total compilation time.
   * @param flix      the Flix instance that produced this result (provides the external JAR class loader and crash reporting).
   */
-class CompilationResult(val root: BytecodeAst.Root,
-                        val totalTime: Long,
-                        val flix: Flix
-                       ) {
+class CompilationResult(
+  val root: BytecodeAst.Root,
+  val totalTime: Long,
+  val flix: Flix
+) {
 
   /** Returns the generated JVM classes. */
   def getClasses: Map[ClassDesc, JvmClass] =

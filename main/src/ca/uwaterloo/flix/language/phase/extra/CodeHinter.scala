@@ -110,7 +110,12 @@ object CodeHinter {
     * @param enumOccurs     All occurrences of enums.
     * @param traitOccurs    All occurrences of traits.
     */
-  private case class Occurrences(applyDefOccurs: List[(Symbol.DefnSym, List[Expr])], defOccurs: List[DefSymUse], enumOccurs: List[(Symbol.EnumSym, SourceLocation)], traitOccurs: List[TraitSymUse])
+  private case class Occurrences(
+    applyDefOccurs: List[(Symbol.DefnSym, List[Expr])],
+    defOccurs: List[DefSymUse],
+    enumOccurs: List[(Symbol.EnumSym, SourceLocation)],
+    traitOccurs: List[TraitSymUse]
+  )
 
   /**
     * Returns a [[Occurrences]] for the Flix project.
@@ -125,12 +130,14 @@ object CodeHinter {
     var traitOccurs: List[TraitSymUse] = Nil
 
     object OccurConsumer extends Consumer {
-      override def consumeCaseSymUse(symUse: SymUse.CaseSymUse): Unit = enumOccurs = (symUse.sym.enumSym, symUse.loc) :: enumOccurs
+      override def consumeCaseSymUse(symUse: SymUse.CaseSymUse): Unit =
+        enumOccurs = (symUse.sym.enumSym, symUse.loc) :: enumOccurs
 
       override def consumeDefSymUse(symUse: DefSymUse): Unit = defOccurs = symUse :: defOccurs
 
       override def consumeExpr(exp: Expr): Unit = exp match {
-        case TypedAst.Expr.ApplyDef(symUse, exps, _, _, _, _, _, _) => applyDefOccurs = (symUse.sym, exps) :: applyDefOccurs
+        case TypedAst.Expr.ApplyDef(symUse, exps, _, _, _, _, _, _) =>
+          applyDefOccurs = (symUse.sym, exps) :: applyDefOccurs
         case _ => ()
       }
 
@@ -146,7 +153,6 @@ object CodeHinter {
 
     Occurrences(applyDefOccurs, defOccurs, enumOccurs, traitOccurs)
   }
-
 
   private def checkDeprecated(ann: Annotations, loc: SourceLocation): List[CodeHint] = {
     if (ann.isDeprecated) {

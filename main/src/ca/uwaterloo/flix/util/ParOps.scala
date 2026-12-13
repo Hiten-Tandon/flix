@@ -65,7 +65,9 @@ object ParOps {
     * `priorityOf` value is started first. Pass e.g. negated sizes to start work early on the biggest
     * tasks and thus increase throughput.
     */
-  def parMapWithPriority[A: ClassTag, B: ClassTag](xs: Iterable[A], priorityOf: A => Int)(f: A => B)(implicit flix: Flix): Iterable[B] = {
+  def parMapWithPriority[A: ClassTag, B: ClassTag](xs: Iterable[A], priorityOf: A => Int)(f: A => B)(implicit
+    flix: Flix
+  ): Iterable[B] = {
     val arr = sortByPriority(xs.toArray, priorityOf)
     parMap(ArraySeq.unsafeWrapArray(arr))(f)
   }
@@ -85,7 +87,9 @@ object ParOps {
     * `priorityOf` value is started first. Pass e.g. negated sizes to start work early on the biggest
     * tasks and thus increase throughput.
     */
-  def parMapValuesWithPriority[K, A, B](m: Map[K, A], priorityOf: A => Int)(f: A => B)(implicit flix: Flix): Map[K, B] = {
+  def parMapValuesWithPriority[K, A, B](m: Map[K, A], priorityOf: A => Int)(f: A => B)(implicit
+    flix: Flix
+  ): Map[K, B] = {
     val arr = sortByPriority[(K, A)](m.toArray, kv => priorityOf(kv._2))
     parMap(ArraySeq.unsafeWrapArray(arr)) {
       case (k, v) => (k, f(v))

@@ -12,6 +12,7 @@ import ca.uwaterloo.flix.language.ast.{Name, SourcePosition}
   * Companion object for [[AnchorPosition]].
   */
 object AnchorPosition {
+
   /**
     * Returns the anchor position for the given namespace `name`.
     *

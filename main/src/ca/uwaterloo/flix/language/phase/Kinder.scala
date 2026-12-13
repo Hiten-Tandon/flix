@@ -50,7 +50,9 @@ import scala.jdk.CollectionConverters.CollectionHasAsScala
   */
 object Kinder {
 
-  def run(root: ResolvedAst.Root, oldRoot: KindedAst.Root, changeSet: ChangeSet)(implicit flix: Flix): (KindedAst.Root, List[KindError]) = flix.phase("Kinder") {
+  def run(root: ResolvedAst.Root, oldRoot: KindedAst.Root, changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): (KindedAst.Root, List[KindError]) = flix.phase("Kinder") {
     implicit val sctx: SharedContext = SharedContext.mk()
 
     // Precompute the kind of every declaration once, so it is not recomputed at each occurrence of the type.
@@ -86,7 +88,22 @@ object Kinder {
         case (sym, m) => sym -> KindedAst.Mod(m.doc, m.ann, m.mod, m.sym, m.loc)
       }
 
-      val newRoot = KindedAst.Root(modules, traits, instances, defs, vals, enums, structs, restrictableEnums, effects, taenv.aliases, root.uses, root.mainEntryPoint, root.sources, root.tokens)
+      val newRoot = KindedAst.Root(
+        modules,
+        traits,
+        instances,
+        defs,
+        vals,
+        enums,
+        structs,
+        restrictableEnums,
+        effects,
+        taenv.aliases,
+        root.uses,
+        root.mainEntryPoint,
+        root.sources,
+        root.tokens
+      )
 
       (newRoot, sctx.errors.asScala.toList)
     }
@@ -95,12 +112,19 @@ object Kinder {
   /**
     * Performs kinding on the given enum.
     */
-  private def visitEnum(enum0: ResolvedAst.Declaration.Enum, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Enum = enum0 match {
+  private def visitEnum(
+    enum0: ResolvedAst.Declaration.Enum,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Enum = enum0 match {
     case ResolvedAst.Declaration.Enum(doc, ann, mod, sym, tparams0, derives, cases0, loc) =>
       val kenv = getKindEnvFromTypeParams(tparams0)
       val tparams = tparams0.map(visitTypeParam(_, kenv))
       val targs = tparams.map(tparam => Type.Var(tparam.sym, tparam.loc.asSynthetic))
-      val t = Type.mkApply(Type.Cst(TypeConstructor.Enum(sym, declKinds.enumKinds(sym)), sym.loc.asSynthetic), targs, sym.loc.asSynthetic)
+      val t = Type.mkApply(
+        Type.Cst(TypeConstructor.Enum(sym, declKinds.enumKinds(sym)), sym.loc.asSynthetic),
+        targs,
+        sym.loc.asSynthetic
+      )
       val cases = cases0.map(visitCase(_, tparams, t, kenv, root)).map(caze => caze.sym -> caze).toMap
       KindedAst.Enum(doc, ann, mod, sym, tparams, derives, cases, loc)
   }
@@ -108,14 +132,23 @@ object Kinder {
   /**
     * Performs kinding on the given struct.
     */
-  private def visitStruct(struct0: ResolvedAst.Declaration.Struct, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Struct = struct0 match {
+  private def visitStruct(struct0: ResolvedAst.Declaration.Struct, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Struct = struct0 match {
     case ResolvedAst.Declaration.Struct(doc, ann, mod, sym, tparams0, fields0, loc) =>
       val isMutable = struct0.mod.isMutable
       // In the case in which the user doesn't supply any type params,
       // the parser will have already notified the user of this error
       // The recovery step here is to simply add a single type param that is never used
       val tparams1 = if (tparams0.isEmpty && isMutable) {
-        val regionTparam = ResolvedAst.TypeParam.Unkinded(Name.Ident("$rc", loc), Symbol.freshUnkindedTypeVarSym(VarText.Absent, loc)(RegionScope.Top, flix), loc)
+        val regionTparam = ResolvedAst.TypeParam.Unkinded(
+          Name.Ident("$rc", loc),
+          Symbol.freshUnkindedTypeVarSym(VarText.Absent, loc)(RegionScope.Top, flix),
+          loc
+        )
         List(regionTparam)
       } else {
         tparams0
@@ -137,7 +170,12 @@ object Kinder {
   /**
     * Performs kinding on the given restrictable enum.
     */
-  private def visitRestrictableEnum(enum0: ResolvedAst.Declaration.RestrictableEnum, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.RestrictableEnum = enum0 match {
+  private def visitRestrictableEnum(enum0: ResolvedAst.Declaration.RestrictableEnum, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.RestrictableEnum = enum0 match {
     case ResolvedAst.Declaration.RestrictableEnum(doc, ann, mod, sym, index0, tparams0, derives, cases0, loc) =>
       val kenvIndex = getKindEnvFromIndex(index0, sym)
       val kenvTparams = getKindEnvFromTypeParams(tparams0)
@@ -145,8 +183,13 @@ object Kinder {
       val index = visitIndex(index0, sym, kenv)
       val tparams = tparams0.map(visitTypeParam(_, kenv))
       val targs = (index :: tparams).map(tparam => Type.Var(tparam.sym, tparam.loc.asSynthetic))
-      val t = Type.mkApply(Type.Cst(TypeConstructor.RestrictableEnum(sym, declKinds.restrictableEnumKinds(sym)), sym.loc.asSynthetic), targs, sym.loc.asSynthetic)
-      val cases = cases0.map(visitRestrictableCase(_, index, tparams, t, kenv, root)).map(caze => caze.sym -> caze).toMap
+      val t = Type.mkApply(
+        Type.Cst(TypeConstructor.RestrictableEnum(sym, declKinds.restrictableEnumKinds(sym)), sym.loc.asSynthetic),
+        targs,
+        sym.loc.asSynthetic
+      )
+      val cases =
+        cases0.map(visitRestrictableCase(_, index, tparams, t, kenv, root)).map(caze => caze.sym -> caze).toMap
       KindedAst.RestrictableEnum(doc, ann, mod, sym, index, tparams, derives, cases, t, loc)
   }
 
@@ -154,7 +197,11 @@ object Kinder {
     * Performs kinding on the given type alias.
     * Returns the kind of the type alias.
     */
-  private def visitTypeAlias(alias: ResolvedAst.Declaration.TypeAlias, taenv: Map[Symbol.TypeAliasSym, KindedAst.TypeAlias], root: ResolvedAst.Root)(implicit declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.TypeAlias = alias match {
+  private def visitTypeAlias(
+    alias: ResolvedAst.Declaration.TypeAlias,
+    taenv: Map[Symbol.TypeAliasSym, KindedAst.TypeAlias],
+    root: ResolvedAst.Root
+  )(implicit declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.TypeAlias = alias match {
     case ResolvedAst.Declaration.TypeAlias(doc, ann, mod, sym, tparams0, tpe0, loc) =>
       val kenv = getKindEnvFromTypeParams(tparams0)
       val tparams = tparams0.map(visitTypeParam(_, kenv))
@@ -166,7 +213,11 @@ object Kinder {
     * Performs kinding on the given type aliases.
     * The aliases must be sorted topologically.
     */
-  private def visitTypeAliases(aliases: List[Symbol.TypeAliasSym], root: ResolvedAst.Root)(implicit declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Map[Symbol.TypeAliasSym, KindedAst.TypeAlias] = {
+  private def visitTypeAliases(aliases: List[Symbol.TypeAliasSym], root: ResolvedAst.Root)(implicit
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.TypeAliasSym, KindedAst.TypeAlias] = {
     aliases.foldLeft(Map.empty[Symbol.TypeAliasSym, KindedAst.TypeAlias]) {
       case (taenv, sym) =>
         val alias = root.typeAliases(sym)
@@ -178,7 +229,13 @@ object Kinder {
   /**
     * Performs kinding on the given enum case under the given kind environment.
     */
-  private def visitCase(caze0: ResolvedAst.Declaration.Case, tparams: List[KindedAst.TypeParam], resTpe: Type, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Case = caze0 match {
+  private def visitCase(
+    caze0: ResolvedAst.Declaration.Case,
+    tparams: List[KindedAst.TypeParam],
+    resTpe: Type,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Case = caze0 match {
     case ResolvedAst.Declaration.Case(doc, sym, tpes0, loc) =>
       val ts = tpes0.map(visitType(_, Kind.Star, kenv, root))
       val quants = tparams.map(_.sym)
@@ -194,32 +251,50 @@ object Kinder {
   /**
     * Performs kinding on the given struct field under the given kind environment.
     */
-  private def visitStructField(field0: ResolvedAst.Declaration.StructField, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.StructField = field0 match {
-    case ResolvedAst.Declaration.StructField(doc, mod, sym, tpe0, loc) =>
-      val t = visitType(tpe0, Kind.Star, kenv, root)
-      KindedAst.StructField(doc, mod, sym, t, loc)
-  }
+  private def visitStructField(
+    field0: ResolvedAst.Declaration.StructField,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.StructField =
+    field0 match {
+      case ResolvedAst.Declaration.StructField(doc, mod, sym, tpe0, loc) =>
+        val t = visitType(tpe0, Kind.Star, kenv, root)
+        KindedAst.StructField(doc, mod, sym, t, loc)
+    }
 
   /**
     * Performs kinding on the given enum case under the given kind environment.
     */
-  private def visitRestrictableCase(caze0: ResolvedAst.Declaration.RestrictableCase, index: KindedAst.TypeParam, tparams: List[KindedAst.TypeParam], resTpe: Type, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.RestrictableCase = caze0 match {
-    case ResolvedAst.Declaration.RestrictableCase(sym, tpes0, loc) =>
-      val ts = tpes0.map(visitType(_, Kind.Star, kenv, root))
-      val quants = (index :: tparams).map(_.sym)
-      // A nullary case is not a function, but the enum type itself.
-      val schemeBase = ts match {
-        case Nil => resTpe
-        case t :: tail => Type.mkPureUncurriedArrow(Nel(t, tail), resTpe, sym.loc.asSynthetic)
-      }
-      val sc = Scheme(quants, Nil, Nil, schemeBase)
-      KindedAst.RestrictableCase(sym, ts, sc, loc) // TODO RESTR-VARS the scheme is different for these. REVISIT
-  }
+  private def visitRestrictableCase(
+    caze0: ResolvedAst.Declaration.RestrictableCase,
+    index: KindedAst.TypeParam,
+    tparams: List[KindedAst.TypeParam],
+    resTpe: Type,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.RestrictableCase =
+    caze0 match {
+      case ResolvedAst.Declaration.RestrictableCase(sym, tpes0, loc) =>
+        val ts = tpes0.map(visitType(_, Kind.Star, kenv, root))
+        val quants = (index :: tparams).map(_.sym)
+        // A nullary case is not a function, but the enum type itself.
+        val schemeBase = ts match {
+          case Nil => resTpe
+          case t :: tail => Type.mkPureUncurriedArrow(Nel(t, tail), resTpe, sym.loc.asSynthetic)
+        }
+        val sc = Scheme(quants, Nil, Nil, schemeBase)
+        KindedAst.RestrictableCase(sym, ts, sc, loc) // TODO RESTR-VARS the scheme is different for these. REVISIT
+    }
 
   /**
     * Performs kinding on the all the traits in the given root.
     */
-  private def visitTraits(root: ResolvedAst.Root, oldRoot: KindedAst.Root, changeSet: ChangeSet)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Map[Symbol.TraitSym, KindedAst.Trait] = {
+  private def visitTraits(root: ResolvedAst.Root, oldRoot: KindedAst.Root, changeSet: ChangeSet)(implicit
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.TraitSym, KindedAst.Trait] = {
     val res = changeSet.updateStaleValues(root.traits, oldRoot.traits)(ParOps.parMapValues(_)(visitTrait(_, root)))
     res
   }
@@ -227,7 +302,10 @@ object Kinder {
   /**
     * Performs kinding on the given trait.
     */
-  private def visitTrait(trt: ResolvedAst.Declaration.Trait, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Trait = trt match {
+  private def visitTrait(
+    trt: ResolvedAst.Declaration.Trait,
+    root: ResolvedAst.Root
+  )(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Trait = trt match {
     case ResolvedAst.Declaration.Trait(doc, ann, mod, sym, tparam0, superTraits0, assocs0, sigs0, loc) =>
       val kenv = getKindEnvFromTypeParam(tparam0)
       val tparam = visitTypeParam(tparam0, kenv)
@@ -244,8 +322,24 @@ object Kinder {
   /**
     * Performs kinding on the given instance.
     */
-  private def visitInstance(inst: ResolvedAst.Declaration.Instance, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Instance = inst match {
-    case ResolvedAst.Declaration.Instance(doc, ann, mod, symUse, tparams0, tpe0, tconstrs0, econstrs0, assocs0, defs0, ns, loc) =>
+  private def visitInstance(
+    inst: ResolvedAst.Declaration.Instance,
+    root: ResolvedAst.Root
+  )(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Instance = inst match {
+    case ResolvedAst.Declaration.Instance(
+          doc,
+          ann,
+          mod,
+          symUse,
+          tparams0,
+          tpe0,
+          tconstrs0,
+          econstrs0,
+          assocs0,
+          defs0,
+          ns,
+          loc
+        ) =>
       val kind = declKinds.traitKinds(symUse.sym)
       val kenv = inferType(tpe0, kind, KindEnv.empty, root)
       val tparams = tparams0.map(visitTypeParam(_, kenv))
@@ -263,13 +357,20 @@ object Kinder {
   /**
     * Performs kinding on the given effect declaration.
     */
-  private def visitEffect(eff: ResolvedAst.Declaration.Effect, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Effect = eff match {
+  private def visitEffect(
+    eff: ResolvedAst.Declaration.Effect,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Effect = eff match {
     case ResolvedAst.Declaration.Effect(doc, ann, mod, sym, tparams0, ops0, loc) =>
       checkEffectTypeParams(sym, tparams0)
       val kenv = getKindEnvFromTypeParams(tparams0)
       val tparams = tparams0.map(visitTypeParam(_, kenv))
       val targs = tparams.map(tparam => Type.Var(tparam.sym, tparam.loc.asSynthetic))
-      val tpe = Type.mkApply(Type.Cst(TypeConstructor.Effect(sym, declKinds.effectKinds(sym)), sym.loc.asSynthetic), targs, sym.loc.asSynthetic)
+      val tpe = Type.mkApply(
+        Type.Cst(TypeConstructor.Effect(sym, declKinds.effectKinds(sym)), sym.loc.asSynthetic),
+        targs,
+        sym.loc.asSynthetic
+      )
       val ops = ops0.map(visitOp(_, tparams, tpe, kenv, root))
       KindedAst.Effect(doc, ann, mod, sym, tparams, ops, loc)
   }
@@ -281,7 +382,9 @@ object Kinder {
     *
     * The parameter keeps its declared kind, so that the rest of the program is kinded as written.
     */
-  private def checkEffectTypeParams(sym: Symbol.EffSym, tparams0: List[ResolvedAst.TypeParam])(implicit sctx: SharedContext): Unit = tparams0.foreach {
+  private def checkEffectTypeParams(sym: Symbol.EffSym, tparams0: List[ResolvedAst.TypeParam])(implicit
+    sctx: SharedContext
+  ): Unit = tparams0.foreach {
     case ResolvedAst.TypeParam.Kinded(_, _, Kind.Region, _) if Symbol.isHeapEff(sym) => // OK: A heap effect.
     case ResolvedAst.TypeParam.Kinded(name, _, kind, loc) if kind != Kind.Star =>
       sctx.errors.add(KindError.IllegalEffectTypeParamKind(sym, name, kind, loc))
@@ -294,20 +397,30 @@ object Kinder {
     * Returns each spec together with the kind environment inferred for it, so that
     * `visitDef` can reuse the environment instead of recomputing it.
     */
-  private def visitDefSpecs(root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Map[Symbol.DefnSym, (KindedAst.Spec, KindEnv)] = {
+  private def visitDefSpecs(root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.DefnSym, (KindedAst.Spec, KindEnv)] = {
     ParOps.parMapValues(root.defs) {
       case defn => flix.profile(defn.sym, defn.loc) {
-        val kenv = getKindEnvFromSpec(defn.spec, KindEnv.empty, root)
-        val spec = visitSpec(defn.spec, Nil, None, kenv, root)
-        (spec, kenv)
-      }
+          val kenv = getKindEnvFromSpec(defn.spec, KindEnv.empty, root)
+          val spec = visitSpec(defn.spec, Nil, None, kenv, root)
+          (spec, kenv)
+        }
     }
   }
 
   /**
     * Performs kinding on the all the signature specifications in the given root.
     */
-  private def visitSigSpecs(root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Map[Symbol.SigSym, KindedAst.Spec] = {
+  private def visitSigSpecs(root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.SigSym, KindedAst.Spec] = {
     val sigs = root.traits.values.flatMap(_.sigs).toMap
     ParOps.parMapValues(sigs) {
       case sig =>
@@ -321,22 +434,36 @@ object Kinder {
   /**
     * Performs kinding on the all the definitions in the given root.
     */
-  private def visitDefs(root: ResolvedAst.Root, oldRoot: KindedAst.Root, changeSet: ChangeSet)(implicit rootEnv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Map[Symbol.DefnSym, KindedAst.Def] = {
-    changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn, KindEnv.empty, root))))
+  private def visitDefs(root: ResolvedAst.Root, oldRoot: KindedAst.Root, changeSet: ChangeSet)(implicit
+    rootEnv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.DefnSym, KindedAst.Def] = {
+    changeSet.updateStaleValues(root.defs, oldRoot.defs)(ParOps.parMapValues(_)(defn =>
+      flix.profile(defn.sym, defn.loc)(visitDef(defn, KindEnv.empty, root))
+    ))
   }
 
   /**
     * Performs kinding on the given def under the given kind environment.
     */
-  private def visitDef(def0: ResolvedAst.Declaration.Def, kenv0: KindEnv, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Def = def0 match {
+  private def visitDef(def0: ResolvedAst.Declaration.Def, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Def = def0 match {
     case ResolvedAst.Declaration.Def(sym, spec0, exp0, loc) =>
       // For a top-level def the spec and its kind environment were already computed
       // in `visitDefSpecs`, so we reuse them. Instance defs are not in
       // `defSpecs`, so we compute them here under the given `kenv0`.
-      val (spec, kenv) = renv.defSpecs.getOrElse(sym, {
-        val kenv = getKindEnvFromSpec(spec0, kenv0, root)
-        (visitSpec(spec0, Nil, None, kenv, root), kenv)
-      })
+      val (spec, kenv) = renv.defSpecs.getOrElse(
+        sym, {
+          val kenv = getKindEnvFromSpec(spec0, kenv0, root)
+          (visitSpec(spec0, Nil, None, kenv, root), kenv)
+        }
+      )
       val exp = visitExp(exp0, kenv, root)(RegionScope.Top, renv, declKinds, sctx, flix)
       KindedAst.Def(sym, spec, exp, loc)
   }
@@ -348,14 +475,22 @@ object Kinder {
     * variable against: its declared type is kinded under an empty kind environment,
     * the same way a struct field's type is.
     */
-  private def visitVals(root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Map[Symbol.ValSym, KindedAst.Val] = {
+  private def visitVals(root: ResolvedAst.Root)(implicit
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Map[Symbol.ValSym, KindedAst.Val] = {
     ParOps.parMapValues(root.vals)(visitVal(_, root))
   }
 
   /**
     * Performs kinding on the given val.
     */
-  private def visitVal(val0: ResolvedAst.Declaration.Val, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Val = val0 match {
+  private def visitVal(
+    val0: ResolvedAst.Declaration.Val,
+    root: ResolvedAst.Root
+  )(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Val = val0 match {
     case ResolvedAst.Declaration.Val(sym, doc, ann, mod, tpe0, exp0, loc) =>
       val tpe = visitType(tpe0, Kind.Star, KindEnv.empty, root)
       val exp = visitExp(exp0, KindEnv.empty, root)(RegionScope.Top, renv, declKinds, sctx, flix)
@@ -365,7 +500,12 @@ object Kinder {
   /**
     * Performs kinding on the given sig under the given kind environment.
     */
-  private def visitSig(sig0: ResolvedAst.Declaration.Sig, traitTparam: KindedAst.TypeParam, kenv0: KindEnv, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Sig = sig0 match {
+  private def visitSig(
+    sig0: ResolvedAst.Declaration.Sig,
+    traitTparam: KindedAst.TypeParam,
+    kenv0: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Sig = sig0 match {
     case ResolvedAst.Declaration.Sig(sym, spec0, exp0, loc) =>
       val kenv = getKindEnvFromSpec(spec0, kenv0, root)
       val spec = visitSpec(spec0, List(traitTparam.sym), None, kenv, root)
@@ -376,7 +516,13 @@ object Kinder {
   /**
     * Performs kinding on the given effect operation under the given kind environment.
     */
-  private def visitOp(op: ResolvedAst.Declaration.Op, tparams: List[KindedAst.TypeParam], eff: Type, kenv0: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Op = op match {
+  private def visitOp(
+    op: ResolvedAst.Declaration.Op,
+    tparams: List[KindedAst.TypeParam],
+    eff: Type,
+    kenv0: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Op = op match {
     case ResolvedAst.Declaration.Op(sym, spec0, loc) =>
       val kenv = inferSpec(spec0, kenv0, root)
       val spec = visitSpec(spec0, tparams.map(_.sym), Some(eff), kenv, root)
@@ -389,7 +535,13 @@ object Kinder {
     * Adds `quantifiers` to the generated scheme's quantifier list.
     * Adds `effect` to the generated scheme's effect set
     */
-  private def visitSpec(spec0: ResolvedAst.Spec, quantifiers: List[Symbol.KindedTypeVarSym], effect: Option[Type], kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Spec = spec0 match {
+  private def visitSpec(
+    spec0: ResolvedAst.Spec,
+    quantifiers: List[Symbol.KindedTypeVarSym],
+    effect: Option[Type],
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Spec = spec0 match {
     case ResolvedAst.Spec(doc, ann, mod, tparams0, fparams0, tpe0, eff0, tconstrs0, econstrs0) =>
       val tparams = tparams0.map(visitTypeParam(_, kenv))
       val fparams = fparams0.map(visitFormalParam(_, kenv, root))
@@ -421,7 +573,11 @@ object Kinder {
   /**
     * Performs kinding on the given associated type signature under the given kind environment.
     */
-  private def visitAssocTypeSig(s0: ResolvedAst.Declaration.AssocTypeSig, kenv: KindEnv, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.AssocTypeSig = s0 match {
+  private def visitAssocTypeSig(
+    s0: ResolvedAst.Declaration.AssocTypeSig,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.AssocTypeSig = s0 match {
     case ResolvedAst.Declaration.AssocTypeSig(doc, mod, sym, tparam0, kind, tpe0, loc) =>
       val tparam = visitTypeParam(tparam0, kenv)
       val tpe = tpe0.map(visitType(_, kind, kenv, root))
@@ -431,7 +587,12 @@ object Kinder {
   /**
     * Performs kinding on the given associated type definition under the given kind environment.
     */
-  private def visitAssocTypeDef(d0: ResolvedAst.Declaration.AssocTypeDef, trtKind: Kind, kenv: KindEnv, root: ResolvedAst.Root)(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.AssocTypeDef = d0 match {
+  private def visitAssocTypeDef(
+    d0: ResolvedAst.Declaration.AssocTypeDef,
+    trtKind: Kind,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.AssocTypeDef = d0 match {
     case ResolvedAst.Declaration.AssocTypeDef(doc, mod, symUse, arg0, tpe0, loc) =>
       val trt = root.traits(symUse.sym.trt)
       val assocSig = trt.assocs.find(assoc => assoc.sym == symUse.sym).get
@@ -444,7 +605,13 @@ object Kinder {
   /**
     * Performs kinding on the given expression under the given kind environment.
     */
-  private def visitExp(exp00: ResolvedAst.Expr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Expr = {
+  private def visitExp(exp00: ResolvedAst.Expr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Expr = {
     exp00 match {
       case ResolvedAst.Expr.Var(sym, loc) =>
         KindedAst.Expr.Var(sym, loc)
@@ -604,7 +771,13 @@ object Kinder {
   }
 
   /** Performs kinding on the application `exp0` under the kind environment `kenv0`. */
-  private def visitApplyExpr(exp0: ResolvedAst.Expr.ApplyExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Expr = exp0 match {
+  private def visitApplyExpr(exp0: ResolvedAst.Expr.ApplyExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Expr = exp0 match {
     case ResolvedAst.Expr.ApplyClo(exp10, exp20, loc) =>
       val exp1 = visitExp(exp10, kenv0, root)
       val exp2 = visitExp(exp20, kenv0, root)
@@ -628,7 +801,13 @@ object Kinder {
   }
 
   /** Performs kinding on the data expression `exp0` under the kind environment `kenv0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(exp0: ResolvedAst.Expr.DataExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Expr = exp0 match {
+  private def visitDataExpr(exp0: ResolvedAst.Expr.DataExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Expr = exp0 match {
     case ResolvedAst.Expr.Tag(symUse, exps0, loc) =>
       val exps = exps0.map(visitExp(_, kenv0, root))
       KindedAst.Expr.Tag(symUse, exps, loc)
@@ -732,7 +911,13 @@ object Kinder {
   }
 
   /** Performs kinding on the Java interop expression `exp0` under the kind environment `kenv0`. */
-  private def visitJvmExpr(exp0: ResolvedAst.Expr.JvmExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Expr = exp0 match {
+  private def visitJvmExpr(exp0: ResolvedAst.Expr.JvmExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Expr = exp0 match {
     case ResolvedAst.Expr.InvokeConstructor(clazz, exps0, loc) =>
       val exps = exps0.map(visitExp(_, kenv0, root))
       KindedAst.Expr.InvokeConstructor(clazz, exps, loc)
@@ -779,7 +964,13 @@ object Kinder {
   }
 
   /** Performs kinding on the channel or concurrency expression `exp0` under the kind environment `kenv0`. */
-  private def visitChannelExpr(exp0: ResolvedAst.Expr.ChannelExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Expr = exp0 match {
+  private def visitChannelExpr(exp0: ResolvedAst.Expr.ChannelExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Expr = exp0 match {
     case ResolvedAst.Expr.NewChannel(exp0, loc) =>
       val exp = visitExp(exp0, kenv0, root)
       KindedAst.Expr.NewChannel(exp, loc)
@@ -815,7 +1006,13 @@ object Kinder {
   }
 
   /** Performs kinding on the Datalog expression `exp0` under the kind environment `kenv0`. */
-  private def visitFixpointExpr(exp0: ResolvedAst.Expr.FixpointExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Expr = exp0 match {
+  private def visitFixpointExpr(exp0: ResolvedAst.Expr.FixpointExpr, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Expr = exp0 match {
     case ResolvedAst.Expr.FixpointConstraintSet(cs0, loc) =>
       val cs = cs0.map(visitConstraint(_, kenv0, root))
       KindedAst.Expr.FixpointConstraintSet(cs, loc)
@@ -855,7 +1052,13 @@ object Kinder {
   /**
     * Performs kinding on the given match rule under the given kind environment.
     */
-  private def visitMatchRule(rule0: ResolvedAst.MatchRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.MatchRule = rule0 match {
+  private def visitMatchRule(rule0: ResolvedAst.MatchRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.MatchRule = rule0 match {
     case ResolvedAst.MatchRule(pat0, guard0, exp0, loc) =>
       val pat = visitPattern(pat0, kenv, root)
       val guard = guard0.map(visitExp(_, kenv, root))
@@ -866,7 +1069,13 @@ object Kinder {
   /**
     * Performs kinding on the given ext match rule under the given kind environment.
     */
-  private def visitExtMatchRule(rule0: ResolvedAst.ExtMatchRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.ExtMatchRule = rule0 match {
+  private def visitExtMatchRule(rule0: ResolvedAst.ExtMatchRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.ExtMatchRule = rule0 match {
     case ResolvedAst.ExtMatchRule(pat0, exp0, loc) =>
       val pat = visitExtPattern(pat0)
       val exp = visitExp(exp0, kenv, root)
@@ -876,7 +1085,17 @@ object Kinder {
   /**
     * Performs kinding on the given relational choice rule under the given kind environment.
     */
-  private def visitRestrictableChooseRule(rule0: ResolvedAst.RestrictableChooseRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.RestrictableChooseRule = rule0 match {
+  private def visitRestrictableChooseRule(
+    rule0: ResolvedAst.RestrictableChooseRule,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.RestrictableChooseRule = rule0 match {
     case ResolvedAst.RestrictableChooseRule(pat0, exp0) =>
       val pat = visitRestrictableChoosePattern(pat0)
       val exp = visitExp(exp0, kenv, root)
@@ -886,7 +1105,13 @@ object Kinder {
   /**
     * Performs kinding on the given catch rule under the given kind environment.
     */
-  private def visitCatchRule(rule0: ResolvedAst.CatchRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.CatchRule = rule0 match {
+  private def visitCatchRule(rule0: ResolvedAst.CatchRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.CatchRule = rule0 match {
     case ResolvedAst.CatchRule(sym, clazz, exp0, loc) =>
       val exp = visitExp(exp0, kenv, root)
       KindedAst.CatchRule(sym, clazz, exp, loc)
@@ -895,7 +1120,13 @@ object Kinder {
   /**
     * Performs kinding on the given handler rule under the given kind environment.
     */
-  private def visitHandlerRule(rule0: ResolvedAst.HandlerRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.HandlerRule = rule0 match {
+  private def visitHandlerRule(rule0: ResolvedAst.HandlerRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.HandlerRule = rule0 match {
     case ResolvedAst.HandlerRule(symUse, fparams0, exp0, loc) =>
       val fparams = fparams0.map(visitFormalParam(_, kenv, root))
       val exp = visitExp(exp0, kenv, root)
@@ -905,7 +1136,14 @@ object Kinder {
   /**
     * Performs kinding on the given select channel rule under the given kind environment.
     */
-  private def visitSelectChannelRule(rule0: ResolvedAst.SelectChannelRule, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.SelectChannelRule = rule0 match {
+  private def visitSelectChannelRule(rule0: ResolvedAst.SelectChannelRule, kenv: KindEnv, root: ResolvedAst.Root)(
+    implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.SelectChannelRule = rule0 match {
     case ResolvedAst.SelectChannelRule(sym, chan0, exp0, loc) =>
       val chan = visitExp(chan0, kenv, root)
       val exp = visitExp(exp0, kenv, root)
@@ -915,34 +1153,35 @@ object Kinder {
   /**
     * Performs kinding on the given pattern under the given kind environment.
     */
-  private def visitPattern(pat00: ResolvedAst.Pattern, kenv: KindEnv, root: ResolvedAst.Root): KindedAst.Pattern = pat00 match {
-    case ResolvedAst.Pattern.Wild(loc) =>
-      KindedAst.Pattern.Wild(loc)
+  private def visitPattern(pat00: ResolvedAst.Pattern, kenv: KindEnv, root: ResolvedAst.Root): KindedAst.Pattern =
+    pat00 match {
+      case ResolvedAst.Pattern.Wild(loc) =>
+        KindedAst.Pattern.Wild(loc)
 
-    case ResolvedAst.Pattern.Var(sym, loc) =>
-      KindedAst.Pattern.Var(sym, loc)
+      case ResolvedAst.Pattern.Var(sym, loc) =>
+        KindedAst.Pattern.Var(sym, loc)
 
-    case ResolvedAst.Pattern.Cst(cst, loc) => KindedAst.Pattern.Cst(cst, loc)
-    case ResolvedAst.Pattern.Tag(symUse, pats0, loc) =>
-      val pats = pats0.map(visitPattern(_, kenv, root))
-      KindedAst.Pattern.Tag(symUse, pats, loc)
+      case ResolvedAst.Pattern.Cst(cst, loc) => KindedAst.Pattern.Cst(cst, loc)
+      case ResolvedAst.Pattern.Tag(symUse, pats0, loc) =>
+        val pats = pats0.map(visitPattern(_, kenv, root))
+        KindedAst.Pattern.Tag(symUse, pats, loc)
 
-    case ResolvedAst.Pattern.Tuple(pats0, loc) =>
-      val pats = pats0.map(visitPattern(_, kenv, root))
-      KindedAst.Pattern.Tuple(pats, loc)
+      case ResolvedAst.Pattern.Tuple(pats0, loc) =>
+        val pats = pats0.map(visitPattern(_, kenv, root))
+        KindedAst.Pattern.Tuple(pats, loc)
 
-    case ResolvedAst.Pattern.Record(pats0, pat0, loc) =>
-      val pats = pats0.map {
-        case ResolvedAst.Pattern.Record.RecordLabelPattern(label, pat1, loc1) =>
-          val pat = visitPattern(pat1, kenv, root)
-          KindedAst.Pattern.Record.RecordLabelPattern(label, pat, loc1)
-      }
-      val pat = visitPattern(pat0, kenv, root)
-      KindedAst.Pattern.Record(pats, pat, loc)
+      case ResolvedAst.Pattern.Record(pats0, pat0, loc) =>
+        val pats = pats0.map {
+          case ResolvedAst.Pattern.Record.RecordLabelPattern(label, pat1, loc1) =>
+            val pat = visitPattern(pat1, kenv, root)
+            KindedAst.Pattern.Record.RecordLabelPattern(label, pat, loc1)
+        }
+        val pat = visitPattern(pat0, kenv, root)
+        KindedAst.Pattern.Record(pats, pat, loc)
 
-    case ResolvedAst.Pattern.Error(loc) =>
-      KindedAst.Pattern.Error(loc)
-  }
+      case ResolvedAst.Pattern.Error(loc) =>
+        KindedAst.Pattern.Error(loc)
+    }
 
   /**
     * Performs kinding on the given ext pattern under the given kind environment.
@@ -979,7 +1218,8 @@ object Kinder {
   /**
     * Performs kinding on the given restrictable choice pattern under the given kind environment.
     */
-  private def visitRestrictableChoosePattern(pat00: ResolvedAst.RestrictableChoosePattern): KindedAst.RestrictableChoosePattern = pat00 match {
+  private def visitRestrictableChoosePattern(pat00: ResolvedAst.RestrictableChoosePattern)
+    : KindedAst.RestrictableChoosePattern = pat00 match {
     case ResolvedAst.RestrictableChoosePattern.Tag(symUse, pats0, loc) =>
       val pats = pats0.map(visitRestrictableChoosePatternVarOrWild)
       KindedAst.RestrictableChoosePattern.Tag(symUse, pats, loc)
@@ -991,7 +1231,8 @@ object Kinder {
   /**
     * Performs kinding on the given restrictable choice pattern under the given kind environment.
     */
-  private def visitRestrictableChoosePatternVarOrWild(pat0: ResolvedAst.RestrictableChoosePattern.VarOrWild): KindedAst.RestrictableChoosePattern.VarOrWild = pat0 match {
+  private def visitRestrictableChoosePatternVarOrWild(pat0: ResolvedAst.RestrictableChoosePattern.VarOrWild)
+    : KindedAst.RestrictableChoosePattern.VarOrWild = pat0 match {
     case ResolvedAst.RestrictableChoosePattern.Wild(loc) =>
       KindedAst.RestrictableChoosePattern.Wild(loc)
 
@@ -1005,7 +1246,13 @@ object Kinder {
   /**
     * Performs kinding on the given constraint under the given kind environment.
     */
-  private def visitConstraint(constraint0: ResolvedAst.Constraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Constraint = constraint0 match {
+  private def visitConstraint(constraint0: ResolvedAst.Constraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Constraint = constraint0 match {
     case ResolvedAst.Constraint(cparams0, head0, body0, loc) =>
       val cparams = cparams0.map(visitConstraintParam)
       val head = visitHeadPredicate(head0, kenv, root)
@@ -1023,7 +1270,13 @@ object Kinder {
   /**
     * Performs kinding on the given head predicate under the given kind environment.
     */
-  private def visitHeadPredicate(pred0: ResolvedAst.Predicate.Head, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Predicate.Head = pred0 match {
+  private def visitHeadPredicate(pred0: ResolvedAst.Predicate.Head, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Predicate.Head = pred0 match {
     case ResolvedAst.Predicate.Head.Atom(pred, den, terms0, loc) =>
       val terms = terms0.map(visitExp(_, kenv, root))
       KindedAst.Predicate.Head.Atom(pred, den, terms, loc)
@@ -1032,7 +1285,13 @@ object Kinder {
   /**
     * Performs kinding on the given body predicate under the given kind environment.
     */
-  private def visitBodyPredicate(pred0: ResolvedAst.Predicate.Body, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.Predicate.Body = pred0 match {
+  private def visitBodyPredicate(pred0: ResolvedAst.Predicate.Body, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.Predicate.Body = pred0 match {
     case ResolvedAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms0, loc) =>
       val terms = terms0.map(visitPattern(_, kenv, root))
       KindedAst.Predicate.Body.Atom(pred, den, polarity, fixity, terms, loc)
@@ -1049,7 +1308,9 @@ object Kinder {
   /**
     * Performs kinding on the given type variable under the given kind environment, with `expectedKind` expected from context.
     */
-  private def visitTypeVar(tvar: UnkindedType.Var, expectedKind: Kind, kenv: KindEnv)(implicit sctx: SharedContext): Type.Var = tvar match {
+  private def visitTypeVar(tvar: UnkindedType.Var, expectedKind: Kind, kenv: KindEnv)(implicit
+    sctx: SharedContext
+  ): Type.Var = tvar match {
     case UnkindedType.Var(sym0, loc) =>
       val sym = visitTypeVarSym(sym0, expectedKind, kenv, loc)
       Type.Var(sym, loc)
@@ -1058,7 +1319,12 @@ object Kinder {
   /**
     * Performs kinding on the given type variable symbol under the given kind environment, with `expectedKind` expected from context.
     */
-  private def visitTypeVarSym(sym: Symbol.UnkindedTypeVarSym, expectedKind: Kind, kenv: KindEnv, loc: SourceLocation)(implicit sctx: SharedContext): Symbol.KindedTypeVarSym = {
+  private def visitTypeVarSym(
+    sym: Symbol.UnkindedTypeVarSym,
+    expectedKind: Kind,
+    kenv: KindEnv,
+    loc: SourceLocation
+  )(implicit sctx: SharedContext): Symbol.KindedTypeVarSym = {
     kenv.map.get(sym) match {
       // Case 1: we don't know about this kind, just ascribe it with what the context expects
       case None => sym.withKind(expectedKind)
@@ -1074,13 +1340,17 @@ object Kinder {
     }
   }
 
-
   /**
     * Performs kinding on the given type under the given kind environment, with `expectedKind` expected from context.
     * This is roughly analogous to the reassembly of expressions under a type environment, except that:
     *   - Kind errors may be discovered here as they may not have been found during inference (or inference may not have happened at all).
     */
-  private def visitType(tpe0: UnkindedType, expectedKind: Kind, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Type = tpe0 match {
+  private def visitType(tpe0: UnkindedType, expectedKind: Kind, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Type = tpe0 match {
     case tvar: UnkindedType.Var => visitTypeVar(tvar, expectedKind, kenv)
 
     case UnkindedType.Cst(cst, loc) =>
@@ -1121,7 +1391,9 @@ object Kinder {
       taenv.aliases(cst.sym) match {
         case KindedAst.TypeAlias(_, _, _, _, tparams, tpe, _) =>
           // tparams.length == args0.length because Resolver checks for full application
-          val args = ListOps.zip(tparams, args0).map { case (tparam, arg) => visitType(arg, tparam.sym.kind, kenv, root) }
+          val args = ListOps.zip(tparams, args0).map { case (tparam, arg) =>
+            visitType(arg, tparam.sym.kind, kenv, root)
+          }
           val t = visitType(t0, tpe.kind, kenv, root)
           unify(t.kind, expectedKind) match {
             case Some(_) => Type.Alias(cst, args, t, loc)
@@ -1252,7 +1524,6 @@ object Kinder {
         case Some(_) => throw InternalCompilerException("unexpected non-case set kind", loc)
       }
 
-
     case UnkindedType.CaseComplement(t0, loc) =>
       val t = visitType(t0, Kind.WildCaseSet, kenv, root)
       unify(t.kind, expectedKind) match {
@@ -1285,7 +1556,6 @@ object Kinder {
         case Some(_) => throw InternalCompilerException("unexpected failed kind unification", loc)
       }
 
-
     case UnkindedType.CaseIntersection(t10, t20, loc) =>
       // Get the component types.
       val t1 = visitType(t10, Kind.WildCaseSet, kenv, root)
@@ -1308,13 +1578,13 @@ object Kinder {
         case Some(_) => throw InternalCompilerException("unexpected failed kind unification", loc)
       }
 
-
     case UnkindedType.Error(loc) => Type.freshError(expectedKind, loc)
 
     case _: UnkindedType.UnappliedAlias => throw InternalCompilerException("unexpected unapplied alias", tpe0.loc)
-    case _: UnkindedType.UnappliedAssocType => throw InternalCompilerException("unexpected unapplied associated type", tpe0.loc)
-    case _: UnkindedType.UnappliedNative => throw InternalCompilerException("unexpected unapplied native type", tpe0.loc)
-
+    case _: UnkindedType.UnappliedAssocType =>
+      throw InternalCompilerException("unexpected unapplied associated type", tpe0.loc)
+    case _: UnkindedType.UnappliedNative =>
+      throw InternalCompilerException("unexpected unapplied native type", tpe0.loc)
 
   }
 
@@ -1360,14 +1630,24 @@ object Kinder {
   /**
     * Performs kinding on the given effect, returning None if it is absent.
     */
-  private def visitEff(tpe: UnkindedType, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): Type = {
+  private def visitEff(tpe: UnkindedType, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): Type = {
     visitType(tpe, Kind.Eff, kenv, root)
   }
 
   /**
     * Performs kinding on the given trait constraint under the given kind environment.
     */
-  private def visitTraitConstraint(tconstr: ResolvedAst.TraitConstraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): TraitConstraint = tconstr match {
+  private def visitTraitConstraint(tconstr: ResolvedAst.TraitConstraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): TraitConstraint = tconstr match {
     case ResolvedAst.TraitConstraint(head, tpe0, loc) =>
       val traitKind = declKinds.traitKinds(head.sym)
       val t = visitType(tpe0, traitKind, kenv, root)
@@ -1379,7 +1659,14 @@ object Kinder {
     *
     * The caller is responsible for filtering out ill-shaped constraints before invoking this helper.
     */
-  private def visitEqualityConstraint(symUse: AssocTypeSymUse, arg: UnkindedType, tpe2: UnkindedType, loc: SourceLocation, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): EqualityConstraint = {
+  private def visitEqualityConstraint(
+    symUse: AssocTypeSymUse,
+    arg: UnkindedType,
+    tpe2: UnkindedType,
+    loc: SourceLocation,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): EqualityConstraint = {
     val t1 = visitType(arg, Kind.Wild, kenv, root)
     val t2 = visitType(tpe2, Kind.Wild, kenv, root)
     EqualityConstraint(symUse, t1, t2, loc)
@@ -1388,7 +1675,9 @@ object Kinder {
   /**
     * Performs kinding on the given type parameter under the given kind environment.
     */
-  private def visitTypeParam(tparam: ResolvedAst.TypeParam, kenv: KindEnv)(implicit sctx: SharedContext): KindedAst.TypeParam = {
+  private def visitTypeParam(tparam: ResolvedAst.TypeParam, kenv: KindEnv)(implicit
+    sctx: SharedContext
+  ): KindedAst.TypeParam = {
     val (name, sym0, loc) = tparam match {
       case ResolvedAst.TypeParam.Kinded(kName, kSym, _, kLoc) => (kName, kSym, kLoc)
       case ResolvedAst.TypeParam.Unkinded(uName, uSym, uLoc) => (uName, uSym, uLoc)
@@ -1401,7 +1690,9 @@ object Kinder {
   /**
     * Performs kinding on the given index parameter of the given enum sym under the given kind environment.
     */
-  private def visitIndex(index: ResolvedAst.TypeParam, `enum`: Symbol.RestrictableEnumSym, kenv: KindEnv)(implicit sctx: SharedContext): KindedAst.TypeParam = {
+  private def visitIndex(index: ResolvedAst.TypeParam, `enum`: Symbol.RestrictableEnumSym, kenv: KindEnv)(implicit
+    sctx: SharedContext
+  ): KindedAst.TypeParam = {
     val (name, sym0, loc) = index match {
       case ResolvedAst.TypeParam.Kinded(kName, kSym, _, kLoc) => (kName, kSym, kLoc)
       case ResolvedAst.TypeParam.Unkinded(uName, uSym, uLoc) => (uName, uSym, uLoc)
@@ -1415,7 +1706,12 @@ object Kinder {
   /**
     * Performs kinding on the given formal param under the given kind environment.
     */
-  private def visitFormalParam(fparam0: ResolvedAst.FormalParam, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.FormalParam = fparam0 match {
+  private def visitFormalParam(fparam0: ResolvedAst.FormalParam, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.FormalParam = fparam0 match {
     case ResolvedAst.FormalParam(sym, tpe0, loc) =>
       val (t, src) = tpe0 match {
         case None => (sym.tvar, TypeSource.Inferred)
@@ -1427,7 +1723,13 @@ object Kinder {
   /**
     * Performs kinding on the given predicate param under the given kind environment.
     */
-  private def visitPredicateParam(pparam0: ResolvedAst.PredicateParam, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.PredicateParam = pparam0 match {
+  private def visitPredicateParam(pparam0: ResolvedAst.PredicateParam, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.PredicateParam = pparam0 match {
     case ResolvedAst.PredicateParam.PredicateParamUntyped(pred, loc) =>
       val t = Type.freshVar(Kind.Predicate, loc)
       KindedAst.PredicateParam(pred, t, loc)
@@ -1444,7 +1746,13 @@ object Kinder {
   /**
     * Performs kinding on the given JVM method.
     */
-  private def visitJvmMethod(method: ResolvedAst.JvmMethod, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.JvmMethod = method match {
+  private def visitJvmMethod(method: ResolvedAst.JvmMethod, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.JvmMethod = method match {
     case ResolvedAst.JvmMethod(ann0, _, fparams0, exp0, tpe0, eff0, loc) =>
       val fparams = fparams0.map(visitFormalParam(_, kenv, root))
       val exp = visitExp(exp0, kenv, root)
@@ -1456,7 +1764,14 @@ object Kinder {
   /**
     * Performs kinding on the given JVM constructor.
     */
-  private def visitJvmConstructor(constructor: ResolvedAst.JvmConstructor, kenv: KindEnv, root: ResolvedAst.Root)(implicit scope: RegionScope, renv: RootEnv, declKinds: DeclKinds, sctx: SharedContext, flix: Flix): KindedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: ResolvedAst.JvmConstructor, kenv: KindEnv, root: ResolvedAst.Root)(
+    implicit
+    scope: RegionScope,
+    renv: RootEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext,
+    flix: Flix
+  ): KindedAst.JvmConstructor = constructor match {
     case ResolvedAst.JvmConstructor(exp0, tpe0, eff0, loc) =>
       val exp = visitExp(exp0, kenv, root)
       val eff = eff0.map(visitEff(_, kenv, root)).getOrElse(Type.Pure)
@@ -1469,7 +1784,11 @@ object Kinder {
     * A KindEnvironment is provided in case some subset of of kinds have been declared (and therefore should not be inferred),
     * as in the case of a trait type parameter used in a sig or law.
     */
-  private def inferSpec(spec0: ResolvedAst.Spec, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = spec0 match {
+  private def inferSpec(spec0: ResolvedAst.Spec, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext
+  ): KindEnv = spec0 match {
     case ResolvedAst.Spec(_, _, _, _, fparams, tpe, eff0, tconstrs, econstrs) =>
       val fparamKenv = KindEnv.merge(fparams.toList.map(inferFormalParam(_, kenv, root)))
       val tpeKenv = inferType(tpe, Kind.Star, kenv, root)
@@ -1482,17 +1801,25 @@ object Kinder {
   /**
     * Infers a kind environment from the given formal param.
     */
-  private def inferFormalParam(fparam0: ResolvedAst.FormalParam, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = fparam0 match {
+  private def inferFormalParam(fparam0: ResolvedAst.FormalParam, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext
+  ): KindEnv = fparam0 match {
     case ResolvedAst.FormalParam(_, tpe0, _) => tpe0 match {
-      case None => KindEnv.empty
-      case Some(tpe) => inferType(tpe, Kind.Star, kenv, root)
-    }
+        case None => KindEnv.empty
+        case Some(tpe) => inferType(tpe, Kind.Star, kenv, root)
+      }
   }
 
   /**
     * Infers a kind environment from the given type constraint.
     */
-  private def inferTraitConstraint(tconstr: ResolvedAst.TraitConstraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = tconstr match {
+  private def inferTraitConstraint(tconstr: ResolvedAst.TraitConstraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext
+  ): KindEnv = tconstr match {
     case ResolvedAst.TraitConstraint(head, tpe, _) =>
       val kind = declKinds.traitKinds(head.sym)
       inferType(tpe, kind, kenv: KindEnv, root)
@@ -1501,7 +1828,11 @@ object Kinder {
   /**
     * Infers a kind environment from the given equality constraint.
     */
-  private def inferEqualityConstraint(econstr: ResolvedAst.EqualityConstraint, kenv: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = econstr match {
+  private def inferEqualityConstraint(
+    econstr: ResolvedAst.EqualityConstraint,
+    kenv: KindEnv,
+    root: ResolvedAst.Root
+  )(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = econstr match {
     case ResolvedAst.EqualityConstraint(tpe1, tpe2, _) =>
       tpe1 match {
         case UnkindedType.AssocType(AssocTypeSymUse(sym, _), arg, _) =>
@@ -1524,7 +1855,11 @@ object Kinder {
     *   - There are no kind variables; kinds that cannot be determined are instead marked with [[Kind.Wild]].
     *   - Subkinding may allow a variable to be ascribed with two different kinds; the most specific is used in the returned environment.
     */
-  private def inferType(tpe: UnkindedType, expectedKind: Kind, kenv0: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = tpe.baseType match {
+  private def inferType(tpe: UnkindedType, expectedKind: Kind, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext
+  ): KindEnv = tpe.baseType match {
     // Case 1: the type constructor is a variable: all args are * and the constructor is * -> * -> * ... -> expectedType
     case tvar: UnkindedType.Var =>
       val tyconKind = kenv0.map.get(tvar.sym) match {
@@ -1641,7 +1976,8 @@ object Kinder {
 
     case _: UnkindedType.Apply => throw InternalCompilerException("unexpected type application", tpe.loc)
     case _: UnkindedType.UnappliedAlias => throw InternalCompilerException("unexpected unapplied alias", tpe.loc)
-    case _: UnkindedType.UnappliedAssocType => throw InternalCompilerException("unexpected unapplied associated type", tpe.loc)
+    case _: UnkindedType.UnappliedAssocType =>
+      throw InternalCompilerException("unexpected unapplied associated type", tpe.loc)
     case _: UnkindedType.UnappliedNative => throw InternalCompilerException("unexpected unapplied native type", tpe.loc)
   }
 
@@ -1665,11 +2001,12 @@ object Kinder {
   /**
     * Gets a kind environment from the type param, defaulting the to kind of the given enum's tags if it is unkinded.
     */
-  private def getKindEnvFromIndex(index0: ResolvedAst.TypeParam, sym: Symbol.RestrictableEnumSym): KindEnv = index0 match {
-    case ResolvedAst.TypeParam.Kinded(_, kSym, kind, _) => KindEnv.singleton(kSym -> kind)
-    case ResolvedAst.TypeParam.Unkinded(_, uSym, _) => KindEnv.singleton(uSym -> Kind.CaseSet(sym))
-    case ResolvedAst.TypeParam.Implicit(_, _, _) => KindEnv.empty
-  }
+  private def getKindEnvFromIndex(index0: ResolvedAst.TypeParam, sym: Symbol.RestrictableEnumSym): KindEnv =
+    index0 match {
+      case ResolvedAst.TypeParam.Kinded(_, kSym, kind, _) => KindEnv.singleton(kSym -> kind)
+      case ResolvedAst.TypeParam.Unkinded(_, uSym, _) => KindEnv.singleton(uSym -> Kind.CaseSet(sym))
+      case ResolvedAst.TypeParam.Implicit(_, _, _) => KindEnv.empty
+    }
 
   /**
     * Gets a kind environment from the type param, defaulting to `Kind.Eff` if it is unspecified
@@ -1683,7 +2020,11 @@ object Kinder {
   /**
     * Gets a kind environment from the spec.
     */
-  private def getKindEnvFromSpec(spec0: ResolvedAst.Spec, kenv0: KindEnv, root: ResolvedAst.Root)(implicit taenv: TypeAliasEnv, declKinds: DeclKinds, sctx: SharedContext): KindEnv = spec0 match {
+  private def getKindEnvFromSpec(spec0: ResolvedAst.Spec, kenv0: KindEnv, root: ResolvedAst.Root)(implicit
+    taenv: TypeAliasEnv,
+    declKinds: DeclKinds,
+    sctx: SharedContext
+  ): KindEnv = spec0 match {
     case ResolvedAst.Spec(_, _, _, tparams0, _, _, _, _, _) =>
       // first get the kenv from the declared tparams
       val kenv1 = getKindEnvFromTypeParams(tparams0)
@@ -1705,7 +2046,7 @@ object Kinder {
       } else {
         // tparams default to zero except for the region param
         tparams0 match {
-          case tparams@(_ :: _) =>
+          case tparams @ (_ :: _) =>
             val kenv1 = getKindEnvFromTypeParams(tparams.init)
             val kenv2 = getKindEnvFromRegion(tparams.last)
             KindEnv.disjointAppend(kenv1, kenv2)
@@ -1738,6 +2079,7 @@ object Kinder {
     * A mapping from type variables to kinds.
     */
   private object KindEnv {
+
     /**
       * The empty kind environment.
       */
@@ -1788,21 +2130,22 @@ object Kinder {
   }
 
   private case class KindEnv(map: Map[Symbol.UnkindedTypeVarSym, Kind]) {
+
     /**
       * Adds the given mapping to the kind environment.
       */
     def +(tvar: Symbol.UnkindedTypeVarSym, kind: Kind)(implicit sctx: SharedContext): KindEnv = {
       map.get(tvar) match {
         case Some(kind0) => unify(kind0, kind) match {
-          // The kind is unchanged: reuse this environment rather than rebuilding the map.
-          case Some(minKind) if minKind == kind0 => this
-          case Some(minKind) => KindEnv(map + (tvar -> minKind))
-          case None =>
-            val e = KindError.MismatchedKinds(kind0, kind, tvar.loc)
-            sctx.errors.add(e)
-            // We keep the existing kind0 mapping, so the environment is unchanged.
-            this
-        }
+            // The kind is unchanged: reuse this environment rather than rebuilding the map.
+            case Some(minKind) if minKind == kind0 => this
+            case Some(minKind) => KindEnv(map + (tvar -> minKind))
+            case None =>
+              val e = KindError.MismatchedKinds(kind0, kind, tvar.loc)
+              sctx.errors.add(e)
+              // We keep the existing kind0 mapping, so the environment is unchanged.
+              this
+          }
         case None => KindEnv(map + (tvar -> kind))
       }
     }
@@ -1844,11 +2187,11 @@ object Kinder {
     */
   private case class SharedContext(errors: ConcurrentLinkedQueue[KindError])
 
-
   /**
     * Companion object for [[DeclKinds]].
     */
   private object DeclKinds {
+
     /**
       * Precomputes the kind of every declaration (enum, struct, effect, restrictable enum, and trait) in the given root.
       *
@@ -1916,7 +2259,8 @@ object Kinder {
     private def getTraitKind(trt: ResolvedAst.Declaration.Trait): Kind = trt.tparam match {
       case ResolvedAst.TypeParam.Kinded(_, _, kind, _) => kind
       case _: ResolvedAst.TypeParam.Unkinded => Kind.Star
-      case ResolvedAst.TypeParam.Implicit(_, _, loc) => throw InternalCompilerException("unexpected implicit type parameter for trait", loc)
+      case ResolvedAst.TypeParam.Implicit(_, _, loc) =>
+        throw InternalCompilerException("unexpected implicit type parameter for trait", loc)
     }
   }
 
@@ -1930,13 +2274,12 @@ object Kinder {
     * @param traitKinds            the kind of each trait.
     */
   private case class DeclKinds(
-                                enumKinds: Map[Symbol.EnumSym, Kind],
-                                structKinds: Map[Symbol.StructSym, Kind],
-                                effectKinds: Map[Symbol.EffSym, Kind],
-                                restrictableEnumKinds: Map[Symbol.RestrictableEnumSym, Kind],
-                                traitKinds: Map[Symbol.TraitSym, Kind]
-                              )
-
+    enumKinds: Map[Symbol.EnumSym, Kind],
+    structKinds: Map[Symbol.StructSym, Kind],
+    effectKinds: Map[Symbol.EffSym, Kind],
+    restrictableEnumKinds: Map[Symbol.RestrictableEnumSym, Kind],
+    traitKinds: Map[Symbol.TraitSym, Kind]
+  )
 
   /**
     * Contains kind information necessary for kinding types in the program.
@@ -1957,10 +2300,9 @@ object Kinder {
     * Contains kind information necessary for kinding the entire program.
     */
   private case class RootEnv(
-                              aliases: Map[Symbol.TypeAliasSym, KindedAst.TypeAlias],
-                              defSpecs: Map[Symbol.DefnSym, (KindedAst.Spec, KindEnv)],
-                              sigSpecs: Map[Symbol.SigSym, KindedAst.Spec]
-                            ) extends TypeAliasEnv
-
+    aliases: Map[Symbol.TypeAliasSym, KindedAst.TypeAlias],
+    defSpecs: Map[Symbol.DefnSym, (KindedAst.Spec, KindEnv)],
+    sigSpecs: Map[Symbol.SigSym, KindedAst.Spec]
+  ) extends TypeAliasEnv
 
 }

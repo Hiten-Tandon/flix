@@ -22,7 +22,12 @@ object SignatureInformation {
   }
 }
 
-case class SignatureInformation(label: String, documentation: Option[String], parameters: List[ParameterInformation], activeParameter: Int) {
+case class SignatureInformation(
+  label: String,
+  documentation: Option[String],
+  parameters: List[ParameterInformation],
+  activeParameter: Int
+) {
   def toJSON: JValue = {
     ("label" -> label) ~
       ("documentation" -> documentation) ~

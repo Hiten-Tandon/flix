@@ -19,10 +19,10 @@ object CodeActionTriggerKind {
 
     json match {
       case JInt(i) => i.toInt match {
-        case 1 => Ok(Invoked)
-        case 2 => Ok(Automatic)
-        case _ => err(json)
-      }
+          case 1 => Ok(Invoked)
+          case 2 => Ok(Automatic)
+          case _ => err(json)
+        }
       case _ => err(json)
     }
   }

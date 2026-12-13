@@ -114,7 +114,10 @@ class TestFoldingRangeProvider extends AnyFunSuite {
         |/// d
         |pub def g(): Int32 = 2
         |""".stripMargin
-    assertResult(List(FoldingRange(1, 2, FoldingRangeKind.Comment), FoldingRange(5, 6, FoldingRangeKind.Comment)))(foldingRanges(program))
+    assertResult(List(
+      FoldingRange(1, 2, FoldingRangeKind.Comment),
+      FoldingRange(5, 6, FoldingRangeKind.Comment)
+    ))(foldingRanges(program))
   }
 
   test("FoldingRange.DocAndLineComment.NotMerged") {
@@ -136,7 +139,10 @@ class TestFoldingRangeProvider extends AnyFunSuite {
         |// d
         |pub def f(): Int32 = 1
         |""".stripMargin
-    assertResult(List(FoldingRange(1, 2, FoldingRangeKind.Comment), FoldingRange(3, 4, FoldingRangeKind.Comment)))(foldingRanges(program))
+    assertResult(List(
+      FoldingRange(1, 2, FoldingRangeKind.Comment),
+      FoldingRange(3, 4, FoldingRangeKind.Comment)
+    ))(foldingRanges(program))
   }
 
 }

@@ -47,9 +47,9 @@ object TreeShaker2 {
   private def visitSym(sym: Symbol.DefnSym, root: Root): Set[Symbol.DefnSym] = root.defs.get(sym) match {
     case Some(defn) => visitExp(defn.exp)
     case None => root.clos.get(sym) match {
-      case Some(clo) => visitExp(clo.exp)
-      case None => Set.empty
-    }
+        case Some(clo) => visitExp(clo.exp)
+        case None => Set.empty
+      }
   }
 
   /** Returns the function symbols reachable from `e0`. */

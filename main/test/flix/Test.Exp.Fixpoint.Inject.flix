@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.Inject {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     enum E[a] with Eq, Order, ToString {
         case E1(a)

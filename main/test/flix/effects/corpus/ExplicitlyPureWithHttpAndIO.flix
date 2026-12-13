@@ -1,4 +1,4 @@
-def implicitlyPureWithHttpAndIO(): Int32 \ { } =
+def implicitlyPureWithHttpAndIO(): Int32 \ {} =
     let x = 123;
     println(x);
     let y = 456;

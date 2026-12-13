@@ -21,18 +21,25 @@ object DocAstFormatter {
     val Program(enums0, defs0, misc0) = p
     val enums = enums0.map {
       case Enum(_, _, sym, tparams, cases) =>
-        val tparamsf = if (tparams.isEmpty) empty else text("[") |:: sep(text(", "), tparams.map {
-          case DocAst.TypeParam(tparamSym) => text(tparamSym.text match {
-            case VarText.Absent => "?"
-            case VarText.SourceText(s) => s
-          })
-        }) |:: text("]")
-        val casesf = curly(sep(breakWith(" "), cases.map {
-          case Case(caseSym, Nil) =>
-            text("case") +: text(caseSym.name)
-          case Case(caseSym, tpes) =>
-            text("case") +: text(caseSym.name) |:: formatType(Type.Tuple(tpes), paren = false)
-        }))
+        val tparamsf = if (tparams.isEmpty) empty
+        else text("[") |:: sep(
+          text(", "),
+          tparams.map {
+            case DocAst.TypeParam(tparamSym) => text(tparamSym.text match {
+                case VarText.Absent => "?"
+                case VarText.SourceText(s) => s
+              })
+          }
+        ) |:: text("]")
+        val casesf = curly(sep(
+          breakWith(" "),
+          cases.map {
+            case Case(caseSym, Nil) =>
+              text("case") +: text(caseSym.name)
+            case Case(caseSym, tpes) =>
+              text("case") +: text(caseSym.name) |:: formatType(Type.Tuple(tpes), paren = false)
+          }
+        ))
         val d = text("enum") +: text(sym.toString) |:: tparamsf +: casesf
         ((sym.namespace :+ sym.name: Seq[String], sym.name), d)
     }
@@ -167,17 +174,20 @@ object DocAstFormatter {
       case AscriptionTpe(v, tpe) =>
         aux(v) |:: text(":") +: formatType(tpe, paren = false)
       case AscriptionEff(v, tpe0, eff0) => (tpe0, eff0) match {
-        case (Some(tpe), Some(eff)) => aux(v) |:: text(":") +: formatType(tpe, paren = false) +: text("\\") +: formatType(eff, paren = false)
-        case (None, Some(eff)) => aux(v) |:: text(":") +: formatType(DocAst.Type.Wild, paren = false) +: text("\\") +: formatType(eff, paren = false)
-        case (Some(tpe), None) => aux(v) |:: text(":") +: formatType(tpe, paren = false)
-        case (None, None) => aux(v, paren = paren)
-      }
+          case (Some(tpe), Some(eff)) => aux(v) |::
+              text(":") +: formatType(tpe, paren = false) +: text("\\") +: formatType(eff, paren = false)
+          case (None, Some(eff)) => aux(v) |::
+              text(":") +: formatType(DocAst.Type.Wild, paren = false) +: text("\\") +: formatType(eff, paren = false)
+          case (Some(tpe), None) => aux(v) |:: text(":") +: formatType(tpe, paren = false)
+          case (None, None) => aux(v, paren = paren)
+        }
       case Unsafe(d, runEff, asEff) => asEff match {
-        case Some(eff) =>
-          text("unsafe") +: formatType(runEff, paren = false) +\: text("as") +\: formatType(eff, paren = false) +: curly(format(d))
-        case None =>
-          text("unsafe") +: formatType(runEff, paren = false) +: curly(format(d))
-      }
+          case Some(eff) =>
+            text("unsafe") +: formatType(runEff, paren = false) +\: text("as") +\: formatType(eff, paren = false) +:
+              curly(format(d))
+          case None =>
+            text("unsafe") +: formatType(runEff, paren = false) +: curly(format(d))
+        }
       case DoubleKeyword(word1, d1, word2, d2E) =>
         val d2Part = d2E match {
           case Left(d2) => aux(d2, paren = false)
@@ -185,14 +195,16 @@ object DocAstFormatter {
         }
         group(text(word1) +: aux(d1, paren = false) +\: text(word2) +: d2Part)
       case DoubleKeywordPost(d1, word2, d2, word3, d3) =>
-        group(aux(d1, paren = false) +\: text(word2) +: formatType(d2, paren = false) +\: text(word3) +: formatType(d3, paren = false))
+        group(aux(d1, paren = false) +\: text(word2) +: formatType(d2, paren = false) +\: text(word3) +:
+          formatType(d3, paren = false))
       case InfixKeyword(d1, word, d2) =>
         group(aux(d1, paren = false) +\: text(word) +: formatType(d2, paren = false))
       case TryCatch(d, rules) =>
         val rs = semiSepOpt(rules.map {
           case (sym, className, rule) =>
             val rulef = aux(rule, paren = false, inBlock = true)
-            text("case") +: text(sym.toString) |:: text(":") +:
+            text("case") +: text(sym.toString) |::
+              text(":") +:
               text(className) +: text("=>") |:: breakIndent(rulef)
         })
         val bodyf = aux(d, paren = false, inBlock = true)
@@ -204,7 +216,8 @@ object DocAstFormatter {
         val rs = semiSepOpt(rules.map {
           case (sym, params, rule) =>
             val rulef = aux(rule, paren = false, inBlock = true)
-            text("def") +: text(sym.toString) |:: tuple(params.map(aux(_, paren = false))) +:
+            text("def") +: text(sym.toString) |::
+              tuple(params.map(aux(_, paren = false))) +:
               text("=") |:: breakWith(" ") |:: curlyOpen(rulef)
         })
         group(
@@ -295,11 +308,11 @@ object DocAstFormatter {
     @tailrec
     def chase(d0: Expr, acc: List[LetBinder]): (List[LetBinder], Expr) = {
       d0 match {
-        case s@Stm(_, d2) =>
+        case s @ Stm(_, d2) =>
           chase(d2, s :: acc)
-        case l@Let(_, _, _, body) =>
+        case l @ Let(_, _, _, body) =>
           chase(body, l :: acc)
-        case l@LocalDef(_, _, _, _, _, next) =>
+        case l @ LocalDef(_, _, _, _, _, next) =>
           chase(next, l :: acc)
         case other => (acc.reverse, other)
       }
@@ -312,9 +325,9 @@ object DocAstFormatter {
     @tailrec
     def chase(d0: Expr, acc: List[RecordOp]): (List[RecordOp], Option[Expr]) = {
       d0 match {
-        case re@RecordExtend(_, _, rest) =>
+        case re @ RecordExtend(_, _, rest) =>
           chase(rest, re :: acc)
-        case re@RecordRestrict(_, rest) =>
+        case re @ RecordRestrict(_, rest) =>
           chase(rest, re :: acc)
         case RecordEmpty =>
           (acc.reverse, None)
@@ -346,7 +359,7 @@ object DocAstFormatter {
         tuple(elms.map(formatType(_, paren = false)))
       case Type.ArrowEff(args0, res, eff) =>
         val args = args0 match {
-          case ts@(Type.Tuple(_) :: Nil) =>
+          case ts @ (Type.Tuple(_) :: Nil) =>
             tuple(ts.map(formatType(_, paren = false)))
           case ts =>
             tuplish(ts.map(formatType(_, paren = false)))
@@ -356,7 +369,8 @@ object DocAstFormatter {
       case Type.RecordRowEmpty =>
         text("()")
       case Type.RecordRowExtend(label, value, rest) =>
-        parens(text(label) +: text("=") +: formatType(value, paren = false) +: text("|") +\: formatType(rest, paren = false))
+        parens(text(label) +: text("=") +: formatType(value, paren = false) +: text("|") +\:
+          formatType(rest, paren = false))
       case Type.RecordOf(t) =>
         formatType(Type.App(Type.AsIs("Record"), List(t)), paren)
       case Type.RecordEmpty =>
@@ -394,12 +408,13 @@ object DocAstFormatter {
       case Type.SchemaRowEmpty =>
         text("#()")
       case Type.SchemaRowExtend(label, value, rest) =>
-        text("#") |:: parens(text(label) +: text("=") +: formatType(value, paren = false) +: text("|") +\: formatType(rest, paren = false))
+        text("#") |:: parens(text(label) +: text("=") +: formatType(value, paren = false) +: text("|") +\:
+          formatType(rest, paren = false))
       case Type.SchemaOf(t) =>
         formatType(Type.App(Type.AsIs("Schema"), List(t)), paren)
       case Type.SchemaEmpty =>
         text("#{}")
-      case se@Type.SchemaExtend(_, _, _) =>
+      case se @ Type.SchemaExtend(_, _, _) =>
         val (predicates, restOpt) = collectSchemaTypes(se)
         val predicatesf = predicates.map {
           case Type.SchemaExtend(name, Type.Tuple(elms), _) =>
@@ -471,7 +486,7 @@ object DocAstFormatter {
     @tailrec
     def chase(tpe0: Type, acc: List[Type.RecordExtend]): (List[Type.RecordExtend], Option[Type]) = {
       tpe0 match {
-        case re@Type.RecordExtend(_, _, rest) =>
+        case re @ Type.RecordExtend(_, _, rest) =>
           chase(rest, re :: acc)
         case Type.RecordEmpty =>
           (acc.reverse, None)
@@ -491,7 +506,7 @@ object DocAstFormatter {
     @tailrec
     def chase(tpe0: Type, acc: List[Type.ExtensibleExtend]): (List[Type.ExtensibleExtend], Option[Type]) = {
       tpe0 match {
-        case ee@Type.ExtensibleExtend(_, _, rest) =>
+        case ee @ Type.ExtensibleExtend(_, _, rest) =>
           chase(rest, ee :: acc)
         case Type.ExtensibleEmpty =>
           (acc.reverse, None)
@@ -511,7 +526,7 @@ object DocAstFormatter {
     @tailrec
     def chase(tpe0: Type, acc: List[Type.SchemaExtend]): (List[Type.SchemaExtend], Option[Type]) = {
       tpe0 match {
-        case se@Type.SchemaExtend(_, _, rest) =>
+        case se @ Type.SchemaExtend(_, _, rest) =>
           chase(rest, se :: acc)
         case Type.SchemaEmpty =>
           (acc.reverse, None)

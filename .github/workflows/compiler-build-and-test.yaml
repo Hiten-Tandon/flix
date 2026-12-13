@@ -1,20 +1,16 @@
 name: Compiler
-
 on:
   pull_request:
   merge_group:
   push:
-    branches: [ master ]
-
+    branches: [master]
 # Cancel previous runs if the PR is updated
 concurrency:
   cancel-in-progress: true
   group: build-${{ github.ref }}
-
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out master
         uses: actions/checkout@v5
@@ -38,10 +34,8 @@ jobs:
         timeout-minutes: 20
         # ScalaTest flags: -o = stdout reporter, C = suppress TestSucceeded, O = suppress SuiteCompleted
         run: ./mill flix.test.testForked "-oCO"
-
   build-and-test-xnewmono:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out master
         uses: actions/checkout@v5
@@ -67,10 +61,8 @@ jobs:
         env:
           XNEWMONO: "1"
         run: ./mill flix.test.testForked "-oCO"
-
   build-and-test-examples:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out master
         uses: actions/checkout@v5
@@ -93,10 +85,8 @@ jobs:
       - name: Run example tests with timeout
         timeout-minutes: 20
         run: ./mill flix.testExamples
-
   check-method-sizes:
     runs-on: ubuntu-latest
-
     steps:
       - name: Check out master
         uses: actions/checkout@v5

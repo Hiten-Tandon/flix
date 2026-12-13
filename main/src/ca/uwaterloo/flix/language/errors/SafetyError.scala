@@ -425,7 +425,8 @@ object SafetyError {
     * @param name            The name of the method with the invalid `this` parameter.
     * @param loc             The source location of the method.
     */
-  case class NewObjectIllegalThisType(clazz: ClassDesc, illegalThisType: Type, name: String, loc: SourceLocation) extends SafetyError {
+  case class NewObjectIllegalThisType(clazz: ClassDesc, illegalThisType: Type, name: String, loc: SourceLocation)
+      extends SafetyError {
     def code: ErrorCode = ErrorCode.E5356
 
     def summary: String = s"Unexpected 'this' type for method '$name'."
@@ -638,7 +639,9 @@ object SafetyError {
          |
          |${highlight(loc, "handler", fmt)}
          |
-         |${underline("Explanation:")} The effect '${sym.name}' is marked '@Unhandleable', so it cannot be handled with a 'run-with' expression.
+         |${underline(
+          "Explanation:"
+        )} The effect '${sym.name}' is marked '@Unhandleable', so it cannot be handled with a 'run-with' expression.
          |""".stripMargin
     }
   }

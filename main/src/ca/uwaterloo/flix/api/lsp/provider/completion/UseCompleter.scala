@@ -35,26 +35,39 @@ object UseCompleter {
     *
     * @param loc the location of the use.
     */
-  def getPackageCompletions(pkg: Name.Ident, id: PackageId, qn: Name.QName, loc: SourceLocation)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getPackageCompletions(pkg: Name.Ident, id: PackageId, qn: Name.QName, loc: SourceLocation)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     // A path directly after the `::` is replaced together with its package, e.g. `flixball::Ga`.
     // An item of a use many is replaced on its own, e.g. `pl` in `use flixball::Game.{name, pl}`.
     val isWholePath = qn.loc.start == SourcePosition.moveRight(SourcePosition.moveRight(pkg.loc.end))
     if (isWholePath)
-      getCompletions(qn, Range(Position.fromBegin(pkg.loc), Position.fromEnd(loc)), Some(InPackage(id, Some(Mountpoint(pkg.name)))))
+      getCompletions(
+        qn,
+        Range(Position.fromBegin(pkg.loc), Position.fromEnd(loc)),
+        Some(InPackage(id, Some(Mountpoint(pkg.name))))
+      )
     else
       getCompletions(qn, Range.from(loc), Some(InPackage(id, None)))
   }
 
-  private def getCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit root: TypedAst.Root): Iterable[Completion] = {
+  private def getCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     val namespace = namespaceOf(qn, pkg)
     val ident = qn.ident.name
     val moduleSym = Symbol.mkModuleSym(namespace)
     root.modules.get(moduleSym).map(_.children).getOrElse(Nil).collect {
-      case mod: Symbol.ModuleSym if fuzzyMatch(ident, mod.ns.last) && isAvailable(mod, pkg) => UseCompletion(render(mod, pkg), range, Priority.Medium(0), CompletionItemKind.Module)
-      case enm: Symbol.EnumSym if fuzzyMatch(ident, enm.name) && CompletionUtils.isAvailable(enm) => UseCompletion(render(enm, pkg), range, Priority.Medium(0), CompletionItemKind.Enum)
-      case eff: Symbol.EffSym if fuzzyMatch(ident, eff.name) && CompletionUtils.isAvailable(eff) => UseCompletion(render(eff, pkg), range, Priority.Medium(0), CompletionItemKind.Event)
-      case defn: Symbol.DefnSym if fuzzyMatch(ident, defn.name) && CompletionUtils.isAvailable(defn) => UseCompletion(render(defn, pkg), range, Priority.Medium(0), CompletionItemKind.Function)
-      case trt: Symbol.TraitSym if fuzzyMatch(ident, trt.name) && CompletionUtils.isAvailable(trt) => UseCompletion(render(trt, pkg), range, Priority.Medium(0), CompletionItemKind.Interface)
+      case mod: Symbol.ModuleSym if fuzzyMatch(ident, mod.ns.last) && isAvailable(mod, pkg) =>
+        UseCompletion(render(mod, pkg), range, Priority.Medium(0), CompletionItemKind.Module)
+      case enm: Symbol.EnumSym if fuzzyMatch(ident, enm.name) && CompletionUtils.isAvailable(enm) =>
+        UseCompletion(render(enm, pkg), range, Priority.Medium(0), CompletionItemKind.Enum)
+      case eff: Symbol.EffSym if fuzzyMatch(ident, eff.name) && CompletionUtils.isAvailable(eff) =>
+        UseCompletion(render(eff, pkg), range, Priority.Medium(0), CompletionItemKind.Event)
+      case defn: Symbol.DefnSym if fuzzyMatch(ident, defn.name) && CompletionUtils.isAvailable(defn) =>
+        UseCompletion(render(defn, pkg), range, Priority.Medium(0), CompletionItemKind.Function)
+      case trt: Symbol.TraitSym if fuzzyMatch(ident, trt.name) && CompletionUtils.isAvailable(trt) =>
+        UseCompletion(render(trt, pkg), range, Priority.Medium(0), CompletionItemKind.Interface)
     } ++ getSigCompletions(qn, range, pkg) ++ getOpCompletions(qn, range, pkg) ++ getTagCompletions(qn, range, pkg)
   }
 
@@ -100,7 +113,9 @@ object UseCompleter {
   /**
     * Returns a List of Completion for signatures.
     */
-  private def getSigCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit root: TypedAst.Root): Iterable[Completion] = {
+  private def getSigCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     val traitSym = Symbol.mkTraitSym(namespaceOf(qn, pkg).mkString("."))
     root.traits.get(traitSym).filter(CompletionUtils.isAvailable).map(_.sigs.collect {
       case sig if fuzzyMatch(qn.ident.name, sig.sym.name) && sig.spec.mod.isPublic =>
@@ -111,7 +126,9 @@ object UseCompleter {
   /**
     * Returns a List of Completion for ops.
     */
-  private def getOpCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit root: TypedAst.Root): Iterable[Completion] = {
+  private def getOpCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     val effectSym = Symbol.mkEffSym(namespaceOf(qn, pkg).mkString("."))
     root.effects.get(effectSym).filter(CompletionUtils.isAvailable).map(_.ops.collect {
       case op if fuzzyMatch(qn.ident.name, op.sym.name) =>
@@ -122,7 +139,9 @@ object UseCompleter {
   /**
     * Returns a List of Completion for tags.
     */
-  private def getTagCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit root: TypedAst.Root): Iterable[Completion] = {
+  private def getTagCompletions(qn: Name.QName, range: Range, pkg: Option[InPackage])(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     val enumSym = Symbol.mkEnumSym(namespaceOf(qn, pkg).mkString("."))
     root.enums.get(enumSym).filter(CompletionUtils.isAvailable).map(_.cases.values.collect {
       case tag if fuzzyMatch(qn.ident.name, tag.sym.name) =>

@@ -1,6 +1,6 @@
 mod TestMutPriorityQueue {
 
-    use Assert.{assertEq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertTrue, assertFalse}
 
     /////////////////////////////////////////////////////////////////////////////
     // emptyWithCapacity                                                       //
@@ -32,7 +32,7 @@ mod TestMutPriorityQueue {
 
     @Test
     def toString01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Char, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Char, rc]);
         assertEq(expected = "MutPriorityQueue {}", MutPriorityQueue.toString(mq))
     }
 
@@ -190,7 +190,7 @@ mod TestMutPriorityQueue {
 
     @Test
     def peek04(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         assertEq(expected = None, MutPriorityQueue.peek(mq))
     }
 
@@ -262,14 +262,14 @@ mod TestMutPriorityQueue {
 
     @Test
     def dequeue01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         discard MutPriorityQueue.dequeue(mq);
         assertEq(expected = 0, MutPriorityQueue.size(mq))
     }
 
     @Test
     def dequeue02(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         assertEq(expected = None, MutPriorityQueue.dequeue(mq))
     }
 
@@ -306,7 +306,7 @@ mod TestMutPriorityQueue {
 
     @Test
     def enqueueAll01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(Nil, mq);
         assertEq(expected = "MutPriorityQueue {}", MutPriorityQueue.toString(mq))
     }
@@ -397,7 +397,6 @@ mod TestMutPriorityQueue {
         assertEq(expected = sortedStart, resultVec)
     }
 
-
     @Test
     def forEach06(): Unit \ Assert = region rc {
         let startVec = Vector#{(8, 1), (1, 2), (2, 4), (8, 9), (8, 9), (5, 3), (6, 2), (3, 9), (2, 20)};
@@ -461,7 +460,7 @@ mod TestMutPriorityQueue {
 
     @Test
     def toList01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         assertEq(expected = Nil, MutPriorityQueue.toList(mq))
     }
 
@@ -508,7 +507,7 @@ mod TestMutPriorityQueue {
 
     @Test
     def toNel01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         assertEq(expected = None, MutPriorityQueue.toNel(mq))
     }
 
@@ -548,41 +547,41 @@ mod TestMutPriorityQueue {
 
     @Test
     def toArray01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         assertEq(expected = "Array#{}", Array.toString(MutPriorityQueue.toArray(rc, mq)))
     }
 
     @Test
     def toArray02(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueue(1, mq);
         assertEq(expected = "Array#{1}", Array.toString(MutPriorityQueue.toArray(rc, mq)))
     }
 
     @Test
     def toArray03(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(1 :: 2 :: Nil, mq);
         assertEq(expected = "Array#{2, 1}", Array.toString(MutPriorityQueue.toArray(rc, mq)))
     }
 
     @Test
     def toArray04(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(2 :: 1 :: Nil, mq);
         assertEq(expected = "Array#{2, 1}", Array.toString(MutPriorityQueue.toArray(rc, mq)))
     }
 
     @Test
     def toArray05(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil, mq);
         assertEq(expected = "Array#{8, 7, 6, 4, 3, 2, 5, 1}", Array.toString(MutPriorityQueue.toArray(rc, mq)))
     }
 
     @Test
     def toArray06(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil, mq);
         discard MutPriorityQueue.dequeue(mq);
         discard MutPriorityQueue.dequeue(mq);
@@ -595,41 +594,41 @@ mod TestMutPriorityQueue {
 
     @Test
     def toVector01(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
-        assertEq(expected = (Vector#{} : Vector[Int32]), MutPriorityQueue.toVector(mq))
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
+        assertEq(expected = (Vector#{}: Vector[Int32]), MutPriorityQueue.toVector(mq))
     }
 
     @Test
     def toVector02(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueue(1, mq);
         assertEq(expected = Vector#{1}, MutPriorityQueue.toVector(mq))
     }
 
     @Test
     def toVector03(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(1 :: 2 :: Nil, mq);
         assertEq(expected = Vector#{2, 1}, MutPriorityQueue.toVector(mq))
     }
 
     @Test
     def toVector04(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(2 :: 1 :: Nil, mq);
         assertEq(expected = Vector#{2, 1}, MutPriorityQueue.toVector(mq))
     }
 
     @Test
     def toVector05(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil, mq);
         assertEq(expected = Vector#{8, 7, 6, 4, 3, 2, 5, 1}, MutPriorityQueue.toVector(mq))
     }
 
     @Test
     def toVector06(): Unit \ Assert = region rc {
-        let mq = (MutPriorityQueue.empty(rc) : MutPriorityQueue[Int32, rc]);
+        let mq = (MutPriorityQueue.empty(rc): MutPriorityQueue[Int32, rc]);
         MutPriorityQueue.enqueueAll(1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: Nil, mq);
         discard MutPriorityQueue.dequeue(mq);
         discard MutPriorityQueue.dequeue(mq);

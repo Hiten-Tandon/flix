@@ -55,7 +55,7 @@ pub mod Util.Json.FromJson {
                 case Ok(x)  => Ok(x)
                 case Err(e) => Err(prependPath(p, e))
             }
-            case Err(e)   => Err(e)
+            case Err(e) => Err(e)
         }
 
     ///
@@ -74,9 +74,9 @@ pub mod Util.Json.FromJson {
                 case Ok(x)  => Ok(Some(x))
                 case Err(e) => Err(prependPath(p, e))
             }
-            case Err(Decode(_, MissingKey(_)))   => Ok(None)
+            case Err(Decode(_, MissingKey(_))) => Ok(None)
             case Err(Decode(_, MissingIndex(_))) => Ok(None)
-            case Err(e)                                    => Err(e)
+            case Err(e) => Err(e)
         }
 
     ///
@@ -184,7 +184,8 @@ pub mod Util.Json.FromJson {
     def traverseIndexed(v: Vector[Json]): Result[JsonError, Vector[a]] with FromJson[a] =
         Vector.traverse(
             match (i, x) -> Result.mapErr(prependStep(JsonStep.Index(i)), FromJson.fromJson(x)),
-            Vector.mapWithIndex((i, x) -> (i, x), v))
+            Vector.mapWithIndex((i, x) -> (i, x), v)
+        )
 
     // --- Instances ---
 
@@ -342,10 +343,13 @@ pub mod Util.Json.FromJson {
         pub def fromJson(j: Json): Result[JsonError, Map[k, v]] = match j {
             case JObject(m) =>
                 Map.toList(m)
-                    |> List.traverse(match (k, jv) -> forM (
-                        kp <- Option.toOk(Decode(fromList(JsonStep.Key(k) :: Nil), TypeMismatch("Map key")), FromString.fromString(k));
-                        vp <- Result.mapErr(prependStep(JsonStep.Key(k)), FromJson.fromJson(jv))
-                    ) yield (kp, vp))
+                    |> List.traverse(
+                        match (k, jv) ->
+                            forM (
+                                kp <- Option.toOk(Decode(fromList(JsonStep.Key(k) :: Nil), TypeMismatch("Map key")), FromString.fromString(k));
+                                vp <- Result.mapErr(prependStep(JsonStep.Key(k)), FromJson.fromJson(jv))
+                            ) yield (kp, vp)
+                    )
                     |> Result.map(List.toMap)
             case _ => Err(Decode(empty(), TypeMismatch("JObject")))
         }
@@ -471,15 +475,15 @@ pub mod Util.Json.FromJson {
         pub def fromJson(j: Json): Result[JsonError, (a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)] = match j {
             case JArray(v) if Vector.length(v) == 10 =>
                 forM (
-                    x1  <- Result.mapErr(prependStep(JsonStep.Index(0)), FromJson.fromJson(Vector.get(0, v)));
-                    x2  <- Result.mapErr(prependStep(JsonStep.Index(1)), FromJson.fromJson(Vector.get(1, v)));
-                    x3  <- Result.mapErr(prependStep(JsonStep.Index(2)), FromJson.fromJson(Vector.get(2, v)));
-                    x4  <- Result.mapErr(prependStep(JsonStep.Index(3)), FromJson.fromJson(Vector.get(3, v)));
-                    x5  <- Result.mapErr(prependStep(JsonStep.Index(4)), FromJson.fromJson(Vector.get(4, v)));
-                    x6  <- Result.mapErr(prependStep(JsonStep.Index(5)), FromJson.fromJson(Vector.get(5, v)));
-                    x7  <- Result.mapErr(prependStep(JsonStep.Index(6)), FromJson.fromJson(Vector.get(6, v)));
-                    x8  <- Result.mapErr(prependStep(JsonStep.Index(7)), FromJson.fromJson(Vector.get(7, v)));
-                    x9  <- Result.mapErr(prependStep(JsonStep.Index(8)), FromJson.fromJson(Vector.get(8, v)));
+                    x1 <- Result.mapErr(prependStep(JsonStep.Index(0)), FromJson.fromJson(Vector.get(0, v)));
+                    x2 <- Result.mapErr(prependStep(JsonStep.Index(1)), FromJson.fromJson(Vector.get(1, v)));
+                    x3 <- Result.mapErr(prependStep(JsonStep.Index(2)), FromJson.fromJson(Vector.get(2, v)));
+                    x4 <- Result.mapErr(prependStep(JsonStep.Index(3)), FromJson.fromJson(Vector.get(3, v)));
+                    x5 <- Result.mapErr(prependStep(JsonStep.Index(4)), FromJson.fromJson(Vector.get(4, v)));
+                    x6 <- Result.mapErr(prependStep(JsonStep.Index(5)), FromJson.fromJson(Vector.get(5, v)));
+                    x7 <- Result.mapErr(prependStep(JsonStep.Index(6)), FromJson.fromJson(Vector.get(6, v)));
+                    x8 <- Result.mapErr(prependStep(JsonStep.Index(7)), FromJson.fromJson(Vector.get(7, v)));
+                    x9 <- Result.mapErr(prependStep(JsonStep.Index(8)), FromJson.fromJson(Vector.get(8, v)));
                     x10 <- Result.mapErr(prependStep(JsonStep.Index(9)), FromJson.fromJson(Vector.get(9, v)))
                 ) yield (x1, x2, x3, x4, x5, x6, x7, x8, x9, x10)
             case _ => Err(Decode(empty(), TypeMismatch("JArray of length 10")))

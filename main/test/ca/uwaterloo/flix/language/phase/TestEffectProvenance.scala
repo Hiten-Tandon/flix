@@ -603,8 +603,10 @@ class TestEffectProvenance extends AnyFunSuite with TestUtils {
   /**
     * Asserts that the location of the single error in `result` covers exactly the source text `text`.
     */
-  private def expectErrorAt(result: (Option[TypedAst.Root], List[CompilationMessage]), text: String): Unit = result match {
-    case (_, error :: Nil) => assert(error.loc.text.contains(text), s"expected the error at '$text' but found it at ${error.loc.format}")
-    case (_, errors) => fail(s"Expected exactly one error, but found ${errors.length}.")
-  }
+  private def expectErrorAt(result: (Option[TypedAst.Root], List[CompilationMessage]), text: String): Unit =
+    result match {
+      case (_, error :: Nil) =>
+        assert(error.loc.text.contains(text), s"expected the error at '$text' but found it at ${error.loc.format}")
+      case (_, errors) => fail(s"Expected exactly one error, but found ${errors.length}.")
+    }
 }

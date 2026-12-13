@@ -1,6 +1,6 @@
 mod TestInt16 {
 
-    use Assert.{assertEq, assertTrue, assertSome, assertFalse};
+    use Assert.{assertEq, assertTrue, assertSome, assertFalse}
     use Mul.mul
 
     /////////////////////////////////////////////////////////////////////////////
@@ -225,7 +225,6 @@ mod TestInt16 {
 
     @Test
     def testBitwiseRightShift04(): Unit \ Assert = assertEq(expected = -3000i16, Int16.rightShift(-12000i16, 2))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // logicalRightShift                                                       //
@@ -756,7 +755,7 @@ mod TestInt16 {
     def flipBit10(): Unit \ Assert = assertEq(expected = -33i16, Int16.flipBit(pos = 5, -1i16))
 
     @Test
-    def flipBit11(): Unit \ Assert = assertEq(expected = (-1i16-Int16.leftShift(1i16, 13)), Int16.flipBit(pos = 13, -1i16))
+    def flipBit11(): Unit \ Assert = assertEq(expected = (-1i16 - Int16.leftShift(1i16, 13)), Int16.flipBit(pos = 13, -1i16))
 
     @Test
     def flipBit12(): Unit \ Assert = assertEq(expected = -2i16, Int16.flipBit(pos = 32, -1i16))
@@ -1107,7 +1106,7 @@ mod TestInt16 {
     def clampToInt807(): Unit \ Assert = assertEq(expected = -100i8, Int16.clampToInt8(min = -100i8, max = 100i8, Int16.minValue()))
 
     @Test
-    def clampToInt808(): Unit \ Assert = assertEq(expected = 10i8, Int16.clampToInt8(min = 10i8, max = 0i8, 5i16))      // Bad range
+    def clampToInt808(): Unit \ Assert = assertEq(expected = 10i8, Int16.clampToInt8(min = 10i8, max = 0i8, 5i16)) // Bad range
 
     /////////////////////////////////////////////////////////////////////////////
     // truncateToInt8                                                          //

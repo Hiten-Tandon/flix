@@ -7,15 +7,19 @@ import ca.uwaterloo.flix.language.ast.shared.{AnchorPosition, LocalScope, Resolu
 import ca.uwaterloo.flix.language.ast.{Name, TypedAst}
 
 object EffectCompleter {
+
   /**
     * Returns a List of Completion for effects.
     * Whether the returned completions are qualified is based on whether the name in the error is qualified.
     * When providing completions for unqualified enums that is not in scope, we will also automatically use the enum.
     */
-  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope, inHandler: Boolean)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope, inHandler: Boolean)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     if (qn.namespace.nonEmpty)
       root.effects.values.collect {
-        case effect if CompletionUtils.isAvailable(effect) && CompletionUtils.matchesName(effect.sym, qn, qualified = true) =>
+        case effect
+            if CompletionUtils.isAvailable(effect) && CompletionUtils.matchesName(effect.sym, qn, qualified = true) =>
           if (inHandler)
             HandlerCompletion(effect, range, Priority.High(0), ap, qualified = true, inScope = true)
           else
@@ -23,7 +27,8 @@ object EffectCompleter {
       }
     else {
       root.effects.values.collect({
-        case effect if CompletionUtils.isAvailable(effect) && CompletionUtils.matchesName(effect.sym, qn, qualified = false) =>
+        case effect
+            if CompletionUtils.isAvailable(effect) && CompletionUtils.matchesName(effect.sym, qn, qualified = false) =>
           val s = inScope(effect, scp)
           val priority = if (s) Priority.High(0) else Priority.Lower(0)
 

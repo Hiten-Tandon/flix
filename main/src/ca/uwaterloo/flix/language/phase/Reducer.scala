@@ -47,48 +47,50 @@ object Reducer {
   }
 
   /** Reduces `defn0`, assigning offsets to its formal parameters and local variables. */
-  private def visitDef(defn0: ErasedAst.Def)(implicit root: ErasedAst.Root, sctx: SharedContext): JvmAst.Def = defn0 match {
-    case ErasedAst.Def(ann, mod, sym, fparams0, exp, tpe, unboxedType0, loc) =>
-      implicit val lctx: LocalContext = new LocalContext(isControlImpure = Purity.isControlImpure(exp.purity))
+  private def visitDef(defn0: ErasedAst.Def)(implicit root: ErasedAst.Root, sctx: SharedContext): JvmAst.Def =
+    defn0 match {
+      case ErasedAst.Def(ann, mod, sym, fparams0, exp, tpe, unboxedType0, loc) =>
+        implicit val lctx: LocalContext = new LocalContext(isControlImpure = Purity.isControlImpure(exp.purity))
 
-      // It is important to visit parameters and variables in the order the backend expects: fparams, then lparams.
-      val fparams = fparams0.map(visitOffsetFormalParam)
-      val e = visitExpr(exp)
-      // The local parameters are only known once `visitExpr` has populated `lctx`.
-      val lparams = lctx.getLocalParams
-      val pcPoints = lctx.getPcPoints
-      val unboxedType = JvmAst.UnboxedType(unboxedType0.tpe)
-      val defn = JvmAst.Def(ann, mod, sym, fparams, lparams, pcPoints, e, tpe, unboxedType, loc)
+        // It is important to visit parameters and variables in the order the backend expects: fparams, then lparams.
+        val fparams = fparams0.map(visitOffsetFormalParam)
+        val e = visitExpr(exp)
+        // The local parameters are only known once `visitExpr` has populated `lctx`.
+        val lparams = lctx.getLocalParams
+        val pcPoints = lctx.getPcPoints
+        val unboxedType = JvmAst.UnboxedType(unboxedType0.tpe)
+        val defn = JvmAst.Def(ann, mod, sym, fparams, lparams, pcPoints, e, tpe, unboxedType, loc)
 
-      // `defn.fparams` and `defn.tpe` are both included in `defn.arrowType`.
-      sctx.addType(defn.arrowType)
-      sctx.addType(unboxedType.tpe)
+        // `defn.fparams` and `defn.tpe` are both included in `defn.arrowType`.
+        sctx.addType(defn.arrowType)
+        sctx.addType(unboxedType.tpe)
 
-      defn
-  }
+        defn
+    }
 
   /** Reduces `clo0`, assigning offsets to its captured parameters, formal parameters, and local variables. */
-  private def visitClo(clo0: ErasedAst.Clo)(implicit root: ErasedAst.Root, sctx: SharedContext): JvmAst.Clo = clo0 match {
-    case ErasedAst.Clo(sym, cparams0, fparams0, exp, tpe, loc) =>
-      implicit val lctx: LocalContext = new LocalContext(isControlImpure = Purity.isControlImpure(exp.purity))
+  private def visitClo(clo0: ErasedAst.Clo)(implicit root: ErasedAst.Root, sctx: SharedContext): JvmAst.Clo =
+    clo0 match {
+      case ErasedAst.Clo(sym, cparams0, fparams0, exp, tpe, loc) =>
+        implicit val lctx: LocalContext = new LocalContext(isControlImpure = Purity.isControlImpure(exp.purity))
 
-      // It is important to visit parameters and variables in the order the backend expects: cparams, fparams, then lparams.
-      val cparams = cparams0.map(visitOffsetFormalParam)
-      val fparams = fparams0.map(visitOffsetFormalParam)
-      val e = visitExpr(exp)
-      // The local parameters are only known once `visitExpr` has populated `lctx`.
-      val lparams = lctx.getLocalParams
-      val pcPoints = lctx.getPcPoints
-      val clo = JvmAst.Clo(sym, cparams, fparams, lparams, pcPoints, e, tpe, loc)
+        // It is important to visit parameters and variables in the order the backend expects: cparams, fparams, then lparams.
+        val cparams = cparams0.map(visitOffsetFormalParam)
+        val fparams = fparams0.map(visitOffsetFormalParam)
+        val e = visitExpr(exp)
+        // The local parameters are only known once `visitExpr` has populated `lctx`.
+        val lparams = lctx.getLocalParams
+        val pcPoints = lctx.getPcPoints
+        val clo = JvmAst.Clo(sym, cparams, fparams, lparams, pcPoints, e, tpe, loc)
 
-      // `clo.fparams` and `clo.tpe` are both included in `clo.arrowType`, but the captured parameters are not.
-      sctx.addType(clo.arrowType)
-      for (cparam <- cparams) {
-        sctx.addType(cparam.tpe)
-      }
+        // `clo.fparams` and `clo.tpe` are both included in `clo.arrowType`, but the captured parameters are not.
+        sctx.addType(clo.arrowType)
+        for (cparam <- cparams) {
+          sctx.addType(cparam.tpe)
+        }
 
-      clo
-  }
+        clo
+    }
 
   /** Reduces `enm`. */
   private def visitEnum(enm: ErasedAst.Enum): JvmAst.Enum = {
@@ -123,7 +125,11 @@ object Reducer {
   }
 
   /** Reduces `exp0`, recording its type, pc points, and local variables in the contexts. */
-  private def visitExpr(exp0: ErasedAst.Expr)(implicit lctx: LocalContext, root: ErasedAst.Root, sctx: SharedContext): JvmAst.Expr = {
+  private def visitExpr(exp0: ErasedAst.Expr)(implicit
+    lctx: LocalContext,
+    root: ErasedAst.Root,
+    sctx: SharedContext
+  ): JvmAst.Expr = {
     sctx.addType(exp0.tpe)
     exp0 match {
       case ErasedAst.Expr.Cst(cst, loc) =>
@@ -242,7 +248,9 @@ object Reducer {
   }
 
   /** Assigns the next offset to `fp`, mutating `lctx`. */
-  private def visitOffsetFormalParam(fp: ErasedAst.FormalParam)(implicit lctx: LocalContext): JvmAst.OffsetFormalParam = {
+  private def visitOffsetFormalParam(fp: ErasedAst.FormalParam)(implicit
+    lctx: LocalContext
+  ): JvmAst.OffsetFormalParam = {
     val offset = lctx.assignOffset(fp.sym, fp.tpe)
     JvmAst.OffsetFormalParam(fp.sym, offset, fp.tpe)
   }
@@ -275,8 +283,8 @@ object Reducer {
       case Some((tpe, tail)) =>
         val tail1 = tpe match {
           case Void | AnyType | Unit | Bool | Char | Float32 | Float64 | BigDecimal | Int8 | Int16 |
-               Int32 | Int64 | BigInt | String | Regex | Region | RecordEmpty | ExtensibleEmpty |
-               Native(_) | Null => tail
+              Int32 | Int64 | BigInt | String | Regex | Region | RecordEmpty | ExtensibleEmpty |
+              Native(_) | Null => tail
           case Array(elm) => tail.enqueue(elm)
           case Lazy(elm) => tail.enqueue(elm)
           case Tuple(elms) => tail.enqueueAll(elms)

@@ -7,7 +7,10 @@
 package ca.uwaterloo.flix.api.lsp.provider.completion
 
 import ca.uwaterloo.flix.api.Flix
-import ca.uwaterloo.flix.api.lsp.{Command, CompletionItem, CompletionItemKind, CompletionItemLabelDetails, InsertTextFormat, LspUtil, Position, Range, TextEdit}
+import ca.uwaterloo.flix.api.lsp.{
+  Command, CompletionItem, CompletionItemKind, CompletionItemLabelDetails, InsertTextFormat, LspUtil, Position, Range,
+  TextEdit
+}
 import ca.uwaterloo.flix.language.ast.jvm.{JavaField, JavaMethod}
 import ca.uwaterloo.flix.language.ast.shared.{AnchorPosition, QualifiedSym}
 import ca.uwaterloo.flix.language.ast.{Name, ResolvedAst, SourceLocation, Symbol, Type, TypedAst}
@@ -89,7 +92,8 @@ object Completion {
     * @param priority  the priority of the completion.
     * @param withSpace whether the completion should be followed by a space.
     */
-  case class KeywordCompletion(name: String, range: Range, priority: Priority, withSpace: Boolean = true) extends Completion {
+  case class KeywordCompletion(name: String, range: Range, priority: Priority, withSpace: Boolean = true)
+      extends Completion {
     override def toString: String = s"KeywordCompletion($name, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -129,7 +133,8 @@ object Completion {
     * @param arity    the arity of the predicate.
     * @param detail   the type of the predicate.
     */
-  case class PredicateCompletion(name: String, range: Range, priority: Priority, arity: Int, detail: String) extends Completion {
+  case class PredicateCompletion(name: String, range: Range, priority: Priority, arity: Int, detail: String)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val args = (1 until arity + 1).map(i => s"$${$i:x$i}").mkString(", ")
       CompletionItem(
@@ -170,9 +175,11 @@ object Completion {
     * @param range    the range of the completion.
     * @param priority the priority of the type.
     */
-  case class TypeBuiltinPolyCompletion(name: String, edit: String, range: Range, priority: Priority) extends Completion {
+  case class TypeBuiltinPolyCompletion(name: String, edit: String, range: Range, priority: Priority)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
-      CompletionItem(label = name,
+      CompletionItem(
+        label = name,
         sortText = Priority.toSortText(priority, name),
         textEdit = TextEdit(range, edit),
         insertTextFormat = InsertTextFormat.Snippet,
@@ -215,7 +222,14 @@ object Completion {
     * @param labelDetails  to show the namespace of class we are going to import
     * @param priority      the priority of the completion.
     */
-  case class AutoImportCompletion(name: String, qualifiedName: String, range: Range, ap: AnchorPosition, labelDetails: CompletionItemLabelDetails, priority: Priority) extends Completion {
+  case class AutoImportCompletion(
+    name: String,
+    qualifiedName: String,
+    range: Range,
+    ap: AnchorPosition,
+    labelDetails: CompletionItemLabelDetails,
+    priority: Priority
+  ) extends Completion {
     override def toString: String = s"AutoImportCompletion($name, $qualifiedName, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -240,7 +254,8 @@ object Completion {
     * @param snippet       the snippet for TextEdit.
     * @param documentation a human-readable string that represents a doc-comment.
     */
-  case class SnippetCompletion(name: String, range: Range, priority: Priority, snippet: String, documentation: String) extends Completion {
+  case class SnippetCompletion(name: String, range: Range, priority: Priority, snippet: String, documentation: String)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       CompletionItem(
         label = name,
@@ -262,7 +277,8 @@ object Completion {
     * @param range    the range of the completion.
     * @param priority the priority of the completion.
     */
-  case class MagicDefCompletion(decl: TypedAst.Def, label: String, snippet: String, range: Range, priority: Priority) extends Completion {
+  case class MagicDefCompletion(decl: TypedAst.Def, label: String, snippet: String, range: Range, priority: Priority)
+      extends Completion {
     override def toString: String = s"MagicDefCompletion(${decl.sym}, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -289,7 +305,13 @@ object Completion {
     * @param snippet       the snippet for TextEdit.
     * @param documentation a human-readable string that represents a doc-comment.
     */
-  case class MagicMatchCompletion(name: String, range: Range, priority: Priority, snippet: String, documentation: String) extends Completion {
+  case class MagicMatchCompletion(
+    name: String,
+    range: Range,
+    priority: Priority,
+    snippet: String,
+    documentation: String
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       CompletionItem(
         label = name,
@@ -330,7 +352,8 @@ object Completion {
     * @param range    the range of the completion.
     * @param priority the priority of the completion.
     */
-  case class LocalJavaClassCompletion(name: String, clazz: ClassDesc, range: Range, priority: Priority) extends Completion {
+  case class LocalJavaClassCompletion(name: String, clazz: ClassDesc, range: Range, priority: Priority)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val description = Some(ClassDescs.canonicalNameOf(clazz))
       val labelDetails = CompletionItemLabelDetails(None, description)
@@ -352,9 +375,16 @@ object Completion {
     * @param range    the range of the completion.
     * @param priority the priority of the completion.
     */
-  case class LocalDefCompletion(sym: Symbol.VarSym, fparams: Nel[ResolvedAst.FormalParam], range: Range, priority: Priority) extends Completion {
+  case class LocalDefCompletion(
+    sym: Symbol.VarSym,
+    fparams: Nel[ResolvedAst.FormalParam],
+    range: Range,
+    priority: Priority
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
-      val snippet = sym.text + fparams.zipWithIndex.map { case (fparam, idx) => s"$${${idx + 1}:${fparam.sym.text}}" }.mkString("(", ", ", ")")
+      val snippet = sym.text + fparams.zipWithIndex.map { case (fparam, idx) =>
+        s"$${${idx + 1}:${fparam.sym.text}}"
+      }.mkString("(", ", ", ")")
       CompletionItem(
         label = sym.text,
         sortText = Priority.toSortText(priority, sym.text),
@@ -376,7 +406,16 @@ object Completion {
     * @param inScope   indicate whether to the def is inScope.
     * @param ectx      the expression context.
     */
-  case class DefCompletion(decl: TypedAst.Def, namespace: String, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean, ectx: ExprContext) extends Completion {
+  case class DefCompletion(
+    decl: TypedAst.Def,
+    namespace: String,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean,
+    ectx: ExprContext
+  ) extends Completion {
     override def toString: String = s"DefCompletion(${decl.sym}, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -415,7 +454,15 @@ object Completion {
     * @param inScope            indicate whether to the enum is inScope.
     * @param withTypeParameters indicate whether to include type parameters in the completion.
     */
-  case class EnumCompletion(enm: TypedAst.Enum, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean, withTypeParameters: Boolean) extends Completion {
+  case class EnumCompletion(
+    enm: TypedAst.Enum,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean,
+    withTypeParameters: Boolean
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val qualifiedName = Completion.usePathOf(enm.sym)
       val name = if (qualified) qualifiedName else enm.sym.name
@@ -456,7 +503,14 @@ object Completion {
     * @param qualified indicate whether to use a qualified label.
     * @param inScope   indicate whether to the enum is inScope.
     */
-  case class StructCompletion(struct: TypedAst.Struct, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean) extends Completion {
+  case class StructCompletion(
+    struct: TypedAst.Struct,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val qualifiedName = Completion.usePathOf(struct.sym)
       val name = if (qualified) qualifiedName else struct.sym.name
@@ -491,7 +545,15 @@ object Completion {
     * @param inScope           indicate whether to the trait is inScope.
     * @param withTypeParameter indicate whether to include the type parameter in the completion.
     */
-  case class TraitCompletion(trt: TypedAst.Trait, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean, withTypeParameter: Boolean) extends Completion {
+  case class TraitCompletion(
+    trt: TypedAst.Trait,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean,
+    withTypeParameter: Boolean
+  ) extends Completion {
     override def toString: String = s"TraitCompletion(${trt.sym}, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -527,7 +589,14 @@ object Completion {
     * @param qualified indicate whether to use a qualified label.
     * @param inScope   indicate whether to the trait is inScope.
     */
-  case class InstanceCompletion(trt: TypedAst.Trait, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean) extends Completion {
+  case class InstanceCompletion(
+    trt: TypedAst.Trait,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val qualifiedName = Completion.usePathOf(trt.sym)
       val name = if (qualified) qualifiedName else trt.sym.name
@@ -561,7 +630,14 @@ object Completion {
     * @param qualified indicate whether to use a qualified label.
     * @param inScope   indicate whether to the effect is inScope.
     */
-  case class EffectCompletion(effect: TypedAst.Effect, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean) extends Completion {
+  case class EffectCompletion(
+    effect: TypedAst.Effect,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean
+  ) extends Completion {
     override def toString: String = s"EffectCompletion(${effect.sym}, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -594,7 +670,14 @@ object Completion {
     * @param qualified indicate whether to use a qualified label.
     * @param inScope   indicate whether to the related effect is inScope.
     */
-  case class HandlerCompletion(effect: TypedAst.Effect, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean) extends Completion {
+  case class HandlerCompletion(
+    effect: TypedAst.Effect,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val qualifiedName = Completion.usePathOf(effect.sym)
       val name = if (qualified) qualifiedName else effect.sym.name
@@ -627,7 +710,14 @@ object Completion {
     * @param qualified indicate whether to use a qualified label.
     * @param inScope   indicate whether to the type alias is inScope.
     */
-  case class TypeAliasCompletion(typeAlias: TypedAst.TypeAlias, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean) extends Completion {
+  case class TypeAliasCompletion(
+    typeAlias: TypedAst.TypeAlias,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean
+  ) extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val qualifiedName = Completion.usePathOf(typeAlias.sym)
       val name = if (qualified) qualifiedName else typeAlias.sym.name
@@ -663,7 +753,16 @@ object Completion {
     * @param inScope   indicate whether to the op is inScope.
     * @param ectx      the expression context.
     */
-  case class OpCompletion(decl: TypedAst.Op, namespace: String, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean, ectx: ExprContext) extends Completion {
+  case class OpCompletion(
+    decl: TypedAst.Op,
+    namespace: String,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean,
+    ectx: ExprContext
+  ) extends Completion {
     override def toString: String = s"OpCompletion(${decl.sym}, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -714,7 +813,7 @@ object Completion {
         detail = Some(Pretty.scheme(op.spec.declaredScheme).plain),
         documentation = Some(op.spec.doc.text),
         insertTextFormat = InsertTextFormat.Snippet,
-        kind = CompletionItemKind.Function,
+        kind = CompletionItemKind.Function
       )
     }
   }
@@ -731,7 +830,16 @@ object Completion {
     * @param inScope   indicate whether to the signature is inScope.
     * @param ectx      the expression context.
     */
-  case class SigCompletion(decl: TypedAst.Sig, namespace: String, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean, ectx: ExprContext) extends Completion {
+  case class SigCompletion(
+    decl: TypedAst.Sig,
+    namespace: String,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean,
+    ectx: ExprContext
+  ) extends Completion {
     override def toString: String = s"SigCompletion(${decl.sym}, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -773,7 +881,16 @@ object Completion {
     * @param inScope   indicate whether to the signature is inScope.
     * @param ectx      the expression context.
     */
-  case class EnumTagCompletion(tag: TypedAst.Case, namespace: String, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean, ectx: ExprContext) extends Completion {
+  case class EnumTagCompletion(
+    tag: TypedAst.Case,
+    namespace: String,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean,
+    ectx: ExprContext
+  ) extends Completion {
     override def toString: String = s"EnumTagCompletion(${tag.sym}, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -818,7 +935,14 @@ object Completion {
     * @param qualified indicate whether to use a qualified label.
     * @param inScope   indicate whether to the signature is inScope.
     */
-  case class ModuleCompletion(module: Symbol.ModuleSym, range: Range, priority: Priority, ap: AnchorPosition, qualified: Boolean, inScope: Boolean) extends Completion {
+  case class ModuleCompletion(
+    module: Symbol.ModuleSym,
+    range: Range,
+    priority: Priority,
+    ap: AnchorPosition,
+    qualified: Boolean,
+    inScope: Boolean
+  ) extends Completion {
     override def toString: String = s"ModuleCompletion($module, $priority, $range)"
 
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
@@ -848,7 +972,8 @@ object Completion {
     * @param priority           the priority of the completion.
     * @param completionItemKind the kind of the completion.
     */
-  case class UseCompletion(name: String, range: Range, priority: Priority, completionItemKind: CompletionItemKind) extends Completion {
+  case class UseCompletion(name: String, range: Range, priority: Priority, completionItemKind: CompletionItemKind)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       CompletionItem(
         label = name,
@@ -866,14 +991,15 @@ object Completion {
     * @param field    the candidate field.
     * @param priority the priority of the completion.
     */
-  case class StructFieldCompletion(field: String, symLoc: SourceLocation, tpe: Type, priority: Priority) extends Completion {
+  case class StructFieldCompletion(field: String, symLoc: SourceLocation, tpe: Type, priority: Priority)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       CompletionItem(
         label = field,
         sortText = Priority.toSortText(priority, field),
         textEdit = TextEdit(Range.from(symLoc), field),
         detail = Some(Pretty.tpe(tpe).plain),
-        kind = CompletionItemKind.Property,
+        kind = CompletionItemKind.Property
       )
     }
   }
@@ -921,7 +1047,9 @@ object Completion {
         Some("(" + argsWithNameAndType.mkString(", ") + "): " + returnType + " \\ " + returnEffect),
         None
       )
-      val text = method.ref.name + "(" + argsWithName.zipWithIndex.map { case (arg, i) => s"$${${i + 1}:$arg}" }.mkString(", ") + ")"
+      val text = method.ref.name + "(" + argsWithName.zipWithIndex.map { case (arg, i) =>
+        s"$${${i + 1}:$arg}"
+      }.mkString(", ") + ")"
       val range = Range.from(ident.loc)
 
       CompletionItem(
@@ -943,7 +1071,8 @@ object Completion {
     * @param priority the priority of the completion.
     * @param loc      the source location of the hole.
     */
-  case class HoleCompletion(sym: Symbol.VarSym, decl: TypedAst.Def, priority: Priority, loc: SourceLocation) extends Completion {
+  case class HoleCompletion(sym: Symbol.VarSym, decl: TypedAst.Def, priority: Priority, loc: SourceLocation)
+      extends Completion {
     override def toCompletionItem(implicit flix: Flix): CompletionItem = {
       val name = decl.sym.toString
       val args = decl.spec.fparams.init.zipWithIndex.map {
@@ -953,7 +1082,8 @@ object Completion {
       val snippet = s"$name($params)"
       val labelDetails = CompletionItemLabelDetails(
         Some(LspUtil.getLabelForSpec(decl.spec)),
-        None)
+        None
+      )
       CompletionItem(
         label = name,
         labelDetails = Some(labelDetails),
@@ -963,7 +1093,8 @@ object Completion {
         detail = Some(Pretty.scheme(decl.spec.declaredScheme).plain),
         documentation = Some(decl.spec.doc.text),
         insertTextFormat = InsertTextFormat.Snippet,
-        kind = CompletionItemKind.Function)
+        kind = CompletionItemKind.Function
+      )
     }
   }
 

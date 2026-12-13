@@ -38,9 +38,9 @@ def runSingleBenchmark(f: Unit -> Unit \ IO, n: Int32): Int64 \ IO =
 /// Runs the function `f` exactly `n` times.
 ///
 def iterateN(f: Unit -> Unit \ IO, n: Int32): Unit \ IO = match n {
-        case 0 => ()
-        case _ => {f(); iterateN(f, n - 1)}
-    }
+    case 0 => ()
+    case _ => { f(); iterateN(f, n - 1) }
+}
 
 ///
 /// Consumes `t` in a way that the optimizer cannot discard.

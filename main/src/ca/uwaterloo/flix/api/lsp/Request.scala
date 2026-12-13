@@ -18,6 +18,7 @@ import java.net.{URI, URISyntaxException}
   * A common super-type for language server requests.
   */
 sealed trait Request {
+
   /**
     * A unique number that identifies this specific request.
     */
@@ -40,8 +41,6 @@ object Request {
     * A request to remove the given uri.
     */
   case class RemUri(requestId: String, name: SourceName) extends Request
-
-
 
   /**
     * A request for the compiler version.
@@ -194,9 +193,6 @@ object Request {
       name <- parseSourceName(json)
     } yield Request.RemUri(id, name)
   }
-
-
-
 
   /**
     * Tries to parse the given `json` value as a [[Version]] request.

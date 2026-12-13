@@ -136,7 +136,10 @@ object EffectLockfileParser {
     * A lock file with no `packages` table locks no package, which is what a project with no Flix
     * dependencies locks.
     */
-  private def collectPackages(parser: TomlParseResult, p: Path): Result[Map[PackageId, LockedPackage], EffectLockError] = {
+  private def collectPackages(
+    parser: TomlParseResult,
+    p: Path
+  ): Result[Map[PackageId, LockedPackage], EffectLockError] = {
     val packages = try {
       parser.getTable("packages")
     } catch {
@@ -196,7 +199,12 @@ object EffectLockfileParser {
     * A table that is not there locks nothing, which is what a package with no public declaration
     * of that kind locks.
     */
-  private def collectSignatures(entry: TomlTable, identifier: String, table: String, p: Path): Result[Map[String, Sha256], EffectLockError] = {
+  private def collectSignatures(
+    entry: TomlTable,
+    identifier: String,
+    table: String,
+    p: Path
+  ): Result[Map[String, Sha256], EffectLockError] = {
     val signatures = try {
       entry.getTable(table)
     } catch {
@@ -216,7 +224,13 @@ object EffectLockfileParser {
   /**
     * Returns the hash that `signatures`, the `table` of the package `identifier`, holds for `sym`.
     */
-  private def collectHash(signatures: TomlTable, identifier: String, table: String, sym: String, p: Path): Result[Sha256, EffectLockError] = {
+  private def collectHash(
+    signatures: TomlTable,
+    identifier: String,
+    table: String,
+    sym: String,
+    p: Path
+  ): Result[Sha256, EffectLockError] = {
     val property = s"$identifier.$table.$sym"
     // A symbol contains `.`, so it has to be quoted to be looked up as one key.
     val key = s"\"$sym\""

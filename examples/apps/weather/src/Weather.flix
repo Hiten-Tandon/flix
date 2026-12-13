@@ -31,7 +31,6 @@ mod Weather {
 
     }
 
-
     instance ToString[WeatherInfo] {
 
         pub def toString(weatherInfo: WeatherInfo): String =
@@ -57,11 +56,12 @@ mod Weather {
     /// from `Key` steps (a JSON pointer like `/45/day` would read `45` as an index).
     ///
     def parseWMOCode(n: Int32): Result[WeatherError, String] \ ReadFile =
-        loadJson("data/description.json") |> Result.flatMap(descriptions ->
-            decodeAtPath(JsonPath.fromList(Key("${n}") :: Key("day") :: Key("description") :: Nil), descriptions)
-            |> Result.mapErr(err -> WeatherError.JsonError(err))
-        )
-
+        loadJson("data/description.json")
+            |> Result.flatMap(
+                descriptions ->
+                    decodeAtPath(JsonPath.fromList(Key("${n}") :: Key("day") :: Key("description") :: Nil), descriptions)
+                        |> Result.mapErr(err -> WeatherError.JsonError(err))
+            )
 
     ///
     /// Handles Weather effect by getting the weather for the given location from open-meteo and parse it.
@@ -70,19 +70,22 @@ mod Weather {
         run {
             f()
         } with handler Weather {
-        def getWeather(loc, resume) =
-            let Loc.Loc(_, _, lat, lon) = loc;
-            let url = "https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code";
-            let weather = Fetch.getJson(url) |> Result.flatMap( resJson ->
-                match FromJson.fromJson(resJson) {
-                    case Result.Ok(weatherInfoPrimitive)  =>
-                        let WeatherInfoPrimitive(wmoCode, temp) = weatherInfoPrimitive;
-                        parseWMOCode(wmoCode) |> Result.flatMap( weatherCondition ->
-                            Ok(WeatherInfo.WeatherInfo(weatherCondition, temp))
-                        )
-                    case Result.Err(err) => Err(WeatherError.JsonError(err))
-                }
-            );
-            resume(weather)
+            def getWeather(loc, resume) =
+                let Loc.Loc(_, _, lat, lon) = loc;
+                let url = "https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code";
+                let weather = Fetch.getJson(url)
+                    |> Result.flatMap(
+                        resJson -> match FromJson.fromJson(resJson) {
+                            case Result.Ok(weatherInfoPrimitive) =>
+                                let WeatherInfoPrimitive(wmoCode, temp) = weatherInfoPrimitive;
+                                parseWMOCode(wmoCode)
+                                    |> Result.flatMap(
+                                        weatherCondition ->
+                                            Ok(WeatherInfo.WeatherInfo(weatherCondition, temp))
+                                    )
+                            case Result.Err(err) => Err(WeatherError.JsonError(err))
+                        }
+                    );
+                resume(weather)
         }
 }

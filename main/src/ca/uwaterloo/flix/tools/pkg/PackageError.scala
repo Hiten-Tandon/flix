@@ -16,6 +16,7 @@ import java.net.URL
 import java.nio.file.Path
 
 sealed trait PackageError {
+
   /**
     * Returns a human-readable and formatted string representation of this error.
     */
@@ -69,7 +70,7 @@ object PackageError {
     * without that asset -- a 404 can't say which, so the message names both possibilities.
     */
   case class ReleaseAssetNotFound(project: Project, version: SemVer, assetName: String, url: URL)
-    extends PackageError {
+      extends PackageError {
     override def message(f: Formatter): String =
       s"""Could not find ${f.bold(assetName)} in release ${f.bold(s"v$version")}
          |of ${f.bold(project.toString)}.
@@ -100,7 +101,7 @@ object PackageError {
     * and noise for one that already holds a token.
     */
   case class DownloadRefused(url: URL, status: Int, retryAfter: Option[String], authorized: Boolean)
-    extends PackageError {
+      extends PackageError {
     override def message(f: Formatter): String = {
       // Retry-After is delta-seconds per RFC 9110, but may also be an HTTP-date.
       val when = retryAfter match {
@@ -178,9 +179,18 @@ object PackageError {
     * @param expected   the digest that `packages.lock` records.
     * @param actual     the digest of the file that is there.
     */
-  case class MismatchedCachedDigest(identifier: PackageId, version: SemVer, asset: ReleaseAsset, path: Path, expected: Sha256, actual: Sha256) extends PackageError {
+  case class MismatchedCachedDigest(
+    identifier: PackageId,
+    version: SemVer,
+    asset: ReleaseAsset,
+    path: Path,
+    expected: Sha256,
+    actual: Sha256
+  ) extends PackageError {
     override def message(f: Formatter): String =
-      s"""The ${f.bold(asset.name)} of ${f.bold(identifier.toString)} ${f.bold(version.toString)} is not the one ${f.bold("packages.lock")} records.
+      s"""The ${f.bold(asset.name)} of ${f.bold(identifier.toString)} ${f.bold(
+          version.toString
+        )} is not the one ${f.bold("packages.lock")} records.
          |   expected: ${f.cyan(expected.toString)}
          |  but found: ${f.red(actual.toString)}
          |
@@ -204,9 +214,18 @@ object PackageError {
     * @param expected   the digest that `packages.lock` records.
     * @param actual     the digest of the file that was downloaded.
     */
-  case class MismatchedDownloadedDigest(identifier: PackageId, version: SemVer, asset: ReleaseAsset, path: Path, expected: Sha256, actual: Sha256) extends PackageError {
+  case class MismatchedDownloadedDigest(
+    identifier: PackageId,
+    version: SemVer,
+    asset: ReleaseAsset,
+    path: Path,
+    expected: Sha256,
+    actual: Sha256
+  ) extends PackageError {
     override def message(f: Formatter): String =
-      s"""The ${f.bold(asset.name)} of ${f.bold(identifier.toString)} ${f.bold(version.toString)} is not the one ${f.bold("packages.lock")} records.
+      s"""The ${f.bold(asset.name)} of ${f.bold(identifier.toString)} ${f.bold(
+          version.toString
+        )} is not the one ${f.bold("packages.lock")} records.
          |        expected: ${f.cyan(expected.toString)}
          |  but downloaded: ${f.red(actual.toString)}
          |
@@ -246,7 +265,8 @@ object PackageError {
     * @param dependency the dependency that requires a higher security level than what is allowed by the declaring manifest.
     * @param sctx       the maximum allowed security context.
     */
-  case class DepGraphSecurityError(manifest: Manifest, dependency: FlixDependency, sctx: SecurityContext) extends PackageError {
+  case class DepGraphSecurityError(manifest: Manifest, dependency: FlixDependency, sctx: SecurityContext)
+      extends PackageError {
     // TODO: Show the offending original dependency/-ies (from origin manifest)
     // TODO: Maybe collect list of errors that can all be displayed in a single error message.
     override def message(f: Formatter): String = {
@@ -256,7 +276,9 @@ object PackageError {
          |  There are several possible actions:
          |    - Remove the offending dependency
          |    - Use a different dependency.
-         |    - Increase security level. ${f.yellow("WARNING")}: This can be dangerous and may expose you to supply chain attacks.
+         |    - Increase security level. ${f.yellow(
+          "WARNING"
+        )}: This can be dangerous and may expose you to supply chain attacks.
          |""".stripMargin
     }
   }
@@ -267,7 +289,8 @@ object PackageError {
     * @param manifest the dependency that requires a stronger security context than what is allowed by the declaring manifest.
     * @param sctx     the maximum allowed security level.
     */
-  case class IllegalJavaDependencyForSctx(manifest: Manifest, dependency: Dependency, sctx: SecurityContext) extends PackageError {
+  case class IllegalJavaDependencyForSctx(manifest: Manifest, dependency: Dependency, sctx: SecurityContext)
+      extends PackageError {
     // TODO: Show the offending original dependency/-ies (from origin manifest)
     // TODO: Maybe collect list of errors that can all be displayed in a single error message.
     override def message(f: Formatter): String = {
@@ -277,7 +300,9 @@ object PackageError {
          |  There are several possible actions:
          |    - Remove the offending dependency
          |    - Use a different dependency.
-         |    - Increase security level. ${f.yellow("WARNING")}: This can be dangerous and may expose you to supply chain attacks.
+         |    - Increase security level. ${f.yellow(
+          "WARNING"
+        )}: This can be dangerous and may expose you to supply chain attacks.
          |""".stripMargin
     }
   }
@@ -290,7 +315,8 @@ object PackageError {
     * @param requirements every dependent that requires the package, paired with the
     *                     dependency declaration that states the required version.
     */
-  case class IncompatibleVersions(identifier: PackageId, requirements: List[(Manifest, FlixDependency)]) extends PackageError {
+  case class IncompatibleVersions(identifier: PackageId, requirements: List[(Manifest, FlixDependency)])
+      extends PackageError {
     override def message(f: Formatter): String = {
       val lines = requirements.map {
         case (dependent, dep) => s"    ${f.bold(dep.version.toString)} required by '${dependent.displayName}'"
@@ -383,9 +409,12 @@ object PackageError {
     * @param required   the oldest version of Flix the package can be built with.
     * @param current    the version of Flix that is running.
     */
-  case class FlixVersionTooOld(identifier: PackageId, version: SemVer, required: SemVer, current: SemVer) extends PackageError {
+  case class FlixVersionTooOld(identifier: PackageId, version: SemVer, required: SemVer, current: SemVer)
+      extends PackageError {
     override def message(f: Formatter): String =
-      s"""The package '${f.red(identifier.toString)}' ${f.bold(version.toString)} requires Flix version ${f.bold(required.toString)}, but the current version is ${f.red(current.toString)}.
+      s"""The package '${f.red(identifier.toString)}' ${f.bold(version.toString)} requires Flix version ${f.bold(
+          required.toString
+        )}, but the current version is ${f.red(current.toString)}.
          |Please upgrade to Flix ${f.bold(required.toString)} or newer.
          |""".stripMargin
   }

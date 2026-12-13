@@ -19,10 +19,10 @@ def main(): Unit \ IO =
         let statByByte = Analyse.analyseByByte(repos);
         Display.displayByByte(statByByte)
     } with Display.runWithIO
-    with Analyse.runWithGithub
-    with Github.runWithConfigHttp
-    with Config.runWithEnv
-    with Http.runWithIO
-    with Env.runWithIO
-    with AnalysisFailure.handleAnalysisFailure
-    with Exit.runWithIO
+      with Analyse.runWithGithub
+      with Github.runWithConfigHttp
+      with Config.runWithEnv
+      with Http.runWithIO
+      with Env.runWithIO
+      with AnalysisFailure.handleAnalysisFailure
+      with Exit.runWithIO

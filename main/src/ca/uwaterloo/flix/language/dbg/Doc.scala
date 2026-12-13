@@ -7,7 +7,6 @@
 
 package ca.uwaterloo.flix.language.dbg
 
-
 import scala.annotation.tailrec
 import scala.collection.mutable
 
@@ -24,6 +23,7 @@ sealed trait Doc
 object Doc {
 
   implicit class DocOps(d: Doc) {
+
     /**
       * Concatenates two docs.
       */
@@ -120,7 +120,6 @@ object Doc {
   private case class SText(s: String, d: SDoc) extends SDoc
 
   private case class SLine(i: Int, d: SDoc) extends SDoc
-
 
   /**
     * Returns the string representation of `d`.
@@ -239,7 +238,7 @@ object Doc {
     */
   def fold(f: (Doc, Doc) => Doc, d: List[Doc]): Doc = {
     // foldRight is used to avoid right-leaning doc trees.
-    foldLeft({case (x, y) => f(y, x)}, d.reverse)
+    foldLeft({ case (x, y) => f(y, x) }, d.reverse)
   }
 
   /**

@@ -1,6 +1,6 @@
 mod TestMonoid {
 
-    use Assert.assertEq;
+    use Assert.assertEq
     use Monoid.{empty, combine}
 
     /////////////////////////////////////////////////////////////////////////////
@@ -620,4 +620,3 @@ mod TestMonoid {
         assertEq(expected = Map#{1 => "A", 2 => "Bb", 3 => "Cc", 4 => "d"}, combine(Map#{1 => "A", 2 => "B", 3 => "C"}, Map#{2 => "b", 3 => "c", 4 => "d"}))
 
 }
-

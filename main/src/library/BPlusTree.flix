@@ -687,7 +687,7 @@ pub mod BPlusTree {
     pub def getOrAbort(k: k, t: BPlusTree[k, v, r]): v \ { Read[r], Write[r], Abort } with Order[k] = {
         let (leaf, stamp) = findLeaf(k, t);
         match Node.get(k, stamp, leaf, t) {
-            case None => Abort.abortWithTrace("BPlusTree.getOrAbort(): key not found")
+            case None    => Abort.abortWithTrace("BPlusTree.getOrAbort(): key not found")
             case Some(v) => v
         }
     }

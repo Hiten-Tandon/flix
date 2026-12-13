@@ -1,9 +1,7 @@
 name: Rerun on Demand
-
 on:
   issue_comment:
     types: [created]
-
 jobs:
   handle-request:
     if: github.event.issue.pull_request && contains(github.event.comment.body, '!!!rerun')
@@ -15,10 +13,12 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: >
             github.rest.pulls.get({
+
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: context.issue.number
             }).then(pull => {
+
               github.rest.actions.listWorkflowRunsForRepo({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -42,3 +42,4 @@ jobs:
                 })
               })
             });
+

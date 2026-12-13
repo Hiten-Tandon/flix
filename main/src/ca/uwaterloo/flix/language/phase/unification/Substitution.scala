@@ -15,6 +15,7 @@ import ca.uwaterloo.flix.util.collection.ListOps
   * Companion object for the [[Substitution]] class.
   */
 object Substitution {
+
   /**
     * Returns the empty substitution.
     */
@@ -78,7 +79,7 @@ case class Substitution(m: Map[Symbol.KindedTypeVarSym, Type]) {
 
     case Type.Cst(_, _) => t
 
-    case app@Type.Apply(t1, t2, loc) =>
+    case app @ Type.Apply(t1, t2, loc) =>
       // Note: While we could perform simplifications here,
       // experimental results have shown that it is not worth it.
       val x = visitType(t1)
@@ -112,7 +113,6 @@ case class Substitution(m: Map[Symbol.KindedTypeVarSym, Type]) {
       Type.UnresolvedJvmType(member, loc)
   }
 
-
   /**
     * Applies `this` substitution to the given types `ts`.
     */
@@ -139,7 +139,8 @@ case class Substitution(m: Map[Symbol.KindedTypeVarSym, Type]) {
   /**
     * Applies `this` substitution to the given equality constraint.
     */
-  def apply(ec: EqualityConstraint): EqualityConstraint = if (isEmpty) ec else ec match {
+  def apply(ec: EqualityConstraint): EqualityConstraint = if (isEmpty) ec
+  else ec match {
     case EqualityConstraint(cst, t1, t2, loc) => EqualityConstraint(cst, apply(t1), apply(t2), loc)
   }
 

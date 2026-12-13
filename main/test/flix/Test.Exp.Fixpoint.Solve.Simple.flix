@@ -5,7 +5,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveUnit(): Unit \ Assert =
         let p = #{
-            Edge((), ()). Edge((), ()). Edge((), ()). Edge((), ()).
+            Edge((), ()).
+            Edge((), ()).
+            Edge((), ()).
+            Edge((), ()).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -16,7 +19,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveBool(): Unit \ Assert =
         let p = #{
-            Edge(true, false). Edge(false, true). Edge(true, false). Edge(false, true).
+            Edge(true, false).
+            Edge(false, true).
+            Edge(true, false).
+            Edge(false, true).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -27,7 +33,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveChar(): Unit \ Assert =
         let p = #{
-            Edge('a', 'b'). Edge('b', 'c'). Edge('c', 'd'). Edge('d', 'e').
+            Edge('a', 'b').
+            Edge('b', 'c').
+            Edge('c', 'd').
+            Edge('d', 'e').
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -38,7 +47,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveInt8(): Unit \ Assert =
         let p = #{
-            Edge(1i8, 2i8). Edge(2i8, 3i8). Edge(3i8, 4i8). Edge(4i8, 5i8).
+            Edge(1i8, 2i8).
+            Edge(2i8, 3i8).
+            Edge(3i8, 4i8).
+            Edge(4i8, 5i8).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -49,7 +61,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveInt16(): Unit \ Assert =
         let p = #{
-            Edge(1i16, 2i16). Edge(2i16, 3i16). Edge(3i16, 4i16). Edge(4i16, 5i16).
+            Edge(1i16, 2i16).
+            Edge(2i16, 3i16).
+            Edge(3i16, 4i16).
+            Edge(4i16, 5i16).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -60,7 +75,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveInt32(): Unit \ Assert =
         let p = #{
-            Edge(1i32, 2i32). Edge(2i32, 3i32). Edge(3i32, 4i32). Edge(4i32, 5i32).
+            Edge(1i32, 2i32).
+            Edge(2i32, 3i32).
+            Edge(3i32, 4i32).
+            Edge(4i32, 5i32).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -71,7 +89,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveInt64(): Unit \ Assert =
         let p = #{
-            Edge(1i64, 2i64). Edge(2i64, 3i64). Edge(3i64, 4i64). Edge(4i64, 5i64).
+            Edge(1i64, 2i64).
+            Edge(2i64, 3i64).
+            Edge(3i64, 4i64).
+            Edge(4i64, 5i64).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -82,7 +103,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveBigInt(): Unit \ Assert =
         let p = #{
-            Edge(1ii, 2ii). Edge(2ii, 3ii). Edge(3ii, 4ii). Edge(4ii, 5ii).
+            Edge(1ii, 2ii).
+            Edge(2ii, 3ii).
+            Edge(3ii, 4ii).
+            Edge(4ii, 5ii).
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -93,7 +117,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveString(): Unit \ Assert =
         let p = #{
-            Edge("a", "b"). Edge("b", "c"). Edge("c", "d"). Edge("d", "e").
+            Edge("a", "b").
+            Edge("b", "c").
+            Edge("c", "d").
+            Edge("d", "e").
             Edge(y, x) :- Edge(x, y).
             Path(x, y) :- Edge(x, y).
             Path(x, z) :- Path(x, y), Edge(y, z).
@@ -104,7 +131,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointOption(): Unit \ Assert =
         let p = #{
-            Edge(Some("a"), Some("b")). Edge(Some("b"), Some("c")). Edge(Some("c"), Some("d")). Edge(Some("d"), Some("e")).
+            Edge(Some("a"), Some("b")).
+            Edge(Some("b"), Some("c")).
+            Edge(Some("c"), Some("d")).
+            Edge(Some("d"), Some("e")).
             Edge(None, Some("a")).
             Edge(Some("a"), None).
             Edge(y, x) :- Edge(x, y).
@@ -117,7 +147,10 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     @Test
     def testFixpointSolveResult(): Unit \ Assert =
         let p = #{
-            Edge(Ok("a"), Ok("b")). Edge(Ok("b"), Ok("c")). Edge(Ok("c"), Ok("d")). Edge(Ok("d"), Ok("e")).
+            Edge(Ok("a"), Ok("b")).
+            Edge(Ok("b"), Ok("c")).
+            Edge(Ok("c"), Ok("d")).
+            Edge(Ok("d"), Ok("e")).
             Edge(Ok("a"), Err("a")).
             Edge(Err("a"), Ok("a")).
             Edge(y, x) :- Edge(x, y).
@@ -129,29 +162,41 @@ mod Test.Exp.Fixpoint.Solve.Simple {
 
     @Test
     def testFixpointSolvePoly01(): Unit \ Assert =
-        let p = closure() <+> #{
-            Edge(1i32, 2i32). Edge(2i32, 3i32). Edge(3i32, 4i32). Edge(4i32, 5i32).
-        };
+        let p = closure()
+            <+> #{
+                Edge(1i32, 2i32).
+                Edge(2i32, 3i32).
+                Edge(3i32, 4i32).
+                Edge(4i32, 5i32).
+            };
         let r = query p select (x, y) from Path(x, y);
         assertMemberOf((4i32, 2i32), r)
 
     @Test
     def testFixpointSolvePoly02(): Unit \ Assert =
-        let p = closure() <+> #{
-            Edge(1i64, 2i64). Edge(2i64, 3i64). Edge(3i64, 4i64). Edge(4i64, 5i64).
-        };
+        let p = closure()
+            <+> #{
+                Edge(1i64, 2i64).
+                Edge(2i64, 3i64).
+                Edge(3i64, 4i64).
+                Edge(4i64, 5i64).
+            };
         let r = query p select (x, y) from Path(x, y);
         assertMemberOf((4i64, 2i64), r)
 
     @Test
     def testFixpointSolvePoly03(): Unit \ Assert =
-        let p = closure() <+> #{
-            Edge("a", "b"). Edge("b", "c"). Edge("c", "d"). Edge("d", "e").
-        };
+        let p = closure()
+            <+> #{
+                Edge("a", "b").
+                Edge("b", "c").
+                Edge("c", "d").
+                Edge("d", "e").
+            };
         let r = query p select (x, y) from Path(x, y);
         assertMemberOf(("d", "b"), r)
 
-    def closure(): #{Edge(a, a), Path(a, a) | r} with Order[a] = #{
+    def closure(): #{ Edge(a, a), Path(a, a) | r } with Order[a] = #{
         Edge(y, x) :- Edge(x, y).
         Path(x, y) :- Edge(x, y).
         Path(x, z) :- Path(x, y), Edge(y, z).
@@ -170,7 +215,7 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     def testFixpointSolveArity5(): Unit \ Assert =
         let p = #{
             Five("one", "two", "three", "four", "five").
-            Last(x) :- Five(_, _, _,   _, x).
+            Last(x) :- Five(_, _, _, _, x).
         };
         let r = query p select x from Last(x);
         assertEq(expected = Vector#{"five"}, r)
@@ -179,17 +224,16 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     def testFixpointSolveArity10(): Unit \ Assert =
         let p = #{
             Ten("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").
-            Last(x) :- Ten(_, _, _,   _, _, _,   _, _, _,  x).
+            Last(x) :- Ten(_, _, _, _, _, _, _, _, _, x).
         };
         let r = query p select x from Last(x);
         assertEq(expected = Vector#{"ten"}, r)
-
 
     @Test
     def testFixpointSolveArity15(): Unit \ Assert =
         let p = #{
             Fifteen("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen").
-            Last(x) :- Fifteen(_, _, _,   _, _, _,   _, _, _,   _, _, _,    _, _, x).
+            Last(x) :- Fifteen(_, _, _, _, _, _, _, _, _, _, _, _, _, _, x).
         };
         let r = query p select x from Last(x);
         assertEq(expected = Vector#{"fifteen"}, r)
@@ -198,7 +242,7 @@ mod Test.Exp.Fixpoint.Solve.Simple {
     // Test that lowering doesn't influence specialization                     //
     /////////////////////////////////////////////////////////////////////////////
 
-    def solveSomething(x: #{B(a, b)}): Vector[b] with Order[a], Order[b], Add[a] = {
+    def solveSomething(x: #{ B(a, b) }): Vector[b] with Order[a], Order[b], Add[a] = {
         let program = #{
             C(a1 + a2, b) :- B(a1, b), B(a2, b).
         };

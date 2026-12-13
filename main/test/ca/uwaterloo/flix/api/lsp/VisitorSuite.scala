@@ -13,7 +13,8 @@ import ca.uwaterloo.flix.language.ast.{SourceLocation, SourcePosition}
 import org.scalatest.funsuite.AnyFunSuite
 
 class VisitorSuite extends AnyFunSuite {
-  val source: Source = Source.empty(SourceName.PathName(CompilerConstants.VirtualTestFile), Origin.User, SecurityContext.Unrestricted)
+  val source: Source =
+    Source.empty(SourceName.PathName(CompilerConstants.VirtualTestFile), Origin.User, SecurityContext.Unrestricted)
   val name: SourceName = SourceName.PathName(CompilerConstants.VirtualTestFile)
 
   test("inside when strictly within lines") {
@@ -35,7 +36,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(3, 4),
       SourcePosition.mkFromOneIndexed(5, 2)
     )
-    val  pos = Position(3, 5)
+    val pos = Position(3, 5)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -47,7 +48,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(3, 4),
       SourcePosition.mkFromOneIndexed(5, 2)
     )
-    val  pos = Position(3, 4)
+    val pos = Position(3, 4)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -59,7 +60,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(3, 4),
       SourcePosition.mkFromOneIndexed(5, 3)
     )
-    val  pos = Position(5, 1)
+    val pos = Position(5, 1)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -71,7 +72,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(3, 4),
       SourcePosition.mkFromOneIndexed(5, 3)
     )
-    val  pos = Position(5, 2)
+    val pos = Position(5, 2)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -83,7 +84,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(5, 2),
       SourcePosition.mkFromOneIndexed(5, 10)
     )
-    val  pos = Position(5, 4)
+    val pos = Position(5, 4)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -95,7 +96,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(5, 2),
       SourcePosition.mkFromOneIndexed(5, 10)
     )
-    val  pos = Position(5, 2)
+    val pos = Position(5, 2)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -107,7 +108,7 @@ class VisitorSuite extends AnyFunSuite {
       SourcePosition.mkFromOneIndexed(5, 2),
       SourcePosition.mkFromOneIndexed(5, 10)
     )
-    val  pos = Position(5, 9)
+    val pos = Position(5, 9)
 
     assert(Visitor.inside(name, pos)(loc))
   }
@@ -117,7 +118,7 @@ class VisitorSuite extends AnyFunSuite {
       isReal = true,
       source,
       SourcePosition.mkFromOneIndexed(4, 4),
-      SourcePosition.mkFromOneIndexed(6, 10),
+      SourcePosition.mkFromOneIndexed(6, 10)
     )
     val pos = Position(3, 7)
 
@@ -129,7 +130,7 @@ class VisitorSuite extends AnyFunSuite {
       isReal = true,
       source,
       SourcePosition.mkFromOneIndexed(3, 2),
-      SourcePosition.mkFromOneIndexed(6, 5),
+      SourcePosition.mkFromOneIndexed(6, 5)
     )
     val pos = Position(7, 4)
 
@@ -141,7 +142,7 @@ class VisitorSuite extends AnyFunSuite {
       isReal = true,
       source,
       SourcePosition.mkFromOneIndexed(2, 7),
-      SourcePosition.mkFromOneIndexed(6, 4),
+      SourcePosition.mkFromOneIndexed(6, 4)
     )
     val pos = Position(2, 6)
 
@@ -153,7 +154,7 @@ class VisitorSuite extends AnyFunSuite {
       isReal = true,
       source,
       SourcePosition.mkFromOneIndexed(2, 7),
-      SourcePosition.mkFromOneIndexed(6, 4),
+      SourcePosition.mkFromOneIndexed(6, 4)
     )
     val pos = Position(6, 11)
 
@@ -166,7 +167,7 @@ class VisitorSuite extends AnyFunSuite {
       isReal = true,
       source,
       SourcePosition.mkFromOneIndexed(3, 5),
-      SourcePosition.mkFromOneIndexed(5, 3),
+      SourcePosition.mkFromOneIndexed(5, 3)
     )
     val pos = Position(5, 3)
 

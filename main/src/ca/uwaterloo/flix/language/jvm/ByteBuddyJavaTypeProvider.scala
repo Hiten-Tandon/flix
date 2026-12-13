@@ -263,7 +263,8 @@ final case class ByteBuddyJavaTypeProvider(
     } else {
       val retention = tpe.getDeclaredAnnotations.ofType(classOf[Retention])
       // The policy is read from the class file, so it is an enumeration description rather than a loaded enum constant.
-      retention != null && retention.getValue("value").resolve(classOf[EnumerationDescription]).getValue == RetentionPolicy.RUNTIME.name()
+      retention != null &&
+      retention.getValue("value").resolve(classOf[EnumerationDescription]).getValue == RetentionPolicy.RUNTIME.name()
     }
   }
 

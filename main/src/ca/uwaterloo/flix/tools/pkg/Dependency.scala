@@ -24,7 +24,8 @@ object Dependency {
     *              only way its declarations are reached. A dependency that declares no mount is
     *              mounted at the name of its repository, when that name is a mountpoint.
     */
-  case class FlixDependency(id: PackageId, version: SemVer, mount: Mountpoint, sctx: SecurityContext) extends Dependency {
+  case class FlixDependency(id: PackageId, version: SemVer, mount: Mountpoint, sctx: SecurityContext)
+      extends Dependency {
     override def toString: String =
       s"\"$id\" = { version = \"$version\", mount = \"$mount\", security = \"$sctx\" }"
   }

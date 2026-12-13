@@ -6,7 +6,9 @@
  */
 package ca.uwaterloo.flix.api
 
-import ca.uwaterloo.flix.api.Bootstrap.{EXT_CLASS, EXT_FLIX, EXT_FPKG, EXT_JAR, FLIX_TOML, LICENSE, PACKAGES_LOCK, README}
+import ca.uwaterloo.flix.api.Bootstrap.{
+  EXT_CLASS, EXT_FLIX, EXT_FPKG, EXT_JAR, FLIX_TOML, LICENSE, PACKAGES_LOCK, README
+}
 import ca.uwaterloo.flix.api.effectlock.{EffectLock, EffectLockfile, EffectLockfileParser}
 import ca.uwaterloo.flix.api.lsp.FormatterLsp as LspFormatter
 import ca.uwaterloo.flix.language.CompilationMessage
@@ -21,7 +23,10 @@ import ca.uwaterloo.flix.runtime.shell.FileWatcher
 import ca.uwaterloo.flix.tools.{Stat, Tester}
 import ca.uwaterloo.flix.tools.doc.{HtmlDocumentor, MissingDoc}
 import ca.uwaterloo.flix.tools.pkg.github.GitHub
-import ca.uwaterloo.flix.tools.pkg.{Dependency, FlixPackageManager, JarPackageManager, Lockfile, LockfileParser, Manifest, ManifestParser, MavenPackageManager, PackageError, PackageSpec, ReleaseError, SemVer}
+import ca.uwaterloo.flix.tools.pkg.{
+  Dependency, FlixPackageManager, JarPackageManager, Lockfile, LockfileParser, Manifest, ManifestParser,
+  MavenPackageManager, PackageError, PackageSpec, ReleaseError, SemVer
+}
 import ca.uwaterloo.flix.util.Result.{Err, Ok}
 import ca.uwaterloo.flix.util.{Build, FileOps, Formatter, Options, Result}
 import org.tomlj.Toml
@@ -34,7 +39,6 @@ import scala.collection.mutable
 import scala.io.StdIn.readLine
 import scala.jdk.CollectionConverters.IterableHasAsScala
 import scala.util.{Failure, Success, Using}
-
 
 object Bootstrap {
 
@@ -124,8 +128,9 @@ object Bootstrap {
         |""".stripMargin
     }
 
-    FileOps.newFileIfAbsent(buildAndTestWorkflowFile) {(
-      """name: Build and Test
+    FileOps.newFileIfAbsent(buildAndTestWorkflowFile) {
+      (
+        """name: Build and Test
         |
         |on:
         |  pull_request:
@@ -163,7 +168,8 @@ object Bootstrap {
         |
         |      - name: Test
         |        run: java -jar flix.jar test
-        |""").stripMargin
+        |"""
+      ).stripMargin
     }
     Result.Ok(())
   }
@@ -190,7 +196,10 @@ object Bootstrap {
     * A project that does not resolve cannot be built, so a resolution that fails with the
     * dependencies added puts the manifest that was there back, as does any failure before it.
     */
-  def install(p: Path, specs: List[String], token: Option[String], assumeYes: Boolean)(implicit formatter: Formatter, out: PrintStream): Result[Unit, BootstrapError] = {
+  def install(p: Path, specs: List[String], token: Option[String], assumeYes: Boolean)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Unit, BootstrapError] = {
     val pkgs = parsePackageSpecs(specs, "install", allowVersion = true) match {
       case Ok(pkgs) => pkgs
       case Err(e) => return Err(e)
@@ -206,8 +215,12 @@ object Bootstrap {
       _ <- Result.traverse(pkgs)(pkg => checkUndeclared(manifest, pkg.id))
       versions <- Result.traverse(pkgs)(pkg => selectVersion(pkg, token))
       deps <- mkDependencies(manifest, pkgs.map(pkg => pkg.id).zip(versions), assumeYes)
-      _ <- rewriteManifest(p, manifest.copy(dependencies = manifest.dependencies ++ deps), token,
-        deps.map(dep => s"Added '${dep.id.shortName}' v${dep.version}, mounted at '${dep.mount}'."))
+      _ <- rewriteManifest(
+        p,
+        manifest.copy(dependencies = manifest.dependencies ++ deps),
+        token,
+        deps.map(dep => s"Added '${dep.id.shortName}' v${dep.version}, mounted at '${dep.mount}'.")
+      )
     } yield ()
   }
 
@@ -231,7 +244,10 @@ object Bootstrap {
     * The manifest is rewritten as a whole, see [[install]], and a failure puts back the bytes
     * that were there.
     */
-  def remove(p: Path, specs: List[String], token: Option[String])(implicit formatter: Formatter, out: PrintStream): Result[Unit, BootstrapError] = {
+  def remove(p: Path, specs: List[String], token: Option[String])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Unit, BootstrapError] = {
     val pkgs = parsePackageSpecs(specs, "remove", allowVersion = false) match {
       case Ok(pkgs) => pkgs
       case Err(e) => return Err(e)
@@ -245,8 +261,12 @@ object Bootstrap {
     for {
       manifest <- ManifestParser.parse(tomlPath).mapErr(BootstrapError.ManifestParseError.apply)
       deps <- Result.traverse(pkgs)(pkg => findDeclared(manifest, pkg.id))
-      _ <- rewriteManifest(p, manifest.copy(dependencies = manifest.dependencies.filterNot(d => deps.contains(d))), token,
-        deps.map(dep => s"Removed '${dep.id.shortName}' v${dep.version}, which was mounted at '${dep.mount}'."))
+      _ <- rewriteManifest(
+        p,
+        manifest.copy(dependencies = manifest.dependencies.filterNot(d => deps.contains(d))),
+        token,
+        deps.map(dep => s"Removed '${dep.id.shortName}' v${dep.version}, which was mounted at '${dep.mount}'.")
+      )
     } yield ()
   }
 
@@ -283,7 +303,10 @@ object Bootstrap {
     * that were there. A package that already declares the version it would be given is left
     * alone, and a command in which no package changes rewrites nothing.
     */
-  def upgrade(p: Path, specs: List[String], token: Option[String])(implicit formatter: Formatter, out: PrintStream): Result[Unit, BootstrapError] = {
+  def upgrade(p: Path, specs: List[String], token: Option[String])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Unit, BootstrapError] = {
     val named = parsePackageSpecs(specs, "upgrade", allowVersion = true) match {
       case Ok(pkgs) => pkgs
       case Err(e) => return Err(e)
@@ -298,19 +321,31 @@ object Bootstrap {
       manifest <- ManifestParser.parse(tomlPath).mapErr(BootstrapError.ManifestParseError.apply)
       pkgs = if (named.isEmpty) manifest.flixDependencies.map(dep => PackageSpec(dep.id, None)) else named
       deps <- Result.traverse(pkgs)(pkg => findDeclared(manifest, pkg.id))
-      upgrades <- Result.traverse(pkgs.zip(deps)) { case (pkg, dep) => selectUpgradeVersion(pkg, dep, token).map(upgrade => (dep, upgrade)) }
+      upgrades <- Result.traverse(pkgs.zip(deps)) { case (pkg, dep) =>
+        selectUpgradeVersion(pkg, dep, token).map(upgrade => (dep, upgrade))
+      }
       (unchanged, changed) = upgrades.partition { case (dep, upgrade) => upgrade.version == dep.version }
       // A command that names its packages says of each whether it changed. A command that names
       // none says only what changed: a project has more packages that are current than there is
       // reason to read about.
-      _ = if (named.nonEmpty) unchanged.foreach { case (dep, upgrade) => out.println(formatter.green(s"${dep.id.shortName} is already at v${upgrade.version}.")) }
+      _ = if (named.nonEmpty) unchanged.foreach { case (dep, upgrade) =>
+        out.println(formatter.green(s"${dep.id.shortName} is already at v${upgrade.version}."))
+      }
       _ <- if (changed.isEmpty) {
         if (named.isEmpty) out.println(formatter.green("All dependencies are up to date."))
         Ok(())
       } else {
-        val dependencies = changed.foldLeft(manifest.dependencies) { case (acc, (dep, upgrade)) => replaceVersion(acc, dep, upgrade.version) }
-        rewriteManifest(p, manifest.copy(dependencies = dependencies), token,
-          changed.map { case (dep, upgrade) => s"${if (upgrade.version > dep.version) "Upgraded" else "Downgraded"} '${dep.id.shortName}' v${dep.version} -> v${upgrade.version}." })
+        val dependencies = changed.foldLeft(manifest.dependencies) { case (acc, (dep, upgrade)) =>
+          replaceVersion(acc, dep, upgrade.version)
+        }
+        rewriteManifest(
+          p,
+          manifest.copy(dependencies = dependencies),
+          token,
+          changed.map { case (dep, upgrade) =>
+            s"${if (upgrade.version > dep.version) "Upgraded" else "Downgraded"} '${dep.id.shortName}' v${dep.version} -> v${upgrade.version}."
+          }
+        )
       }
       _ = reportNewerMajors(upgrades)
     } yield ()
@@ -323,11 +358,15 @@ object Bootstrap {
     * is the one thing the command did not do, and a command that did nothing at all, because it
     * failed, has nothing to add to.
     */
-  private def reportNewerMajors(upgrades: List[(Dependency.FlixDependency, Upgrade)])(implicit formatter: Formatter, out: PrintStream): Unit = {
+  private def reportNewerMajors(upgrades: List[(Dependency.FlixDependency, Upgrade)])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Unit = {
     val newer = upgrades.collect { case (dep, Upgrade(_, Some(major))) => (dep.id, major) }
     if (newer.nonEmpty) {
       out.println()
-      out.println(if (newer.sizeIs == 1) "A newer major release is available, ask for it by name:" else "Newer major releases are available, ask for them by name:")
+      out.println(if (newer.sizeIs == 1) "A newer major release is available, ask for it by name:"
+      else "Newer major releases are available, ask for them by name:")
       newer.foreach { case (id, major) => out.println(s"  ${formatter.cyan(s"flix upgrade ${id.shortName}@$major")}") }
     }
   }
@@ -348,7 +387,11 @@ object Bootstrap {
     * either asked for twice or asked for at two versions, and a project declares a package once,
     * at one version.
     */
-  private def parsePackageSpecs(specs: List[String], command: String, allowVersion: Boolean): Result[List[PackageSpec], BootstrapError] =
+  private def parsePackageSpecs(
+    specs: List[String],
+    command: String,
+    allowVersion: Boolean
+  ): Result[List[PackageSpec], BootstrapError] =
     Result.traverse(specs) { spec =>
       PackageSpec.mkPackageSpec(spec) match {
         case Some(s) if s.version.isDefined && !allowVersion => Err(BootstrapError.UnexpectedVersion(command, s.id))
@@ -370,7 +413,10 @@ object Bootstrap {
     * The mounts are chosen in order, and each is taken before the next is chosen, so that two
     * packages whose mounts would be the same are not both given it.
     */
-  private def mkDependencies(manifest: Manifest, pkgs: List[(PackageId, SemVer)], assumeYes: Boolean)(implicit formatter: Formatter, out: PrintStream): Result[List[Dependency.FlixDependency], BootstrapError] = {
+  private def mkDependencies(manifest: Manifest, pkgs: List[(PackageId, SemVer)], assumeYes: Boolean)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[List[Dependency.FlixDependency], BootstrapError] = {
     val deps = mutable.ListBuffer.empty[Dependency.FlixDependency]
     for ((id, version) <- pkgs) {
       selectMount(manifest.copy(dependencies = manifest.dependencies ++ deps), id, assumeYes) match {
@@ -387,7 +433,11 @@ object Bootstrap {
     * The declaration is replaced where it is, rather than dropped and added, so that everything
     * it declares besides the version is kept, and so that it stays where it is in the file.
     */
-  private def replaceVersion(dependencies: List[Dependency], dep: Dependency.FlixDependency, version: SemVer): List[Dependency] =
+  private def replaceVersion(
+    dependencies: List[Dependency],
+    dep: Dependency.FlixDependency,
+    version: SemVer
+  ): List[Dependency] =
     dependencies.map {
       case d if d == dep => dep.copy(version = version)
       case d => d
@@ -428,17 +478,18 @@ object Bootstrap {
     * manifest to download. A package that is asked for at no version has to be looked up, since
     * the newest release is not knowable without the listing.
     */
-  private def selectVersion(pkg: PackageSpec, token: Option[String]): Result[SemVer, BootstrapError] = pkg.version match {
-    case Some(version) => Ok(version)
-    case None =>
-      for {
-        versions <- releaseVersions(pkg.id, token)
-        version <- versions.maxOption match {
-          case Some(v) => Ok(v)
-          case None => Err(BootstrapError.NoReleases(pkg.id))
-        }
-      } yield version
-  }
+  private def selectVersion(pkg: PackageSpec, token: Option[String]): Result[SemVer, BootstrapError] =
+    pkg.version match {
+      case Some(version) => Ok(version)
+      case None =>
+        for {
+          versions <- releaseVersions(pkg.id, token)
+          version <- versions.maxOption match {
+            case Some(v) => Ok(v)
+            case None => Err(BootstrapError.NoReleases(pkg.id))
+          }
+        } yield version
+    }
 
   /**
     * Returns the version to declare `dep` at: the one that `pkg` asks for, if it asks for one,
@@ -453,7 +504,11 @@ object Bootstrap {
     * The version that is declared is never lowered, whatever was released: a package whose
     * declared version is newer than any release of its major stays where it is.
     */
-  private def selectUpgradeVersion(pkg: PackageSpec, dep: Dependency.FlixDependency, token: Option[String]): Result[Upgrade, BootstrapError] = pkg.version match {
+  private def selectUpgradeVersion(
+    pkg: PackageSpec,
+    dep: Dependency.FlixDependency,
+    token: Option[String]
+  ): Result[Upgrade, BootstrapError] = pkg.version match {
     case Some(version) => Ok(Upgrade(version, None))
     case None =>
       releaseVersions(pkg.id, token).flatMap { versions =>
@@ -485,7 +540,10 @@ object Bootstrap {
     * A run that cannot ask, because it was told to assume yes, takes the offer it would have
     * made, and fails if it has none.
     */
-  private def selectMount(manifest: Manifest, id: PackageId, assumeYes: Boolean)(implicit formatter: Formatter, out: PrintStream): Result[Mountpoint, BootstrapError] = {
+  private def selectMount(manifest: Manifest, id: PackageId, assumeYes: Boolean)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Mountpoint, BootstrapError] = {
     val taken = manifest.mounts.keySet
 
     def available(s: String): Option[Mountpoint] = Mountpoint.mkMountpoint(s).filter(m => !taken.contains(m))
@@ -521,9 +579,14 @@ object Bootstrap {
     * An empty answer takes `offer`, if there is one. An answer that cannot be given, because the
     * input has ended, is not one to wait for.
     */
-  private def askMount(id: PackageId, offer: Option[Mountpoint], taken: Set[Mountpoint])(implicit formatter: Formatter, out: PrintStream): Result[Mountpoint, BootstrapError] = {
+  private def askMount(id: PackageId, offer: Option[Mountpoint], taken: Set[Mountpoint])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Mountpoint, BootstrapError] = {
     val example = offer.map(mount => mount.toString).getOrElse("Clerk")
-    out.println(s"${formatter.blue(id.toString)} is reached through a mount, as in '${formatter.cyan(s"use $example::greet")}'.")
+    out.println(
+      s"${formatter.blue(id.toString)} is reached through a mount, as in '${formatter.cyan(s"use $example::greet")}'."
+    )
 
     @tailrec
     def loop(): Result[Mountpoint, BootstrapError] = {
@@ -533,18 +596,20 @@ object Bootstrap {
         Err(BootstrapError.NoMount(id))
       } else line.trim match {
         case "" => offer match {
-          case Some(mount) => Ok(mount)
-          case None => loop()
-        }
+            case Some(mount) => Ok(mount)
+            case None => loop()
+          }
         case answer => Mountpoint.mkMountpoint(answer) match {
-          case None =>
-            out.println(s"${formatter.red(answer)} cannot be written before '::': a mount is a letter followed by letters, digits, and underscores, and is not a keyword.")
-            loop()
-          case Some(mount) if taken.contains(mount) =>
-            out.println(s"${formatter.red(mount.toString)} is already the mount of another dependency.")
-            loop()
-          case Some(mount) => Ok(mount)
-        }
+            case None =>
+              out.println(
+                s"${formatter.red(answer)} cannot be written before '::': a mount is a letter followed by letters, digits, and underscores, and is not a keyword."
+              )
+              loop()
+            case Some(mount) if taken.contains(mount) =>
+              out.println(s"${formatter.red(mount.toString)} is already the mount of another dependency.")
+              loop()
+            case Some(mount) => Ok(mount)
+          }
       }
     }
 
@@ -564,7 +629,10 @@ object Bootstrap {
     * is put back are the bytes that were read, and not the manifest that was parsed from them,
     * so a failure costs neither the comments nor the keys that a rewrite would.
     */
-  private def rewriteManifest(p: Path, updated: Manifest, token: Option[String], successes: List[String])(implicit formatter: Formatter, out: PrintStream): Result[Unit, BootstrapError] = {
+  private def rewriteManifest(p: Path, updated: Manifest, token: Option[String], successes: List[String])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Unit, BootstrapError] = {
     val tomlPath = getManifestFile(p)
 
     val original = try {
@@ -589,7 +657,9 @@ object Bootstrap {
         } catch {
           // The failure that stopped the command is the one to report, but a manifest that could
           // not be put back is not something to leave unsaid.
-          case _: IOException => out.println(s"Unable to restore '$FLIX_TOML'. It no longer declares the dependencies the project was built with.")
+          case _: IOException => out.println(
+              s"Unable to restore '$FLIX_TOML'. It no longer declares the dependencies the project was built with."
+            )
         }
         Err(e)
     }
@@ -826,7 +896,9 @@ object Bootstrap {
   /** Returns `Err` if `path` is an ancestor of the project directory `p`. */
   private def checkForAncestor(path: Path, p: Path): Result[Unit, BootstrapError] = {
     if (p.normalize().startsWith(path.normalize())) {
-      return Err(BootstrapError.FileError(s"Refusing to delete file in ancestor of project directory: '${path.normalize()}"))
+      return Err(
+        BootstrapError.FileError(s"Refusing to delete file in ancestor of project directory: '${path.normalize()}")
+      )
     }
     Ok(())
   }
@@ -834,7 +906,9 @@ object Bootstrap {
   /** Returns `Err` if `path` is not a class file that could be produced by `build-classes` in the project at `p`. */
   private def isValidClassFile(path: Path, p: Path): Result[Unit, BootstrapError] = {
     if (!FileOps.checkExt(path, "class")) {
-      return Err(BootstrapError.FileError(s"Unexpected file extension in build directory (only '.class' files are allowed): '${p.relativize(path)}'"))
+      return Err(BootstrapError.FileError(
+        s"Unexpected file extension in build directory (only '.class' files are allowed): '${p.relativize(path)}'"
+      ))
     }
     if (!FileOps.isClassFile(path)) {
       return Err(BootstrapError.FileError(s"Invalid class file in build directory: '${p.relativize(path)}'"))
@@ -1033,7 +1107,8 @@ object Bootstrap {
   /**
     * Returns the path to the build-and-test workflow file relative to the given path `p`.
     */
-  private def getBuildAndTestWorkflowFile(p: Path): Path = getWorkflowsDirectory(p).resolve(s"./$BUILD_AND_TEST_WORKFLOW").normalize()
+  private def getBuildAndTestWorkflowFile(p: Path): Path =
+    getWorkflowsDirectory(p).resolve(s"./$BUILD_AND_TEST_WORKFLOW").normalize()
 
   /**
     * Returns the path to the main source file relative to the given path `p`.
@@ -1079,12 +1154,14 @@ object Bootstrap {
   /**
     * Returns `true` if the given path `p` is a jar-file.
     */
-  private def isJarFile(p: Path): Boolean = p.normalize().getFileName.toString.endsWith(s".$EXT_JAR") && FileOps.isZipArchive(p)
+  private def isJarFile(p: Path): Boolean = p.normalize().getFileName.toString.endsWith(s".$EXT_JAR") &&
+    FileOps.isZipArchive(p)
 
   /**
     * Returns `true` if the given path `p` is a fpkg-file.
     */
-  private def isPkgFile(p: Path): Boolean = p.normalize().getFileName.toString.endsWith(s".$EXT_FPKG") && FileOps.isZipArchive(p)
+  private def isPkgFile(p: Path): Boolean = p.normalize().getFileName.toString.endsWith(s".$EXT_FPKG") &&
+    FileOps.isZipArchive(p)
 
   /**
     * Creates a new Bootstrap object and initializes it.
@@ -1094,7 +1171,10 @@ object Bootstrap {
     * all .flix source files.
     * Then returns the initialized Bootstrap object or an error.
     */
-  def bootstrap(path: Path, token: Option[String])(implicit formatter: Formatter, out: PrintStream): Result[Bootstrap, BootstrapError] = {
+  def bootstrap(path: Path, token: Option[String])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[Bootstrap, BootstrapError] = {
     //
     // Determine the mode: If `path/flix.toml` exists then "project" mode else "directory mode".
     //
@@ -1104,7 +1184,9 @@ object Bootstrap {
       out.println(s"Found '${formatter.blue(FLIX_TOML)}'. Checking dependencies...")
       bootstrap.projectMode().map(_ => bootstrap)
     } else {
-      out.println(s"""No '${formatter.blue(FLIX_TOML)}'. Will load source files from '${formatter.blue(s"*.$EXT_FLIX")}', '${formatter.blue("src/**")}', and '${formatter.blue("test/**")}'.""")
+      out.println(s"""No '${formatter.blue(FLIX_TOML)}'. Will load source files from '${formatter.blue(
+          s"*.$EXT_FLIX"
+        )}', '${formatter.blue("src/**")}', and '${formatter.blue("test/**")}'.""")
       bootstrap.directoryMode().map(_ => bootstrap)
     }
   }
@@ -1183,7 +1265,10 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * Returns flix manifests of all dependencies of `manifest`. This includes transitive dependencies.
     * Requires network access.
     */
-  private def resolveFlixDependencies(manifest: Manifest, lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[FlixPackageManager.SecureResolution, BootstrapError] = {
+  private def resolveFlixDependencies(manifest: Manifest, lockfile: Lockfile)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[FlixPackageManager.SecureResolution, BootstrapError] = {
     FlixPackageManager.resolve(manifest, projectPath, token, lockfile) match {
       case Err(e) => Err(BootstrapError.FlixPackageError(e))
       case Ok(resolution) =>
@@ -1221,7 +1306,10 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * Returns the installed packages with their security contexts, and the installed JARs
     * (Maven dependencies from `lib/cache/` before URL dependencies from `lib/external/`).
     */
-  private def installDependencies(resolution: FlixPackageManager.SecureResolution, lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[(List[InstalledPackage], List[Path]), BootstrapError] = {
+  private def installDependencies(resolution: FlixPackageManager.SecureResolution, lockfile: Lockfile)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[(List[InstalledPackage], List[Path]), BootstrapError] = {
     for {
       installation <- installFlixDependencies(resolution, lockfile)
       mavenJars <- installMavenDependencies(resolution.manifests)
@@ -1290,7 +1378,10 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * Requires network access.
     * Returns the installed packages together with the lock file that records them.
     */
-  private def installFlixDependencies(resolution: FlixPackageManager.SecureResolution, lockfile: Lockfile)(implicit formatter: Formatter, out: PrintStream): Result[FlixPackageManager.Installation, BootstrapError] = {
+  private def installFlixDependencies(resolution: FlixPackageManager.SecureResolution, lockfile: Lockfile)(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[FlixPackageManager.Installation, BootstrapError] = {
     FlixPackageManager.installAll(resolution, projectPath, token, lockfile) match {
       case Ok(installation) => Ok(installation)
       case Err(e) => Err(BootstrapError.FlixPackageError(e))
@@ -1302,7 +1393,10 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * Requires network access.
     * Returns the paths to the installed dependencies.
     */
-  private def installMavenDependencies(dependencyManifests: List[Manifest])(implicit formatter: Formatter, out: PrintStream): Result[List[Path], BootstrapError] = {
+  private def installMavenDependencies(dependencyManifests: List[Manifest])(implicit
+    formatter: Formatter,
+    out: PrintStream
+  ): Result[List[Path], BootstrapError] = {
     MavenPackageManager.installAll(dependencyManifests, projectPath) match {
       case Ok(paths) => Ok(paths)
       case Err(e) => Err(BootstrapError.MavenPackageError(e))
@@ -1314,7 +1408,9 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * Requires network access.
     * Returns the paths to the installed dependencies.
     */
-  private def installJarDependencies(dependencyManifests: List[Manifest])(implicit out: PrintStream): Result[List[Path], BootstrapError] = {
+  private def installJarDependencies(dependencyManifests: List[Manifest])(implicit
+    out: PrintStream
+  ): Result[List[Path], BootstrapError] = {
     JarPackageManager.installAll(dependencyManifests, projectPath, token) match {
       case Ok(paths) => Ok(paths)
       case Err(e) => Err(BootstrapError.JarPackageError(e))
@@ -1777,10 +1873,10 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
         (rest.startsWith("SIG-") || rest.endsWith(".SF") || rest.endsWith(".RSA") ||
           rest.endsWith(".DSA") || rest.endsWith(".EC"))
       name.equals(s"module-info.$EXT_CLASS") ||
-        name.equals("META-INF/MANIFEST.MF") ||
-        name.equals("META-INF/INDEX.LIST") ||
-        name.startsWith("META-INF/versions/") ||
-        isSignatureFile
+      name.equals("META-INF/MANIFEST.MF") ||
+      name.equals("META-INF/INDEX.LIST") ||
+      name.startsWith("META-INF/versions/") ||
+      isSignatureFile
     }
 
     // Add jar dependencies.
@@ -1826,7 +1922,9 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
 
     // Check that there is a `flix.toml` file.
     if (!Files.exists(Bootstrap.getManifestFile(projectPath))) {
-      return Result.Err(BootstrapError.FileError(s"Cannot create a Flix package without a `${formatter.red(FLIX_TOML)}` file."))
+      return Result.Err(
+        BootstrapError.FileError(s"Cannot create a Flix package without a `${formatter.red(FLIX_TOML)}` file.")
+      )
     }
 
     // Refuse to package sources that do not check.
@@ -1843,11 +1941,17 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
 
     // Check whether it is safe to write to the file.
     if (Files.exists(pkgFile) && !Bootstrap.isPkgFile(pkgFile)) {
-      return Result.Err(BootstrapError.FileError(s"The path '${formatter.red(pkgFile.toString)}' exists and is not a $EXT_FPKG-file. Refusing to overwrite."))
+      return Result.Err(BootstrapError.FileError(
+        s"The path '${formatter.red(pkgFile.toString)}' exists and is not a $EXT_FPKG-file. Refusing to overwrite."
+      ))
     }
 
     // Copy the `flix.toml` to the artifact directory.
-    Files.copy(Bootstrap.getManifestFile(projectPath), Bootstrap.getArtifactDirectory(projectPath).resolve(FLIX_TOML), StandardCopyOption.REPLACE_EXISTING)
+    Files.copy(
+      Bootstrap.getManifestFile(projectPath),
+      Bootstrap.getArtifactDirectory(projectPath).resolve(FLIX_TOML),
+      StandardCopyOption.REPLACE_EXISTING
+    )
 
     // Construct a new zip file.
     Using(new ZipOutputStream(Files.newOutputStream(pkgFile))) { zip =>
@@ -1890,7 +1994,9 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
   def test(flix: Flix): Result[Unit, BootstrapError] = {
     for {
       compilationResult <- compileProject(flix, Build.Development)
-      res <- Tester.run(Nil, JvmLoader.load(compilationResult))(flix).mapErr(_ => BootstrapError.GeneralError("Tester Error"))
+      res <- Tester.run(Nil, JvmLoader.load(compilationResult))(flix).mapErr(_ =>
+        BootstrapError.GeneralError("Tester Error")
+      )
     } yield {
       res
     }
@@ -1975,7 +2081,9 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     for {
       // Read before the program is type checked, so that an unreadable file is reported before
       // the work of compiling the project is done.
-      lockfile <- EffectLockfileParser.parse(Bootstrap.getEffectLockFile(projectPath)).mapErr(BootstrapError.EffectLockParseError.apply)
+      lockfile <- EffectLockfileParser.parse(
+        Bootstrap.getEffectLockFile(projectPath)
+      ).mapErr(BootstrapError.EffectLockParseError.apply)
       root <- typeCheck(flix)
       errors <- reportChangedSignatures(lockfile, root, targets, flix.getFormatter)
     } yield {
@@ -1995,13 +2103,17 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * `command` is the command `spec` was given to, 'eff-lock' or 'eff-check', and is named if
     * `spec` is refused.
     */
-  private def targetsOf(command: String, spec: Option[String], manifest: Manifest): Result[Set[PackageId], BootstrapError] = spec match {
+  private def targetsOf(
+    command: String,
+    spec: Option[String],
+    manifest: Manifest
+  ): Result[Set[PackageId], BootstrapError] = spec match {
     case None => Ok(manifest.flixDependencies.map(dep => dep.id).toSet)
     case Some(s) => PackageSpec.mkPackageSpec(s) match {
-      case Some(pkg) if pkg.version.isDefined => Err(BootstrapError.UnexpectedVersion(command, pkg.id))
-      case Some(pkg) => Bootstrap.findDeclared(manifest, pkg.id).map(dep => Set(dep.id))
-      case None => Err(BootstrapError.IllegalPackageSpec(s))
-    }
+        case Some(pkg) if pkg.version.isDefined => Err(BootstrapError.UnexpectedVersion(command, pkg.id))
+        case Some(pkg) => Bootstrap.findDeclared(manifest, pkg.id).map(dep => Set(dep.id))
+        case None => Err(BootstrapError.IllegalPackageSpec(s))
+      }
   }
 
   /**
@@ -2016,9 +2128,14 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     * A changed signature is reported before an unlocked package: the cure for the latter is to
     * lock, and locking every package would record the change unseen.
     */
-  private def reportChangedSignatures(lockfile: EffectLockfile, root: TypedAst.Root, targets: Set[PackageId], f: Formatter)(implicit out: PrintStream): Result[Unit, BootstrapError] = {
+  private def reportChangedSignatures(
+    lockfile: EffectLockfile,
+    root: TypedAst.Root,
+    targets: Set[PackageId],
+    f: Formatter
+  )(implicit out: PrintStream): Result[Unit, BootstrapError] = {
     EffectLock.check(lockfile, root, targets) match {
-      case EffectLock.CheckResult(_, changes@(_ :: _)) => Err(BootstrapError.SignaturesChangedError(changes))
+      case EffectLock.CheckResult(_, changes @ (_ :: _)) => Err(BootstrapError.SignaturesChangedError(changes))
       case EffectLock.CheckResult(compared, Nil) =>
         EffectLock.unlocked(lockfile, root, targets) match {
           case Nil =>
@@ -2175,7 +2292,9 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
 
     if (!flix.options.assumeYes) {
       // Ask for confirmation
-      out.print(s"Release ${formatter.blue(s"github:$githubRepo")} ${formatter.yellow(s"v${manifest.version}")}? [y/N]: ")
+      out.print(
+        s"Release ${formatter.blue(s"github:$githubRepo")} ${formatter.yellow(s"v${manifest.version}")}? [y/N]: "
+      )
       val response = readLine()
       response.toLowerCase match {
         case "y" => // Continue
@@ -2203,7 +2322,9 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
     out.println(formatter.green(
       s"""
          |Successfully released v${manifest.version}
-         |${formatter.underline(s"https://github.com/${githubRepo.owner}/${githubRepo.repo}/releases/tag/v${manifest.version}")}
+         |${formatter.underline(
+          s"https://github.com/${githubRepo.owner}/${githubRepo.repo}/releases/tag/v${manifest.version}"
+        )}
          |""".stripMargin
     ))
 
@@ -2248,7 +2369,7 @@ class Bootstrap(val projectPath: Path, token: Option[String]) {
           built.toString,
           updates.major.map(v => v.toString).getOrElse(""),
           updates.minor.map(v => v.toString).getOrElse(""),
-          updates.patch.map(v => v.toString).getOrElse(""),
+          updates.patch.map(v => v.toString).getOrElse("")
         ))
     }
 

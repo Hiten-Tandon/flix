@@ -96,7 +96,9 @@ class TestGitHub extends AnyFunSuite {
     // one assets are uploaded to.
     assert(GitHub.mayReceiveToken(mkUrl("https://api.github.com/repos/flix/museum-clerk/releases")))
     assert(GitHub.mayReceiveToken(mkUrl("https://github.com/flix/museum-clerk/releases/download/v1.1.0/package.fpkg")))
-    assert(GitHub.mayReceiveToken(mkUrl("https://uploads.github.com/repos/flix/museum-clerk/releases/1/assets?name=package.fpkg")))
+    assert(GitHub.mayReceiveToken(
+      mkUrl("https://uploads.github.com/repos/flix/museum-clerk/releases/1/assets?name=package.fpkg")
+    ))
   }
 
   test("mayReceiveToken.02") {

@@ -68,7 +68,10 @@ object CompilationMessage {
   /**
     * Returns the given list of `errors` as a human-readable pretty printed string.
     */
-  def formatAll(errors: List[CompilationMessage])(implicit fmt: Formatter, root: Option[TypedAst.Root] = None): String = {
+  def formatAll(errors: List[CompilationMessage])(implicit
+    fmt: Formatter,
+    root: Option[TypedAst.Root] = None
+  ): String = {
     val sb = new StringBuilder()
     val sorted = filterShadowedMessages(errors).sortBy(_.loc)
     for ((cm, i) <- sorted.zipWithIndex) {

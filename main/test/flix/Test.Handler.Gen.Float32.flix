@@ -1,6 +1,6 @@
 mod Test.Handler.Gen.Float32 {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Gen {
         def gen(): Float32

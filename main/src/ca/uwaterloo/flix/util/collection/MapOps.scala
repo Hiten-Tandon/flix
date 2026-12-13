@@ -34,9 +34,9 @@ object MapOps {
   def filterMapValues[K, V1, V2](m: Map[K, V1])(f: V1 => Option[V2]): Map[K, V2] = {
     m.flatMap {
       case (k, v1) => f(v1) match {
-        case None => None
-        case Some(v2) => Some((k, v2))
-      }
+          case None => None
+          case Some(v2) => Some((k, v2))
+        }
     }
   }
 

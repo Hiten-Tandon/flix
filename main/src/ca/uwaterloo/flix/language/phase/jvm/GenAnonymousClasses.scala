@@ -70,7 +70,11 @@ object GenAnonymousClasses {
         case Expr.ApplyAtomic(AtomicOp.InvokeSuperConstructor(constructor), _, _, _, _) =>
           // Super-only: no closure field needed, parameterized <init>
           val argTypes = constructor.descriptor.parameterList.asScala.toList
-          cm.mkConstructor(ClassMaker.ConstructorMethod(className, argTypes), IsPublic, constructorInsWithSuperCall(superClass, constructor)(_))
+          cm.mkConstructor(
+            ClassMaker.ConstructorMethod(className, argTypes),
+            IsPublic,
+            constructorInsWithSuperCall(superClass, constructor)(_)
+          )
         case _ => throw InternalCompilerException(s"Unexpected non-super constructor body.", c.loc)
       }
     } else {
@@ -89,15 +93,27 @@ object GenAnonymousClasses {
         case Some(jm) => jm.descriptor
         case None =>
           val ret = if (m.tpe == SimpleType.Unit) CD_void else TypeDescs.toClassDesc(m.tpe)
-          MethodTypeDesc.of(ret, m.fparams.tail.map(fp => TypeDescs.toClassDesc(fp.tpe)) *)
+          MethodTypeDesc.of(ret, m.fparams.tail.map(fp => TypeDescs.toClassDesc(fp.tpe))*)
       }
-      cm.mkMethod(m.ann, ClassMaker.InstanceMethod(className, m.ident.name, descriptor), IsPublic, NotFinal, methodIns(abstractClassArgs, cloField, descriptor.returnType(), m)(_, root))
+      cm.mkMethod(
+        m.ann,
+        ClassMaker.InstanceMethod(className, m.ident.name, descriptor),
+        IsPublic,
+        NotFinal,
+        methodIns(abstractClassArgs, cloField, descriptor.returnType(), m)(_, root)
+      )
     }
 
     // Generate bridge methods for super method calls.
     val superMethods = obj.superMethods
     for (method <- superMethods) {
-      cm.mkMethod(Nil, ClassMaker.InstanceMethod(className, bridgeName(method), method.descriptor), IsPublic, NotFinal, superBridgeIns(superClass, method)(_))
+      cm.mkMethod(
+        Nil,
+        ClassMaker.InstanceMethod(className, bridgeName(method), method.descriptor),
+        IsPublic,
+        NotFinal,
+        superBridgeIns(superClass, method)(_)
+      )
     }
 
     cm.closeClassMaker()
@@ -110,7 +126,9 @@ object GenAnonymousClasses {
   }
 
   /** Creates constructor bytecode that forwards parameters directly to the super constructor. */
-  private def constructorInsWithSuperCall(superClass: ClassDesc, constructor: JConstructor)(implicit mv: MethodVisitor): Unit = {
+  private def constructorInsWithSuperCall(superClass: ClassDesc, constructor: JConstructor)(implicit
+    mv: MethodVisitor
+  ): Unit = {
     // ALOAD 0 (this)
     thisLoad()
     // Load each <init> parameter (starting at slot 1)
@@ -165,7 +183,12 @@ object GenAnonymousClasses {
   }
 
   /** Creates code to read the arguments, load it into the `cloField` closure, call that function, and returns. */
-  private def methodIns(abstractClassArgs: List[ClassDesc], cloField: ClassMaker.InstanceField, actualRes: ClassDesc, m: JvmMethod)(implicit mv: MethodVisitor, root: Root): Unit = {
+  private def methodIns(
+    abstractClassArgs: List[ClassDesc],
+    cloField: ClassMaker.InstanceField,
+    actualRes: ClassDesc,
+    m: JvmMethod
+  )(implicit mv: MethodVisitor, root: Root): Unit = {
     val returnType = TypeDescs.toClassDesc(m.tpe)
 
     thisLoad()

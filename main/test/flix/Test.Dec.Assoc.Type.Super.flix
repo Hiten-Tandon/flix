@@ -3,8 +3,7 @@ mod Test.Dec.Assoc.Type.Super {
         type T
     }
 
-    trait D[a] with C[a] {
-    }
+    trait D[a] with C[a] {}
 
     trait E[a] with D[a] {
         pub def foo(x: a): C.T[a]

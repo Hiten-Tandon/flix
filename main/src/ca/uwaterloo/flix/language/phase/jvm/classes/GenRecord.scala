@@ -31,10 +31,16 @@ object GenRecord {
     cm.closeClassMaker()
   }
 
-  def LookupFieldMethod: InterfaceMethod = InterfaceMethod(this.Desc, "lookupField",
-    mkDescriptor(JavaClasses.String)(this.Desc))
+  def LookupFieldMethod: InterfaceMethod = InterfaceMethod(
+    this.Desc,
+    "lookupField",
+    mkDescriptor(JavaClasses.String)(this.Desc)
+  )
 
-  def RestrictFieldMethod: InterfaceMethod = InterfaceMethod(this.Desc, "restrictField",
-    mkDescriptor(JavaClasses.String)(this.Desc))
+  def RestrictFieldMethod: InterfaceMethod = InterfaceMethod(
+    this.Desc,
+    "restrictField",
+    mkDescriptor(JavaClasses.String)(this.Desc)
+  )
 
 }

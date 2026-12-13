@@ -1,7 +1,7 @@
 mod Test.Exp.Jvm.NewObject.Overload {
     import java.lang.Appendable
     import java.lang.CharSequence
-    
+
     @CompileTest
     def mk(): Appendable \ IO = {
         new Appendable {

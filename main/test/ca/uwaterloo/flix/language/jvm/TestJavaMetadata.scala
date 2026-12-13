@@ -38,7 +38,11 @@ class TestJavaMetadata extends AnyFunSuite {
     try {
       assert(JavaMetadata.isSubtype(CD_String, CD_Object, loc))
       assert(!JavaMetadata.isSubtype(CD_Object, CD_String, loc))
-      intercept[InternalCompilerException](JavaMetadata.isSubtype(ClassDesc.of("java.lang.DoesNotExist"), CD_Object, loc))
+      intercept[InternalCompilerException](JavaMetadata.isSubtype(
+        ClassDesc.of("java.lang.DoesNotExist"),
+        CD_Object,
+        loc
+      ))
     } finally flix.close()
   }
 

@@ -83,7 +83,8 @@ case class PackageId(host: Repository, owner: String, name: String) extends Orde
   override def compare(that: PackageId): Int =
     Ordering[(String, String, String)].compare(
       (this.host.toString, this.owner, this.name),
-      (that.host.toString, that.owner, that.name))
+      (that.host.toString, that.owner, that.name)
+    )
 
   override def toString: String = s"$host:$owner/$name"
 

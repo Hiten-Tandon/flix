@@ -35,13 +35,13 @@ class TestProgramArgs extends AnyFunSuite {
       .compile()
     result match {
       case Result.Ok(r) => JvmLoader.load(r).main match {
-        case Some(main) => try {
-          main.apply(Array(arg))
-        } catch {
-          case e: java.lang.Throwable => fail(e)
+          case Some(main) => try {
+              main.apply(Array(arg))
+            } catch {
+              case e: java.lang.Throwable => fail(e)
+            }
+          case None => fail("No entrypoint")
         }
-        case None => fail("No entrypoint")
-      }
       case Result.Err(errors) =>
         val actuals = errors.map(_.getClass)
         fail(s"Expected success, but found errors ${actuals.mkString(", ")}.")

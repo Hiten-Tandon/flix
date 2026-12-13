@@ -164,7 +164,7 @@ mod Test.Exp.Interpolation {
 
     @Test
     def interpolation30(): Unit \ Assert =
-        let x = (None : Option[Int32]);
+        let x = (None: Option[Int32]);
         assertEq(expected = "None", "${x}")
 
     @Test

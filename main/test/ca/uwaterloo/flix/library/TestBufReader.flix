@@ -1,10 +1,10 @@
 mod TestBufReader {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
     use TestReader.mkTestBufReader
 
     struct TestReader[t, r] {
-        stream: Array[t, r],
+        stream:     Array[t, r],
         mut cursor: Int32
     }
 
@@ -1861,20 +1861,24 @@ mod TestBufReader {
     def readWhile01(): Unit \ Assert = region rc {
         let bufReader = TestReader.mkEmptyBufReader(rc, 0);
         let res = Peekable.readWhile(_ -> true, bufReader);
-        assertTrue(match res {
-            case Ok(read) => Vector.isEmpty(read)
-            case _ => false
-        })
+        assertTrue(
+            match res {
+                case Ok(read) => Vector.isEmpty(read)
+                case _        => false
+            }
+        )
     }
 
     @Test
     def readWhile02(): Unit \ Assert = region rc {
         let bufReader = TestReader.mkEmptyBufReader(rc, 0);
         let res = Peekable.readWhile(_ -> false, bufReader);
-        assertTrue(match res {
-            case Ok(read) => Vector.isEmpty(read)
-            case _ => false
-        })
+        assertTrue(
+            match res {
+                case Ok(read) => Vector.isEmpty(read)
+                case _        => false
+            }
+        )
     }
 
     @Test
@@ -1892,10 +1896,12 @@ mod TestBufReader {
         let array = Array#{'h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd', '\n'} @ rc;
         let bufReader = mkTestBufReader(rc, capacity, array);
         let res = Peekable.readWhile(_ -> false, bufReader);
-        assertTrue(match res {
-            case Ok(read) => Vector.isEmpty(read)
-            case _ => false
-        })
+        assertTrue(
+            match res {
+                case Ok(read) => Vector.isEmpty(read)
+                case _        => false
+            }
+        )
     }
 
     @Test
@@ -2155,20 +2161,24 @@ mod TestBufReader {
     def readUntil01(): Unit \ Assert = region rc {
         let bufReader = TestReader.mkEmptyBufReader(rc, 0);
         let res = Peekable.readUntil(_ -> true, bufReader);
-        assertTrue(match res {
-            case Ok(read) => Vector.isEmpty(read)
-            case _ => false
-        })
+        assertTrue(
+            match res {
+                case Ok(read) => Vector.isEmpty(read)
+                case _        => false
+            }
+        )
     }
 
     @Test
     def readUntil02(): Unit \ Assert = region rc {
         let bufReader = TestReader.mkEmptyBufReader(rc, 0);
         let res = Peekable.readUntil(_ -> false, bufReader);
-        assertTrue(match res {
-            case Ok(read) => Vector.isEmpty(read)
-            case _ => false
-        })
+        assertTrue(
+            match res {
+                case Ok(read) => Vector.isEmpty(read)
+                case _        => false
+            }
+        )
     }
 
     @Test
@@ -2186,10 +2196,12 @@ mod TestBufReader {
         let array = Array#{'h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd', '\n'} @ rc;
         let bufReader = mkTestBufReader(rc, capacity, array);
         let res = Peekable.readUntil(_ -> true, bufReader);
-        assertTrue(match res {
-            case Ok(read) => Vector.isEmpty(read)
-            case _ => false
-        })
+        assertTrue(
+            match res {
+                case Ok(read) => Vector.isEmpty(read)
+                case _        => false
+            }
+        )
     }
 
     @Test

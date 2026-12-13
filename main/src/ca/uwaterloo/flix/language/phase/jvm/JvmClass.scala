@@ -16,6 +16,7 @@ import java.lang.constant.ClassDesc
   * @param bytecode the bytecode of the class (or interface).
   */
 case class JvmClass(name: ClassDesc, bytecode: Array[Byte]) {
+
   /**
     * Returns the hashCode of `this` JvmClass.
     */

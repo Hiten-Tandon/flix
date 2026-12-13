@@ -35,25 +35,28 @@ object GenCastError {
     cm.closeClassMaker()
   }
 
-  def Constructor: ConstructorMethod = ConstructorMethod(this.Desc, List(GenReifiedSourceLocation.Desc, JavaClasses.String))
+  def Constructor: ConstructorMethod =
+    ConstructorMethod(this.Desc, List(GenReifiedSourceLocation.Desc, JavaClasses.String))
 
   private def constructorIns(implicit mv: MethodVisitor): Unit = {
-    withName(1, GenReifiedSourceLocation.Desc)(loc => withName(2, JavaClasses.String)(msg => {
-      thisLoad()
-      NEW(JavaClasses.StringBuilder)
-      DUP()
-      INVOKESPECIAL(ClassConstants.StringBuilder.Constructor)
-      msg.load()
-      INVOKEVIRTUAL(ClassConstants.StringBuilder.AppendStringMethod)
-      pushString(" at ")
-      INVOKEVIRTUAL(ClassConstants.StringBuilder.AppendStringMethod)
-      loc.load()
-      INVOKEVIRTUAL(ClassConstants.Object.ToStringMethod)
-      INVOKEVIRTUAL(ClassConstants.StringBuilder.AppendStringMethod)
-      INVOKEVIRTUAL(ClassConstants.Object.ToStringMethod)
-      INVOKESPECIAL(GenFlixError.Constructor)
-      RETURN()
-    }))
+    withName(1, GenReifiedSourceLocation.Desc)(loc =>
+      withName(2, JavaClasses.String)(msg => {
+        thisLoad()
+        NEW(JavaClasses.StringBuilder)
+        DUP()
+        INVOKESPECIAL(ClassConstants.StringBuilder.Constructor)
+        msg.load()
+        INVOKEVIRTUAL(ClassConstants.StringBuilder.AppendStringMethod)
+        pushString(" at ")
+        INVOKEVIRTUAL(ClassConstants.StringBuilder.AppendStringMethod)
+        loc.load()
+        INVOKEVIRTUAL(ClassConstants.Object.ToStringMethod)
+        INVOKEVIRTUAL(ClassConstants.StringBuilder.AppendStringMethod)
+        INVOKEVIRTUAL(ClassConstants.Object.ToStringMethod)
+        INVOKESPECIAL(GenFlixError.Constructor)
+        RETURN()
+      })
+    )
   }
 
 }

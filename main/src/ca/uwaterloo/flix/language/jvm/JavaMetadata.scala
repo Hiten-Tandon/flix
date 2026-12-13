@@ -29,7 +29,8 @@ object JavaMetadata {
   def lookupClass(desc: ClassDesc, loc: SourceLocation)(implicit flix: Flix): JavaClass =
     flix.javaTypeProvider.lookupClass(desc) match {
       case Ok(clazz) => clazz
-      case Err(error) => throw InternalCompilerException(s"Java class lookup failed for '${ClassDescs.binaryNameOf(desc)}': $error", loc)
+      case Err(error) =>
+        throw InternalCompilerException(s"Java class lookup failed for '${ClassDescs.binaryNameOf(desc)}': $error", loc)
     }
 
   /**
@@ -40,7 +41,10 @@ object JavaMetadata {
   def isSubtype(sub: ClassDesc, sup: ClassDesc, loc: SourceLocation)(implicit flix: Flix): Boolean =
     JavaHierarchy.isSubtype(sub, sup) match {
       case Ok(result) => result
-      case Err(error) => throw InternalCompilerException(s"Java subtype check failed for '${ClassDescs.binaryNameOf(sub)} <: ${ClassDescs.binaryNameOf(sup)}': $error", loc)
+      case Err(error) => throw InternalCompilerException(
+          s"Java subtype check failed for '${ClassDescs.binaryNameOf(sub)} <: ${ClassDescs.binaryNameOf(sup)}': $error",
+          loc
+        )
     }
 
   /** Returns `true` if `desc` is `java.lang.Throwable` or a subclass of it. */
@@ -55,7 +59,10 @@ object JavaMetadata {
   def overridableMethods(desc: ClassDesc, loc: SourceLocation)(implicit flix: Flix): List[JavaMethod] =
     JavaMemberResolver.overridableMethods(desc) match {
       case Ok(methods) => methods
-      case Err(error) => throw InternalCompilerException(s"Java method lookup failed for '${ClassDescs.binaryNameOf(desc)}': $error", loc)
+      case Err(error) => throw InternalCompilerException(
+          s"Java method lookup failed for '${ClassDescs.binaryNameOf(desc)}': $error",
+          loc
+        )
     }
 
   /** Returns `true` if `method` is or overrides a method declared by `java.lang.Object`. */

@@ -11,14 +11,15 @@ import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.ast.KindedAst.{Expr, ExtPattern, ExtTagPattern}
 import ca.uwaterloo.flix.language.ast.jvm.JavaField
 import ca.uwaterloo.flix.language.ast.shared.{CheckedCastType, RegionScope, VarText}
-import ca.uwaterloo.flix.language.ast.{InferredAst, Kind, KindedAst, Name, Scheme, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor}
+import ca.uwaterloo.flix.language.ast.{
+  InferredAst, Kind, KindedAst, Name, Scheme, SemanticOp, SourceLocation, Symbol, Type, TypeConstructor
+}
 import ca.uwaterloo.flix.language.phase.typer.jvm.JavaTypes
 import ca.uwaterloo.flix.language.phase.unification.Substitution
 import ca.uwaterloo.flix.util.collection.{ListOps, Nel}
 import ca.uwaterloo.flix.util.InternalCompilerException
 
 import scala.annotation.tailrec
-
 
 /**
   * This phase generates a list of type constraints, which include
@@ -220,7 +221,9 @@ object ConstraintGen {
         val ruleBodyTypes = rs.map(_.exp.tpe)
         val ruleBodyEffs = rs.map(_.exp.eff)
         val tagPatTypes = patTypes.collect { case Left(tag) => tag }
-        val defaultPatternTvars = patTypes.collect { case Right(tvar) => tvar }.map { tvar => Type.mkExtensible(tvar, tvar.loc) }
+        val defaultPatternTvars = patTypes.collect { case Right(tvar) => tvar }.map { tvar =>
+          Type.mkExtensible(tvar, tvar.loc)
+        }
         val defaultSchemaRow = // Note: An empty list of patterns cannot occur and errors are treated as default cases.
           if (defaultPatternTvars.isEmpty) // Implies that Tag pattern is present
             Type.mkSchemaRowEmpty(loc.asSynthetic)
@@ -379,7 +382,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the application `exp0`. */
-  private def visitApplyExpr(exp0: Expr.ApplyExpr)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = exp0 match {
+  private def visitApplyExpr(exp0: Expr.ApplyExpr)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = exp0 match {
     case Expr.ApplyClo(exp1, exp2, loc) =>
       val lambdaBodyType = freshVar(Kind.Star, loc)
       val lambdaBodyEff = freshVar(Kind.Eff, loc)
@@ -466,7 +474,8 @@ object ConstraintGen {
       val declaredEff = subst(sig.spec.eff.getOrElse(Type.Pure))
       val declaredResultType = subst(sig.spec.tpe)
       val declaredArgumentTypes = sig.spec.fparams.map(_.tpe).map(subst.apply)
-      val declaredType = Type.mkUncurriedArrowWithEffect(declaredArgumentTypes, declaredEff, declaredResultType, symUse.loc)
+      val declaredType =
+        Type.mkUncurriedArrowWithEffect(declaredArgumentTypes, declaredEff, declaredResultType, symUse.loc)
 
       val es = exps.map(visitExp)
       val tpes = es.map(_.tpe)
@@ -486,7 +495,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the unary operation `sop` applied to `exp`. */
-  private def visitUnary(sop: SemanticOp.UnaryOp, exp: Expr, loc: SourceLocation)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = sop match {
+  private def visitUnary(sop: SemanticOp.UnaryOp, exp: Expr, loc: SourceLocation)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = sop match {
     case SemanticOp.BoolOp.Not =>
       val e = visitExp(exp)
       c.expectType(expected = Type.Bool, actual = e.tpe, exp.loc)
@@ -576,7 +590,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the binary operation `sop` applied to `exp1` and `exp2`. */
-  private def visitBinary(sop: SemanticOp.BinaryOp, exp1: Expr, exp2: Expr, loc: SourceLocation)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = sop match {
+  private def visitBinary(sop: SemanticOp.BinaryOp, exp1: Expr, exp2: Expr, loc: SourceLocation)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = sop match {
     case SemanticOp.BoolOp.And | SemanticOp.BoolOp.Or =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
@@ -587,7 +606,7 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Float32Op.Add | SemanticOp.Float32Op.Sub | SemanticOp.Float32Op.Mul | SemanticOp.Float32Op.Div
-         | SemanticOp.Float32Op.Exp =>
+        | SemanticOp.Float32Op.Exp =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Float32, actual = e1.tpe, exp1.loc)
@@ -597,7 +616,7 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Float64Op.Add | SemanticOp.Float64Op.Sub | SemanticOp.Float64Op.Mul | SemanticOp.Float64Op.Div
-         | SemanticOp.Float64Op.Exp =>
+        | SemanticOp.Float64Op.Exp =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Float64, actual = e1.tpe, exp1.loc)
@@ -607,8 +626,8 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Int8Op.Add | SemanticOp.Int8Op.Sub | SemanticOp.Int8Op.Mul | SemanticOp.Int8Op.Div
-         | SemanticOp.Int8Op.Rem | SemanticOp.Int8Op.Exp
-         | SemanticOp.Int8Op.And | SemanticOp.Int8Op.Or | SemanticOp.Int8Op.Xor =>
+        | SemanticOp.Int8Op.Rem | SemanticOp.Int8Op.Exp
+        | SemanticOp.Int8Op.And | SemanticOp.Int8Op.Or | SemanticOp.Int8Op.Xor =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Int8, actual = e1.tpe, exp1.loc)
@@ -618,8 +637,8 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Int16Op.Add | SemanticOp.Int16Op.Sub | SemanticOp.Int16Op.Mul | SemanticOp.Int16Op.Div
-         | SemanticOp.Int16Op.Rem | SemanticOp.Int16Op.Exp
-         | SemanticOp.Int16Op.And | SemanticOp.Int16Op.Or | SemanticOp.Int16Op.Xor =>
+        | SemanticOp.Int16Op.Rem | SemanticOp.Int16Op.Exp
+        | SemanticOp.Int16Op.And | SemanticOp.Int16Op.Or | SemanticOp.Int16Op.Xor =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Int16, actual = e1.tpe, exp1.loc)
@@ -629,8 +648,8 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Int32Op.Add | SemanticOp.Int32Op.Sub | SemanticOp.Int32Op.Mul | SemanticOp.Int32Op.Div
-         | SemanticOp.Int32Op.Rem | SemanticOp.Int32Op.Exp
-         | SemanticOp.Int32Op.And | SemanticOp.Int32Op.Or | SemanticOp.Int32Op.Xor =>
+        | SemanticOp.Int32Op.Rem | SemanticOp.Int32Op.Exp
+        | SemanticOp.Int32Op.And | SemanticOp.Int32Op.Or | SemanticOp.Int32Op.Xor =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Int32, actual = e1.tpe, exp1.loc)
@@ -640,8 +659,8 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Int64Op.Add | SemanticOp.Int64Op.Sub | SemanticOp.Int64Op.Mul | SemanticOp.Int64Op.Div
-         | SemanticOp.Int64Op.Rem | SemanticOp.Int64Op.Exp
-         | SemanticOp.Int64Op.And | SemanticOp.Int64Op.Or | SemanticOp.Int64Op.Xor =>
+        | SemanticOp.Int64Op.Rem | SemanticOp.Int64Op.Exp
+        | SemanticOp.Int64Op.And | SemanticOp.Int64Op.Or | SemanticOp.Int64Op.Xor =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Int64, actual = e1.tpe, exp1.loc)
@@ -651,9 +670,9 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.Int8Op.Shl | SemanticOp.Int8Op.Shr
-         | SemanticOp.Int16Op.Shl | SemanticOp.Int16Op.Shr
-         | SemanticOp.Int32Op.Shl | SemanticOp.Int32Op.Shr
-         | SemanticOp.Int64Op.Shl | SemanticOp.Int64Op.Shr =>
+        | SemanticOp.Int16Op.Shl | SemanticOp.Int16Op.Shr
+        | SemanticOp.Int32Op.Shl | SemanticOp.Int32Op.Shr
+        | SemanticOp.Int64Op.Shl | SemanticOp.Int64Op.Shr =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.expectType(expected = Type.Int32, actual = e2.tpe, exp2.loc)
@@ -662,13 +681,13 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.BoolOp.Eq | SemanticOp.BoolOp.Neq
-         | SemanticOp.CharOp.Eq | SemanticOp.CharOp.Neq
-         | SemanticOp.Float32Op.Eq | SemanticOp.Float32Op.Neq
-         | SemanticOp.Float64Op.Eq | SemanticOp.Float64Op.Neq
-         | SemanticOp.Int8Op.Eq | SemanticOp.Int8Op.Neq
-         | SemanticOp.Int16Op.Eq | SemanticOp.Int16Op.Neq
-         | SemanticOp.Int32Op.Eq | SemanticOp.Int32Op.Neq
-         | SemanticOp.Int64Op.Eq | SemanticOp.Int64Op.Neq =>
+        | SemanticOp.CharOp.Eq | SemanticOp.CharOp.Neq
+        | SemanticOp.Float32Op.Eq | SemanticOp.Float32Op.Neq
+        | SemanticOp.Float64Op.Eq | SemanticOp.Float64Op.Neq
+        | SemanticOp.Int8Op.Eq | SemanticOp.Int8Op.Neq
+        | SemanticOp.Int16Op.Eq | SemanticOp.Int16Op.Neq
+        | SemanticOp.Int32Op.Eq | SemanticOp.Int32Op.Neq
+        | SemanticOp.Int64Op.Eq | SemanticOp.Int64Op.Neq =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.unifyType(e1.tpe, e2.tpe, loc)
@@ -677,12 +696,12 @@ object ConstraintGen {
       InferredAst.Expr.Binary(sop, e1, e2, resTpe, resEff, loc)
 
     case SemanticOp.CharOp.Lt | SemanticOp.CharOp.Le | SemanticOp.CharOp.Gt | SemanticOp.CharOp.Ge
-         | SemanticOp.Float32Op.Lt | SemanticOp.Float32Op.Le | SemanticOp.Float32Op.Gt | SemanticOp.Float32Op.Ge
-         | SemanticOp.Float64Op.Lt | SemanticOp.Float64Op.Le | SemanticOp.Float64Op.Gt | SemanticOp.Float64Op.Ge
-         | SemanticOp.Int8Op.Lt | SemanticOp.Int8Op.Le | SemanticOp.Int8Op.Gt | SemanticOp.Int8Op.Ge
-         | SemanticOp.Int16Op.Lt | SemanticOp.Int16Op.Le | SemanticOp.Int16Op.Gt | SemanticOp.Int16Op.Ge
-         | SemanticOp.Int32Op.Lt | SemanticOp.Int32Op.Le | SemanticOp.Int32Op.Gt | SemanticOp.Int32Op.Ge
-         | SemanticOp.Int64Op.Lt | SemanticOp.Int64Op.Le | SemanticOp.Int64Op.Gt | SemanticOp.Int64Op.Ge =>
+        | SemanticOp.Float32Op.Lt | SemanticOp.Float32Op.Le | SemanticOp.Float32Op.Gt | SemanticOp.Float32Op.Ge
+        | SemanticOp.Float64Op.Lt | SemanticOp.Float64Op.Le | SemanticOp.Float64Op.Gt | SemanticOp.Float64Op.Ge
+        | SemanticOp.Int8Op.Lt | SemanticOp.Int8Op.Le | SemanticOp.Int8Op.Gt | SemanticOp.Int8Op.Ge
+        | SemanticOp.Int16Op.Lt | SemanticOp.Int16Op.Le | SemanticOp.Int16Op.Gt | SemanticOp.Int16Op.Ge
+        | SemanticOp.Int32Op.Lt | SemanticOp.Int32Op.Le | SemanticOp.Int32Op.Gt | SemanticOp.Int32Op.Ge
+        | SemanticOp.Int64Op.Lt | SemanticOp.Int64Op.Le | SemanticOp.Int64Op.Gt | SemanticOp.Int64Op.Ge =>
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       c.unifyType(e1.tpe, e2.tpe, loc)
@@ -709,7 +728,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the data expression `exp0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(exp0: Expr.DataExpr)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = exp0 match {
+  private def visitDataExpr(exp0: Expr.DataExpr)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = exp0 match {
     case KindedAst.Expr.Tag(symUse, exps, loc) =>
       val decl = root.enums(symUse.sym.enumSym)
       val caze = decl.cases(symUse.sym)
@@ -860,7 +884,10 @@ object ConstraintGen {
       c.expectType(expected = Type.Int32, actual = e3.tpe, exp3.loc)
       c.expectType(expected = Type.Int32, actual = e4.tpe, exp4.loc)
       val resTpe = Type.mkArray(elmVar, dstRegionVar, loc)
-      val resEff = Type.mkUnion(List(Type.mkRead(srcRegionVar, loc), Type.mkWrite(dstRegionVar, loc), e1.eff, e2.eff, e3.eff, e4.eff), loc)
+      val resEff = Type.mkUnion(
+        List(Type.mkRead(srcRegionVar, loc), Type.mkWrite(dstRegionVar, loc), e1.eff, e2.eff, e3.eff, e4.eff),
+        loc
+      )
       InferredAst.Expr.ArraySlice(e1, e2, e3, e4, resTpe, resEff, loc)
 
     case Expr.StructNew(sym, fields, regionOpt, loc) =>
@@ -954,7 +981,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the Java interop expression `exp0`. */
-  private def visitJvmExpr(exp0: Expr.JvmExpr)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = exp0 match {
+  private def visitJvmExpr(exp0: Expr.JvmExpr)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = exp0 match {
     case Expr.InvokeConstructor(clazz, exps, loc) =>
       // Γ ⊢ eᵢ ... : τ₁ ...    Γ ⊢ ι ~ JvmConstructor(k, eᵢ ...)
       // --------------------------------------------------------
@@ -1014,7 +1046,7 @@ object ConstraintGen {
       val evar = freshVar(Kind.Eff, loc)
       val baseEff = Type.JvmToEff(jvar, loc)
       val clazzTpe = if (targs.nonEmpty) Type.mkApply(JavaTypes.flixTypeOf(clazz, loc), targs, loc)
-                     else JavaTypes.instantiateWithObjectArgs(clazz, loc)
+      else JavaTypes.instantiateWithObjectArgs(clazz, loc)
       val es = exps.map(visitExp)
       val tpes = es.map(_.tpe)
       val effs = es.map(_.eff)
@@ -1095,7 +1127,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the channel or concurrency expression `exp0`. */
-  private def visitChannelExpr(exp0: Expr.ChannelExpr)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = exp0 match {
+  private def visitChannelExpr(exp0: Expr.ChannelExpr)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = exp0 match {
     case Expr.NewChannel(exp, loc) =>
       val elmTpe = freshVar(Kind.Star, loc)
       val e = visitExp(exp)
@@ -1150,7 +1187,8 @@ object ConstraintGen {
       val e1 = visitExp(exp1)
       val e2 = visitExp(exp2)
       // A spawned thread may also read and write the global region, but no other region.
-      val allowedEffs = Type.mkUnion(Type.PrimitiveEffs, Type.mkRead(Type.Global, loc), Type.mkWrite(Type.Global, loc), loc)
+      val allowedEffs =
+        Type.mkUnion(Type.PrimitiveEffs, Type.mkRead(Type.Global, loc), Type.mkWrite(Type.Global, loc), loc)
       c.unifyType(e1.eff, Type.mkIntersection(anyEff, allowedEffs, loc), exp1.loc)
       c.expectType(expected = regionType, actual = e2.tpe, exp2.loc)
       val resTpe = Type.Unit
@@ -1172,7 +1210,12 @@ object ConstraintGen {
   }
 
   /** Generates constraints for the Datalog expression `exp0`. */
-  private def visitFixpointExpr(exp0: Expr.FixpointExpr)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): InferredAst.Expr = exp0 match {
+  private def visitFixpointExpr(exp0: Expr.FixpointExpr)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Expr = exp0 match {
     case e: Expr.FixpointConstraintSet => SchemaConstraintGen.visitFixpointConstraintSet(e)
     case e: Expr.FixpointLambda => SchemaConstraintGen.visitFixpointLambda(e)
     case e: Expr.FixpointMerge => SchemaConstraintGen.visitFixpointMerge(e)
@@ -1211,7 +1254,11 @@ object ConstraintGen {
     *
     * Returns the pattern annotated with its type. The type may be a variable which must later be resolved.
     */
-  def visitPattern(pat0: KindedAst.Pattern)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Pattern = {
+  def visitPattern(pat0: KindedAst.Pattern)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Pattern = {
     implicit val scope: RegionScope = c.getScope
     pat0 match {
       case KindedAst.Pattern.Wild(loc) =>
@@ -1288,7 +1335,12 @@ object ConstraintGen {
     *
     * See [[visitExtPattern]] for more information on the return type.
     */
-  private def visitExtMatchRule(rule: KindedAst.ExtMatchRule)(implicit c: TypeContext, scope: RegionScope, root: KindedAst.Root, flix: Flix): (InferredAst.ExtMatchRule, Either[(Name.Pred, List[Type]), Type.Var]) = rule match {
+  private def visitExtMatchRule(rule: KindedAst.ExtMatchRule)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    root: KindedAst.Root,
+    flix: Flix
+  ): (InferredAst.ExtMatchRule, Either[(Name.Pred, List[Type]), Type.Var]) = rule match {
     case KindedAst.ExtMatchRule(pat, exp, loc) =>
       val (p, patTpe) = visitExtPattern(pat)
       val e = visitExp(exp)
@@ -1304,7 +1356,11 @@ object ConstraintGen {
     * The [[Either]] type is required since the caller must eventually separate non-tag patterns from tag patterns
     * to build schema rows.
     */
-  private def visitExtPattern(pat0: KindedAst.ExtPattern)(implicit c: TypeContext, scope: RegionScope, flix: Flix): (InferredAst.ExtPattern, Either[(Name.Pred, List[Type]), Type.Var]) = pat0 match {
+  private def visitExtPattern(pat0: KindedAst.ExtPattern)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    flix: Flix
+  ): (InferredAst.ExtPattern, Either[(Name.Pred, List[Type]), Type.Var]) = pat0 match {
     case ExtPattern.Default(loc) =>
       val tvar = freshVar(Kind.SchemaRow, loc)
       (InferredAst.ExtPattern.Default(loc), Right(tvar))
@@ -1324,7 +1380,10 @@ object ConstraintGen {
     *
     * Returns the pattern annotated with its type.
     */
-  private def visitExtTagPattern(pat0: KindedAst.ExtTagPattern)(implicit scope: RegionScope, flix: Flix): InferredAst.ExtTagPattern = pat0 match {
+  private def visitExtTagPattern(pat0: KindedAst.ExtTagPattern)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): InferredAst.ExtTagPattern = pat0 match {
     case ExtTagPattern.Wild(loc) =>
       val tvar = freshVar(Kind.Star, loc)
       InferredAst.ExtTagPattern.Wild(tvar, loc)
@@ -1347,7 +1406,11 @@ object ConstraintGen {
     *
     * Returns the record label pattern annotated with its type.
     */
-  private def visitRecordLabelPattern(pat: KindedAst.Pattern.Record.RecordLabelPattern)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.Pattern.Record.RecordLabelPattern = pat match {
+  private def visitRecordLabelPattern(pat: KindedAst.Pattern.Record.RecordLabelPattern)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.Pattern.Record.RecordLabelPattern = pat match {
     case KindedAst.Pattern.Record.RecordLabelPattern(label, pat1, loc) =>
       // { Label = Pattern ... }
       val p = visitPattern(pat1)
@@ -1359,7 +1422,11 @@ object ConstraintGen {
     *
     * Returns the rule with its pattern, guard, and body annotated with their types and effects.
     */
-  private def visitMatchRule(rule: KindedAst.MatchRule)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.MatchRule = rule match {
+  private def visitMatchRule(rule: KindedAst.MatchRule)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.MatchRule = rule match {
     case KindedAst.MatchRule(pat, guard, exp, loc) =>
       val p = visitPattern(pat)
       val g = guard.map {
@@ -1379,7 +1446,11 @@ object ConstraintGen {
     *
     * Returns the rule with its body annotated with its type and effect.
     */
-  private def visitCatchRule(rule: KindedAst.CatchRule)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.CatchRule = rule match {
+  private def visitCatchRule(rule: KindedAst.CatchRule)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.CatchRule = rule match {
     case KindedAst.CatchRule(sym, clazz, exp, loc) =>
       c.expectType(expected = JavaTypes.flixTypeOf(clazz, sym.loc), sym.tvar, sym.loc)
       val e = visitExp(exp)
@@ -1390,7 +1461,9 @@ object ConstraintGen {
   /**
     * Generates constraints unifying the given expected and actual formal parameters.
     */
-  private def unifyFormalParams(op: Symbol.OpSym, expected: List[Type], actual: List[KindedAst.FormalParam])(implicit c: TypeContext): Unit = {
+  private def unifyFormalParams(op: Symbol.OpSym, expected: List[Type], actual: List[KindedAst.FormalParam])(implicit
+    c: TypeContext
+  ): Unit = {
     // length check done in Resolver
     c.expectTypeArguments(op, expectedTypes = expected, actualTypes = actual.map(_.tpe), actual.map(_.loc))
   }
@@ -1404,7 +1477,12 @@ object ConstraintGen {
     * @param continuationEffect the effect of the continuation
     * @param effectSubst        the shared instantiation of the effect's type parameters
     */
-  private def visitHandlerRule(rule: KindedAst.HandlerRule, tryBlockTpe: Type, continuationEffect: Type, effectSubst: Substitution)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.HandlerRule = rule match {
+  private def visitHandlerRule(
+    rule: KindedAst.HandlerRule,
+    tryBlockTpe: Type,
+    continuationEffect: Type,
+    effectSubst: Substitution
+  )(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.HandlerRule = rule match {
     case KindedAst.HandlerRule(symUse, actualFparams0, body, loc) =>
       val effect = root.effects(symUse.sym.eff)
       val ops = effect.ops.map(op => op.sym -> op).toMap
@@ -1419,7 +1497,8 @@ object ConstraintGen {
           val resumptionArgType = effectSubst(opTpe)
           val resumptionResType = tryBlockTpe
           val resumptionEff = continuationEffect
-          val expectedResumptionType = Type.mkArrowWithEffect(resumptionArgType, resumptionEff, resumptionResType, loc.asSynthetic)
+          val expectedResumptionType =
+            Type.mkArrowWithEffect(resumptionArgType, resumptionEff, resumptionResType, loc.asSynthetic)
           unifyFormalParams(symUse.sym, expected = expectedParamTypes, actual = actualFparams)
           c.expectType(expected = expectedResumptionType, actual = resumptionFparam.tpe, resumptionFparam.loc)
           val e = visitExp(body)
@@ -1440,7 +1519,11 @@ object ConstraintGen {
   /**
     * Generates constraints for the JVM constructor.
     */
-  private def visitJvmConstructor(constructor: KindedAst.JvmConstructor)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: KindedAst.JvmConstructor)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.JvmConstructor = constructor match {
     case KindedAst.JvmConstructor(exp, returnTpe, eff, loc) =>
       val e = visitExp(exp)
       c.expectType(expected = returnTpe, actual = e.tpe, exp.loc)
@@ -1451,7 +1534,11 @@ object ConstraintGen {
   /**
     * Generates constraints for the JVM method.
     */
-  private def visitJvmMethod(method: KindedAst.JvmMethod)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.JvmMethod = method match {
+  private def visitJvmMethod(method: KindedAst.JvmMethod)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.JvmMethod = method match {
     case KindedAst.JvmMethod(ann, ident, fparams, exp, returnTpe, eff, loc) =>
       // Constrain each formal parameter to its declared type.
       fparams.foreach(fp => c.unifyType(fp.sym.tvar, fp.tpe, fp.loc))
@@ -1467,7 +1554,11 @@ object ConstraintGen {
     *
     * Returns the rule with its channel and body annotated with their types and effects.
     */
-  private def visitSelectRule(sr0: KindedAst.SelectChannelRule)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.SelectChannelRule = {
+  private def visitSelectRule(sr0: KindedAst.SelectChannelRule)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.SelectChannelRule = {
     sr0 match {
       case KindedAst.SelectChannelRule(sym, chan, body, loc) =>
         val e1 = visitExp(chan)
@@ -1481,7 +1572,11 @@ object ConstraintGen {
   /**
     * Generates constraints for the given ParYieldFragment.
     */
-  private def visitParYieldFragment(frag: KindedAst.ParYieldFragment)(implicit c: TypeContext, root: KindedAst.Root, flix: Flix): InferredAst.ParYieldFragment = frag match {
+  private def visitParYieldFragment(frag: KindedAst.ParYieldFragment)(implicit
+    c: TypeContext,
+    root: KindedAst.Root,
+    flix: Flix
+  ): InferredAst.ParYieldFragment = frag match {
     case KindedAst.ParYieldFragment(pat, exp, loc) =>
       val p = visitPattern(pat)
       val e = visitExp(exp)
@@ -1495,10 +1590,18 @@ object ConstraintGen {
     *
     * The rest type represents the "tail" of the record.
     */
-  private def mkRecordType(patTypes: List[(Name.Label, Type, SourceLocation)], rest: Type, loc: SourceLocation): Type = {
+  private def mkRecordType(
+    patTypes: List[(Name.Label, Type, SourceLocation)],
+    rest: Type,
+    loc: SourceLocation
+  ): Type = {
     val ps = patTypes.foldRight(rest) {
       case ((lbl, t, l), acc) => Type.mkRecordRowExtend(
-        lbl, t, acc, l)
+          lbl,
+          t,
+          acc,
+          l
+        )
     }
     Type.mkRecord(ps, loc)
   }
@@ -1545,7 +1648,10 @@ object ConstraintGen {
     * Every struct has a region parameter and it is always the last type parameter: the parser requires
     * at least one type parameter, and the kinder adds a synthetic region parameter if the user left them out.
     */
-  private def instantiateStruct(sym: Symbol.StructSym, structs: Map[Symbol.StructSym, KindedAst.Struct])(implicit c: TypeContext, flix: Flix): (Map[Symbol.StructFieldSym, (Boolean, Type)], Type, Type.Var) = {
+  private def instantiateStruct(sym: Symbol.StructSym, structs: Map[Symbol.StructSym, KindedAst.Struct])(implicit
+    c: TypeContext,
+    flix: Flix
+  ): (Map[Symbol.StructFieldSym, (Boolean, Type)], Type, Type.Var) = {
     implicit val scope: RegionScope = c.getScope
     val struct = structs(sym)
     val regionTparam = struct.tparams.lastOption match {
@@ -1553,7 +1659,10 @@ object ConstraintGen {
       case None => throw InternalCompilerException(s"Unexpected struct '$sym' without a region parameter", struct.loc)
     }
     if (regionTparam.sym.kind != Kind.Eff) {
-      throw InternalCompilerException(s"Unexpected kind ${regionTparam.sym.kind} of the region parameter of struct '$sym'. Expected `${Kind.Eff}`", struct.loc)
+      throw InternalCompilerException(
+        s"Unexpected kind ${regionTparam.sym.kind} of the region parameter of struct '$sym'. Expected `${Kind.Eff}`",
+        struct.loc
+      )
     }
     val (_, _, tpe, substMap) = Scheme.instantiate(struct.sc, struct.loc)
     val subst = Substitution(substMap)
@@ -1597,7 +1706,11 @@ object ConstraintGen {
     * function may be given a larger effect than its body. An upper bound is treated as exact if the
     * context has sub-effecting disabled, i.e. inside a def annotated `@NoSubEff`.
     */
-  private def mkBoundedEff(bound: EffectBound, eff: Type, loc: SourceLocation)(implicit c: TypeContext, scope: RegionScope, flix: Flix): Type = bound match {
+  private def mkBoundedEff(bound: EffectBound, eff: Type, loc: SourceLocation)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    flix: Flix
+  ): Type = bound match {
     case EffectBound.Exact => eff
     case EffectBound.Upper if !c.subEffecting => eff
     case EffectBound.Upper =>
@@ -1614,7 +1727,11 @@ object ConstraintGen {
     *
     * Otherwise returns a fresh type variable that is constrained to be equal to `tpe`.
     */
-  private def mkResolvable(tpe: Type, loc: SourceLocation)(implicit c: TypeContext, scope: RegionScope, flix: Flix): Type = {
+  private def mkResolvable(tpe: Type, loc: SourceLocation)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    flix: Flix
+  ): Type = {
     if (requiresReductionOrCanonicalization(tpe)) {
       val tvar = freshVar(tpe.kind, loc)
       c.unifyType(tvar, tpe, loc)
@@ -1631,7 +1748,11 @@ object ConstraintGen {
     *
     * The effects `effs` require neither, by construction.
     */
-  private def mkResolvableEff(eff: Type, effs: List[Type], loc: SourceLocation)(implicit c: TypeContext, scope: RegionScope, flix: Flix): Type = {
+  private def mkResolvableEff(eff: Type, effs: List[Type], loc: SourceLocation)(implicit
+    c: TypeContext,
+    scope: RegionScope,
+    flix: Flix
+  ): Type = {
     val union = Type.mkUnion(eff, effs, loc)
     if (requiresReductionOrCanonicalization(eff)) {
       val evar = freshVar(Kind.Eff, loc)
@@ -1667,7 +1788,8 @@ object ConstraintGen {
     case Type.Var(_, _) => false
     case Type.Cst(_, _) => false
     case Type.Apply(Type.Cst(TypeConstructor.Effect(_, _), _), _, _) => true
-    case Type.Apply(tpe1, tpe2, _) => requiresReductionOrCanonicalization(tpe1) || requiresReductionOrCanonicalization(tpe2)
+    case Type.Apply(tpe1, tpe2, _) => requiresReductionOrCanonicalization(tpe1) ||
+      requiresReductionOrCanonicalization(tpe2)
     case Type.Alias(_, _, t, _) => requiresReductionOrCanonicalization(t)
     case Type.AssocType(_, _, _, _) => true
     case Type.JvmToType(_, _) => true

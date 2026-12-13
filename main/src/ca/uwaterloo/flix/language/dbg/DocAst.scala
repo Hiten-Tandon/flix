@@ -19,7 +19,15 @@ sealed trait DocAst
 
 object DocAst {
 
-  case class Def(ann: Annotations, mod: Modifiers, sym: Symbol.DefnSym, parameters: List[Expr.AscriptionTpe], resType: Type, effect: Type, body: Expr)
+  case class Def(
+    ann: Annotations,
+    mod: Modifiers,
+    sym: Symbol.DefnSym,
+    parameters: List[Expr.AscriptionTpe],
+    resType: Type,
+    effect: Type,
+    body: Expr
+  )
 
   case class Enum(ann: Annotations, mod: Modifiers, sym: Symbol.EnumSym, tparams: List[TypeParam], cases: List[Case])
 
@@ -33,7 +41,6 @@ object DocAst {
   case class JvmConstructor(clo: Expr, tpe: Type)
 
   case class JvmMethod(ann: List[String], ident: Name.Ident, fparams: List[Expr.AscriptionTpe], clo: Expr, tpe: Type)
-
 
   sealed trait Expr
 
@@ -109,7 +116,14 @@ object DocAst {
 
     case class Let(v: Expr, tpe: Option[Type], bind: Expr, body: Expr) extends LetBinder
 
-    case class LocalDef(sym: Expr, parameters: List[Expr.AscriptionTpe], resType: Option[Type], effect: Option[Type], body: Expr, next: Expr) extends LetBinder
+    case class LocalDef(
+      sym: Expr,
+      parameters: List[Expr.AscriptionTpe],
+      resType: Option[Type],
+      effect: Option[Type],
+      body: Expr,
+      next: Expr
+    ) extends LetBinder
 
     case class Region(v: Expr, d: Expr) extends Atom
 
@@ -127,7 +141,13 @@ object DocAst {
 
     case class Unsafe(d: Expr, runEff: Type, asEff: Option[Type]) extends Composite
 
-    case class NewObject(sym: Symbol.AnonClassSym, className: String, tpe: Type, constructors: List[JvmConstructor], methods: List[JvmMethod]) extends Composite
+    case class NewObject(
+      sym: Symbol.AnonClassSym,
+      className: String,
+      tpe: Type,
+      constructors: List[JvmConstructor],
+      methods: List[JvmMethod]
+    ) extends Composite
 
     case class Lambda(fparams: List[Expr.AscriptionTpe], body: Expr) extends Composite
 
@@ -280,7 +300,6 @@ object DocAst {
     def Box(d: Expr): Expr =
       Keyword("box", d)
 
-
     def Cst(cst: Constant): Expr =
       printer.ConstantPrinter.print(cst)
 
@@ -410,7 +429,6 @@ object DocAst {
     case class JvmMethod(method: JavaMethod) extends Atom
 
     case class JvmField(field: JavaField) extends Atom
-
 
     case class Not(tpe: Type) extends Composite
 

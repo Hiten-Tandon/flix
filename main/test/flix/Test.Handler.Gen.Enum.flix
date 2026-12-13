@@ -1,6 +1,6 @@
 mod Test.Handler.Gen.Enum {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Gen {
         def gen(): Option[Int32]

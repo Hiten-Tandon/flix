@@ -76,7 +76,13 @@ object EffUnification3 {
     * variable, a region constant, or the global region. The caller must defer a system in which a
     * heap effect has a flexible region variable; see [[Type.flexibleHeapEffects]].
     */
-  def unifyAll(eqs0: List[TypeConstraint.Equality], subs0: List[TypeConstraint.SubEff], scope: RegionScope, renv: RigidityEnv, maxVars: Int)(implicit flix: Flix): Result[Substitution, List[TypeConstraint]] = {
+  def unifyAll(
+    eqs0: List[TypeConstraint.Equality],
+    subs0: List[TypeConstraint.SubEff],
+    scope: RegionScope,
+    renv: RigidityEnv,
+    maxVars: Int
+  )(implicit flix: Flix): Result[Substitution, List[TypeConstraint]] = {
     // Performance: Nothing to do if there are no constraints.
     if (eqs0.isEmpty && subs0.isEmpty) {
       return Result.Ok(Substitution.empty)
@@ -136,7 +142,11 @@ object EffUnification3 {
   /**
     * Returns the given list of type equations as a list of set equations.
     */
-  private def toEquations(l: List[TypeConstraint.Equality])(implicit scope: RegionScope, renv: RigidityEnv, m: AtomBimap): List[Equation] =
+  private def toEquations(l: List[TypeConstraint.Equality])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    m: AtomBimap
+  ): List[Equation] =
     l.map(toEquation)
 
   /**
@@ -144,7 +154,11 @@ object EffUnification3 {
     *
     * Throws [[InvalidType]] for types not convertible to [[SetFormula]].
     */
-  private def toEquation(eq: TypeConstraint.Equality)(implicit scope: RegionScope, renv: RigidityEnv, m: AtomBimap): Equation = {
+  private def toEquation(eq: TypeConstraint.Equality)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    m: AtomBimap
+  ): Equation = {
     val TypeConstraint.Equality(tpe1, tpe2, prov) = eq
     Equation.mk(toSetFormula(tpe1), toSetFormula(tpe2), prov.loc)
   }
@@ -157,7 +171,11 @@ object EffUnification3 {
     *
     * Throws [[InvalidType]] for types not convertible to [[SetFormula]].
     */
-  private def toStrictEquation(sub: TypeConstraint.SubEff)(implicit scope: RegionScope, renv: RigidityEnv, m: AtomBimap): Equation = sub match {
+  private def toStrictEquation(sub: TypeConstraint.SubEff)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    m: AtomBimap
+  ): Equation = sub match {
     case TypeConstraint.SubEff(eff1, eff2, prov) =>
       if (hasFlexibleUpperBound(sub)) {
         // The expected effect is kept on the left, as in the equality `declared ~ inferred`.
@@ -173,7 +191,11 @@ object EffUnification3 {
     *
     * Throws [[InvalidType]] for types not convertible to [[SetFormula]].
     */
-  private def toLaxEquation(sub: TypeConstraint.SubEff)(implicit scope: RegionScope, renv: RigidityEnv, m: AtomBimap): Equation = sub match {
+  private def toLaxEquation(sub: TypeConstraint.SubEff)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    m: AtomBimap
+  ): Equation = sub match {
     case TypeConstraint.SubEff(eff1, eff2, prov) =>
       val f1 = toSetFormula(eff1)
       val f2 = toSetFormula(eff2)
@@ -183,7 +205,10 @@ object EffUnification3 {
   /**
     * Returns `true` if the upper bound of the subeffect constraint `sub` is a flexible variable.
     */
-  private def hasFlexibleUpperBound(sub: TypeConstraint.SubEff)(implicit scope: RegionScope, renv: RigidityEnv): Boolean = sub.eff2 match {
+  private def hasFlexibleUpperBound(sub: TypeConstraint.SubEff)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): Boolean = sub.eff2 match {
     case Type.Var(sym, _) => renv.isFlexible(sym)
     case _ => false
   }
@@ -193,66 +218,68 @@ object EffUnification3 {
     *
     * Throws [[InvalidType]] if `t` is not valid.
     */
-  private def toSetFormula(t: Type)(implicit scope: RegionScope, renv: RigidityEnv, m: AtomBimap): SetFormula = t match {
-    case Type.Univ => SetFormula.Univ
-    case Type.Pure => SetFormula.Empty
+  private def toSetFormula(t: Type)(implicit scope: RegionScope, renv: RigidityEnv, m: AtomBimap): SetFormula =
+    t match {
+      case Type.Univ => SetFormula.Univ
+      case Type.Pure => SetFormula.Empty
 
-    case tpe@Type.Var(_, _) =>
-      val atom = EffAtom.fromType(tpe)
-      val x = m.getForwardIndex(atom)
-      if (x < 0) throw InternalCompilerException(s"Unexpected unbound type variable: '$tpe'.", tpe.loc)
-      atom match {
-        case EffAtom.VarFlex(_) => SetFormula.Var(x) // A flexible variable is a set variable.
-        case EffAtom.VarRigid(_) => SetFormula.Cst(x) // A rigid variable is a constant.
-        case _ => throw InternalCompilerException(s"Unexpected atom representation ($atom) of variable ($tpe)", tpe.loc)
-      }
+      case tpe @ Type.Var(_, _) =>
+        val atom = EffAtom.fromType(tpe)
+        val x = m.getForwardIndex(atom)
+        if (x < 0) throw InternalCompilerException(s"Unexpected unbound type variable: '$tpe'.", tpe.loc)
+        atom match {
+          case EffAtom.VarFlex(_) => SetFormula.Var(x) // A flexible variable is a set variable.
+          case EffAtom.VarRigid(_) => SetFormula.Cst(x) // A rigid variable is a constant.
+          case _ =>
+            throw InternalCompilerException(s"Unexpected atom representation ($atom) of variable ($tpe)", tpe.loc)
+        }
 
-    case tpe@Type.Cst(TypeConstructor.Effect(_, _), _) =>
-      val x = m.getForwardIndex(EffAtom.fromType(tpe))
-      if (x < 0) throw InternalCompilerException(s"Unexpected unbound effect: '$tpe'.", tpe.loc)
-      SetFormula.mkElemSet(x)
+      case tpe @ Type.Cst(TypeConstructor.Effect(_, _), _) =>
+        val x = m.getForwardIndex(EffAtom.fromType(tpe))
+        if (x < 0) throw InternalCompilerException(s"Unexpected unbound effect: '$tpe'.", tpe.loc)
+        SetFormula.mkElemSet(x)
 
-    case tpe@Type.Apply(_, _, _) if isSaturatedEffect(tpe) =>
-      val x = m.getForwardIndex(EffAtom.fromType(tpe))
-      if (x < 0) throw InternalCompilerException(s"Unexpected unbound effect: '$tpe'.", tpe.loc)
-      SetFormula.mkElemSet(x)
+      case tpe @ Type.Apply(_, _, _) if isSaturatedEffect(tpe) =>
+        val x = m.getForwardIndex(EffAtom.fromType(tpe))
+        if (x < 0) throw InternalCompilerException(s"Unexpected unbound effect: '$tpe'.", tpe.loc)
+        SetFormula.mkElemSet(x)
 
-    case tpe@Type.Cst(TypeConstructor.Region(_), _) =>
-      val x = m.getForwardIndex(EffAtom.fromType(tpe))
-      if (x < 0) throw InternalCompilerException(s"Unexpected unbound effect: '$tpe'.", tpe.loc)
-      SetFormula.mkElemSet(x)
+      case tpe @ Type.Cst(TypeConstructor.Region(_), _) =>
+        val x = m.getForwardIndex(EffAtom.fromType(tpe))
+        if (x < 0) throw InternalCompilerException(s"Unexpected unbound effect: '$tpe'.", tpe.loc)
+        SetFormula.mkElemSet(x)
 
-    case tpe@Type.AssocType(_, _, _, _) =>
-      val x = m.getForwardIndex(EffAtom.fromType(tpe))
-      if (x < 0) throw InternalCompilerException(s"Unexpected unbound associated type: '$tpe'.", tpe.loc)
-      SetFormula.Cst(x)
+      case tpe @ Type.AssocType(_, _, _, _) =>
+        val x = m.getForwardIndex(EffAtom.fromType(tpe))
+        if (x < 0) throw InternalCompilerException(s"Unexpected unbound associated type: '$tpe'.", tpe.loc)
+        SetFormula.Cst(x)
 
-    case tpe@Type.Cst(TypeConstructor.Error(_, _), _) =>
-      val x = m.getForwardIndex(EffAtom.fromType(tpe))
-      if (x < 0) throw InternalCompilerException(s"Unexpected unbound error type: '$tpe'.", tpe.loc)
-      SetFormula.Var(x)
+      case tpe @ Type.Cst(TypeConstructor.Error(_, _), _) =>
+        val x = m.getForwardIndex(EffAtom.fromType(tpe))
+        if (x < 0) throw InternalCompilerException(s"Unexpected unbound error type: '$tpe'.", tpe.loc)
+        SetFormula.Var(x)
 
-    case Type.Apply(Type.Cst(TypeConstructor.Complement, _), tpe1, _) =>
-      SetFormula.mkCompl(toSetFormula(tpe1))
+      case Type.Apply(Type.Cst(TypeConstructor.Complement, _), tpe1, _) =>
+        SetFormula.mkCompl(toSetFormula(tpe1))
 
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), tpe1, _), tpe2, _) =>
-      SetFormula.mkUnion2(toSetFormula(tpe1), toSetFormula(tpe2))
+      case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Union, _), tpe1, _), tpe2, _) =>
+        SetFormula.mkUnion2(toSetFormula(tpe1), toSetFormula(tpe2))
 
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Intersection, _), tpe1, _), tpe2, _) =>
-      SetFormula.mkInter(toSetFormula(tpe1), toSetFormula(tpe2))
+      case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Intersection, _), tpe1, _), tpe2, _) =>
+        SetFormula.mkInter(toSetFormula(tpe1), toSetFormula(tpe2))
 
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Difference, _), tpe1, _), tpe2, _) =>
-      SetFormula.mkDiff2(toSetFormula(tpe1), toSetFormula(tpe2))
+      case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.Difference, _), tpe1, _), tpe2, _) =>
+        SetFormula.mkDiff2(toSetFormula(tpe1), toSetFormula(tpe2))
 
-    case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), tpe1, _), tpe2, _) =>
-      val f1 = toSetFormula(tpe1)
-      val f2 = toSetFormula(tpe2)
-      SetFormula.mkXor2(f1, f2)
+      case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SymmetricDiff, _), tpe1, _), tpe2, _) =>
+        val f1 = toSetFormula(tpe1)
+        val f2 = toSetFormula(tpe2)
+        SetFormula.mkXor2(f1, f2)
 
-    case Type.Alias(_, _, tpe, _) => toSetFormula(tpe)
+      case Type.Alias(_, _, tpe, _) => toSetFormula(tpe)
 
-    case _ => throw InvalidType(t)
-  }
+      case _ => throw InvalidType(t)
+    }
 
   /**
     * Returns whether `tpe` is a saturated application of an effect constructor.
@@ -321,18 +348,20 @@ object EffUnification3 {
     case SetFormula.Univ => Type.Univ
     case SetFormula.Empty => Type.Pure
     case SetFormula.Cst(c) => m.getBackward(c) match {
-      case Some(atom) => m.toType(atom, loc)
-      case None => throw InternalCompilerException(s"Unexpected unbound constant identifier '$c'", loc)
-    }
-    case SetFormula.Var(x) => m.getBackward(x) match {
-      case Some(atom) => m.toType(atom, loc)
-      case None => throw InternalCompilerException(s"Unexpected unbound variable identifier '$x'", loc)
-    }
-    case SetFormula.ElemSet(s) =>
-      val elementTypes = s.toList.map(e => m.getBackward(e) match {
         case Some(atom) => m.toType(atom, loc)
-        case None => throw InternalCompilerException(s"Unexpected unbound element identifier '$e'", loc)
-      })
+        case None => throw InternalCompilerException(s"Unexpected unbound constant identifier '$c'", loc)
+      }
+    case SetFormula.Var(x) => m.getBackward(x) match {
+        case Some(atom) => m.toType(atom, loc)
+        case None => throw InternalCompilerException(s"Unexpected unbound variable identifier '$x'", loc)
+      }
+    case SetFormula.ElemSet(s) =>
+      val elementTypes = s.toList.map(e =>
+        m.getBackward(e) match {
+          case Some(atom) => m.toType(atom, loc)
+          case None => throw InternalCompilerException(s"Unexpected unbound element identifier '$e'", loc)
+        }
+      )
       Type.mkUnion(elementTypes, loc)
     case SetFormula.Compl(f1) => Type.mkComplement(fromSetFormula(f1, loc), loc)
 

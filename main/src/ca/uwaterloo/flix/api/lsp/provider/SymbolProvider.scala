@@ -37,11 +37,15 @@ object SymbolProvider {
     * Returns all symbols that are inside the file pointed by name.
     */
   def processDocumentSymbols(name: SourceName)(implicit root: Root): List[DocumentSymbol] = {
-    val enums = root.enums.values.collect { case enum0 if enum0.loc.source.sourceName == name => mkEnumDocumentSymbol(enum0) }
+    val enums =
+      root.enums.values.collect { case enum0 if enum0.loc.source.sourceName == name => mkEnumDocumentSymbol(enum0) }
     val defs = root.defs.values.collect { case d if d.sym.loc.source.sourceName == name => mkDefDocumentSymbol(d) }
-    val traits = root.traits.values.collect { case t if t.sym.loc.source.sourceName == name => mkTraitDocumentSymbol(t) }
-    val effs = root.effects.values.collect { case e if e.sym.loc.source.sourceName == name => mkEffectDocumentSymbol(e) }
-    val structs = root.structs.values.collect { case s if s.sym.loc.source.sourceName == name => mkStructDocumentSymbol(s) }
+    val traits =
+      root.traits.values.collect { case t if t.sym.loc.source.sourceName == name => mkTraitDocumentSymbol(t) }
+    val effs =
+      root.effects.values.collect { case e if e.sym.loc.source.sourceName == name => mkEffectDocumentSymbol(e) }
+    val structs =
+      root.structs.values.collect { case s if s.sym.loc.source.sourceName == name => mkStructDocumentSymbol(s) }
     (traits ++ defs ++ enums ++ effs ++ structs).toList.filter(_.name.nonEmpty)
   }
 
@@ -50,8 +54,12 @@ object SymbolProvider {
     */
   private def mkTraitWorkSpaceSymbol(t: TypedAst.Trait) = t match {
     case TypedAst.Trait(_, _, _, sym, _, _, _, _, _) => WorkspaceSymbol(
-      sym.name, SymbolKind.Interface, Nil, None, Location.from(sym.loc),
-    )
+        sym.name,
+        SymbolKind.Interface,
+        Nil,
+        None,
+        Location.from(sym.loc)
+      )
   }
 
   /**
@@ -60,14 +68,14 @@ object SymbolProvider {
     */
   private def mkTraitDocumentSymbol(t: TypedAst.Trait): DocumentSymbol = t match {
     case TypedAst.Trait(doc, _, _, sym, tparam, _, _, signatures, _) => DocumentSymbol( // TODO ASSOC-TYPES visit assocs
-      sym.name,
-      Some(doc.text),
-      SymbolKind.Interface,
-      Range.from(sym.loc),
-      Range.from(sym.loc),
-      Nil,
-      (signatures.map(mkSigDocumentSymbol) :+ mkTypeParamDocumentSymbol(tparam)).filter(_.name.nonEmpty),
-    )
+        sym.name,
+        Some(doc.text),
+        SymbolKind.Interface,
+        Range.from(sym.loc),
+        Range.from(sym.loc),
+        Nil,
+        (signatures.map(mkSigDocumentSymbol) :+ mkTypeParamDocumentSymbol(tparam)).filter(_.name.nonEmpty)
+      )
   }
 
   /**
@@ -75,8 +83,14 @@ object SymbolProvider {
     */
   private def mkTypeParamDocumentSymbol(t: TypedAst.TypeParam) = t match {
     case TypedAst.TypeParam(name, tpe, loc) => DocumentSymbol(
-      name.name, Some(Pretty.kind(tpe.kind).plain), SymbolKind.TypeParameter, Range.from(loc), Range.from(loc), Nil, Nil,
-    )
+        name.name,
+        Some(Pretty.kind(tpe.kind).plain),
+        SymbolKind.TypeParameter,
+        Range.from(loc),
+        Range.from(loc),
+        Nil,
+        Nil
+      )
   }
 
   /**
@@ -84,8 +98,14 @@ object SymbolProvider {
     */
   private def mkSigDocumentSymbol(s: TypedAst.Sig): DocumentSymbol = s match {
     case TypedAst.Sig(sym, spec, _, _) => DocumentSymbol(
-      sym.name, Some(spec.doc.text), SymbolKind.Method, Range.from(sym.loc), Range.from(sym.loc), Nil, Nil,
-    )
+        sym.name,
+        Some(spec.doc.text),
+        SymbolKind.Method,
+        Range.from(sym.loc),
+        Range.from(sym.loc),
+        Nil,
+        Nil
+      )
   }
 
   /**
@@ -93,8 +113,12 @@ object SymbolProvider {
     */
   private def mkSigWorkspaceSymbol(s: TypedAst.Sig): WorkspaceSymbol = s match {
     case TypedAst.Sig(sym, _, _, _) => WorkspaceSymbol(
-      sym.name, SymbolKind.Method, Nil, None, Location.from(sym.loc),
-    )
+        sym.name,
+        SymbolKind.Method,
+        Nil,
+        None,
+        Location.from(sym.loc)
+      )
   }
 
   /**
@@ -103,14 +127,22 @@ object SymbolProvider {
   private def mkStructWorkspaceSymbol(s: TypedAst.Struct): List[WorkspaceSymbol] = s match {
     case TypedAst.Struct(_, _, _, sym, _, _, fields, _) =>
       fields.values.map(mkFieldWorkspaceSymbol).toList :+ WorkspaceSymbol(
-        sym.name, SymbolKind.Struct, Nil, None, Location.from(sym.loc),
+        sym.name,
+        SymbolKind.Struct,
+        Nil,
+        None,
+        Location.from(sym.loc)
       )
   }
 
   private def mkFieldWorkspaceSymbol(f: TypedAst.StructField): WorkspaceSymbol = f match {
     case TypedAst.StructField(_, sym, _, _, loc) => WorkspaceSymbol(
-      sym.name, SymbolKind.Field, Nil, None, Location.from(loc),
-    )
+        sym.name,
+        SymbolKind.Field,
+        Nil,
+        None,
+        Location.from(loc)
+      )
   }
 
   /**
@@ -118,20 +150,28 @@ object SymbolProvider {
     */
   private def mkStructDocumentSymbol(s: TypedAst.Struct): DocumentSymbol = s match {
     case TypedAst.Struct(doc, _, _, sym, tparams, _, fields, _) => DocumentSymbol(
-      sym.name,
-      Some(doc.text),
-      SymbolKind.Struct,
-      Range.from(sym.loc),
-      Range.from(sym.loc),
-      Nil,
-      (fields.values.map(mkFieldDocumentSymbol).toList ++ tparams.map(mkTypeParamDocumentSymbol)).filter(_.name.nonEmpty),
-    )
+        sym.name,
+        Some(doc.text),
+        SymbolKind.Struct,
+        Range.from(sym.loc),
+        Range.from(sym.loc),
+        Nil,
+        (fields.values.map(mkFieldDocumentSymbol).toList ++ tparams.map(mkTypeParamDocumentSymbol)).filter(
+          _.name.nonEmpty
+        )
+      )
   }
 
   private def mkFieldDocumentSymbol(f: TypedAst.StructField): DocumentSymbol = f match {
     case TypedAst.StructField(_, sym, _, _, loc) => DocumentSymbol(
-      sym.name, None, SymbolKind.Field, Range.from(loc), Range.from(loc), Nil, Nil,
-    )
+        sym.name,
+        None,
+        SymbolKind.Field,
+        Range.from(loc),
+        Range.from(loc),
+        Nil,
+        Nil
+      )
   }
 
   /**
@@ -139,8 +179,14 @@ object SymbolProvider {
     */
   private def mkDefDocumentSymbol(d: TypedAst.Def): DocumentSymbol = d match {
     case TypedAst.Def(sym, spec, _, _) => DocumentSymbol(
-      sym.name, Some(spec.doc.text), SymbolKind.Function, Range.from(sym.loc), Range.from(sym.loc), Nil, Nil,
-    )
+        sym.name,
+        Some(spec.doc.text),
+        SymbolKind.Function,
+        Range.from(sym.loc),
+        Range.from(sym.loc),
+        Nil,
+        Nil
+      )
   }
 
   /**
@@ -148,8 +194,12 @@ object SymbolProvider {
     */
   private def mkDefWorkspaceSymbol(d: TypedAst.Def): WorkspaceSymbol = d match {
     case TypedAst.Def(sym, _, _, _) => WorkspaceSymbol(
-      sym.name, SymbolKind.Function, Nil, None, Location.from(sym.loc),
-    )
+        sym.name,
+        SymbolKind.Function,
+        Nil,
+        None,
+        Location.from(sym.loc)
+      )
   }
 
   /**
@@ -158,14 +208,16 @@ object SymbolProvider {
     */
   private def mkEnumDocumentSymbol(enum0: TypedAst.Enum): DocumentSymbol = enum0 match {
     case TypedAst.Enum(doc, _, _, sym, tparams, _, cases, loc) => DocumentSymbol(
-      sym.name,
-      Some(doc.text),
-      SymbolKind.Enum,
-      Range.from(loc),
-      Range.from(loc),
-      Nil,
-      (cases.values.map(mkCaseDocumentSymbol).toList ++ tparams.map(mkTypeParamDocumentSymbol)).filter(_.name.nonEmpty)
-    )
+        sym.name,
+        Some(doc.text),
+        SymbolKind.Enum,
+        Range.from(loc),
+        Range.from(loc),
+        Nil,
+        (cases.values.map(mkCaseDocumentSymbol).toList ++ tparams.map(mkTypeParamDocumentSymbol)).filter(
+          _.name.nonEmpty
+        )
+      )
   }
 
   /**
@@ -173,8 +225,14 @@ object SymbolProvider {
     */
   private def mkCaseDocumentSymbol(c: TypedAst.Case): DocumentSymbol = c match {
     case TypedAst.Case(_, sym, _, _, loc) => DocumentSymbol(
-      sym.name, None, SymbolKind.EnumMember, Range.from(loc), Range.from(loc), Nil, Nil,
-    )
+        sym.name,
+        None,
+        SymbolKind.EnumMember,
+        Range.from(loc),
+        Range.from(loc),
+        Nil,
+        Nil
+      )
   }
 
   /**
@@ -184,7 +242,11 @@ object SymbolProvider {
   private def mkEnumWorkspaceSymbol(enum0: TypedAst.Enum): List[WorkspaceSymbol] = enum0 match {
     case TypedAst.Enum(_, _, _, sym, _, _, cases, loc) =>
       cases.values.map(mkCaseWorkspaecSymbol).toList :+ WorkspaceSymbol(
-        sym.name, SymbolKind.Enum, Nil, None, Location.from(loc),
+        sym.name,
+        SymbolKind.Enum,
+        Nil,
+        None,
+        Location.from(loc)
       )
   }
 
@@ -193,7 +255,12 @@ object SymbolProvider {
     */
   private def mkCaseWorkspaecSymbol(c: TypedAst.Case): WorkspaceSymbol = c match {
     case TypedAst.Case(_, sym, _, _, loc) => WorkspaceSymbol(
-      sym.name, SymbolKind.EnumMember, Nil, None, Location.from(loc))
+        sym.name,
+        SymbolKind.EnumMember,
+        Nil,
+        None,
+        Location.from(loc)
+      )
   }
 
   /**
@@ -202,7 +269,12 @@ object SymbolProvider {
   private def mkEffectWorkspaceSymbol(effect: TypedAst.Effect): List[WorkspaceSymbol] = effect match {
     case TypedAst.Effect(_, _, _, sym, _, ops, _) =>
       ops.map(mkOpWorkspaceSymbol) :+ WorkspaceSymbol(
-        sym.name, SymbolKind.Interface, Nil, None, Location.from(sym.loc))
+        sym.name,
+        SymbolKind.Interface,
+        Nil,
+        None,
+        Location.from(sym.loc)
+      )
   }
 
   /**
@@ -211,14 +283,14 @@ object SymbolProvider {
     */
   private def mkEffectDocumentSymbol(c: TypedAst.Effect): DocumentSymbol = c match {
     case TypedAst.Effect(doc, _, _, sym, tparams, ops, _) => DocumentSymbol(
-      sym.name,
-      Some(doc.text),
-      SymbolKind.Interface,
-      Range.from(sym.loc),
-      Range.from(sym.loc),
-      Nil,
-      (tparams.map(mkTypeParamDocumentSymbol) ++ ops.map(mkOpDocumentSymbol)).filter(_.name.nonEmpty),
-    )
+        sym.name,
+        Some(doc.text),
+        SymbolKind.Interface,
+        Range.from(sym.loc),
+        Range.from(sym.loc),
+        Nil,
+        (tparams.map(mkTypeParamDocumentSymbol) ++ ops.map(mkOpDocumentSymbol)).filter(_.name.nonEmpty)
+      )
   }
 
   /**
@@ -234,8 +306,14 @@ object SymbolProvider {
     */
   private def mkOpDocumentSymbol(s: TypedAst.Op): DocumentSymbol = s match {
     case TypedAst.Op(sym, spec, _) => DocumentSymbol(
-      sym.name, Some(spec.doc.text), SymbolKind.Method, Range.from(sym.loc), Range.from(sym.loc), Nil, Nil,
-    )
+        sym.name,
+        Some(spec.doc.text),
+        SymbolKind.Method,
+        Range.from(sym.loc),
+        Range.from(sym.loc),
+        Nil,
+        Nil
+      )
   }
 
 }

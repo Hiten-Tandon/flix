@@ -25,7 +25,6 @@ mod TestUnorderedFoldable {
     def fold04(): Unit \ Assert =
         assertEq(expected = (4, 6), UnorderedFoldable.fold(Set#{(1, 2), (3, 4)}))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // isEmpty                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -50,7 +49,6 @@ mod TestUnorderedFoldable {
     def isEmpty05(): Unit \ Assert =
         assertFalse(UnorderedFoldable.isEmpty(Set#{1, 2, 3, 4, 5, 6, 7, 8}))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // nonEmpty                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -74,7 +72,6 @@ mod TestUnorderedFoldable {
     @Test
     def nonEmpty05(): Unit \ Assert =
         assertTrue(UnorderedFoldable.nonEmpty(Set#{1, 2, 3, 4, 5, 6, 7, 8}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
@@ -124,7 +121,6 @@ mod TestUnorderedFoldable {
     def exists11(): Unit \ Assert =
         assertTrue(UnorderedFoldable.exists(x -> x `Int32.remainder` 8 == 7, Set#{11, -1, -14, -2, 84, 111, 38}))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // forAll                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -172,7 +168,6 @@ mod TestUnorderedFoldable {
     @Test
     def forAll11(): Unit \ Assert =
         assertTrue(UnorderedFoldable.forAll(x -> x `Int32.remainder` 8 == 7, Set#{7, 15, 23, 119, 111}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // memberOf                                                                //
@@ -226,7 +221,6 @@ mod TestUnorderedFoldable {
     def memberOf12(): Unit \ Assert =
         assertFalse(UnorderedFoldable.memberOf(12, Set#{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // size                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -250,7 +244,6 @@ mod TestUnorderedFoldable {
     @Test
     def size05(): Unit \ Assert =
         assertEq(expected = 13, UnorderedFoldable.size(Set#{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // count                                                                   //

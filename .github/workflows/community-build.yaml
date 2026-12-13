@@ -1,19 +1,15 @@
 name: Community Build
-
 on:
   pull_request:
   merge_group:
   push:
     branches: [master]
-
 permissions:
   contents: read
-
 # Cancel previous runs if the PR is updated
 concurrency:
   cancel-in-progress: true
   group: community-build-${{ github.ref }}
-
 jobs:
   # Build the JAR once for the community builds and the library documentation
   build-jar:
@@ -42,7 +38,6 @@ jobs:
         with:
           name: flix-jar
           path: out/flix/assembly.dest/out.jar
-
   # Spawn a separate job per community build
   community-build:
     needs: build-jar
@@ -88,7 +83,6 @@ jobs:
           # Note: -Xss8m because type inference recurses once per AST node along a
           # function's spine, so large functions exhaust the default 1MB stack.
           java -Xss8m -jar out.jar build --github-token ${{ secrets.GITHUB_TOKEN }}
-
   # Validate the HTML and CSS of the library documentation
   library-documentation:
     needs: build-jar
@@ -132,9 +126,8 @@ jobs:
       - name: Validate the HTML and CSS
         # Every page is checked as HTML and styles.css as CSS; warnings count as errors.
         run: >
-          java -jar vnu/node_modules/vnu-jar/build/dist/vnu.jar
-          --skip-non-html --also-check-css --Werror --format gnu
-          doc-check/build/doc
+          java -jar vnu/node_modules/vnu-jar/build/dist/vnu.jar --skip-non-html --also-check-css --Werror --format gnu doc-check/build/doc
+
       - name: Upload the generated documentation
         if: failure()
         uses: actions/upload-artifact@v4

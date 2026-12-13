@@ -120,7 +120,7 @@ mod Test.Exp.Binary.Logic {
 
     @Test
     def testBinaryLogicalAnd05c(): Unit \ Assert =
-        assertEq(expected = false, false and {let crash = ???; false})
+        assertEq(expected = false, false and { let crash = ???; false })
 
     @Test
     def testBinaryLogicalAnd06a(): Unit \ Assert =
@@ -176,7 +176,7 @@ mod Test.Exp.Binary.Logic {
 
     @Test
     def binaryLogicalOrTest05c(): Unit \ Assert =
-        assertEq(expected = true, true or {let crash = ???; true})
+        assertEq(expected = true, true or { let crash = ???; true })
 
     @Test
     def binaryLogicalOrTest06a(): Unit \ Assert =

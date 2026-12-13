@@ -1,7 +1,7 @@
 mod TestIdentity {
 
-    use Assert.{assertEq};
-    use Identity.Identity;
+    use Assert.{assertEq}
+    use Identity.Identity
 
     /////////////////////////////////////////////////////////////////////////////
     // SemiGroup                                                               //
@@ -17,7 +17,7 @@ mod TestIdentity {
 
     @Test
     def empty01(): Unit \ Assert =
-        assertEq(expected = (Identity(Nil): Identity[List[Int32]]), Identity((Monoid.empty() : List[Int32])))
+        assertEq(expected = (Identity(Nil): Identity[List[Int32]]), Identity((Monoid.empty(): List[Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // Functor                                                                 //
@@ -33,11 +33,11 @@ mod TestIdentity {
 
     @Test
     def point01(): Unit \ Assert =
-        assertEq(expected = Identity(1), (Applicative.point(1) : Identity[Int32]))
+        assertEq(expected = Identity(1), (Applicative.point(1): Identity[Int32]))
 
     @Test
     def ap01(): Unit \ Assert =
-        assertEq(expected = Identity(2), Applicative.ap(Identity(x -> x+ 1), Identity(1)))
+        assertEq(expected = Identity(2), Applicative.ap(Identity(x -> x + 1), Identity(1)))
 
     /////////////////////////////////////////////////////////////////////////////
     // Monad                                                                   //
@@ -45,7 +45,7 @@ mod TestIdentity {
 
     @Test
     def flatMap01(): Unit \ Assert =
-        assertEq(expected = Identity(2), Monad.flatMap(x -> Identity(x+1), Identity(1)))
+        assertEq(expected = Identity(2), Monad.flatMap(x -> Identity(x + 1), Identity(1)))
 
     /////////////////////////////////////////////////////////////////////////////
     // Foldable                                                                //
@@ -53,7 +53,7 @@ mod TestIdentity {
 
     @Test
     def foldLeft01(): Unit \ Assert =
-        assertEq(expected = 101, Foldable.foldLeft((s, x) -> s+x, 100, Identity(1)))
+        assertEq(expected = 101, Foldable.foldLeft((s, x) -> s + x, 100, Identity(1)))
 
     @Test
     def foldRight01(): Unit \ Assert =

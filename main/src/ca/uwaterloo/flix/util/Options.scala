@@ -44,7 +44,8 @@ object Options {
   /**
     * Default test options.
     */
-  val DefaultTest: Options = Default.copy(lib = LibLevel.All, progress = false, xnodeprecated = true, xchaosMonkey = true, xverify = true)
+  val DefaultTest: Options =
+    Default.copy(lib = LibLevel.All, progress = false, xnodeprecated = true, xchaosMonkey = true, xverify = true)
 
   /**
     * Default test options with the standard library.
@@ -77,27 +78,28 @@ object Options {
   * @param threads        selects the number of threads to use.
   * @param assumeYes      run non-interactively and assume answer to all prompts is yes.
   */
-case class Options(lib: LibLevel,
-                   build: Build,
-                   compilerTop: Boolean,
-                   entryPoint: Option[Symbol.DefnSym],
-                   githubToken: Option[String],
-                   incremental: Boolean,
-                   installDeps: Boolean,
-                   json: Boolean,
-                   progress: Boolean,
-                   threads: Int,
-                   assumeYes: Boolean,
-                   xprintphases: Boolean,
-                   xnodeprecated: Boolean,
-                   xnewmono: Boolean,
-                   XPerfFrontend: Boolean,
-                   XPerfMode: XPerfMode,
-                   XPerfN: Option[Int],
-                   xchaosMonkey: Boolean,
-                   xsve: SveMode,
-                   xverify: Boolean
-                  )
+case class Options(
+  lib: LibLevel,
+  build: Build,
+  compilerTop: Boolean,
+  entryPoint: Option[Symbol.DefnSym],
+  githubToken: Option[String],
+  incremental: Boolean,
+  installDeps: Boolean,
+  json: Boolean,
+  progress: Boolean,
+  threads: Int,
+  assumeYes: Boolean,
+  xprintphases: Boolean,
+  xnodeprecated: Boolean,
+  xnewmono: Boolean,
+  XPerfFrontend: Boolean,
+  XPerfMode: XPerfMode,
+  XPerfN: Option[Int],
+  xchaosMonkey: Boolean,
+  xsve: SveMode,
+  xverify: Boolean
+)
 
 /**
   * An option to control whether to run in development or production mode.
@@ -105,6 +107,7 @@ case class Options(lib: LibLevel,
 sealed trait Build
 
 object Build {
+
   /**
     * Run in development mode.
     */

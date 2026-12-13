@@ -25,7 +25,10 @@ class TestMounts extends AnyFunSuite with TestUtils {
     FileOps.writeString(p.resolve("src").resolve("Secret.flix"), "mod Secret { pub def hidden(): Int32 = 1 }")
     FileOps.writeString(p.resolve("src").resolve("Game.flix"), "pub mod Game { pub def name(): String = \"flixball\" }")
     Files.createDirectories(p.resolve("src").resolve("Game"))
-    FileOps.writeString(p.resolve("src").resolve("Game").resolve("Rules.flix"), "pub mod Game.Rules { pub def players(): Int32 = 2 }")
+    FileOps.writeString(
+      p.resolve("src").resolve("Game").resolve("Rules.flix"),
+      "pub mod Game.Rules { pub def players(): Int32 = 2 }"
+    )
     val b = Bootstrap.bootstrap(p, None)(Formatter.getDefault, System.out).unsafeGet
     val flix = PkgTestUtils.mkFlix(b)
     flix.setOptions(flix.options.copy(lib = LibLevel.Min))
@@ -34,7 +37,12 @@ class TestMounts extends AnyFunSuite with TestUtils {
   }
 
   /** Checks `main` against the package at `pkgPath`, installed under `mounts`, with the library level `lib`. */
-  private def check(pkgPath: Path, mounts: Map[Mountpoint, PackageId], main: String, lib: LibLevel = LibLevel.Min): (Option[TypedAst.Root], List[CompilationMessage]) = {
+  private def check(
+    pkgPath: Path,
+    mounts: Map[Mountpoint, PackageId],
+    main: String,
+    lib: LibLevel = LibLevel.Min
+  ): (Option[TypedAst.Root], List[CompilationMessage]) = {
     val pkg = InstalledPackage(pkgPath, Id, SecurityContext.Unrestricted, Map.empty)
     val flix = PkgTestUtils.mkFlix(List(pkg), mounts)
     flix.setOptions(flix.options.copy(lib = lib))
@@ -264,17 +272,31 @@ class TestMounts extends AnyFunSuite with TestUtils {
 
   /** A package that declares `pub mod Lib { pub def who(): <body> }` and mounts nothing. */
   private def leaf(id: PackageId, body: String): InstalledPackage =
-    InstalledPackage(PkgTestUtils.mkFpkg(id.name, Map("Lib.flix" -> s"pub mod Lib { pub def who(): $body }")), id, SecurityContext.Unrestricted, Map.empty)
+    InstalledPackage(
+      PkgTestUtils.mkFpkg(id.name, Map("Lib.flix" -> s"pub mod Lib { pub def who(): $body }")),
+      id,
+      SecurityContext.Unrestricted,
+      Map.empty
+    )
 
   /** A package whose module `mod` reaches `Lib.who` through its own mount `foo`, which names `dep`. */
   private def viaFoo(id: PackageId, mod: String, dep: PackageId): InstalledPackage = {
     // The use is inside the module: a use at the top of a file does not reach a nested module.
     val src = s"pub mod $mod {\n    use foo::Lib\n    pub def who(): String = Lib.who()\n}"
-    InstalledPackage(PkgTestUtils.mkFpkg(id.name, Map(s"$mod.flix" -> src)), id, SecurityContext.Unrestricted, Map(Mountpoint("foo") -> dep))
+    InstalledPackage(
+      PkgTestUtils.mkFpkg(id.name, Map(s"$mod.flix" -> src)),
+      id,
+      SecurityContext.Unrestricted,
+      Map(Mountpoint("foo") -> dep)
+    )
   }
 
   /** Checks `main` against the installed `pkgs`, with `mounts` as the mount table of the root project. */
-  private def checkGraph(pkgs: List[InstalledPackage], mounts: Map[Mountpoint, PackageId], main: String): (Option[TypedAst.Root], List[CompilationMessage]) = {
+  private def checkGraph(
+    pkgs: List[InstalledPackage],
+    mounts: Map[Mountpoint, PackageId],
+    main: String
+  ): (Option[TypedAst.Root], List[CompilationMessage]) = {
     val flix = PkgTestUtils.mkFlix(pkgs, mounts)
     flix.setOptions(flix.options.copy(lib = LibLevel.Min))
     flix.addSource(Path.of("Main.flix"), main, SecurityContext.Unrestricted)
@@ -287,7 +309,7 @@ class TestMounts extends AnyFunSuite with TestUtils {
       leaf(D1, "String = \"d1\""),
       leaf(D2, "String = \"d2\""),
       viaFoo(B, "B", D1),
-      viaFoo(C, "C", D2),
+      viaFoo(C, "C", D2)
     )
     val mounts = Map(Mountpoint("b") -> B, Mountpoint("c") -> C)
     val main =
@@ -304,7 +326,7 @@ class TestMounts extends AnyFunSuite with TestUtils {
     val pkgs = List(
       leaf(D1, "String = \"d1\""),
       viaFoo(B, "B", D1),
-      viaFoo(C, "C", D1),
+      viaFoo(C, "C", D1)
     )
     val mounts = Map(Mountpoint("b") -> B, Mountpoint("c") -> C)
     val main =
@@ -322,7 +344,7 @@ class TestMounts extends AnyFunSuite with TestUtils {
     val pkgs = List(
       leaf(D1, "String = \"d1\""),
       leaf(D3, "Int32 = 3"),
-      viaFoo(B, "B", D1),
+      viaFoo(B, "B", D1)
     )
     val mounts = Map(Mountpoint("b") -> B, Mountpoint("foo") -> D3)
     val main =
@@ -339,7 +361,7 @@ class TestMounts extends AnyFunSuite with TestUtils {
     // B mounts D1 at `foo`, but A does not: the mount of a dependency does not reach its dependent.
     val pkgs = List(
       leaf(D1, "String = \"d1\""),
-      viaFoo(B, "B", D1),
+      viaFoo(B, "B", D1)
     )
     val mounts = Map(Mountpoint("b") -> B)
     val main =

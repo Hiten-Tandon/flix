@@ -48,17 +48,26 @@ object Redundancy {
   def run(root: Root)(implicit flix: Flix): (Root, List[RedundancyError]) = flix.phase("Redundancy") {
     implicit val sctx: SharedContext = SharedContext.mk()
 
-    val errorsFromDefs = ParOps.parAgg(root.defs, Used.empty)({
-      case (acc, (sym, decl)) => acc ++ flix.profile(sym, decl.loc)(visitDef(decl)(sctx, root, flix))
-    }, _ ++ _).errors.toList
+    val errorsFromDefs = ParOps.parAgg(root.defs, Used.empty)(
+      {
+        case (acc, (sym, decl)) => acc ++ flix.profile(sym, decl.loc)(visitDef(decl)(sctx, root, flix))
+      },
+      _ ++ _
+    ).errors.toList
 
-    val errorsFromSigs = ParOps.parAgg(root.sigs, Used.empty)({
-      case (acc, (_, decl)) => acc ++ visitSig(decl)(sctx, root, flix)
-    }, _ ++ _).errors.toList
+    val errorsFromSigs = ParOps.parAgg(root.sigs, Used.empty)(
+      {
+        case (acc, (_, decl)) => acc ++ visitSig(decl)(sctx, root, flix)
+      },
+      _ ++ _
+    ).errors.toList
 
-    val errorsFromInst = ParOps.parAgg(TypedAstOps.instanceDefsOf(root), Used.empty)({
-      case (acc, decl) => acc ++ visitDef(decl)(sctx, root, flix)
-    }, _ ++ _).errors.toList
+    val errorsFromInst = ParOps.parAgg(TypedAstOps.instanceDefsOf(root), Used.empty)(
+      {
+        case (acc, decl) => acc ++ visitDef(decl)(sctx, root, flix)
+      },
+      _ ++ _
+    ).errors.toList
 
     val errorsFromTraits = root.traits.foldLeft(Used.empty)({
       case (acc, (_, t)) => acc ++ findShadowedTraitTypeParams(t)
@@ -170,7 +179,7 @@ object Redundancy {
       val unusedTypeParams = decl.tparams.filter {
         tparam =>
           !usedTypeVars.contains(tparam.sym) &&
-            !tparam.name.name.startsWith("_")
+          !tparam.name.name.startsWith("_")
       }
       result ++= unusedTypeParams.map(tparam => UnusedTypeParam(tparam.name, tparam.loc))
     }
@@ -187,7 +196,7 @@ object Redundancy {
       val unusedTypeParams = decl.tparams.filter {
         tparam =>
           !usedTypeVars.contains(tparam.sym) &&
-            !tparam.name.name.startsWith("_")
+          !tparam.name.name.startsWith("_")
       }
       result ++= unusedTypeParams.map(tparam => UnusedTypeParam(tparam.name, tparam.loc))
     }
@@ -228,7 +237,7 @@ object Redundancy {
       val unusedTypeParams = mustBeUsed.filter { // the last tparam is implicitly used for the region
         tparam =>
           !usedTypeVars.contains(tparam.sym) &&
-            !tparam.name.name.startsWith("_")
+          !tparam.name.name.startsWith("_")
       }
       result ++= unusedTypeParams.map(tparam => UnusedTypeParam(tparam.name, tparam.loc))
     }
@@ -239,7 +248,8 @@ object Redundancy {
     * Checks for redundant type constraints in the given `root`.
     */
   private def checkRedundantTraitConstraints()(implicit root: Root, flix: Flix): List[RedundancyError] = {
-    val defErrors = ParOps.parMap(root.defs.values)(defn => redundantTraitConstraints(defn.spec.declaredScheme.tconstrs))
+    val defErrors =
+      ParOps.parMap(root.defs.values)(defn => redundantTraitConstraints(defn.spec.declaredScheme.tconstrs))
     val classErrors = ParOps.parMap(root.traits.values)(trt => redundantTraitConstraints(trt.superTraits))
     val instErrors = ParOps.parMap(root.instances.values)(inst => redundantTraitConstraints(inst.tconstrs))
     val sigErrors = ParOps.parMap(root.sigs.values)(sig => redundantTraitConstraints(sig.spec.declaredScheme.tconstrs))
@@ -273,9 +283,10 @@ object Redundancy {
     val unusedTypeParams = findUnusedTypeParameters(defn.spec)
 
     // Check for unused parameters and remove all variable symbols.
-    val usedAll = (usedExp ++
-      unusedFormalParams ++
-      unusedTypeParams).copy(varSyms = Set.empty)
+    val usedAll =
+      (usedExp ++
+        unusedFormalParams ++
+        unusedTypeParams).copy(varSyms = Set.empty)
 
     // If the expression has no holes nor errors then we return usedAll.
     // Otherwise, we discard all unused variable errors.
@@ -303,9 +314,10 @@ object Redundancy {
     val unusedFormalParams = sig.exp.toList.flatMap(_ => findUnusedFormalParameters(sig.spec.fparams, usedExp))
     val unusedTypeParams = findUnusedTypeParameters(sig.spec)
 
-    val usedAll = (usedExp ++
-      unusedFormalParams ++
-      unusedTypeParams).copy(varSyms = Set.empty)
+    val usedAll =
+      (usedExp ++
+        unusedFormalParams ++
+        unusedTypeParams).copy(varSyms = Set.empty)
 
     // If the expression has no holes nor errors then we return usedAll.
     // Otherwise, we discard all unused variable errors.
@@ -329,7 +341,8 @@ object Redundancy {
     */
   private def findUnusedTypeParameters(spec: Spec): List[UnusedTypeParamSignature] = spec match {
     case Spec(_, _, _, tparams, fparams, _, tpe, eff, tconstrs, econstrs) =>
-      val tpes = fparams.toList.map(_.tpe) ::: tpe :: eff :: tconstrs.map(_.arg) ::: econstrs.map(_.tpe1) ::: econstrs.map(_.tpe2)
+      val tpes = fparams.toList.map(_.tpe) ::: tpe :: eff :: tconstrs.map(_.arg) ::: econstrs.map(_.tpe1) :::
+        econstrs.map(_.tpe2)
       val used = tpes.flatMap { t => t.typeVars.map(_.sym) }.toSet
       tparams.collect {
         case tparam if deadTypeVar(tparam.sym, used) => UnusedTypeParamSignature(tparam.name, tparam.loc)
@@ -351,19 +364,24 @@ object Redundancy {
   /**
     * Returns the symbols used in the given expression `e0` under the given environment `env0`.
     */
-  private def visitExp(e0: Expr, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = e0 match {
+  private def visitExp(e0: Expr, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = e0 match {
     case Expr.Cst(_, _, _) => Used.empty
 
     case Expr.Var(sym, _, loc) => (sym.isWild, rc.vars.contains(sym)) match {
-      // Case 1: Non-wild, non-recursive use of sym.
-      case (false, false) => Used.of(sym)
-      // Case 2: Non-wild, recursive use of sym. Does not count as a use.
-      case (false, true) => Used.empty
-      // Case 3: Wild, non-recursive use of sym.
-      case (true, false) => Used.empty + HiddenVarSym(sym, loc)
-      // Case 4: Wild, recursive use of sym.
-      case (true, true) => Used.empty + HiddenVarSym(sym, loc)
-    }
+        // Case 1: Non-wild, non-recursive use of sym.
+        case (false, false) => Used.of(sym)
+        // Case 2: Non-wild, recursive use of sym. Does not count as a use.
+        case (false, true) => Used.empty
+        // Case 3: Wild, non-recursive use of sym.
+        case (true, false) => Used.empty + HiddenVarSym(sym, loc)
+        // Case 4: Wild, recursive use of sym.
+        case (true, true) => Used.empty + HiddenVarSym(sym, loc)
+      }
 
     case Expr.Val(_, _, _) => Used.empty
 
@@ -702,7 +720,12 @@ object Redundancy {
   }
 
   /** Returns the symbols used in the application `e0` under the given environment `env0`. */
-  private def visitApplyExpr(e0: Expr.ApplyExpr, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = e0 match {
+  private def visitApplyExpr(e0: Expr.ApplyExpr, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = e0 match {
     case Expr.ApplyClo(exp1, exp2, _, _, _, _) =>
       val us1 = visitExp(exp1, env0, rc)
       val us2 = visitExp(exp2, env0, rc)
@@ -735,7 +758,12 @@ object Redundancy {
   }
 
   /** Returns the symbols used in the data expression `e0` under the given environment `env0`: tags, tuples, records, arrays, structs, vectors and lazy values. */
-  private def visitDataExpr(e0: Expr.DataExpr, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = e0 match {
+  private def visitDataExpr(e0: Expr.DataExpr, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = e0 match {
     case Expr.Tag(CaseSymUse(sym, _), exps, _, _, _) =>
       val us = visitExps(exps, env0, rc)
       sctx.enumSyms.put(sym.enumSym, ())
@@ -822,7 +850,12 @@ object Redundancy {
   }
 
   /** Returns the symbols used in the Java interop expression `e0` under the given environment `env0`. */
-  private def visitJvmExpr(e0: Expr.JvmExpr, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = e0 match {
+  private def visitJvmExpr(e0: Expr.JvmExpr, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = e0 match {
     case Expr.InvokeConstructor(_, args, _, _, _) =>
       visitExps(args, env0, rc)
 
@@ -867,7 +900,12 @@ object Redundancy {
   }
 
   /** Returns the symbols used in the channel or concurrency expression `e0` under the given environment `env0`. */
-  private def visitChannelExpr(e0: Expr.ChannelExpr, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = e0 match {
+  private def visitChannelExpr(e0: Expr.ChannelExpr, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = e0 match {
     case Expr.NewChannel(exp, _, _, _) =>
       visitExp(exp, env0, rc)
 
@@ -921,7 +959,12 @@ object Redundancy {
   }
 
   /** Returns the symbols used in the Datalog expression `e0` under the given environment `env0`. */
-  private def visitFixpointExpr(e0: Expr.FixpointExpr, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = e0 match {
+  private def visitFixpointExpr(e0: Expr.FixpointExpr, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = e0 match {
     case Expr.FixpointConstraintSet(cs, _, _) =>
       cs.foldLeft(Used.empty) {
         case (used, con) => used ++ visitConstraint(con, env0, rc: RecursionContext)
@@ -965,7 +1008,12 @@ object Redundancy {
     *   1. An updated environment with the free variables
     *   1. All the free variables.
     */
-  private def visitParYieldFragments(frags: List[ParYieldFragment], env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): (Used, Env, Set[Symbol.VarSym]) = {
+  private def visitParYieldFragments(frags: List[ParYieldFragment], env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): (Used, Env, Set[Symbol.VarSym]) = {
     frags.foldLeft((Used.empty, env0, Set.empty[Symbol.VarSym])) {
       case ((usedAcc, envAcc, fvsAcc), ParYieldFragment(p, e, _)) =>
         // Find free vars in pattern
@@ -1009,7 +1057,12 @@ object Redundancy {
   /**
     * Returns the symbols used in the given list of expressions `es` under the given environment `env0`.
     */
-  private def visitExps(es: List[Expr], env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used =
+  private def visitExps(es: List[Expr], env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used =
     es.foldLeft(Used.empty) {
       case (acc, exp) => acc ++ visitExp(exp, env0, rc)
     }
@@ -1041,7 +1094,12 @@ object Redundancy {
   /**
     * Returns the symbols used in the given constraint `c0` under the given environment `env0`.
     */
-  private def visitConstraint(c0: Constraint, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = {
+  private def visitConstraint(c0: Constraint, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = {
     val head = visitHeadPred(c0.head, env0, rc: RecursionContext)
     val body = c0.body.foldLeft(Used.empty) {
       case (acc, b) => acc ++ visitBodyPred(b, env0, rc: RecursionContext)
@@ -1054,7 +1112,12 @@ object Redundancy {
   /**
     * Returns the symbols used in the given head predicate `h0` under the given environment `env0`.
     */
-  private def visitHeadPred(h0: Predicate.Head, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = h0 match {
+  private def visitHeadPred(h0: Predicate.Head, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = h0 match {
     case Head.Atom(_, _, terms, _, _) =>
       visitExps(terms, env0, rc)
   }
@@ -1062,7 +1125,12 @@ object Redundancy {
   /**
     * Returns the symbols used in the given body predicate `h0` under the given environment `env0`.
     */
-  private def visitBodyPred(b0: Predicate.Body, env0: Env, rc: RecursionContext)(implicit lctx: LocalContext, sctx: SharedContext, root: Root, flix: Flix): Used = b0 match {
+  private def visitBodyPred(b0: Predicate.Body, env0: Env, rc: RecursionContext)(implicit
+    lctx: LocalContext,
+    sctx: SharedContext,
+    root: Root,
+    flix: Flix
+  ): Used = b0 match {
     case Body.Atom(_, _, _, _, terms, _, _) =>
       terms.foldLeft(Used.empty) {
         case (acc, term) => acc ++ Used.of(freeVars(term))
@@ -1107,11 +1175,11 @@ object Redundancy {
     case Pattern.Var(Binder(sym, _), _, _) => Set(sym)
     case Pattern.Cst(_, _, _) => Set.empty
     case Pattern.Tag(_, pats, _, _) => pats.foldLeft(Set.empty[Symbol.VarSym]) {
-      case (acc, pat) => acc ++ freeVars(pat)
-    }
+        case (acc, pat) => acc ++ freeVars(pat)
+      }
     case Pattern.Tuple(pats, _, _) => pats.foldLeft(Set.empty[Symbol.VarSym]) {
-      case (acc, pat) => acc ++ freeVars(pat)
-    }
+        case (acc, pat) => acc ++ freeVars(pat)
+      }
     case Pattern.Record(pats, pat, _, _) =>
       val patsVal = pats.foldLeft(Set.empty[Symbol.VarSym]) {
         case (acc, rfp) => acc ++ freeVars(rfp.pat)
@@ -1222,7 +1290,7 @@ object Redundancy {
     */
   private def deadTypeVar(tvar: Symbol.KindedTypeVarSym, used: Set[Symbol.KindedTypeVarSym]): Boolean = {
     !tvar.isWild &&
-      !used.contains(tvar)
+    !used.contains(tvar)
   }
 
   /**
@@ -1236,6 +1304,7 @@ object Redundancy {
     * Companion object for the [[Env]] class.
     */
   private object Env {
+
     /**
       * Represents the empty environment.
       */
@@ -1246,6 +1315,7 @@ object Redundancy {
     * Represents a name environment.
     */
   private case class Env(names: Map[String, SourceLocation]) {
+
     /**
       * Updates `this` environment with a new variable symbol `sym`.
       */
@@ -1367,6 +1437,7 @@ object Redundancy {
     * Companion object for [[SharedContext]]
     */
   private object SharedContext {
+
     /**
       * Returns a fresh shared context.
       */
@@ -1377,7 +1448,8 @@ object Redundancy {
       new ConcurrentHashMap(),
       new ConcurrentHashMap(),
       new ConcurrentHashMap(),
-      new ConcurrentHashMap())
+      new ConcurrentHashMap()
+    )
   }
 
   /**
@@ -1389,22 +1461,26 @@ object Redundancy {
     * @param enumSyms the enum symbols used anywhere in the program.
     * @param caseSyms the case symbols used anywhere in the program.
     */
-  private case class SharedContext(defSyms: ConcurrentHashMap[Symbol.DefnSym, Unit],
-                                   sigSyms: ConcurrentHashMap[Symbol.SigSym, Unit],
-                                   effSyms: ConcurrentHashMap[Symbol.EffSym, Unit],
-                                   structSyms: ConcurrentHashMap[Symbol.StructSym, Unit],
-                                   structFieldSyms: ConcurrentHashMap[Symbol.StructFieldSym, Unit],
-                                   enumSyms: ConcurrentHashMap[Symbol.EnumSym, Unit],
-                                   caseSyms: ConcurrentHashMap[Symbol.CaseSym, Unit])
+  private case class SharedContext(
+    defSyms: ConcurrentHashMap[Symbol.DefnSym, Unit],
+    sigSyms: ConcurrentHashMap[Symbol.SigSym, Unit],
+    effSyms: ConcurrentHashMap[Symbol.EffSym, Unit],
+    structSyms: ConcurrentHashMap[Symbol.StructSym, Unit],
+    structFieldSyms: ConcurrentHashMap[Symbol.StructFieldSym, Unit],
+    enumSyms: ConcurrentHashMap[Symbol.EnumSym, Unit],
+    caseSyms: ConcurrentHashMap[Symbol.CaseSym, Unit]
+  )
 
   /**
     * Companion object for [[RecursionContext]].
     */
   private object RecursionContext {
+
     /**
       * Initializes a context under the given definition.
       */
-    def ofDef(defn: Symbol.DefnSym): RecursionContext = RecursionContext(defn = Some(defn), sig = None, vars = Set.empty)
+    def ofDef(defn: Symbol.DefnSym): RecursionContext =
+      RecursionContext(defn = Some(defn), sig = None, vars = Set.empty)
 
     /**
       * Initializes a context under the given signature.
@@ -1416,7 +1492,12 @@ object Redundancy {
     * Tracks the context of the explored expression, recalling the definition, signature,
     * or recursive variable under which it is defined.
     */
-  private case class RecursionContext(defn: Option[Symbol.DefnSym], sig: Option[Symbol.SigSym], vars: Set[Symbol.VarSym]) {
+  private case class RecursionContext(
+    defn: Option[Symbol.DefnSym],
+    sig: Option[Symbol.SigSym],
+    vars: Set[Symbol.VarSym]
+  ) {
+
     /**
       * Adds the given variable to the context.
       */

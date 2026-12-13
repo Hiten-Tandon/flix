@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Int8 {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.Int8 {
                 if (x == 42i8) {
                     discard k(43i8);
                     k(44i8)
-                } else k(-1i8)
+                } else
+                    k(-1i8)
         };
         assertEq(expected = 44i8, result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.Int8 {
             State.put(42i8);
             State.get()
         } with handler State {
-            def get(k) = k(43i8)
+            def get(k)     = k(43i8)
             def put(x, _k) = if (x == 42i8) 43i8 else -1i8
         };
         assertEq(expected = 43i8, result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.Int8 {
             State.put(42i8);
             State.get()
         } with handler State {
-            def get(k) = k(43i8)
+            def get(k)    = k(43i8)
             def put(x, k) = if (x == 42i8) k(()) else -1i8
         };
         assertEq(expected = 43i8, result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.Int8 {
                 if (x == 42i8) {
                     discard k(());
                     k(())
-                } else -1i8
+                } else
+                    -1i8
         };
         assertEq(expected = 43i8, result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.Int8 {
                 if (error == "boom") {
                     discard k(43i8);
                     k(44i8)
-                } else k(-1i8)
+                } else
+                    k(-1i8)
         };
         assertEq(expected = 44i8, result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.Int8 {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(42i8) with handler AskTell {
             def askTell(x, k) =
-                if (x == 42i8) k(43i8)
-                else if (x == 43i8) k(44i8)
-                else k(-1i8)
+                if (x == 42i8)
+                    k(43i8)
+                else if (x == 43i8)
+                    k(44i8)
+                else
+                    k(-1i8)
         };
         assertEq(expected = 44i8, result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.Int8 {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth(42i8, "before") with handler AskTell {
             def askTell(x, k) = if (x == 42i8) k(43i8) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                                 with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = (43i8, "after"), result)

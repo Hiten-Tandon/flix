@@ -88,9 +88,12 @@ mod Common {
     ///
     pub def isGeneratedFilePath(filePath: String): Bool = {
         let generatedPaths = regex".*(/?dist/|/?build/|/?_build/|/?out/|/?target/).*" :: regex".*(package-lock\\.json|yarn\\.lock)$" :: regex".*/?node_modules/.*" :: regex".*(ssl\\.crt|\\.env|\\.config\\.js)$" :: Nil;
-        List.exists(generatedPath -> {
-            Regex.isSubmatch(generatedPath, filePath)
-        }, generatedPaths)
+        List.exists(
+            generatedPath -> {
+                Regex.isSubmatch(generatedPath, filePath)
+            },
+            generatedPaths
+        )
     }
 
     ///

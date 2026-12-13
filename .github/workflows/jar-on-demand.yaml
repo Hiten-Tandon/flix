@@ -1,9 +1,7 @@
 name: JAR on Demand
-
 on:
   issue_comment:
     types: [created]
-
 jobs:
   handle-request:
     if: github.event.issue.pull_request && contains(github.event.comment.body, '!!!jar')
@@ -14,12 +12,14 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: >
-              github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body: 'Building JAR...'
-              })
+            github.rest.issues.createComment({
+
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: 'Building JAR...'
+            })
+
       - name: Install JDK
         uses: actions/setup-java@v4
         with:
@@ -31,14 +31,16 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: >
             var pull_promise = github.rest.pulls.get({
+
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: context.issue.number
-            });
-            pull_promise.then(pull => {
+            }); pull_promise.then(pull => {
+
               core.exportVariable("feature_repo", pull.data.head.repo.full_name);
               core.exportVariable("feature_ref", pull.data.head.ref);
             });
+
       - name: Check out feature branch
         uses: actions/checkout@v5
         with:
@@ -56,9 +58,11 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: >
-              github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body: "The JAR is available [HERE](" + "https://github.com/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId + ")."
-              })
+            github.rest.issues.createComment({
+
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: "The JAR is available [HERE](" + "https://github.com/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId + ")."
+            })
+

@@ -28,7 +28,16 @@ object ConstraintSolverInterface {
   /**
     * Resolves constraints in the given definition using the given inference result.
     */
-  def visitDef(defn: KindedAst.Def, infResult: InfResult, renv0: RigidityEnv, tconstrs0: List[TraitConstraint], econstrs0: List[EqualityConstraint], tenv0: TraitEnv, eqEnv0: EqualityEnv, root: KindedAst.Root)(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = defn match {
+  def visitDef(
+    defn: KindedAst.Def,
+    infResult: InfResult,
+    renv0: RigidityEnv,
+    tconstrs0: List[TraitConstraint],
+    econstrs0: List[EqualityConstraint],
+    tenv0: TraitEnv,
+    eqEnv0: EqualityEnv,
+    root: KindedAst.Root
+  )(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = defn match {
     case KindedAst.Def(_, spec, _, _) =>
       visitSpec(spec, defn.loc, infResult, renv0, tconstrs0, econstrs0, tenv0, eqEnv0, root)
   }
@@ -37,13 +46,23 @@ object ConstraintSolverInterface {
     * Resolves constraints in the given val using the given inference result.
     * TODO: declaration-level checking (type/purity) is not yet implemented; the follow-up on `feat/val-typer-constraints` adds it.
     */
-  def visitVal(v: KindedAst.Val, infResult: InfResult, tenv0: TraitEnv, eqEnv0: EqualityEnv, root: KindedAst.Root)(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = {
+  def visitVal(
+    v: KindedAst.Val,
+    infResult: InfResult,
+    tenv0: TraitEnv,
+    eqEnv0: EqualityEnv,
+    root: KindedAst.Root
+  )(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = {
     val InfResult(infConstrs, _, _) = infResult
     // A val has no type parameters, so there are no rigid variables to carry in.
     val renv = RigidityEnv.empty
     // The limit on the variables of an effect equation is the default unless the val is annotated with `@MaxEffVars`.
     val maxEffVars = v.ann.maxEffVars.getOrElse(CompilerConstants.MaxEffUnificationVars)
-    val (leftovers, subst) = ConstraintSolver2.solveAll(infConstrs, SubstitutionTree.empty, maxEffVars)(RegionScope.Top, renv, tenv0, eqEnv0, flix)
+    val (leftovers, subst) = ConstraintSolver2.solveAll(
+      infConstrs,
+      SubstitutionTree.empty,
+      maxEffVars
+    )(RegionScope.Top, renv, tenv0, eqEnv0, flix)
     leftovers match {
       case Nil => (subst, Nil)
       case _ => (subst, mkTypeErrors(leftovers, subst, root))
@@ -53,7 +72,15 @@ object ConstraintSolverInterface {
   /**
     * Resolves constraints in the given signature using the given inference result.
     */
-  def visitSig(sig: KindedAst.Sig, infResult: InfResult, renv0: RigidityEnv, tconstrs0: List[TraitConstraint], tenv0: TraitEnv, eqEnv0: EqualityEnv, root: KindedAst.Root)(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = sig match {
+  def visitSig(
+    sig: KindedAst.Sig,
+    infResult: InfResult,
+    renv0: RigidityEnv,
+    tconstrs0: List[TraitConstraint],
+    tenv0: TraitEnv,
+    eqEnv0: EqualityEnv,
+    root: KindedAst.Root
+  )(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = sig match {
     case KindedAst.Sig(_, _, None, _) => (SubstitutionTree.empty, Nil)
     case KindedAst.Sig(_, spec, Some(_), _) =>
       visitSpec(spec, sig.loc, infResult, renv0, tconstrs0, Nil, tenv0, eqEnv0, root)
@@ -62,7 +89,17 @@ object ConstraintSolverInterface {
   /**
     * Resolves constraints in the given spec using the given inference result.
     */
-  def visitSpec(spec: KindedAst.Spec, loc: SourceLocation, infResult: InfResult, renv0: RigidityEnv, tconstrs0: List[TraitConstraint], econstrs0: List[EqualityConstraint], tenv0: TraitEnv, eqEnv0: EqualityEnv, root: KindedAst.Root)(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = spec match {
+  def visitSpec(
+    spec: KindedAst.Spec,
+    loc: SourceLocation,
+    infResult: InfResult,
+    renv0: RigidityEnv,
+    tconstrs0: List[TraitConstraint],
+    econstrs0: List[EqualityConstraint],
+    tenv0: TraitEnv,
+    eqEnv0: EqualityEnv,
+    root: KindedAst.Root
+  )(implicit flix: Flix): (SubstitutionTree, List[TypeError]) = spec match {
     case KindedAst.Spec(_, ann, _, _, fparams, _, tpe, eff, tconstrs, econstrs) =>
 
       val InfResult(infConstrs, infTpe, infEff) = infResult
@@ -72,11 +109,13 @@ object ConstraintSolverInterface {
 
       // The initial substitution maps from formal parameters to their types
       val initialSubst = fparams.foldLeft(Substitution.empty) {
-        case (acc, KindedAst.FormalParam(sym, paramTpe, _, _)) => acc ++ Substitution.singleton(sym.tvar.sym, openOuterSchema(paramTpe)(RegionScope.Top, flix))
+        case (acc, KindedAst.FormalParam(sym, paramTpe, _, _)) => acc ++
+            Substitution.singleton(sym.tvar.sym, openOuterSchema(paramTpe)(RegionScope.Top, flix))
       }
 
       // Wildcard tparams are not counted in the tparams, so we need to traverse the types to get them.
-      val allTparams = tpe.typeVars ++ eff.getOrElse(Type.Pure).typeVars ++ fparams.flatMap(_.tpe.typeVars) ++ econstrs.flatMap(_.tpe2.typeVars)
+      val allTparams = tpe.typeVars ++ eff.getOrElse(Type.Pure).typeVars ++ fparams.flatMap(_.tpe.typeVars) ++
+        econstrs.flatMap(_.tpe2.typeVars)
 
       // The rigidity environment is made up of:
       // 1. rigid variables from the context (e.g. from instance type parameters)
@@ -92,7 +131,8 @@ object ConstraintSolverInterface {
       val eenv = expandEqualityEnv(eqEnv0, econstrs ++ econstrs0)
 
       // We add extra constraints for the declared type and effect
-      val declaredTpeConstr = TypeConstraint.Equality(tpe, infTpe, Provenance.ExpectType(expected = tpe, actual = infTpe, loc))
+      val declaredTpeConstr =
+        TypeConstraint.Equality(tpe, infTpe, Provenance.ExpectType(expected = tpe, actual = infTpe, loc))
       val declaredEffConstr = eff match {
         case Some(e) => TypeConstraint.Equality(e, infEff, Provenance.ExpectEffect(expected = e, actual = infEff, loc))
         case None => {
@@ -100,7 +140,11 @@ object ConstraintSolverInterface {
           // We use the source location immediately to the right of the return type
           val tpos = moveRight(tpe.loc.end)
           val loc1 = SourceLocation(true, tpe.loc.source, tpe.loc.end, tpos)
-          TypeConstraint.Equality(Type.Pure, infEff, Provenance.ExpectEffect(expected = Type.Pure, actual = infEff, loc1))
+          TypeConstraint.Equality(
+            Type.Pure,
+            infEff,
+            Provenance.ExpectEffect(expected = Type.Pure, actual = infEff, loc1)
+          )
         }
       }
       val constrs = declaredTpeConstr :: declaredEffConstr :: infConstrs
@@ -113,7 +157,8 @@ object ConstraintSolverInterface {
       // We resolve the constraints under the environments we created. //
       ///////////////////////////////////////////////////////////////////
 
-      val (leftovers, subst) = ConstraintSolver2.solveAll(constrs, initialTree, maxEffVars)(RegionScope.Top, renv, tenv, eenv, flix)
+      val (leftovers, subst) =
+        ConstraintSolver2.solveAll(constrs, initialTree, maxEffVars)(RegionScope.Top, renv, tenv, eenv, flix)
       leftovers match {
         case Nil =>
           // All constraints solved. Yay!
@@ -128,9 +173,17 @@ object ConstraintSolverInterface {
             case Build.Development =>
               // Otherwise we have special logic for the [[Debug]] effect: We solve a new constraint system where [[Debug]] is allowed by the effect signature.
               val declaredEffWithDebug = Type.mkUnion(eff.getOrElse(Type.Pure), Type.Debug, loc)
-              val declaredEffConstrWithDebug = TypeConstraint.Equality(declaredEffWithDebug, infEff, Provenance.ExpectEffect(expected = declaredEffWithDebug, actual = infEff, loc))
+              val declaredEffConstrWithDebug = TypeConstraint.Equality(
+                declaredEffWithDebug,
+                infEff,
+                Provenance.ExpectEffect(expected = declaredEffWithDebug, actual = infEff, loc)
+              )
               val constrsWithDebug = declaredTpeConstr :: declaredEffConstrWithDebug :: infConstrs
-              val (leftovers2, subst2) = ConstraintSolver2.solveAll(constrsWithDebug, initialTree, maxEffVars)(RegionScope.Top, renv, tenv, eenv, flix)
+              val (leftovers2, subst2) = ConstraintSolver2.solveAll(
+                constrsWithDebug,
+                initialTree,
+                maxEffVars
+              )(RegionScope.Top, renv, tenv, eenv, flix)
 
               leftovers2 match {
                 case Nil =>
@@ -147,7 +200,9 @@ object ConstraintSolverInterface {
   /**
     * Constructs a collection of type errors from a list of unsolvable type constraints `constrs`.
     */
-  private def mkTypeErrors(constrs: List[TypeConstraint], subst: SubstitutionTree, root: KindedAst.Root)(implicit flix: Flix): List[TypeError] = {
+  private def mkTypeErrors(constrs: List[TypeConstraint], subst: SubstitutionTree, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): List[TypeError] = {
     val errors = constrs.flatMap(mkTypeError(_, subst, root))
     filterEffErrors(errors)
   }
@@ -170,7 +225,9 @@ object ConstraintSolverInterface {
   /**
     * Constructs a collection of type errors from a single unsolvable constraint `constr`.
     */
-  private def mkTypeError(constr: TypeConstraint, subst: SubstitutionTree, root: KindedAst.Root)(implicit flix: Flix): List[TypeError] = constr match {
+  private def mkTypeError(constr: TypeConstraint, subst: SubstitutionTree, root: KindedAst.Root)(implicit
+    flix: Flix
+  ): List[TypeError] = constr match {
     case TypeConstraint.Equality(Type.UnresolvedJvmType(member, _), _, prov) =>
       List(mkErrorFromUnresolvedJvmMember(member, subst, prov.loc))
 
@@ -214,13 +271,31 @@ object ConstraintSolverInterface {
         .getOrElse(List(mkMismatchedTypesOrEffects(baseTpe1, baseTpe2, fullTpe1, fullTpe2, loc)))
 
     case TypeConstraint.Equality(baseType1, baseType2, Provenance.PolyEffEq(sym, ith, eff1, eff2, loc)) =>
-      List(mkMismatchedEffectArgument(sym, ith, subst(baseType1), subst(baseType2), subst(eff1), subst(eff2), root, loc))
+      List(mkMismatchedEffectArgument(
+        sym,
+        ith,
+        subst(baseType1),
+        subst(baseType2),
+        subst(eff1),
+        subst(eff2),
+        root,
+        loc
+      ))
 
     case TypeConstraint.Equality(tpe1, tpe2, Provenance.Label(label, loc1, loc2, inner)) =>
       if (ConstraintSolver2.isSyntactic(tpe1.kind)) {
         // The leftover is (a part of) the type of the label.
         val (fullType1, fullType2) = enclosingTypes(inner).getOrElse((tpe1, tpe2))
-        List(TypeError.MismatchedLabelType(label, subst(tpe1), subst(tpe2), subst(fullType1), subst(fullType2), loc1, loc2, inner.loc))
+        List(TypeError.MismatchedLabelType(
+          label,
+          subst(tpe1),
+          subst(tpe2),
+          subst(fullType1),
+          subst(fullType2),
+          loc1,
+          loc2,
+          inner.loc
+        ))
       } else {
         // The leftover is an effect, a row, or the like: report it as the enclosing constraint would.
         mkTypeError(TypeConstraint.Equality(tpe1, tpe2, inner), subst, root)
@@ -237,16 +312,39 @@ object ConstraintSolverInterface {
           List(TypeError.MismatchedPredicateArity(pred, arity1, arity2, loc1, loc2, inner.loc))
 
         case (Some(TypeConstructor.Relation(_)), Some(TypeConstructor.Lattice(_))) =>
-          List(TypeError.MismatchedPredicateDenotation(pred, Denotation.Relational, Denotation.Latticenal, loc1, loc2, inner.loc))
+          List(TypeError.MismatchedPredicateDenotation(
+            pred,
+            Denotation.Relational,
+            Denotation.Latticenal,
+            loc1,
+            loc2,
+            inner.loc
+          ))
 
         case (Some(TypeConstructor.Lattice(_)), Some(TypeConstructor.Relation(_))) =>
-          List(TypeError.MismatchedPredicateDenotation(pred, Denotation.Latticenal, Denotation.Relational, loc1, loc2, inner.loc))
+          List(TypeError.MismatchedPredicateDenotation(
+            pred,
+            Denotation.Latticenal,
+            Denotation.Relational,
+            loc1,
+            loc2,
+            inner.loc
+          ))
 
         case _ =>
           if (ConstraintSolver2.isSyntactic(t1.kind)) {
             // The leftover is (a part of) a term type of the predicate.
             val (fullType1, fullType2) = enclosingTypes(inner).getOrElse((tpe1, tpe2))
-            List(TypeError.MismatchedPredicateTypes(pred, t1, t2, subst(fullType1), subst(fullType2), loc1, loc2, inner.loc))
+            List(TypeError.MismatchedPredicateTypes(
+              pred,
+              t1,
+              t2,
+              subst(fullType1),
+              subst(fullType2),
+              loc1,
+              loc2,
+              inner.loc
+            ))
           } else {
             // The leftover is an effect, a row, or the like: report it as the enclosing constraint would.
             mkTypeError(TypeConstraint.Equality(tpe1, tpe2, inner), subst, root)
@@ -319,7 +417,16 @@ object ConstraintSolverInterface {
     *
     * The name of the type parameter is looked up in the declaration of the effect.
     */
-  private def mkMismatchedEffectArgument(sym: Symbol.EffSym, ith: Int, tpe1: Type, tpe2: Type, eff1: Type, eff2: Type, root: KindedAst.Root, loc: SourceLocation): TypeError = {
+  private def mkMismatchedEffectArgument(
+    sym: Symbol.EffSym,
+    ith: Int,
+    tpe1: Type,
+    tpe2: Type,
+    eff1: Type,
+    eff2: Type,
+    root: KindedAst.Root,
+    loc: SourceLocation
+  ): TypeError = {
     val tparam = root.effects(sym).tparams(ith - 1).name
     TypeError.MismatchedEffectArgument(sym, ith, tparam, tpe1, tpe2, eff1, eff2, loc)
   }
@@ -327,7 +434,13 @@ object ConstraintSolverInterface {
   /**
     * Create either the MismatchedTypes or MismatchedEffects error based on the kind of the type.
     */
-  private def mkMismatchedTypesOrEffects(baseType1: Type, baseType2: Type, fullType1: Type, fullType2: Type, loc: SourceLocation): TypeError = {
+  private def mkMismatchedTypesOrEffects(
+    baseType1: Type,
+    baseType2: Type,
+    fullType1: Type,
+    fullType2: Type,
+    loc: SourceLocation
+  ): TypeError = {
     baseType1.kind match {
       case Kind.Eff =>
         TypeError.MismatchedEffects(baseType1, baseType2, fullType1, fullType2, loc)
@@ -362,7 +475,13 @@ object ConstraintSolverInterface {
     *
     * Returns `None` otherwise (e.g. if either type is a variable, which could still unify with a function).
     */
-  private def mkArrowAndNonArrowError(baseType1: Type, baseType2: Type, fullType1: Type, fullType2: Type, loc: SourceLocation): Option[List[TypeError]] = {
+  private def mkArrowAndNonArrowError(
+    baseType1: Type,
+    baseType2: Type,
+    fullType1: Type,
+    fullType2: Type,
+    loc: SourceLocation
+  ): Option[List[TypeError]] = {
     if (isArrowType(baseType1) && isConcreteNonArrowType(baseType2))
       Some(List(TypeError.MismatchedArrowAndNonArrow(baseType1, baseType2, fullType1, fullType2, loc)))
     else if (isArrowType(baseType2) && isConcreteNonArrowType(baseType1))
@@ -396,11 +515,16 @@ object ConstraintSolverInterface {
   /**
     * Creates an appropriate error from the unresolved Jvm member.
     */
-  private def mkErrorFromUnresolvedJvmMember(member: Type.JvmMember, subst: SubstitutionTree, loc: SourceLocation)(implicit flix: Flix): TypeError = member match {
+  private def mkErrorFromUnresolvedJvmMember(
+    member: Type.JvmMember,
+    subst: SubstitutionTree,
+    loc: SourceLocation
+  )(implicit flix: Flix): TypeError = member match {
     case JvmMember.JvmConstructor(clazz, tpes) => TypeError.ConstructorNotFound(clazz, tpes.map(subst.apply), loc)
     case JvmMember.JvmField(base, tpe, name) => TypeError.FieldNotFound(base, name, subst(tpe), loc)
     case JvmMember.JvmMethod(tpe, name, tpes) => TypeError.MethodNotFound(name, subst(tpe), tpes.map(subst.apply), loc)
-    case JvmMember.JvmStaticMethod(clazz, name, tpes) => TypeError.StaticMethodNotFound(clazz, name, tpes.map(subst.apply), loc)
+    case JvmMember.JvmStaticMethod(clazz, name, tpes) =>
+      TypeError.StaticMethodNotFound(clazz, name, tpes.map(subst.apply), loc)
   }
 
   /**
@@ -467,9 +591,11 @@ object ConstraintSolverInterface {
       case Type.Cst(TypeConstructor.SchemaRowEmpty, loc) =>
         acc(Type.freshVar(TypeConstructor.SchemaRowEmpty.kind, loc))
       case Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(pred), loc1), tpe1, loc2), rest, loc3) =>
-        transformRow(rest, inner =>
-          // copy into acc, just replacing `rest` with `inner`
-          acc(Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(pred), loc1), tpe1, loc2), inner, loc3))
+        transformRow(
+          rest,
+          inner =>
+            // copy into acc, just replacing `rest` with `inner`
+            acc(Type.Apply(Type.Apply(Type.Cst(TypeConstructor.SchemaRowExtend(pred), loc1), tpe1, loc2), inner, loc3))
         )
       case other => acc(other)
     }

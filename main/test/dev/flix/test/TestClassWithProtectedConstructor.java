@@ -1,6 +1,5 @@
 package dev.flix.test;
 
-abstract public class TestClassWithProtectedConstructor {
-  protected TestClassWithProtectedConstructor() {
-  }
+public abstract class TestClassWithProtectedConstructor {
+  protected TestClassWithProtectedConstructor() {}
 }

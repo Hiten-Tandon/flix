@@ -94,15 +94,17 @@ object HashType {
       node("Scheme", h1, h2, h3, h4)
   }
 
-  private def visitTraitConstraint(tconstr0: TraitConstraint)(implicit lctx: LocalContext): Array[Byte] = tconstr0 match {
-    case TraitConstraint(symUse, arg, _) =>
-      node("TraitConstraint", visitTraitSym(symUse.sym), visitType(arg))
-  }
+  private def visitTraitConstraint(tconstr0: TraitConstraint)(implicit lctx: LocalContext): Array[Byte] =
+    tconstr0 match {
+      case TraitConstraint(symUse, arg, _) =>
+        node("TraitConstraint", visitTraitSym(symUse.sym), visitType(arg))
+    }
 
-  private def visitEqualityConstraint(econstr0: EqualityConstraint)(implicit lctx: LocalContext): Array[Byte] = econstr0 match {
-    case EqualityConstraint(symUse, tpe1, tpe2, _) =>
-      node("EqualityConstraint", visitAssocTypeSym(symUse.sym), visitType(tpe1), visitType(tpe2))
-  }
+  private def visitEqualityConstraint(econstr0: EqualityConstraint)(implicit lctx: LocalContext): Array[Byte] =
+    econstr0 match {
+      case EqualityConstraint(symUse, tpe1, tpe2, _) =>
+        node("EqualityConstraint", visitAssocTypeSym(symUse.sym), visitType(tpe1), visitType(tpe2))
+    }
 
   private def visitType(tpe0: Type)(implicit lctx: LocalContext): Array[Byte] = tpe0 match {
     case Type.Var(sym, _) =>
@@ -163,7 +165,8 @@ object HashType {
     case TypeConstructor.Lazy => tcon("Lazy")
     case TypeConstructor.Enum(sym, kind) => tcon("Enum", visitEnumSym(sym), visitKind(kind))
     case TypeConstructor.Struct(sym, kind) => tcon("Struct", visitStructSym(sym), visitKind(kind))
-    case TypeConstructor.RestrictableEnum(sym, kind) => tcon("RestrictableEnum", visitRestrictableEnumSym(sym), visitKind(kind))
+    case TypeConstructor.RestrictableEnum(sym, kind) =>
+      tcon("RestrictableEnum", visitRestrictableEnumSym(sym), visitKind(kind))
     case TypeConstructor.Native(desc, arity) => tcon("Native", hashString(desc.descriptorString()), hashInt(arity))
     case TypeConstructor.Array => tcon("Array")
     case TypeConstructor.Vector => tcon("Vector")
@@ -188,15 +191,24 @@ object HashType {
     case TypeConstructor.CaseIntersection(sym) => tcon("CaseIntersection", visitRestrictableEnumSym(sym))
     case TypeConstructor.CaseSymmetricDiff(sym) => tcon("CaseSymmetricDiff", visitRestrictableEnumSym(sym))
     // N.B.: The symbols are already in a canonical order, since they are held in a sorted set.
-    case TypeConstructor.CaseSet(syms, enumSym) => tcon("CaseSet", seq("CaseSet.Cases", syms.toList.map(visitRestrictableCaseSym)), visitRestrictableEnumSym(enumSym))
+    case TypeConstructor.CaseSet(syms, enumSym) => tcon(
+        "CaseSet",
+        seq("CaseSet.Cases", syms.toList.map(visitRestrictableCaseSym)),
+        visitRestrictableEnumSym(enumSym)
+      )
     case TypeConstructor.Region(sym) => tcon("Region", visitRegionSym(sym))
     case TypeConstructor.RegionToStar => tcon("RegionToStar")
     case TypeConstructor.Global => tcon("Global")
-    case TypeConstructor.ArrowWithoutEffect(_) => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
-    case TypeConstructor.ArrayWithoutRegion => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
-    case TypeConstructor.RegionWithoutRegion => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
-    case TypeConstructor.JvmConstructor(_) => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
-    case TypeConstructor.JvmMethod(_, _) => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
+    case TypeConstructor.ArrowWithoutEffect(_) =>
+      throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
+    case TypeConstructor.ArrayWithoutRegion =>
+      throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
+    case TypeConstructor.RegionWithoutRegion =>
+      throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
+    case TypeConstructor.JvmConstructor(_) =>
+      throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
+    case TypeConstructor.JvmMethod(_, _) =>
+      throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
     case TypeConstructor.JvmField(_) => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
     case TypeConstructor.Error(_, _) => throw InternalCompilerException(s"Unexpected type constructor: '$tc0'", loc0)
   }

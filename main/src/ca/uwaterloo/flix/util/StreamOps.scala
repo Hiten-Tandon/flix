@@ -17,7 +17,7 @@ object StreamOps {
   def readAllBytes(inputStream: InputStream): Array[Byte] = {
     val outputStream = new ByteArrayOutputStream()
 
-    val buffer = new Array[Byte](0xFFFF)
+    val buffer = new Array[Byte](0xffff)
 
     var read: Int = inputStream.read(buffer)
     while (read != -1) {

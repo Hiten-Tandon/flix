@@ -6,13 +6,13 @@
  */
 package ca.uwaterloo.flix.language.ast.shared
 
-
 /**
   * A common super-type that represents an expression position (tail position or not).
   */
 sealed trait ExpPosition
 
 object ExpPosition {
+
   /**
     * Represents an expression in tail position.
     */

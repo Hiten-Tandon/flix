@@ -1,4 +1,4 @@
- mod Test.Exp.UncheckedEffectCast {
+mod Test.Exp.UncheckedEffectCast {
 
     pub eff E
 

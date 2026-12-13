@@ -8,13 +8,17 @@
 package ca.uwaterloo.flix.language.phase.jvm
 
 import ca.uwaterloo.flix.language.jvm.JavaClasses
-import ca.uwaterloo.flix.language.phase.jvm.classes.{GenArrow, GenExtTagged, GenLazy, GenRecord, GenRegion, GenStruct, GenTagged, GenTuple, GenUnit}
+import ca.uwaterloo.flix.language.phase.jvm.classes.{
+  GenArrow, GenExtTagged, GenLazy, GenRecord, GenRegion, GenStruct, GenTagged, GenTuple, GenUnit
+}
 
 import ca.uwaterloo.flix.language.ast.{JvmAst, SimpleType, SourceLocation}
 import ca.uwaterloo.flix.util.InternalCompilerException
 
 import java.lang.constant.ClassDesc
-import java.lang.constant.ConstantDescs.{CD_Object, CD_String, CD_boolean, CD_byte, CD_char, CD_double, CD_float, CD_int, CD_long, CD_short}
+import java.lang.constant.ConstantDescs.{
+  CD_Object, CD_String, CD_boolean, CD_byte, CD_char, CD_double, CD_float, CD_int, CD_long, CD_short
+}
 
 /**
   * Converts [[SimpleType]]s into the [[ClassDesc]]s of their JVM representations.
@@ -75,11 +79,11 @@ object TypeDescs {
     case SimpleType.Float32 => CD_float
     case SimpleType.Float64 => CD_double
     case SimpleType.Void | SimpleType.AnyType | SimpleType.Unit | SimpleType.BigDecimal | SimpleType.BigInt |
-         SimpleType.String | SimpleType.Regex | SimpleType.Array(_) | SimpleType.Lazy(_) |
-         SimpleType.Tuple(_) | SimpleType.Enum(_, _) | SimpleType.Struct(_, _) | SimpleType.Arrow(_, _) |
-         SimpleType.RecordEmpty | SimpleType.RecordExtend(_, _, _) |
-         SimpleType.ExtensibleExtend(_, _, _) | SimpleType.ExtensibleEmpty | SimpleType.Native(_) |
-         SimpleType.Region | SimpleType.Null =>
+        SimpleType.String | SimpleType.Regex | SimpleType.Array(_) | SimpleType.Lazy(_) |
+        SimpleType.Tuple(_) | SimpleType.Enum(_, _) | SimpleType.Struct(_, _) | SimpleType.Arrow(_, _) |
+        SimpleType.RecordEmpty | SimpleType.RecordExtend(_, _, _) |
+        SimpleType.ExtensibleExtend(_, _, _) | SimpleType.ExtensibleEmpty | SimpleType.Native(_) |
+        SimpleType.Region | SimpleType.Null =>
       CD_Object
   }
 
@@ -93,7 +97,7 @@ object TypeDescs {
     CD_short,
     CD_int,
     CD_long,
-    CD_Object,
+    CD_Object
   )
 
 }

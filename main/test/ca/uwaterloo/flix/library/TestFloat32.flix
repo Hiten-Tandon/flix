@@ -1,6 +1,6 @@
 mod TestFloat32 {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, fail, assertSome, assertNone};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, fail, assertSome, assertNone}
 
     /////////////////////////////////////////////////////////////////////////////
     // mul                                                                     //
@@ -233,8 +233,8 @@ mod TestFloat32 {
 
     @Test
     def fromString09(): Unit \ Assert = match Float32.fromString("NaN") {
-        case Some(x)  => assertTrue(Float32.isNan(x))
-        case _ => fail("Expected Some(NaN)")
+        case Some(x) => assertTrue(Float32.isNan(x))
+        case _       => fail("Expected Some(NaN)")
     }
 
     @Test
@@ -307,13 +307,13 @@ mod TestFloat32 {
     def tryToInt3204(): Unit \ Assert = assertSome(Float32.tryToInt32(2147483647.0f32))
 
     @Test
-    def tryToInt3205(): Unit \ Assert = assertNone(Float32.tryToInt32(2147484000.0f32))        // Allow imprecision
+    def tryToInt3205(): Unit \ Assert = assertNone(Float32.tryToInt32(2147484000.0f32)) // Allow imprecision
 
     @Test
     def tryToInt3206(): Unit \ Assert = assertSome(Float32.tryToInt32(-2147483648.0f32))
 
     @Test
-    def tryToInt3207(): Unit \ Assert = assertNone(Float32.tryToInt32(-2147484000.0f32))       // Allow imprecision
+    def tryToInt3207(): Unit \ Assert = assertNone(Float32.tryToInt32(-2147484000.0f32)) // Allow imprecision
 
     /////////////////////////////////////////////////////////////////////////////
     // tryToInt64                                                              //
@@ -331,13 +331,13 @@ mod TestFloat32 {
     def tryToInt6404(): Unit \ Assert = assertSome(Float32.tryToInt64(9223372036854775807.0f32))
 
     @Test
-    def tryToInt6405(): Unit \ Assert = assertNone(Float32.tryToInt64(9223373000000000000.0f32))        // Allow large imprecision
+    def tryToInt6405(): Unit \ Assert = assertNone(Float32.tryToInt64(9223373000000000000.0f32)) // Allow large imprecision
 
     @Test
     def tryToInt6406(): Unit \ Assert = assertSome(Float32.tryToInt64(-9223372036854775808.0f32))
 
     @Test
-    def tryToInt6407(): Unit \ Assert = assertNone(Float32.tryToInt64(-9223373000000000000.0f32))       // Allow large imprecision
+    def tryToInt6407(): Unit \ Assert = assertNone(Float32.tryToInt64(-9223373000000000000.0f32)) // Allow large imprecision
 
     /////////////////////////////////////////////////////////////////////////////
     // tryToBigInt                                                             //
@@ -376,12 +376,12 @@ mod TestFloat32 {
     @Test
     def toFloat6404(): Unit \ Assert =
         let d = Float32.toFloat64(123456789.10f32);
-        assertTrue(d >= 123456700.0f64 and d <= 123456800.0f64)       // Allow imprecision
+        assertTrue(d >= 123456700.0f64 and d <= 123456800.0f64) // Allow imprecision
 
     @Test
     def toFloat6405(): Unit \ Assert =
         let d = Float32.toFloat64(-123456789.10f32);
-        assertTrue( d <= -123456700.0f64 and d >= -123456800.0f64)     // Allow imprecision
+        assertTrue(d <= -123456700.0f64 and d >= -123456800.0f64) // Allow imprecision
 
     /////////////////////////////////////////////////////////////////////////////
     // tryToBigDecimal                                                         //
@@ -398,14 +398,14 @@ mod TestFloat32 {
     @Test
     def tryToBigDecimal04(): Unit \ Assert =
         match Float32.tryToBigDecimal(123456789.10f32) {
-            case Some(d) => assertTrue(d >= 123456700.0ff and d <= 123456800.0ff)       // Allow imprecision
+            case Some(d) => assertTrue(d >= 123456700.0ff and d <= 123456800.0ff) // Allow imprecision
             case None    => fail("Expected Some(BigDecimal)")
         }
 
     @Test
     def tryToBigDecimal05(): Unit \ Assert =
         match Float32.tryToBigDecimal(-123456789.10f32) {
-            case Some(d) => assertTrue( d <= -123456700.0ff and d >= -123456800.0ff)     // Allow imprecision
+            case Some(d) => assertTrue(d <= -123456700.0ff and d >= -123456800.0ff) // Allow imprecision
             case None    => fail("Expected Some(BigDecimal)")
         }
 

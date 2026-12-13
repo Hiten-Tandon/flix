@@ -64,7 +64,8 @@ object Inliner {
   /** Performs inlining on the given AST `root`. */
   def run(root: MonoAst.Root)(implicit flix: Flix): (MonoAst.Root, Set[Symbol.DefnSym]) = {
     val sctx: SharedContext = SharedContext.mk()
-    val defs = ParOps.parMapValues(root.defs)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn)(sctx, root, flix)))
+    val defs =
+      ParOps.parMapValues(root.defs)(defn => flix.profile(defn.sym, defn.loc)(visitDef(defn)(sctx, root, flix)))
     val newDelta = sctx.changed.asScala.keys.toSet
     val liveSyms = root.entryPoints ++ sctx.live.asScala.keys.toSet
     val liveDefs = defs.filter(kv => liveSyms.contains(kv._1))
@@ -72,11 +73,12 @@ object Inliner {
   }
 
   /** Performs inlining on the body of `def0`. */
-  private def visitDef(def0: MonoAst.Def)(implicit sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.Def = def0 match {
-    case MonoAst.Def(sym, spec, exp, loc) =>
-      val e = visitExp(exp, LocalContext.Empty)(sym, sctx, root, flix)
-      MonoAst.Def(sym, spec, e, loc)
-  }
+  private def visitDef(def0: MonoAst.Def)(implicit sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.Def =
+    def0 match {
+      case MonoAst.Def(sym, spec, exp, loc) =>
+        val e = visitExp(exp, LocalContext.Empty)(sym, sctx, root, flix)
+        MonoAst.Def(sym, spec, e, loc)
+    }
 
   /**
     * Performs inlining on the expression `exp0`.
@@ -123,7 +125,10 @@ object Inliner {
     *      (b) If the visited `e1` is nontrivial, it keeps the let-binding, adds the visited `e1` to the set
     *      of in-scope variable definitions and considers it for inlining at every occurrence.
     */
-  private def visitExp(exp0: Expr, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): Expr = exp0 match {
+  private def visitExp(
+    exp0: Expr,
+    ctx0: LocalContext
+  )(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): Expr = exp0 match {
     case Expr.Cst(cst, tpe, loc) =>
       Expr.Cst(cst, tpe, loc)
 
@@ -220,72 +225,73 @@ object Inliner {
       Expr.ApplyOp(sym, es, tpe, eff, loc)
 
     case Expr.Let(sym, exp1, exp2, tpe, eff, occur, loc) => (occur, exp1.eff) match {
-      case (Occur.Dead, Type.Pure) =>
-        // Eliminate dead binder
-        sctx.changed.putIfAbsent(sym0, ())
-        visitExp(exp2, ctx0)
+        case (Occur.Dead, Type.Pure) =>
+          // Eliminate dead binder
+          sctx.changed.putIfAbsent(sym0, ())
+          visitExp(exp2, ctx0)
 
-      case (Occur.Dead, _) =>
-        // Rewrite to Stm to preserve effect
-        sctx.changed.putIfAbsent(sym0, ())
-        val e1 = visitExp(exp1, ctx0)
-        val e2 = visitExp(exp2, ctx0)
-        Expr.Stm(List(e1), e2, tpe, eff, loc)
+        case (Occur.Dead, _) =>
+          // Rewrite to Stm to preserve effect
+          sctx.changed.putIfAbsent(sym0, ())
+          val e1 = visitExp(exp1, ctx0)
+          val e2 = visitExp(exp2, ctx0)
+          Expr.Stm(List(e1), e2, tpe, eff, loc)
 
-      case (Occur.Once, Type.Pure) =>
-        // Unconditionally inline
-        sctx.changed.putIfAbsent(sym0, ())
-        val freshVarSym = Symbol.freshVarSym(sym)
-        val ctx = ctx0.addVarSubst(sym, freshVarSym)
-          .addSubst(freshVarSym, SubstRange.SuspendedExpr(exp1, ctx0.subst))
-        visitExp(exp2, ctx)
-
-      case _ =>
-        // Simplify and maybe do copy-propagation
-        val e1 = visitExp(exp1, ctx0)
-        if (isSimple(e1) && e1.eff == Type.Pure) {
-          // Do copy propagation and drop let-binding
+        case (Occur.Once, Type.Pure) =>
+          // Unconditionally inline
           sctx.changed.putIfAbsent(sym0, ())
           val freshVarSym = Symbol.freshVarSym(sym)
-          val ctx = ctx0.addVarSubst(sym, freshVarSym).addSubst(freshVarSym, SubstRange.DoneExpr(e1))
+          val ctx = ctx0.addVarSubst(sym, freshVarSym)
+            .addSubst(freshVarSym, SubstRange.SuspendedExpr(exp1, ctx0.subst))
           visitExp(exp2, ctx)
-        } else {
-          // Keep let-binding, add binding freshVarSym -> e1 to the set of in-scope
-          // variables and consider inlining at each occurrence.
-          val freshVarSym = Symbol.freshVarSym(sym)
-          val ctx = ctx0.addVarSubst(sym, freshVarSym).addInScopeVar(freshVarSym, BoundKind.LetBound(e1, occur, exp1.eff))
-          val e2 = visitExp(exp2, ctx)
-          Expr.Let(freshVarSym, e1, e2, tpe, eff, occur, loc)
-        }
-    }
+
+        case _ =>
+          // Simplify and maybe do copy-propagation
+          val e1 = visitExp(exp1, ctx0)
+          if (isSimple(e1) && e1.eff == Type.Pure) {
+            // Do copy propagation and drop let-binding
+            sctx.changed.putIfAbsent(sym0, ())
+            val freshVarSym = Symbol.freshVarSym(sym)
+            val ctx = ctx0.addVarSubst(sym, freshVarSym).addSubst(freshVarSym, SubstRange.DoneExpr(e1))
+            visitExp(exp2, ctx)
+          } else {
+            // Keep let-binding, add binding freshVarSym -> e1 to the set of in-scope
+            // variables and consider inlining at each occurrence.
+            val freshVarSym = Symbol.freshVarSym(sym)
+            val ctx =
+              ctx0.addVarSubst(sym, freshVarSym).addInScopeVar(freshVarSym, BoundKind.LetBound(e1, occur, exp1.eff))
+            val e2 = visitExp(exp2, ctx)
+            Expr.Let(freshVarSym, e1, e2, tpe, eff, occur, loc)
+          }
+      }
 
     case Expr.LocalDef(sym, fparams, exp1, exp2, tpe, eff, occur, loc) => occur match {
-      case Occur.Dead =>
-        // A function declaration is always pure so we do not care about the effect of exp1
-        sctx.changed.putIfAbsent(sym0, ())
-        visitExp(exp2, ctx0)
+        case Occur.Dead =>
+          // A function declaration is always pure so we do not care about the effect of exp1
+          sctx.changed.putIfAbsent(sym0, ())
+          visitExp(exp2, ctx0)
 
-      case Occur.Once =>
-        // It occurs exactly once in exp2, otherwise it would be OnceInLocalDef,
-        // so unconditionally inline
-        sctx.changed.putIfAbsent(sym0, ())
-        val freshVarSym = Symbol.freshVarSym(sym)
-        val exp = Expr.LocalDef(freshVarSym, fparams, exp1, exp2, tpe, eff, occur, loc)
-        val ctx = ctx0.addVarSubst(sym, freshVarSym)
-          .addSubst(freshVarSym, SubstRange.SuspendedExpr(exp, ctx0.subst))
-        visitExp(exp2, ctx)
+        case Occur.Once =>
+          // It occurs exactly once in exp2, otherwise it would be OnceInLocalDef,
+          // so unconditionally inline
+          sctx.changed.putIfAbsent(sym0, ())
+          val freshVarSym = Symbol.freshVarSym(sym)
+          val exp = Expr.LocalDef(freshVarSym, fparams, exp1, exp2, tpe, eff, occur, loc)
+          val ctx = ctx0.addVarSubst(sym, freshVarSym)
+            .addSubst(freshVarSym, SubstRange.SuspendedExpr(exp, ctx0.subst))
+          visitExp(exp2, ctx)
 
-      case _ =>
-        val freshVarSym = Symbol.freshVarSym(sym)
-        val ctx1 = ctx0.addVarSubst(sym, freshVarSym)
-        val e2 = visitExp(exp2, ctx1)
-        val (fps, varSubsts) = fparams.map(freshFormalParam).unzip
-        val ctx2 = ctx1.addVarSubsts(varSubsts)
-          .addInScopeVar(sym, BoundKind.ParameterOrPattern)
-          .addInScopeVars(fps.map(fp => fp.sym -> BoundKind.ParameterOrPattern))
-        val e1 = visitExp(exp1, ctx2)
-        Expr.LocalDef(freshVarSym, fps, e1, e2, tpe, eff, occur, loc)
-    }
+        case _ =>
+          val freshVarSym = Symbol.freshVarSym(sym)
+          val ctx1 = ctx0.addVarSubst(sym, freshVarSym)
+          val e2 = visitExp(exp2, ctx1)
+          val (fps, varSubsts) = fparams.map(freshFormalParam).unzip
+          val ctx2 = ctx1.addVarSubsts(varSubsts)
+            .addInScopeVar(sym, BoundKind.ParameterOrPattern)
+            .addInScopeVars(fps.map(fp => fp.sym -> BoundKind.ParameterOrPattern))
+          val e1 = visitExp(exp1, ctx2)
+          Expr.LocalDef(freshVarSym, fps, e1, e2, tpe, eff, occur, loc)
+      }
 
     case Expr.Region(sym, rvar, exp, tpe, eff, loc) =>
       val freshVarSym = Symbol.freshVarSym(sym)
@@ -368,7 +374,11 @@ object Inliner {
     * and that tuples and enums do not have mismatched arity (e.g. `case Some(x, y) => x + y`).
     */
   @tailrec
-  private def reduceMatch(exp: MonoAst.Expr, rules: List[MonoAst.MatchRule], tpe: Type, eff: Type, loc: SourceLocation)(implicit sym0: Symbol.DefnSym, sctx: SharedContext): Expr = {
+  private def reduceMatch(exp: MonoAst.Expr, rules: List[MonoAst.MatchRule], tpe: Type, eff: Type, loc: SourceLocation)(
+    implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext
+  ): Expr = {
     rules match {
       case MonoAst.MatchRule(pat, guardOpt, ruleExp) :: rest =>
         matchRule(exp, pat, guardOpt) match {
@@ -492,7 +502,7 @@ object Inliner {
         MatchResult.NoMatch
       case (MatchResult.Unknown, _) | (MatchResult.Match(_), FuzzyBool.Unknown) =>
         MatchResult.Unknown
-      case (resultMatch@MatchResult.Match(_), FuzzyBool.True) =>
+      case (resultMatch @ MatchResult.Match(_), FuzzyBool.True) =>
         resultMatch
     }
   }
@@ -503,34 +513,34 @@ object Inliner {
       // Preserve the expression in case it is impure.
       MatchResult.singleMatch(None, exp)
 
-    case v@Pattern.Var(_, _, _, _) =>
+    case v @ Pattern.Var(_, _, _, _) =>
       MatchResult.singleMatch(Some(v), exp)
 
     case Pattern.Cst(cst, _, _) => exp match {
-      case Expr.Cst(expCst, _, _) =>
-        matchConstant(cst, expCst)
-      case _ =>
-        MatchResult.Unknown
-    }
+        case Expr.Cst(expCst, _, _) =>
+          matchConstant(cst, expCst)
+        case _ =>
+          MatchResult.Unknown
+      }
 
     case Pattern.Tag(symUse, pats, _, _) => exp match {
-      case Expr.ApplyAtomic(AtomicOp.Tag(caseSym), exps, _, _, _) =>
-        if (symUse.sym != caseSym) MatchResult.NoMatch
-        else {
-          // `exps` and `pats` have same length for well-typed programs.
-          matchPatterns(exps, pats)
-        }
-      case _ =>
-        MatchResult.Unknown
-    }
+        case Expr.ApplyAtomic(AtomicOp.Tag(caseSym), exps, _, _, _) =>
+          if (symUse.sym != caseSym) MatchResult.NoMatch
+          else {
+            // `exps` and `pats` have same length for well-typed programs.
+            matchPatterns(exps, pats)
+          }
+        case _ =>
+          MatchResult.Unknown
+      }
 
     case Pattern.Tuple(pats, _, _) => exp match {
-      case Expr.ApplyAtomic(AtomicOp.Tuple, exps, _, _, _) =>
-        // `exps` and `pats` have same length for well-typed programs.
-        matchPatterns(exps, pats.toList)
-      case _ =>
-        MatchResult.Unknown
-    }
+        case Expr.ApplyAtomic(AtomicOp.Tuple, exps, _, _, _) =>
+          // `exps` and `pats` have same length for well-typed programs.
+          matchPatterns(exps, pats.toList)
+        case _ =>
+          MatchResult.Unknown
+      }
 
     case Pattern.Record(_, _, _, _) =>
       MatchResult.Unknown
@@ -596,52 +606,57 @@ object Inliner {
     *
     * If a variable is unused it is rewritten to a wildcard pattern.
     */
-  private def visitPattern(pat0: Pattern)(implicit flix: Flix): (Pattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
-    case Pattern.Wild(tpe, loc) =>
-      (Pattern.Wild(tpe, loc), Map.empty)
-
-    case Pattern.Var(sym, tpe, occur, loc) => occur match {
-      case Occur.Unknown => throw InternalCompilerException("unexpected unknown occurrence information", loc)
-
-      case Occur.Dead =>
+  private def visitPattern(pat0: Pattern)(implicit flix: Flix): (Pattern, Map[Symbol.VarSym, Symbol.VarSym]) =
+    pat0 match {
+      case Pattern.Wild(tpe, loc) =>
         (Pattern.Wild(tpe, loc), Map.empty)
 
-      case Occur.Once
-           | Occur.OnceInLambda
-           | Occur.OnceInLocalDef
-           | Occur.ManyBranch
-           | Occur.Many =>
-        val freshVarSym = Symbol.freshVarSym(sym)
-        (Pattern.Var(freshVarSym, tpe, occur, loc), Map(sym -> freshVarSym))
+      case Pattern.Var(sym, tpe, occur, loc) => occur match {
+          case Occur.Unknown => throw InternalCompilerException("unexpected unknown occurrence information", loc)
+
+          case Occur.Dead =>
+            (Pattern.Wild(tpe, loc), Map.empty)
+
+          case Occur.Once
+              | Occur.OnceInLambda
+              | Occur.OnceInLocalDef
+              | Occur.ManyBranch
+              | Occur.Many =>
+            val freshVarSym = Symbol.freshVarSym(sym)
+            (Pattern.Var(freshVarSym, tpe, occur, loc), Map(sym -> freshVarSym))
+        }
+
+      case Pattern.Cst(cst, tpe, loc) =>
+        (Pattern.Cst(cst, tpe, loc), Map.empty)
+
+      case Pattern.Tag(symUse, pats, tpe, loc) =>
+        val (ps, varSubsts) = pats.map(visitPattern).unzip
+        val varSubst = varSubsts.foldLeft(Map.empty[Symbol.VarSym, Symbol.VarSym])(_ ++ _)
+        (Pattern.Tag(symUse, ps, tpe, loc), varSubst)
+
+      case Pattern.Tuple(pats, tpe, loc) =>
+        val (ps, varSubsts) = pats.map(visitPattern).unzip
+        val varSubst = varSubsts.foldLeft(Map.empty[Symbol.VarSym, Symbol.VarSym])(_ ++ _)
+        (Pattern.Tuple(ps, tpe, loc), varSubst)
+
+      case Pattern.Record(pats, pat, tpe, loc) =>
+        val (ps, varSubsts) = pats.map(visitRecordLabelPattern).unzip
+        val (p, varSubst1) = visitPattern(pat)
+        val varSubst2 = varSubsts.foldLeft(varSubst1)(_ ++ _)
+        (Pattern.Record(ps, p, tpe, loc), varSubst2)
     }
 
-    case Pattern.Cst(cst, tpe, loc) =>
-      (Pattern.Cst(cst, tpe, loc), Map.empty)
-
-    case Pattern.Tag(symUse, pats, tpe, loc) =>
-      val (ps, varSubsts) = pats.map(visitPattern).unzip
-      val varSubst = varSubsts.foldLeft(Map.empty[Symbol.VarSym, Symbol.VarSym])(_ ++ _)
-      (Pattern.Tag(symUse, ps, tpe, loc), varSubst)
-
-    case Pattern.Tuple(pats, tpe, loc) =>
-      val (ps, varSubsts) = pats.map(visitPattern).unzip
-      val varSubst = varSubsts.foldLeft(Map.empty[Symbol.VarSym, Symbol.VarSym])(_ ++ _)
-      (Pattern.Tuple(ps, tpe, loc), varSubst)
-
-    case Pattern.Record(pats, pat, tpe, loc) =>
-      val (ps, varSubsts) = pats.map(visitRecordLabelPattern).unzip
-      val (p, varSubst1) = visitPattern(pat)
-      val varSubst2 = varSubsts.foldLeft(varSubst1)(_ ++ _)
-      (Pattern.Record(ps, p, tpe, loc), varSubst2)
-  }
-
-  private def visitRecordLabelPattern(pat0: Pattern.Record.RecordLabelPattern)(implicit flix: Flix): (Pattern.Record.RecordLabelPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
+  private def visitRecordLabelPattern(pat0: Pattern.Record.RecordLabelPattern)(implicit
+    flix: Flix
+  ): (Pattern.Record.RecordLabelPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
     case Pattern.Record.RecordLabelPattern(label, pat, tpe, loc) =>
       val (p, subst) = visitPattern(pat)
       (Pattern.Record.RecordLabelPattern(label, p, tpe, loc), subst)
   }
 
-  private def visitExtPattern(pat0: MonoAst.ExtPattern)(implicit flix: Flix): (MonoAst.ExtPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
+  private def visitExtPattern(pat0: MonoAst.ExtPattern)(implicit
+    flix: Flix
+  ): (MonoAst.ExtPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
     case MonoAst.ExtPattern.Default(loc) =>
       (MonoAst.ExtPattern.Default(loc), Map.empty)
 
@@ -651,55 +666,76 @@ object Inliner {
       (MonoAst.ExtPattern.Tag(label, ps, loc), varSubst)
   }
 
-  private def visitExtTagPattern(pat0: MonoAst.ExtTagPattern)(implicit flix: Flix): (MonoAst.ExtTagPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
+  private def visitExtTagPattern(pat0: MonoAst.ExtTagPattern)(implicit
+    flix: Flix
+  ): (MonoAst.ExtTagPattern, Map[Symbol.VarSym, Symbol.VarSym]) = pat0 match {
     case MonoAst.ExtTagPattern.Wild(tpe, loc) =>
       (MonoAst.ExtTagPattern.Wild(tpe, loc), Map.empty)
 
     case MonoAst.ExtTagPattern.Var(sym, tpe, occur, loc) => occur match {
-      case Occur.Unknown => throw InternalCompilerException("unexpected unknown occurrence information", loc)
+        case Occur.Unknown => throw InternalCompilerException("unexpected unknown occurrence information", loc)
 
-      case Occur.Dead =>
-        (MonoAst.ExtTagPattern.Wild(tpe, loc), Map.empty)
+        case Occur.Dead =>
+          (MonoAst.ExtTagPattern.Wild(tpe, loc), Map.empty)
 
-      case Occur.Once
-           | Occur.OnceInLambda
-           | Occur.OnceInLocalDef
-           | Occur.ManyBranch
-           | Occur.Many =>
-        val freshVarSym = Symbol.freshVarSym(sym)
-        (MonoAst.ExtTagPattern.Var(freshVarSym, tpe, occur, loc), Map(sym -> freshVarSym))
-    }
+        case Occur.Once
+            | Occur.OnceInLambda
+            | Occur.OnceInLocalDef
+            | Occur.ManyBranch
+            | Occur.Many =>
+          val freshVarSym = Symbol.freshVarSym(sym)
+          (MonoAst.ExtTagPattern.Var(freshVarSym, tpe, occur, loc), Map(sym -> freshVarSym))
+      }
 
     case MonoAst.ExtTagPattern.Unit(tpe, loc) =>
       (MonoAst.ExtTagPattern.Unit(tpe, loc), Map.empty)
   }
 
   /** Returns a formal param with a fresh symbol and a substitution mapping the old variable the fresh variable. */
-  private def freshFormalParam(fp0: MonoAst.FormalParam)(implicit flix: Flix): (MonoAst.FormalParam, Map[Symbol.VarSym, Symbol.VarSym]) = fp0 match {
+  private def freshFormalParam(fp0: MonoAst.FormalParam)(implicit
+    flix: Flix
+  ): (MonoAst.FormalParam, Map[Symbol.VarSym, Symbol.VarSym]) = fp0 match {
     case MonoAst.FormalParam(sym, tpe, occur, loc) =>
       val freshVarSym = Symbol.freshVarSym(sym)
       val varSubst = Map(sym -> freshVarSym)
       (MonoAst.FormalParam(freshVarSym, tpe, occur, loc), varSubst)
   }
 
-  private def visitMatchRule(rule: MonoAst.MatchRule, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.MatchRule = rule match {
+  private def visitMatchRule(rule: MonoAst.MatchRule, ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext,
+    root: MonoAst.Root,
+    flix: Flix
+  ): MonoAst.MatchRule = rule match {
     case MonoAst.MatchRule(pat, guard, exp1) =>
       val (p, varSubst1) = visitPattern(pat)
-      val ctx = ctx0.addVarSubsts(varSubst1).addInScopeVars(varSubst1.values.map(sym => sym -> BoundKind.ParameterOrPattern))
+      val ctx =
+        ctx0.addVarSubsts(varSubst1).addInScopeVars(varSubst1.values.map(sym => sym -> BoundKind.ParameterOrPattern))
       val g = guard.map(visitExp(_, ctx))
       val e1 = visitExp(exp1, ctx)
       MonoAst.MatchRule(p, g, e1)
   }
 
-  private def visitExtMatchRule(rule: MonoAst.ExtMatchRule, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.ExtMatchRule = rule match {
+  private def visitExtMatchRule(rule: MonoAst.ExtMatchRule, ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext,
+    root: MonoAst.Root,
+    flix: Flix
+  ): MonoAst.ExtMatchRule = rule match {
     case MonoAst.ExtMatchRule(pat, exp, loc) =>
       val (p, varSubst1) = visitExtPattern(pat)
-      val ctx = ctx0.addVarSubsts(varSubst1).addInScopeVars(varSubst1.values.map(sym => sym -> BoundKind.ParameterOrPattern))
+      val ctx =
+        ctx0.addVarSubsts(varSubst1).addInScopeVars(varSubst1.values.map(sym => sym -> BoundKind.ParameterOrPattern))
       val e = visitExp(exp, ctx)
       MonoAst.ExtMatchRule(p, e, loc)
   }
 
-  private def visitCatchRule(rule: MonoAst.CatchRule, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.CatchRule = rule match {
+  private def visitCatchRule(rule: MonoAst.CatchRule, ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext,
+    root: MonoAst.Root,
+    flix: Flix
+  ): MonoAst.CatchRule = rule match {
     case MonoAst.CatchRule(sym, clazz, exp1) =>
       val freshVarSym = Symbol.freshVarSym(sym)
       val ctx = ctx0.addVarSubst(sym, freshVarSym).addInScopeVar(freshVarSym, BoundKind.ParameterOrPattern)
@@ -707,7 +743,12 @@ object Inliner {
       MonoAst.CatchRule(freshVarSym, clazz, e1)
   }
 
-  private def visitHandlerRule(rule: MonoAst.HandlerRule, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.HandlerRule = rule match {
+  private def visitHandlerRule(rule: MonoAst.HandlerRule, ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext,
+    root: MonoAst.Root,
+    flix: Flix
+  ): MonoAst.HandlerRule = rule match {
     case MonoAst.HandlerRule(op, fparams, exp1) =>
       val (fps, varSubsts) = fparams.map(freshFormalParam).unzip
       val ctx = ctx0.addVarSubsts(varSubsts).addInScopeVars(fps.map(fp => fp.sym -> BoundKind.ParameterOrPattern))
@@ -715,13 +756,23 @@ object Inliner {
       MonoAst.HandlerRule(op, fps, e1)
   }
 
-  private def visitJvmConstructor(constructor: MonoAst.JvmConstructor, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: MonoAst.JvmConstructor, ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext,
+    root: MonoAst.Root,
+    flix: Flix
+  ): MonoAst.JvmConstructor = constructor match {
     case MonoAst.JvmConstructor(exp, retTpe, eff1, loc1) =>
       val e = visitExp(exp, ctx0)
       MonoAst.JvmConstructor(e, retTpe, eff1, loc1)
   }
 
-  private def visitJvmMethod(method: MonoAst.JvmMethod, ctx0: LocalContext)(implicit sym0: Symbol.DefnSym, sctx: SharedContext, root: MonoAst.Root, flix: Flix): MonoAst.JvmMethod = method match {
+  private def visitJvmMethod(method: MonoAst.JvmMethod, ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym,
+    sctx: SharedContext,
+    root: MonoAst.Root,
+    flix: Flix
+  ): MonoAst.JvmMethod = method match {
     case MonoAst.JvmMethod(ann, ident, fparams, exp, retTpe, eff1, javaSig, loc1) =>
       val (fps, varSubsts) = fparams.map(freshFormalParam).unzip
       val ctx = ctx0.addVarSubsts(varSubsts).addInScopeVars(fps.map(fp => fp.sym -> BoundKind.ParameterOrPattern))
@@ -753,7 +804,11 @@ object Inliner {
   }
 
   /** Returns a nested let expression where the leftmost binder is the outermost let. */
-  private def bindPatterns(binders: Iterable[(Option[Pattern.Var], MonoAst.Expr)], exp: MonoAst.Expr, loc: SourceLocation): MonoAst.Expr = {
+  private def bindPatterns(
+    binders: Iterable[(Option[Pattern.Var], MonoAst.Expr)],
+    exp: MonoAst.Expr,
+    loc: SourceLocation
+  ): MonoAst.Expr = {
     binders.foldRight(exp) {
       case ((Some(v), binderExp), acc) =>
         val eff = Type.mkUnion(binderExp.eff, acc.eff, loc)
@@ -773,7 +828,9 @@ object Inliner {
     * @param exps the arguments to the function.
     * @param ctx0 the local context.
     */
-  private def shouldInlineDef(defn: MonoAst.Def, exps: List[Expr], ctx0: LocalContext)(implicit sym0: Symbol.DefnSym): Boolean = {
+  private def shouldInlineDef(defn: MonoAst.Def, exps: List[Expr], ctx0: LocalContext)(implicit
+    sym0: Symbol.DefnSym
+  ): Boolean = {
     if (ctx0.currentlyInlining) {
       return false
     }
@@ -791,7 +848,7 @@ object Inliner {
     }
 
     !defn.spec.defContext.isSelfRef &&
-      (isSingleAction(defn.exp) || isSimple(defn.exp) || hasKnownLambda(exps))
+    (isSingleAction(defn.exp) || isSimple(defn.exp) || hasKnownLambda(exps))
   }
 
   /**
@@ -831,8 +888,10 @@ object Inliner {
     * `eff` is the original effect of `exp`. See [[BoundKind.LetBound]] for more information.
     */
   private def shouldInlineVar(sym: Symbol.VarSym, exp: Expr, occur: Occur, eff: Type): Boolean = (occur, eff) match {
-    case (Occur.Dead, _) => throw InternalCompilerException(s"unexpected call site inline of dead variable $sym", exp.loc)
-    case (Occur.Once, Type.Pure) => throw InternalCompilerException(s"unexpected call site inline of pre-inlined variable $sym", exp.loc)
+    case (Occur.Dead, _) =>
+      throw InternalCompilerException(s"unexpected call site inline of dead variable $sym", exp.loc)
+    case (Occur.Once, Type.Pure) =>
+      throw InternalCompilerException(s"unexpected call site inline of pre-inlined variable $sym", exp.loc)
     case (Occur.OnceInLambda, Type.Pure) => isLambda(exp)
     case (Occur.OnceInLocalDef, Type.Pure) => isLambda(exp)
     case (Occur.ManyBranch, Type.Pure) => false
@@ -921,24 +980,24 @@ object Inliner {
     case Expr.IfThenElse(exp1, exp2, exp3, _, _, _) => isSimple(exp1) && isSingleAction(exp2) && isSingleAction(exp3)
     case Expr.Match(exp, rules, _, _, _) => isSimple(exp) && rules.forall(isSimpleMatchRule)
     case Expr.ApplyAtomic(op, exps, _, _, _) => op match {
-      case AtomicOp.ArrayNew => exps.forall(isSimple)
-      case AtomicOp.ArrayLoad => exps.forall(isSimple)
-      case AtomicOp.ArrayStore => exps.forall(isSimple)
-      case AtomicOp.ArrayLength => exps.forall(isSimple)
-      case AtomicOp.ArraySlice => exps.forall(isSimple)
-      case AtomicOp.VectorLit => exps.forall(isSimple)
-      case AtomicOp.VectorLoad => exps.forall(isSimple)
-      case AtomicOp.VectorLength => exps.forall(isSimple)
-      case AtomicOp.InvokeMethod(_) => exps.forall(isSimple)
-      case AtomicOp.InvokeStaticMethod(_) => exps.forall(isSimple)
-      case AtomicOp.GetField(_) => exps.forall(isSimple)
-      case AtomicOp.PutField(_) => exps.forall(isSimple)
-      case AtomicOp.GetStaticField(_) => exps.forall(isSimple)
-      case AtomicOp.PutStaticField(_) => exps.forall(isSimple)
-      case AtomicOp.StructGet(_) => exps.forall(isSimple)
-      case AtomicOp.StructPut(_) => exps.forall(isSimple)
-      case _ => false
-    }
+        case AtomicOp.ArrayNew => exps.forall(isSimple)
+        case AtomicOp.ArrayLoad => exps.forall(isSimple)
+        case AtomicOp.ArrayStore => exps.forall(isSimple)
+        case AtomicOp.ArrayLength => exps.forall(isSimple)
+        case AtomicOp.ArraySlice => exps.forall(isSimple)
+        case AtomicOp.VectorLit => exps.forall(isSimple)
+        case AtomicOp.VectorLoad => exps.forall(isSimple)
+        case AtomicOp.VectorLength => exps.forall(isSimple)
+        case AtomicOp.InvokeMethod(_) => exps.forall(isSimple)
+        case AtomicOp.InvokeStaticMethod(_) => exps.forall(isSimple)
+        case AtomicOp.GetField(_) => exps.forall(isSimple)
+        case AtomicOp.PutField(_) => exps.forall(isSimple)
+        case AtomicOp.GetStaticField(_) => exps.forall(isSimple)
+        case AtomicOp.PutStaticField(_) => exps.forall(isSimple)
+        case AtomicOp.StructGet(_) => exps.forall(isSimple)
+        case AtomicOp.StructPut(_) => exps.forall(isSimple)
+        case _ => false
+      }
     case _ => false
   }
 
@@ -994,6 +1053,7 @@ object Inliner {
   }
 
   private object LocalContext {
+
     /** Returns the empty context with `currentlyInlining` set to `false`. */
     val Empty: LocalContext = LocalContext(Map.empty, Map.empty, Map.empty, currentlyInlining = false)
   }
@@ -1006,7 +1066,12 @@ object Inliner {
     * @param inScopeVars       a set of variables considered to be in scope.
     * @param currentlyInlining a flag denoting whether the current traversal is part of an inline-expansion process.
     */
-  private case class LocalContext(varSubst: Map[Symbol.VarSym, Symbol.VarSym], subst: Map[Symbol.VarSym, SubstRange], inScopeVars: Map[Symbol.VarSym, BoundKind], currentlyInlining: Boolean) {
+  private case class LocalContext(
+    varSubst: Map[Symbol.VarSym, Symbol.VarSym],
+    subst: Map[Symbol.VarSym, SubstRange],
+    inScopeVars: Map[Symbol.VarSym, BoundKind],
+    currentlyInlining: Boolean
+  ) {
 
     /** Returns a [[LocalContext]] with the mapping `old -> fresh` added to [[varSubst]]. */
     def addVarSubst(oldVar: Symbol.VarSym, freshVar: Symbol.VarSym): LocalContext = {
@@ -1065,6 +1130,9 @@ object Inliner {
     * @param changed the set of symbols of changed functions.
     * @param live    the set of symbols of live functions.
     */
-  private case class SharedContext(changed: ConcurrentHashMap[Symbol.DefnSym, Unit], live: ConcurrentHashMap[Symbol.DefnSym, Unit])
+  private case class SharedContext(
+    changed: ConcurrentHashMap[Symbol.DefnSym, Unit],
+    live: ConcurrentHashMap[Symbol.DefnSym, Unit]
+  )
 
 }

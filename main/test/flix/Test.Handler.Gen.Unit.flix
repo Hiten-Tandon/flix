@@ -1,6 +1,6 @@
 mod Test.Handler.Gen.Unit {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Gen {
         def gen(): Unit

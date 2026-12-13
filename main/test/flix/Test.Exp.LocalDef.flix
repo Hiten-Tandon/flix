@@ -18,7 +18,6 @@ mod Test.Exp.LocalDef {
     ///
     /// Partial Application.
     ///
-
     @Test
     def testLocalDefPartialApply01(): Unit \ Assert =
         def loop(n, acc) = if (n == 0) acc else loop(n - 1)(acc + 1);
@@ -32,7 +31,6 @@ mod Test.Exp.LocalDef {
     ///
     /// Capturing.
     ///
-
     @Test
     def testLocalDefCapture01(): Unit \ Assert =
         let a = 21;

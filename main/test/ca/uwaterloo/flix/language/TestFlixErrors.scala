@@ -39,16 +39,16 @@ class TestFlixErrors extends AnyFunSuite {
   def expectRuntimeError(v: Result[CompilationResult, List[CompilationMessage]], name: String): Unit = {
     v match {
       case Result.Ok(t) => JvmLoader.load(t).main match {
-        case Some(main) => try {
-          main.apply(Array.empty)
-          fail("No runtime error thrown")
-        } catch {
-          case e: java.lang.Throwable if e.getClass.getSimpleName == name =>
-            ()
-          case e: java.lang.Throwable => fail(e)
+          case Some(main) => try {
+              main.apply(Array.empty)
+              fail("No runtime error thrown")
+            } catch {
+              case e: java.lang.Throwable if e.getClass.getSimpleName == name =>
+                ()
+              case e: java.lang.Throwable => fail(e)
+            }
+          case None => fail("Could not find main")
         }
-        case None => fail("Could not find main")
-      }
       case Result.Err(_) => fail("Impossible")
     }
   }

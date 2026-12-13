@@ -35,16 +35,17 @@ sealed trait ChangeSet {
     * This happens if a key is deleted. Then it does not occur `newMap` but it occurs in `oldMap`.
     * However, it is neither fresh nor stale. It should simply be forgotten.
     */
-  def partition[K <: Sourceable, V1, V2](newMap: Map[K, V1], oldMap: Map[K, V2]): (Map[K, V1], Map[K, V2]) = this match {
-    case ChangeSet.Everything =>
-      (newMap, Map.empty)
+  def partition[K <: Sourceable, V1, V2](newMap: Map[K, V1], oldMap: Map[K, V2]): (Map[K, V1], Map[K, V2]) =
+    this match {
+      case ChangeSet.Everything =>
+        (newMap, Map.empty)
 
-    case ChangeSet.Dirty(dirty) =>
-      val fresh = oldMap.filter(kv => !dirty.contains(kv._1.src.sourceName)).filter(kv => newMap.contains(kv._1))
-      val stale = newMap.filter(kv => !fresh.contains(kv._1))
+      case ChangeSet.Dirty(dirty) =>
+        val fresh = oldMap.filter(kv => !dirty.contains(kv._1.src.sourceName)).filter(kv => newMap.contains(kv._1))
+        val stale = newMap.filter(kv => !fresh.contains(kv._1))
 
-      (stale, fresh)
-  }
+        (stale, fresh)
+    }
 
   /**
     * Returns two maps: `stale` and `fresh` according to the given `newMap` and `oldMap`, the value of the map is a list of Sourceable.
@@ -63,7 +64,11 @@ sealed trait ChangeSet {
     * @param oldMap  the old map
     * @param eq      the equality function for the value
     */
-  def partitionOnValues[K, V <: Sourceable](newMap: ListMap[K, V], oldMap: ListMap[K, V], eq: (V, V) => Boolean): (ListMap[K, V], ListMap[K, V]) = this match {
+  def partitionOnValues[K, V <: Sourceable](
+    newMap: ListMap[K, V],
+    oldMap: ListMap[K, V],
+    eq: (V, V) => Boolean
+  ): (ListMap[K, V], ListMap[K, V]) = this match {
     case ChangeSet.Everything =>
       (newMap, ListMap.empty)
 
@@ -76,11 +81,13 @@ sealed trait ChangeSet {
       }
   }
 
-
   /**
     * Updates the stale part of the map with the given function `f`.
     */
-  def updateStaleValues[K <: Sourceable, V1, V2](newMap: Map[K, V1], oldMap: Map[K, V2])(f: Map[K, V1] => Map[K, V2]): Map[K, V2] = {
+  def updateStaleValues[K <: Sourceable, V1, V2](
+    newMap: Map[K, V1],
+    oldMap: Map[K, V2]
+  )(f: Map[K, V1] => Map[K, V2]): Map[K, V2] = {
     val (stale, fresh) = partition(newMap, oldMap)
     fresh ++ f(stale)
   }
@@ -92,7 +99,11 @@ sealed trait ChangeSet {
     * @param oldMap  the old map
     * @param eq      the equality function for the value
     */
-  def updateStaleValueLists[K, V <: Sourceable](newMap: ListMap[K, V], oldMap: ListMap[K, V], eq: (V, V) => Boolean)(f: ListMap[K, V] => ListMap[K, V]): ListMap[K, V] = {
+  def updateStaleValueLists[K, V <: Sourceable](
+    newMap: ListMap[K, V],
+    oldMap: ListMap[K, V],
+    eq: (V, V) => Boolean
+  )(f: ListMap[K, V] => ListMap[K, V]): ListMap[K, V] = {
     val (stale, fresh) = partitionOnValues(newMap, oldMap, eq)
     fresh ++ f(stale)
   }
@@ -111,4 +122,3 @@ object ChangeSet {
   case class Dirty(s: Set[SourceName]) extends ChangeSet
 
 }
-

@@ -2,11 +2,11 @@ mod Test.Eff.Poly.MixedParameters {
 
     use Assert.assertEq
 
-    eff Exchange[a, b] {
+    eff Exchange [a, b] {
         def exchange(offset: Int32, x: a, y: b): a
     }
 
-    eff Checked[a, b] {
+    eff Checked [a, b] {
         def check(left: a, right: a, label: b): b with Eq[a], ToString[b]
     }
 

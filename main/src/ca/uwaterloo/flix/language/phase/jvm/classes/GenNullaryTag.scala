@@ -49,7 +49,10 @@ object GenNullaryTag {
     val d = desc(sym)
     val cm = ClassMaker.mkClass(d, IsFinal, superClass = GenTagged.Desc)
 
-    cm.mkStaticConstructor(StaticConstructorMethod(d), singletonStaticConstructor(Constructor(sym), SingletonField(sym))(_))
+    cm.mkStaticConstructor(
+      StaticConstructorMethod(d),
+      singletonStaticConstructor(Constructor(sym), SingletonField(sym))(_)
+    )
     cm.mkField(SingletonField(sym), IsPublic, IsFinal, NotVolatile)
     cm.mkConstructor(Constructor(sym), IsPublic, constructorIns(sym.ordinal)(_))
 

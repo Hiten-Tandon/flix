@@ -1,8 +1,8 @@
 mod TestSet {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse};
-    use ToString.toString;
-    use Hash.hash;
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse}
+    use ToString.toString
+    use Hash.hash
 
     /////////////////////////////////////////////////////////////////////////////
     // Collectable.collect                                                     //
@@ -525,19 +525,19 @@ mod TestSet {
 
     @Test
     def foldLeft01(): Unit \ Assert =
-        assertEq(expected = 100, Set.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Set#{}))
+        assertEq(expected = 100, Set.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Set#{}))
 
     @Test
     def foldLeft02(): Unit \ Assert =
-        assertEq(expected = 198, Set.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Set#{1}))
+        assertEq(expected = 198, Set.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Set#{1}))
 
     @Test
     def foldLeft03(): Unit \ Assert =
-        assertEq(expected = 196, Set.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Set#{2, 1}))
+        assertEq(expected = 196, Set.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Set#{2, 1}))
 
     @Test
     def foldLeft04(): Unit \ Assert =
-        assertEq(expected = 386, Set.foldLeft((i, e) -> (i - e)*(e `Int32.remainder` 2 + 1), 100, Set#{3, 2, 1}))
+        assertEq(expected = 386, Set.foldLeft((i, e) -> (i - e) * (e `Int32.remainder` 2 + 1), 100, Set#{3, 2, 1}))
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -589,23 +589,23 @@ mod TestSet {
 
     @Test
     def reduceLeft01(): Unit \ Assert =
-        assertEq(expected = None, Set.reduceLeft((a, b) -> a-b, (Set#{}: Set[Int32])))
+        assertEq(expected = None, Set.reduceLeft((a, b) -> a - b, (Set#{}: Set[Int32])))
 
     @Test
     def reduceLeft02(): Unit \ Assert =
-        assertEq(expected = Some(1), Set.reduceLeft((a, b) -> a-b, Set#{1}))
+        assertEq(expected = Some(1), Set.reduceLeft((a, b) -> a - b, Set#{1}))
 
     @Test
     def reduceLeft03(): Unit \ Assert =
-        assertEq(expected = Some(-1), Set.reduceLeft((a, b) -> a-b, Set#{2, 1}))
+        assertEq(expected = Some(-1), Set.reduceLeft((a, b) -> a - b, Set#{2, 1}))
 
     @Test
     def reduceLeft04(): Unit \ Assert =
-        assertEq(expected = Some(-4), Set.reduceLeft((a, b) -> a-b, Set#{3, 2, 1}))
+        assertEq(expected = Some(-4), Set.reduceLeft((a, b) -> a - b, Set#{3, 2, 1}))
 
     @Test
     def reduceLeft05(): Unit \ Assert =
-        assertEq(expected = Some(-8), Set.reduceLeft((a, b) -> a-b, Set#{4, 3, 2, 1}))
+        assertEq(expected = Some(-8), Set.reduceLeft((a, b) -> a - b, Set#{4, 3, 2, 1}))
 
     /////////////////////////////////////////////////////////////////////////////
     // reduceRight                                                             //
@@ -613,23 +613,23 @@ mod TestSet {
 
     @Test
     def reduceRight01(): Unit \ Assert =
-        assertEq(expected = None, Set.reduceRight((a, b) -> a-b, (Set#{}: Set[Int32])))
+        assertEq(expected = None, Set.reduceRight((a, b) -> a - b, (Set#{}: Set[Int32])))
 
     @Test
     def reduceRight02(): Unit \ Assert =
-        assertEq(expected = Some(1), Set.reduceRight((a, b) -> a-b, Set#{1}))
+        assertEq(expected = Some(1), Set.reduceRight((a, b) -> a - b, Set#{1}))
 
     @Test
     def reduceRight03(): Unit \ Assert =
-        assertEq(expected = Some(-1), Set.reduceRight((a, b) -> a-b, Set#{2, 1}))
+        assertEq(expected = Some(-1), Set.reduceRight((a, b) -> a - b, Set#{2, 1}))
 
     @Test
     def reduceRight04(): Unit \ Assert =
-        assertEq(expected = Some(2), Set.reduceRight((a, b) -> a-b, Set#{3, 2, 1}))
+        assertEq(expected = Some(2), Set.reduceRight((a, b) -> a - b, Set#{3, 2, 1}))
 
     @Test
     def reduceRight05(): Unit \ Assert =
-        assertEq(expected = Some(-2), Set.reduceRight((a, b) -> a-b, Set#{4, 3, 2, 1}))
+        assertEq(expected = Some(-2), Set.reduceRight((a, b) -> a - b, Set#{4, 3, 2, 1}))
 
     /////////////////////////////////////////////////////////////////////////////
     // count                                                                   //
@@ -671,7 +671,6 @@ mod TestSet {
         discard Set.count(x -> { let b = MutList.empty(rc); MutList.push(x, b); MutList.append(MutList.toList(b), a); true }, s);
         assertEq(expected = range, MutList.toList(a))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                                 //
@@ -1142,7 +1141,6 @@ mod TestSet {
         assertEq(expected = range, MutList.toList(a))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // flatMap                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -1177,15 +1175,15 @@ mod TestSet {
 
     @Test
     def flatMap08(): Unit \ Assert =
-        assertEq(expected = Set#{1, 8, 16, 2, 4}, Set.flatMap(x -> Set#{x, 2*x}, Set#{1, 4, 8, 2}))
+        assertEq(expected = Set#{1, 8, 16, 2, 4}, Set.flatMap(x -> Set#{x, 2 * x}, Set#{1, 4, 8, 2}))
 
     @Test
     def flatMap09(): Unit \ Assert =
-        assertEq(expected = Set#{1, 8, 24, 3, 2, 6, 9, 27, -5, -15, -1, -3}, Set.flatMap(x -> Set#{x, 3*x}, Set#{1, 8, 3, 2, 9, -5, -1}))
+        assertEq(expected = Set#{1, 8, 24, 3, 2, 6, 9, 27, -5, -15, -1, -3}, Set.flatMap(x -> Set#{x, 3 * x}, Set#{1, 8, 3, 2, 9, -5, -1}))
 
     @Test
     def flatMap10(): Unit \ Assert =
-        assertEq(expected = Set#{1, 8, 12, 3, 9, 2, 4, 6}, Set.flatMap(x -> Set#{x, 2*x, 3*x}, Set#{1, 4, 3, 2}))
+        assertEq(expected = Set#{1, 8, 12, 3, 9, 2, 4, 6}, Set.flatMap(x -> Set#{x, 2 * x, 3 * x}, Set#{1, 4, 3, 2}))
 
     /////////////////////////////////////////////////////////////////////////////
     // filterMap                                                               //
@@ -1193,37 +1191,37 @@ mod TestSet {
 
     @Test
     def filterMap01(): Unit \ Assert =
-        assertEq(expected = Set.empty(), Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set.empty()))
+        assertEq(expected = Set.empty(), Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set.empty()))
 
     @Test
     def filterMap02(): Unit \ Assert =
-        assertEq(expected = Set#{}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set#{1}))
+        assertEq(expected = Set#{}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set#{1}))
 
     @Test
     def filterMap03(): Unit \ Assert =
-        assertEq(expected = Set#{1}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set#{2}))
+        assertEq(expected = Set#{1}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set#{2}))
 
     @Test
     def filterMap04(): Unit \ Assert =
-        assertEq(expected = Set#{}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set#{1, 3}))
+        assertEq(expected = Set#{}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set#{1, 3}))
 
     @Test
     def filterMap05(): Unit \ Assert =
-        assertEq(expected = Set#{2}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set#{1, 4}))
+        assertEq(expected = Set#{2}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set#{1, 4}))
 
     @Test
     def filterMap06(): Unit \ Assert =
-        assertEq(expected = Set#{3}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set#{-1, 6}))
+        assertEq(expected = Set#{3}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set#{-1, 6}))
 
     @Test
     def filterMap07(): Unit \ Assert =
-        assertEq(expected = Set#{3, 4}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, Set#{6, 8}))
+        assertEq(expected = Set#{3, 4}, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, Set#{6, 8}))
 
     @Test
     def filterMap08(): Unit \ Assert = {
         let s1 = Set#{0, 1, 2, 3, 4, 5, 10};
         let s2 = Set#{0, 1, 2, 5};
-        assertEq(expected = s2, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i/2) else None, s1))
+        assertEq(expected = s2, Set.filterMap(i -> if (i `Int32.remainder` 2 == 0) Some(i / 2) else None, s1))
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -1422,7 +1420,6 @@ mod TestSet {
     @Test
     def toMap05(): Unit \ Assert =
         assertEq(expected = Map#{1 => true, 2 => false, 3 => true}, Set.toMap(Set#{(1, true), (2, false), (3, true)}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toMapWith                                                               //
@@ -1796,7 +1793,6 @@ mod TestSet {
         assertEq(expected = List.range(1, 2000), MutList.toList(a)) // The first / left most value is ignored
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // maximum                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -1837,7 +1833,6 @@ mod TestSet {
     def maximumBy04(): Unit \ Assert =
         assertEq(expected = Some(54), Set.maximumBy((x, y) -> x <=> y, Set.range(5, 55)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -1856,7 +1851,6 @@ mod TestSet {
     def iterator03(): Unit \ Assert = region rc {
         assertEq(expected = Set.range(0, 100), Set.range(0, 100) |> Set.iterator(rc) |> Iterator.toSet)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // join                                                                    //
@@ -1877,7 +1871,6 @@ mod TestSet {
     @Test
     def join04(): Unit \ Assert =
         assertEq(expected = "1,2,3", Set.join(",", Set#{"1", "2", "3"}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -1900,4 +1893,3 @@ mod TestSet {
         assertEq(expected = "11,22,33", ("1" :: "2" :: "3" :: Nil) |> List.toSet |> Set.joinWith(x -> x + x, ","))
 
 }
-

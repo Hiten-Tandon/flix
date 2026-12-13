@@ -34,7 +34,8 @@ object GenFrame {
     cm.closeClassMaker()
   }
 
-  def ApplyMethod: InterfaceMethod = InterfaceMethod(this.Desc, "applyFrame", mkDescriptor(GenValue.Desc)(GenResult.Desc))
+  def ApplyMethod: InterfaceMethod =
+    InterfaceMethod(this.Desc, "applyFrame", mkDescriptor(GenValue.Desc)(GenResult.Desc))
 
   def StaticApplyMethod: StaticInterfaceMethod = StaticInterfaceMethod(
     this.Desc,

@@ -50,7 +50,11 @@ sealed trait RichText {
     * [[RichText.SymDecl]] included, becomes a span with the class `cssClass` gives its kind, or plain
     * text if it gives none. The text is escaped.
     */
-  def html(link: Symbol => Option[String], builtinLink: TypeConstructor => Option[String], cssClass: SemanticTokenType => Option[String]): String =
+  def html(
+    link: Symbol => Option[String],
+    builtinLink: TypeConstructor => Option[String],
+    cssClass: SemanticTokenType => Option[String]
+  ): String =
     RichText.render(this, new HtmlEmitter(link, builtinLink, cssClass))
 
   /**

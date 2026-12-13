@@ -37,7 +37,8 @@ object GenFrames {
 
   def PushMethod: InterfaceMethod = InterfaceMethod(this.Desc, "push", mkDescriptor(GenFrame.Desc)(GenFrames.Desc))
 
-  def ReverseOntoMethod: InterfaceMethod = InterfaceMethod(this.Desc, "reverseOnto", mkDescriptor(GenFrames.Desc)(GenFrames.Desc))
+  def ReverseOntoMethod: InterfaceMethod =
+    InterfaceMethod(this.Desc, "reverseOnto", mkDescriptor(GenFrames.Desc)(GenFrames.Desc))
 
   def pushImplementation(implicit mv: MethodVisitor): Unit = {
     withName(1, GenFrame.Desc) { frame =>

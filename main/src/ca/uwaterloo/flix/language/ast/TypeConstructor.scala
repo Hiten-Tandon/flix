@@ -26,7 +26,8 @@ object TypeConstructor {
   /**
     * The kinds of the [[Arrow]] type constructors of the arities up to [[CompilerConstants.MaxCachedArity]], indexed by arity.
     */
-  private val ArrowKinds: scala.Array[Kind] = scala.Array.tabulate(CompilerConstants.MaxCachedArity + 1)(arity => Kind.Eff ->: Kind.mkArrow(arity))
+  private val ArrowKinds: scala.Array[Kind] =
+    scala.Array.tabulate(CompilerConstants.MaxCachedArity + 1)(arity => Kind.Eff ->: Kind.mkArrow(arity))
 
   /**
     * The kind of every [[RecordRowExtend]] type constructor.
@@ -183,6 +184,7 @@ object TypeConstructor {
     * A type constructor that represents the type of extended record rows.
     */
   case class RecordRowExtend(label: Name.Label) extends TypeConstructor {
+
     /**
       * The shape of an extended record is { label = type | rest }
       */
@@ -193,6 +195,7 @@ object TypeConstructor {
     * A type constructor that represents the type of records.
     */
   case object Record extends TypeConstructor {
+
     /**
       * The shape of a record constructor is Record[row]
       */
@@ -203,6 +206,7 @@ object TypeConstructor {
    * A type constructor that represents the type of extensible variants.
    */
   case object Extensible extends TypeConstructor {
+
     /**
      * The shape of an extensible variant constructor is Extensible[schemaRow]
      */
@@ -220,6 +224,7 @@ object TypeConstructor {
     * A type constructor that represents the type of extended schema rows.
     */
   case class SchemaRowExtend(pred: Name.Pred) extends TypeConstructor {
+
     /**
       * The shape of an extended schema is { name :: type | rest }
       */
@@ -230,6 +235,7 @@ object TypeConstructor {
     * A type constructor that represents the type of schemas.
     */
   case object Schema extends TypeConstructor {
+
     /**
       * The shape of a schema constructor is Schema[row]
       */
@@ -241,6 +247,7 @@ object TypeConstructor {
     */
   @EliminatedBy(monomorph.Lowering.getClass)
   case object Sender extends TypeConstructor {
+
     /**
       * The shape of a sender is Sender[t].
       */
@@ -252,6 +259,7 @@ object TypeConstructor {
     */
   @EliminatedBy(monomorph.Lowering.getClass)
   case object Receiver extends TypeConstructor {
+
     /**
       * The shape of a sender is Receiver[t].
       */
@@ -262,6 +270,7 @@ object TypeConstructor {
     * A type constructor that represent the type of lazy expressions.
     */
   case object Lazy extends TypeConstructor {
+
     /**
       * The shape of lazy is Lazy[t].
       */
@@ -340,6 +349,7 @@ object TypeConstructor {
     * A type constructor that represent the type of arrays.
     */
   case object Array extends TypeConstructor {
+
     /**
       * The shape of an array is `Array[t, l]`.
       */
@@ -354,6 +364,7 @@ object TypeConstructor {
     */
   @IntroducedBy(Simplifier.getClass)
   case object ArrayWithoutRegion extends TypeConstructor {
+
     /**
       * The shape of an array is `ArrayWithoutRegion[t]`.
       */
@@ -364,6 +375,7 @@ object TypeConstructor {
     * A type constructor that represent the type of vectors.
     */
   case object Vector extends TypeConstructor {
+
     /**
       * The shape of a vector is `Vector[t]`.
       */
@@ -374,6 +386,7 @@ object TypeConstructor {
     * A type constructor that represent the type of tuples.
     */
   case class Tuple(arity: Int) extends TypeConstructor {
+
     /**
       * The shape of a tuple is (t1, ..., tn).
       */
@@ -515,7 +528,8 @@ object TypeConstructor {
   /**
     * A type constructor that represents a case constant.
     */
-  case class CaseSet(syms: SortedSet[Symbol.RestrictableCaseSym], enumSym: Symbol.RestrictableEnumSym) extends TypeConstructor {
+  case class CaseSet(syms: SortedSet[Symbol.RestrictableCaseSym], enumSym: Symbol.RestrictableEnumSym)
+      extends TypeConstructor {
     def kind: Kind = Kind.CaseSet(enumSym)
   }
 
@@ -539,6 +553,7 @@ object TypeConstructor {
     * A type constructor that converts a region to a Star type.
     */
   case object RegionToStar extends TypeConstructor {
+
     /**
       * The shape of a star-kind region is Region[l].
       */
@@ -555,6 +570,7 @@ object TypeConstructor {
     */
   @IntroducedBy(Simplifier.getClass)
   case object RegionWithoutRegion extends TypeConstructor {
+
     /**
       * The shape of a region is RegionWithoutRegion.
       */

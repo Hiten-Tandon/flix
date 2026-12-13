@@ -8,9 +8,9 @@ working on the compiler and the standard library.
 ### Setup IDEA project
 
 1. Open IDEA and choose "Get from VCS"
-2. In "Settings | Build, Execution, Deployment | Build Tools":
-    1. Set "Build and run using:" to "IntelliJ IDEA"
-    2. Set "Run tests using:" to "IntelliJ IDEA"
+1. In "Settings | Build, Execution, Deployment | Build Tools":
+   1. Set "Build and run using:" to "IntelliJ IDEA"
+   1. Set "Run tests using:" to "IntelliJ IDEA"
 
 ### Running the Flix compiler
 
@@ -76,8 +76,7 @@ Flix can be compiled to a native executable with GraalVM. See
 ### Out of memory
 
 If you get a `java.lang.OutOfMemoryError: Java heap space` error, find the
-setting to increase the heap size. For IDEA projects, this is under `Settings ->
-Build, Execution, Deployment -> Compiler`. Directly on "Compiler" there is a
+setting to increase the heap size. For IDEA projects, this is under `Settings -> Build, Execution, Deployment -> Compiler`. Directly on "Compiler" there is a
 field "Shared build processes heap" and under `Scala Compiler -> Scala Compiler`
 there is "Maximum heap size". Try out which one you need to increase. 4GB should
 be enough in each case.

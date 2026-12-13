@@ -6,6 +6,7 @@ public interface TestBoolArrayInterface {
   boolean[] testMethod(boolean[] xs);
 
   static boolean runTest(TestBoolArrayInterface obj) {
-    return Arrays.equals(obj.testMethod(new boolean[] {true, false, true}), new boolean[] {false, true, false});
+    return Arrays.equals(
+        obj.testMethod(new boolean[] {true, false, true}), new boolean[] {false, true, false});
   }
 }

@@ -66,6 +66,7 @@ object AvailableClasses {
   * @param byClass a map from a class (or interface) to the packages that it occurs in.
   */
 case class AvailableClasses(byPackage: MultiMap[List[String], String], byClass: MultiMap[String, List[String]]) {
+
   /**
     * Returns `this` extended with the classes of `that`.
     */

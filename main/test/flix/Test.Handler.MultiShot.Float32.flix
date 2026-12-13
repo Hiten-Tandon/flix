@@ -1,6 +1,6 @@
 mod Test.Handler.MultiShot.Float32 {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Float32): Float32

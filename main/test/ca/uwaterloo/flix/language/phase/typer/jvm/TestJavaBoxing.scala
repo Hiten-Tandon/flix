@@ -29,18 +29,26 @@ class TestJavaBoxing extends AnyFunSuite {
   }
 
   test("boxMethod") {
-    assert(JavaBoxing.boxMethod(Type.Int32) == JMethod(CD_Integer, "valueOf", MethodTypeDesc.of(CD_Integer, CD_int), isInterface = false))
-    assert(JavaBoxing.boxMethod(Type.Bool) == JMethod(CD_Boolean, "valueOf", MethodTypeDesc.of(CD_Boolean, CD_boolean), isInterface = false))
-    assert(JavaBoxing.boxMethod(Type.Char) == JMethod(CD_Character, "valueOf", MethodTypeDesc.of(CD_Character, CD_char), isInterface = false))
-    assert(JavaBoxing.boxMethod(Type.Float64) == JMethod(CD_Double, "valueOf", MethodTypeDesc.of(CD_Double, CD_double), isInterface = false))
+    assert(JavaBoxing.boxMethod(Type.Int32) ==
+      JMethod(CD_Integer, "valueOf", MethodTypeDesc.of(CD_Integer, CD_int), isInterface = false))
+    assert(JavaBoxing.boxMethod(Type.Bool) ==
+      JMethod(CD_Boolean, "valueOf", MethodTypeDesc.of(CD_Boolean, CD_boolean), isInterface = false))
+    assert(JavaBoxing.boxMethod(Type.Char) ==
+      JMethod(CD_Character, "valueOf", MethodTypeDesc.of(CD_Character, CD_char), isInterface = false))
+    assert(JavaBoxing.boxMethod(Type.Float64) ==
+      JMethod(CD_Double, "valueOf", MethodTypeDesc.of(CD_Double, CD_double), isInterface = false))
     assertThrows[InternalCompilerException](JavaBoxing.boxMethod(Type.Str))
   }
 
   test("unboxMethod") {
-    assert(JavaBoxing.unboxMethod(Type.Int32) == JMethod(CD_Integer, "intValue", MethodTypeDesc.of(CD_int), isInterface = false))
-    assert(JavaBoxing.unboxMethod(Type.Bool) == JMethod(CD_Boolean, "booleanValue", MethodTypeDesc.of(CD_boolean), isInterface = false))
-    assert(JavaBoxing.unboxMethod(Type.Int64) == JMethod(CD_Long, "longValue", MethodTypeDesc.of(CD_long), isInterface = false))
-    assert(JavaBoxing.unboxMethod(Type.Float32) == JMethod(CD_Float, "floatValue", MethodTypeDesc.of(CD_float), isInterface = false))
+    assert(JavaBoxing.unboxMethod(Type.Int32) ==
+      JMethod(CD_Integer, "intValue", MethodTypeDesc.of(CD_int), isInterface = false))
+    assert(JavaBoxing.unboxMethod(Type.Bool) ==
+      JMethod(CD_Boolean, "booleanValue", MethodTypeDesc.of(CD_boolean), isInterface = false))
+    assert(JavaBoxing.unboxMethod(Type.Int64) ==
+      JMethod(CD_Long, "longValue", MethodTypeDesc.of(CD_long), isInterface = false))
+    assert(JavaBoxing.unboxMethod(Type.Float32) ==
+      JMethod(CD_Float, "floatValue", MethodTypeDesc.of(CD_float), isInterface = false))
     assertThrows[InternalCompilerException](JavaBoxing.unboxMethod(Type.Unit))
   }
 

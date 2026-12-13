@@ -42,7 +42,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
     // Tests
 
     @Test
-    def testNestedGenericUsage01(): Unit \ {Assert, IO} =
+    def testNestedGenericUsage01(): Unit \ { Assert, IO } =
         let outer: ArrayList[ArrayList[String]] = new ArrayList();
         let inner: ArrayList[String] = new ArrayList();
         inner.add("hello");
@@ -54,7 +54,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
         assertEq(expected = "hello", s)
 
     @Test
-    def testNestedGenericUsage02(): Unit \ {Assert, IO} =
+    def testNestedGenericUsage02(): Unit \ { Assert, IO } =
         let m: HashMap[String, ArrayList[JInteger]] = new HashMap();
         let l: ArrayList[JInteger] = new ArrayList();
         l.add(JInteger.valueOf(1i32));
@@ -64,21 +64,21 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
         assertEq(expected = 2, retrieved.size())
 
     @Test
-    def testHashMapBooleanUsage01(): Unit \ {Assert, IO} =
+    def testHashMapBooleanUsage01(): Unit \ { Assert, IO } =
         let m: HashMap[String, JBoolean] = new HashMap();
         m.put("flag", JBoolean.valueOf(true));
         let r: JBoolean = m.get("flag");
         assertTrue(r.booleanValue())
 
     @Test
-    def testHashMapDoubleUsage01(): Unit \ {Assert, IO} =
+    def testHashMapDoubleUsage01(): Unit \ { Assert, IO } =
         let m: HashMap[String, JDouble] = new HashMap();
         m.put("pi", JDouble.valueOf(3.14f64));
         let r: JDouble = m.get("pi");
         assertTrue(r.doubleValue() > 3.0f64)
 
     @Test
-    def testLinkedHashMapOrdering01(): Unit \ {Assert, IO} =
+    def testLinkedHashMapOrdering01(): Unit \ { Assert, IO } =
         let m: LinkedHashMap[String, JInteger] = new LinkedHashMap();
         m.put("c", JInteger.valueOf(3i32));
         m.put("a", JInteger.valueOf(1i32));
@@ -88,7 +88,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
         assertEq(expected = "c", first)
 
     @Test
-    def testTreeMapWithIntegerKeys01(): Unit \ {Assert, IO} =
+    def testTreeMapWithIntegerKeys01(): Unit \ { Assert, IO } =
         let m: TreeMap[JInteger, String] = new TreeMap();
         m.put(JInteger.valueOf(3i32), "three");
         m.put(JInteger.valueOf(1i32), "one");
@@ -97,7 +97,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
         assertEq(expected = 1, first.intValue())
 
     @Test
-    def testMultipleCollectionsSameType01(): Unit \ {Assert, IO} =
+    def testMultipleCollectionsSameType01(): Unit \ { Assert, IO } =
         let list: ArrayList[String] = new ArrayList();
         let set: HashSet[String] = new HashSet();
         let linked: LinkedList[String] = new LinkedList();
@@ -109,7 +109,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
         assertEq(expected = 1, linked.size())
 
     @Test
-    def testArrayListWithCapacity01(): Unit \ {Assert, IO} =
+    def testArrayListWithCapacity01(): Unit \ { Assert, IO } =
         let l: ArrayList[JInteger] = new ArrayList(100);
         l.add(JInteger.valueOf(42i32));
         assertEq(expected = 1, l.size());
@@ -117,7 +117,7 @@ mod Test.Exp.Jvm.Generic.InvokeConstructor.Advanced {
         assertEq(expected = 42, r.intValue())
 
     @Test
-    def testHashMapWithCapacityAndLoadFactor01(): Unit \ {Assert, IO} =
+    def testHashMapWithCapacityAndLoadFactor01(): Unit \ { Assert, IO } =
         let m: HashMap[String, JInteger] = new HashMap(16, 0.75f32);
         m.put("key", JInteger.valueOf(1i32));
         assertEq(expected = 1, m.size())

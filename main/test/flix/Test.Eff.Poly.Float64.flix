@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Float64 {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.Float64 {
                 if (x == 42.0f64) {
                     discard k(43.0f64);
                     k(44.0f64)
-                } else k(-1.0f64)
+                } else
+                    k(-1.0f64)
         };
         assertEq(expected = 44.0f64, result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.Float64 {
             State.put(42.0f64);
             State.get()
         } with handler State {
-            def get(k) = k(43.0f64)
+            def get(k)     = k(43.0f64)
             def put(x, _k) = if (x == 42.0f64) 43.0f64 else -1.0f64
         };
         assertEq(expected = 43.0f64, result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.Float64 {
             State.put(42.0f64);
             State.get()
         } with handler State {
-            def get(k) = k(43.0f64)
+            def get(k)    = k(43.0f64)
             def put(x, k) = if (x == 42.0f64) k(()) else -1.0f64
         };
         assertEq(expected = 43.0f64, result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.Float64 {
                 if (x == 42.0f64) {
                     discard k(());
                     k(())
-                } else -1.0f64
+                } else
+                    -1.0f64
         };
         assertEq(expected = 43.0f64, result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.Float64 {
                 if (error == "boom") {
                     discard k(43.0f64);
                     k(44.0f64)
-                } else k(-1.0f64)
+                } else
+                    k(-1.0f64)
         };
         assertEq(expected = 44.0f64, result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.Float64 {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(42.0f64) with handler AskTell {
             def askTell(x, k) =
-                if (x == 42.0f64) k(43.0f64)
-                else if (x == 43.0f64) k(44.0f64)
-                else k(-1.0f64)
+                if (x == 42.0f64)
+                    k(43.0f64)
+                else if (x == 43.0f64)
+                    k(44.0f64)
+                else
+                    k(-1.0f64)
         };
         assertEq(expected = 44.0f64, result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.Float64 {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth(42.0f64, "before") with handler AskTell {
             def askTell(x, k) = if (x == 42.0f64) k(43.0f64) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                                    with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = (43.0f64, "after"), result)

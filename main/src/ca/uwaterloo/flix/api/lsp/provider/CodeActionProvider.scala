@@ -27,13 +27,19 @@ import ca.uwaterloo.flix.language.errors.{ParseError, ResolutionError, TypeError
   */
 object CodeActionProvider {
 
-  def getCodeActions(name: SourceName, range: Range, errors: List[CompilationMessage])(implicit root: Root, flix: Flix): List[CodeAction] = {
+  def getCodeActions(name: SourceName, range: Range, errors: List[CompilationMessage])(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
     // The edits are keyed by the URI the client uses for the source.
     val uri = ClientUri.fromSourceName(name)
     getActionsFromErrors(uri, range, errors)
   }
 
-  private def getActionsFromErrors(uri: String, range: Range, errors: List[CompilationMessage])(implicit root: Root, flix: Flix): List[CodeAction] = errors.flatMap {
+  private def getActionsFromErrors(uri: String, range: Range, errors: List[CompilationMessage])(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = errors.flatMap {
     case ResolutionError.UndefinedEffect(qn, ap, _, _, loc) if overlaps(range, loc) =>
       mkUseEffect(qn.ident, uri, ap)
 
@@ -55,7 +61,7 @@ object CodeActionProvider {
     case ResolutionError.UndefinedType(qn, _, ap, _, loc) if overlaps(range, loc) =>
       mkUseType(qn.ident, uri, ap) ++ mkImportJava(qn, uri, ap)
 
-    case te@TypeError.ExplicitlyPureFunctionUsesIO(loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
+    case te @ TypeError.ExplicitlyPureFunctionUsesIO(loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
       List(CodeAction(
         title = "Change {} to IO",
         kind = CodeActionKind.QuickFix,
@@ -65,7 +71,7 @@ object CodeActionProvider {
         command = None
       ))
 
-    case te@TypeError.ImplicitlyPureFunctionUsesIO(loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
+    case te @ TypeError.ImplicitlyPureFunctionUsesIO(loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
       List(CodeAction(
         title = "Add \\ IO to effect set in signature",
         kind = CodeActionKind.QuickFix,
@@ -75,7 +81,8 @@ object CodeActionProvider {
         command = None
       ))
 
-    case te@TypeError.ExplicitlyPureFunctionUsesEffect(sym, loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
+    case te @ TypeError.ExplicitlyPureFunctionUsesEffect(sym, loc, loc2)
+        if overlaps(range, loc) || overlaps(range, loc2) =>
       List(CodeAction(
         title = f"Change {} to ${sym.name}",
         kind = CodeActionKind.QuickFix,
@@ -85,7 +92,8 @@ object CodeActionProvider {
         command = None
       ))
 
-    case te@TypeError.ImplicitlyPureFunctionUsesEffect(sym, loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
+    case te @ TypeError.ImplicitlyPureFunctionUsesEffect(sym, loc, loc2)
+        if overlaps(range, loc) || overlaps(range, loc2) =>
       List(CodeAction(
         title = f"Add \\ ${sym.name} to effect set in signature",
         kind = CodeActionKind.QuickFix,
@@ -95,13 +103,15 @@ object CodeActionProvider {
         command = None
       ))
 
-    case te@TypeError.EffectfulFunctionUsesOtherEffect(syms, usedSym, loc, loc2) if overlaps(range, loc) || overlaps(range, loc2) =>
+    case te @ TypeError.EffectfulFunctionUsesOtherEffect(syms, usedSym, loc, loc2)
+        if overlaps(range, loc) || overlaps(range, loc2) =>
       List(CodeAction(
         title = f"Add ${usedSym.name} to effect set in signature",
         kind = CodeActionKind.QuickFix,
         diagnostics = List(Diagnostic.from(te, Some(root))),
         isPreferred = true,
-        edit = Some(WorkspaceEdit(Map(uri -> List(TextEdit(Range.from(loc), f"${effectsToString(syms)} + ${usedSym.name}"))))),
+        edit = Some(WorkspaceEdit(Map(uri ->
+          List(TextEdit(Range.from(loc), f"${effectsToString(syms)} + ${usedSym.name}"))))),
         command = None
       ))
 
@@ -132,7 +142,6 @@ object CodeActionProvider {
     case _ => Nil
   }
 
-
   /**
     * Returns the effect set as a string.
     * Same function as in `TypeError` but without the surrounding quotes.
@@ -157,7 +166,10 @@ object CodeActionProvider {
     *   use List.map;
     * }}}
     */
-  private def mkUseDef(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit root: Root, flix: Flix): List[CodeAction] = {
+  private def mkUseDef(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
     val syms = root.defs.collect {
       case (sym, defn) if CompletionUtils.isAvailable(defn) => sym
     }
@@ -167,7 +179,10 @@ object CodeActionProvider {
   /**
     * Returns a code action that proposes to `use` a trait.
     */
-  private def mkUseTrait(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit root: Root, flix: Flix): List[CodeAction] = {
+  private def mkUseTrait(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
     val syms = root.traits.collect {
       case (sym, trt) if CompletionUtils.isAvailable(trt) => sym
     }
@@ -177,7 +192,10 @@ object CodeActionProvider {
   /**
     * Returns a code action that proposes to `use` an effect.
     */
-  private def mkUseEffect(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit root: Root, flix: Flix): List[CodeAction] = {
+  private def mkUseEffect(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
     val syms = root.effects.collect {
       case (sym, eff) if CompletionUtils.isAvailable(eff) => sym
     }
@@ -200,8 +218,13 @@ object CodeActionProvider {
     *   use Color.Red
     * }}}
     */
-  private def mkUseTag(tagName: String, uri: String, ap: AnchorPosition)(implicit root: Root, flix: Flix): List[CodeAction] = {
-    val candidateEnums = root.enums.filter { case (_, enm) => enm.cases.keys.exists(_.name == tagName) && CompletionUtils.isAvailable(enm) }
+  private def mkUseTag(tagName: String, uri: String, ap: AnchorPosition)(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
+    val candidateEnums = root.enums.filter { case (_, enm) =>
+      enm.cases.keys.exists(_.name == tagName) && CompletionUtils.isAvailable(enm)
+    }
     candidateEnums.keys.flatMap { enumSym =>
       // An enum of a package is written under its mount. One the project cannot reach is not offered.
       CompletionUtils.usePathOf(enumSym.namespace :+ enumSym.name :+ tagName).map { path =>
@@ -233,7 +256,9 @@ object CodeActionProvider {
     */
   private def mkQualifyTag(tagName: String, uri: String, loc: SourceLocation)(implicit root: Root): List[CodeAction] = {
     // An enum of a package has no qualified name that can be written in a pattern or an expression.
-    val candidateEnums = root.enums.filter { case (sym, enm) => enm.cases.keys.exists(_.name == tagName) && CompletionUtils.isAvailable(enm) && !isInPackage(sym) }
+    val candidateEnums = root.enums.filter { case (sym, enm) =>
+      enm.cases.keys.exists(_.name == tagName) && CompletionUtils.isAvailable(enm) && !isInPackage(sym)
+    }
     candidateEnums.keys.map { enumName =>
       CodeAction(
         title = s"Prefix with '$enumName.'",
@@ -247,17 +272,23 @@ object CodeActionProvider {
   /**
     * Returns a code action that proposes to `use` a type.
     */
-  private def mkUseType(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit root: Root, flix: Flix): List[CodeAction] = {
+  private def mkUseType(ident: Name.Ident, uri: String, ap: AnchorPosition)(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
     val enumNames = root.enums.collect { case (sym, enm) if CompletionUtils.isAvailable(enm) => sym.name }
     val enumSyms = root.enums.collect { case (sym, enm) if CompletionUtils.isAvailable(enm) => sym }
 
-    val restrictableEnumNames = root.restrictableEnums.collect { case (sym, enm) if CompletionUtils.isAvailable(enm) => sym.name }
-    val restrictableEnumSyms = root.restrictableEnums.collect { case (sym, enm) if CompletionUtils.isAvailable(enm) => sym }
+    val restrictableEnumNames =
+      root.restrictableEnums.collect { case (sym, enm) if CompletionUtils.isAvailable(enm) => sym.name }
+    val restrictableEnumSyms =
+      root.restrictableEnums.collect { case (sym, enm) if CompletionUtils.isAvailable(enm) => sym }
 
     val traitNames = root.traits.collect { case (sym, trt) if CompletionUtils.isAvailable(trt) => sym.name }
     val traitSyms = root.traits.collect { case (sym, trt) if CompletionUtils.isAvailable(trt) => sym }
 
-    val typeAliasNames = root.typeAliases.collect { case (sym, alias) if CompletionUtils.isAvailable(alias) => sym.name }
+    val typeAliasNames =
+      root.typeAliases.collect { case (sym, alias) if CompletionUtils.isAvailable(alias) => sym.name }
     val typeAliasSyms = root.typeAliases.collect { case (sym, alias) if CompletionUtils.isAvailable(alias) => sym }
 
     val names = enumNames ++ restrictableEnumNames ++ traitNames ++ typeAliasNames
@@ -269,7 +300,10 @@ object CodeActionProvider {
   /**
     * Returns a code action that proposes to `use` a struct.
     */
-  private def mkUseStruct(ident: Name.Ident, uri: String, position: AnchorPosition)(implicit root: Root, flix: Flix): List[CodeAction] = {
+  private def mkUseStruct(ident: Name.Ident, uri: String, position: AnchorPosition)(implicit
+    root: Root,
+    flix: Flix
+  ): List[CodeAction] = {
     val syms = root.structs.map {
       case (sym, _) => sym
     }
@@ -321,7 +355,13 @@ object CodeActionProvider {
     * @param uri   URI of the document the change should be made in.
     */
   // Names have to be included separately because symbols aren't guaranteed to have a name
-  private def mkUseSym(ident: Name.Ident, names: Iterable[String], syms: Iterable[QualifiedSym], uri: String, ap: AnchorPosition)(implicit flix: Flix): List[CodeAction] =
+  private def mkUseSym(
+    ident: Name.Ident,
+    names: Iterable[String],
+    syms: Iterable[QualifiedSym],
+    uri: String,
+    ap: AnchorPosition
+  )(implicit flix: Flix): List[CodeAction] =
     syms.zip(names).collect {
       case (sym, name) if name == ident.name => sym
     }.flatMap { sym =>

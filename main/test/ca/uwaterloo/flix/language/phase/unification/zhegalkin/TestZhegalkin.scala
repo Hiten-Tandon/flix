@@ -6,7 +6,8 @@ import org.scalatest.funsuite.AnyFunSuite
 
 class TestZhegalkin extends AnyFunSuite with TestUtils {
 
-  implicit val alg: BoolAlg[ZhegalkinExpr[CofiniteIntSet]] = new ZhegalkinAlgebra[CofiniteIntSet](CofiniteIntSet.LatticeOps)
+  implicit val alg: BoolAlg[ZhegalkinExpr[CofiniteIntSet]] =
+    new ZhegalkinAlgebra[CofiniteIntSet](CofiniteIntSet.LatticeOps)
 
   test("Test.Zhegalkin.Success.01") {
     val f1 = alg.mkBot

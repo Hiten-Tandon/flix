@@ -12,7 +12,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
     // Tests for inherited methods through the generic type hierarchy
 
     @Test
-    def testArrayListContainsAll01(): Unit \ {Assert, IO} =
+    def testArrayListContainsAll01(): Unit \ { Assert, IO } =
         let l1: ArrayList[String] = new ArrayList();
         l1.add("a");
         l1.add("b");
@@ -23,7 +23,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertTrue(l1.containsAll(l2))
 
     @Test
-    def testArrayListContainsAll02(): Unit \ {Assert, IO} =
+    def testArrayListContainsAll02(): Unit \ { Assert, IO } =
         let l1: ArrayList[String] = new ArrayList();
         l1.add("a");
         l1.add("b");
@@ -33,7 +33,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertTrue(not l1.containsAll(l2))
 
     @Test
-    def testArrayListAddAll01(): Unit \ {Assert, IO} =
+    def testArrayListAddAll01(): Unit \ { Assert, IO } =
         let l1: ArrayList[String] = new ArrayList();
         l1.add("a");
         let l2: ArrayList[String] = new ArrayList();
@@ -43,14 +43,14 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertEq(expected = 3, l1.size())
 
     @Test
-    def testLinkedListContains01(): Unit \ {Assert, IO} =
+    def testLinkedListContains01(): Unit \ { Assert, IO } =
         let l: LinkedList[String] = new LinkedList();
         l.add("x");
         l.add("y");
         assertTrue(l.contains("x"))
 
     @Test
-    def testTreeMapInheritedKeySet01(): Unit \ {Assert, IO} =
+    def testTreeMapInheritedKeySet01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, JInteger] = new TreeMap();
         m.put("a", JInteger.valueOf(1i32));
         m.put("b", JInteger.valueOf(2i32));
@@ -58,26 +58,26 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertEq(expected = 3, m.keySet().size())
 
     @Test
-    def testTreeMapInheritedValues01(): Unit \ {Assert, IO} =
+    def testTreeMapInheritedValues01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, JInteger] = new TreeMap();
         m.put("x", JInteger.valueOf(10i32));
         m.put("y", JInteger.valueOf(20i32));
         assertEq(expected = 2, m.values().size())
 
     @Test
-    def testTreeMapInheritedContainsKey01(): Unit \ {Assert, IO} =
+    def testTreeMapInheritedContainsKey01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, JInteger] = new TreeMap();
         m.put("key1", JInteger.valueOf(1i32));
         assertTrue(m.containsKey("key1"))
 
     @Test
-    def testTreeMapInheritedContainsValue01(): Unit \ {Assert, IO} =
+    def testTreeMapInheritedContainsValue01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, JInteger] = new TreeMap();
         m.put("key", JInteger.valueOf(42i32));
         assertTrue(m.containsValue(JInteger.valueOf(42i32)))
 
     @Test
-    def testArrayListIterator01(): Unit \ {Assert, IO} =
+    def testArrayListIterator01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("only");
         let it: JIterator[String] = l.iterator();
@@ -87,7 +87,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertTrue(not it.hasNext())
 
     @Test
-    def testArrayListSubList01(): Unit \ {Assert, IO} =
+    def testArrayListSubList01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("a");
         l.add("b");
@@ -99,7 +99,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertEq(expected = "b", r)
 
     @Test
-    def testArrayListIndexOf01(): Unit \ {Assert, IO} =
+    def testArrayListIndexOf01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("x");
         l.add("y");
@@ -107,7 +107,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertEq(expected = 1, l.indexOf("y"))
 
     @Test
-    def testArrayListLastIndexOf01(): Unit \ {Assert, IO} =
+    def testArrayListLastIndexOf01(): Unit \ { Assert, IO } =
         let l: ArrayList[String] = new ArrayList();
         l.add("a");
         l.add("b");
@@ -115,7 +115,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertEq(expected = 2, l.lastIndexOf("a"))
 
     @Test
-    def testTreeMapFirstKey01(): Unit \ {Assert, IO} =
+    def testTreeMapFirstKey01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, JInteger] = new TreeMap();
         m.put("c", JInteger.valueOf(3i32));
         m.put("a", JInteger.valueOf(1i32));
@@ -124,7 +124,7 @@ mod Test.Exp.Jvm.Generic.InvokeMethod.Inherited {
         assertEq(expected = "a", r)
 
     @Test
-    def testTreeMapLastKey01(): Unit \ {Assert, IO} =
+    def testTreeMapLastKey01(): Unit \ { Assert, IO } =
         let m: TreeMap[String, JInteger] = new TreeMap();
         m.put("c", JInteger.valueOf(3i32));
         m.put("a", JInteger.valueOf(1i32));

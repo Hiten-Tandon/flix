@@ -216,6 +216,7 @@ object CompilerPerf {
     * The merged results of a sequence of compilations (see [[aggregate]]).
     */
   case class Runs(lines: Int, frontendTimes: List[Long], backendTimes: List[Long], phases: List[(String, List[Long])]) {
+
     /** The total compilation time of every run. */
     def totalTimes: List[Long] = ListOps.zip(frontendTimes, backendTimes).map { case (f, b) => f + b }
   }
@@ -275,7 +276,8 @@ object CompilerPerf {
     val shown = overallStats.getOrElse(frontendStats)
 
     // Best observed throughput.
-    val maxObservedThroughput = throughput(lines, minimum(baseline.totalTimes ::: baselineWithPar.totalTimes ::: baselineWithParInc.totalTimes))
+    val maxObservedThroughput =
+      throughput(lines, minimum(baseline.totalTimes ::: baselineWithPar.totalTimes ::: baselineWithParInc.totalTimes))
 
     // Timestamp (in seconds) when the experiment was run.
     val timestamp = System.currentTimeMillis() / 1000
@@ -291,22 +293,24 @@ object CompilerPerf {
         ("lines" -> lines) ~
         ("results" -> ListOps.zipTruncate(baseline.phases, baselineWithPar.phases).map {
           case ((phase, times1), (_, times2)) =>
-            ("phase" -> phase) ~ ("speedup" -> median(ListOps.zip(times1, times2).map(p => p._1.toDouble / p._2.toDouble)))
+            ("phase" -> phase) ~
+              ("speedup" -> median(ListOps.zip(times1, times2).map(p => p._1.toDouble / p._2.toDouble)))
         })
     writeFile("speedupWithPar.json", speedupPar, o)
 
     //
     // Incrementalism
     //
-    val incrementalism =
-      ("timestamp" -> timestamp) ~
-        ("threads" -> MaxThreads) ~
-        ("incremental" -> true) ~
-        ("lines" -> lines) ~
-        ("results" -> ListOps.zipTruncate(baselineWithPar.phases, baselineWithParInc.phases).map {
-          case ((phase, times1), (_, times2)) =>
-            ("phase" -> phase) ~ ("ratio" -> median(ListOps.zip(times1, times2).map(p => Math.max(0.0, 1.toDouble - (p._2.toDouble / p._1.toDouble)))))
-        })
+    val incrementalism = ("timestamp" -> timestamp) ~
+      ("threads" -> MaxThreads) ~
+      ("incremental" -> true) ~
+      ("lines" -> lines) ~
+      ("results" -> ListOps.zipTruncate(baselineWithPar.phases, baselineWithParInc.phases).map {
+        case ((phase, times1), (_, times2)) =>
+          ("phase" -> phase) ~
+            ("ratio" ->
+              median(ListOps.zip(times1, times2).map(p => Math.max(0.0, 1.toDouble - (p._2.toDouble / p._1.toDouble)))))
+      })
     writeFile("incrementalism.json", incrementalism, o)
 
     //
@@ -348,51 +352,46 @@ object CompilerPerf {
     //
     // Time
     //
-    val timeBaseline =
-      ("timestamp" -> timestamp) ~
-        ("threads" -> MinThreads) ~
-        ("incremental" -> false) ~
-        ("lines" -> lines) ~
-        ("results" -> baseline.phases.map {
-          case (phase, times) => ("phase" -> phase) ~ ("time" -> milliseconds(median(times)))
-        })
+    val timeBaseline = ("timestamp" -> timestamp) ~
+      ("threads" -> MinThreads) ~
+      ("incremental" -> false) ~
+      ("lines" -> lines) ~
+      ("results" -> baseline.phases.map {
+        case (phase, times) => ("phase" -> phase) ~ ("time" -> milliseconds(median(times)))
+      })
     writeFile("time.json", timeBaseline, o)
 
-    val timeWithPar =
-      ("timestamp" -> timestamp) ~
-        ("threads" -> MaxThreads) ~
-        ("incremental" -> false) ~
-        ("lines" -> lines) ~
-        ("results" -> baselineWithPar.phases.map {
-          case (phase, times) => ("phase" -> phase) ~ ("time" -> milliseconds(median(times)))
-        })
+    val timeWithPar = ("timestamp" -> timestamp) ~
+      ("threads" -> MaxThreads) ~
+      ("incremental" -> false) ~
+      ("lines" -> lines) ~
+      ("results" -> baselineWithPar.phases.map {
+        case (phase, times) => ("phase" -> phase) ~ ("time" -> milliseconds(median(times)))
+      })
     writeFile("timeWithPar.json", timeWithPar, o)
 
-    val timeWithParInc =
-      ("timestamp" -> timestamp) ~
-        ("threads" -> MaxThreads) ~
-        ("incremental" -> true) ~
-        ("lines" -> lines) ~
-        ("results" -> baselineWithParInc.phases.map {
-          case (phase, times) => ("phase" -> phase) ~ ("time" -> milliseconds(median(times)))
-        })
+    val timeWithParInc = ("timestamp" -> timestamp) ~
+      ("threads" -> MaxThreads) ~
+      ("incremental" -> true) ~
+      ("lines" -> lines) ~
+      ("results" -> baselineWithParInc.phases.map {
+        case (phase, times) => ("phase" -> phase) ~ ("time" -> milliseconds(median(times)))
+      })
     writeFile("timeWithParInc.json", timeWithParInc, o)
 
     //
     // Summary
     //
     // The `backend` and `overall` fields are omitted (rendered as `JNothing`) with `--frontend`.
-    val throughputJSON =
-      ("frontend" -> frontendStats.toJSON) ~
-        ("backend" -> backendStats.map(_.toJSON)) ~
-        ("overall" -> overallStats.map(_.toJSON))
+    val throughputJSON = ("frontend" -> frontendStats.toJSON) ~
+      ("backend" -> backendStats.map(_.toJSON)) ~
+      ("overall" -> overallStats.map(_.toJSON))
 
-    val summaryJSON =
-      ("timestamp" -> timestamp) ~
-        ("threads" -> threads) ~
-        ("lines" -> lines) ~
-        ("iterations" -> N) ~
-        ("throughput" -> throughputJSON)
+    val summaryJSON = ("timestamp" -> timestamp) ~
+      ("threads" -> threads) ~
+      ("lines" -> lines) ~
+      ("iterations" -> N) ~
+      ("throughput" -> throughputJSON)
     writeFile("summary.json", summaryJSON, o)
 
     //
@@ -552,7 +551,12 @@ object CompilerPerf {
     */
   private def throughputStats(lines: Long, times: List[Long]): ThroughputStats = {
     val throughputs = times.map(throughput(lines, _))
-    ThroughputStats(throughputs.min, throughputs.max, average(throughputs.map(_.toLong)).toInt, median(throughputs.map(_.toLong)).toInt)
+    ThroughputStats(
+      throughputs.min,
+      throughputs.max,
+      average(throughputs.map(_.toLong)).toInt,
+      median(throughputs.map(_.toLong)).toInt
+    )
   }
 
   /**
@@ -575,19 +579,55 @@ object CompilerPerf {
     val sctx: SecurityContext = SecurityContext.Unrestricted
     flix.addSource(Path.of("TestArray.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestArray.flix"), sctx)
     flix.addSource(Path.of("TestChain.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestChain.flix"), sctx)
-    flix.addSource(Path.of("TestIterator.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestIterator.flix"), sctx)
+    flix.addSource(
+      Path.of("TestIterator.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestIterator.flix"),
+      sctx
+    )
     flix.addSource(Path.of("TestList.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestList.flix"), sctx)
     flix.addSource(Path.of("TestMap.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMap.flix"), sctx)
-    flix.addSource(Path.of("TestMutDeque.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutDeque.flix"), sctx)
-    flix.addSource(Path.of("TestMutList.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutList.flix"), sctx)
-    flix.addSource(Path.of("TestMutMap.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutMap.flix"), sctx)
-    flix.addSource(Path.of("TestMutSet.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutSet.flix"), sctx)
+    flix.addSource(
+      Path.of("TestMutDeque.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutDeque.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestMutList.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutList.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestMutMap.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutMap.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestMutSet.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestMutSet.flix"),
+      sctx
+    )
     flix.addSource(Path.of("TestNel.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestNel.flix"), sctx)
-    flix.addSource(Path.of("TestOption.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestOption.flix"), sctx)
-    flix.addSource(Path.of("TestPrelude.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestPrelude.flix"), sctx)
-    flix.addSource(Path.of("TestResult.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestResult.flix"), sctx)
+    flix.addSource(
+      Path.of("TestOption.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestOption.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestPrelude.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestPrelude.flix"),
+      sctx
+    )
+    flix.addSource(
+      Path.of("TestResult.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestResult.flix"),
+      sctx
+    )
     flix.addSource(Path.of("TestSet.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestSet.flix"), sctx)
-    flix.addSource(Path.of("TestValidation.flix"), LocalResource.get("/test/ca/uwaterloo/flix/library/TestValidation.flix"), sctx)
+    flix.addSource(
+      Path.of("TestValidation.flix"),
+      LocalResource.get("/test/ca/uwaterloo/flix/library/TestValidation.flix"),
+      sctx
+    )
   }
 
   /**

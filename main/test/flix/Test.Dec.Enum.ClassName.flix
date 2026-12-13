@@ -53,7 +53,7 @@ pub eff Beep {
 
 mod Test.Dec.Enum.ClassName {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /// Returns `x` after `n` recursive steps. Opaque to the optimizer, so the tag
     /// it is applied to is not folded into a constant.
@@ -110,11 +110,11 @@ mod Test.Dec.Enum.ClassName {
     }
 
     mod Boxed {
-        use Assert.assertEq;
+        use Assert.assertEq
 
         @Test
         def testStructClassIsGenerated(): Unit \ Assert = region rc {
-            let b = new Boxed @ rc { boxedValue = "v" };
+            let b = new Boxed @ rc {boxedValue = "v"};
             assertEq(expected = "v", b->boxedValue)
         }
     }

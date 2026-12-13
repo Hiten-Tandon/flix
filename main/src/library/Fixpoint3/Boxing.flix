@@ -111,7 +111,7 @@ pub mod Fixpoint3.Boxing {
                         }: _ \ { Read[r], Write[r] }) as _ \ IO)
                     }
                 )
-    // This is to signal that we indeed modify the region `r`.
+            // This is to signal that we indeed modify the region `r`.
         } as _ \ { Read[r], Write[r], IO })
 
     ///

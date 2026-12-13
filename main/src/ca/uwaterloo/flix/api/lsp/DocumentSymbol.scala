@@ -27,13 +27,15 @@ import scala.jdk.CollectionConverters.SeqHasAsJava
   * @param tags           Tags for this symbol.
   * @param children       Children of this symbol, e.g. properties of a class.
   */
-case class DocumentSymbol(name: String,
-                          detail: Option[String],
-                          kind: SymbolKind,
-                          range: Range,
-                          selectionRange: Range,
-                          tags: List[SymbolTag] = List(),
-                          children: List[DocumentSymbol]) {
+case class DocumentSymbol(
+  name: String,
+  detail: Option[String],
+  kind: SymbolKind,
+  range: Range,
+  selectionRange: Range,
+  tags: List[SymbolTag] = List(),
+  children: List[DocumentSymbol]
+) {
   def toJSON: JValue =
     ("name" -> name) ~
       ("detail" -> detail) ~
@@ -55,4 +57,3 @@ case class DocumentSymbol(name: String,
     ds
   }
 }
-

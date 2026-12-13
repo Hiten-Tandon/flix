@@ -47,6 +47,7 @@ private sealed trait EffAtom extends Ordered[EffAtom] {
 }
 
 private object EffAtom {
+
   /** Representing a flexible variable. */
   case class VarFlex(sym: Symbol.KindedTypeVarSym) extends EffAtom
 
@@ -71,12 +72,13 @@ private object EffAtom {
     case Type.Var(sym, _) if renv.isRigid(sym) => EffAtom.VarRigid(sym)
     case Type.Var(sym, _) => EffAtom.VarFlex(sym)
     case Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), _) => EffAtom.Eff(sym)
-    case app@Type.Apply(_, _, _) if app.kind == Kind.Eff => app.baseType match {
-      case Type.Cst(TypeConstructor.Effect(sym, _), _) => EffAtom.Eff(sym)
-      case _ => throw InvalidType(t)
-    }
+    case app @ Type.Apply(_, _, _) if app.kind == Kind.Eff =>
+      app.baseType match {
+        case Type.Cst(TypeConstructor.Effect(sym, _), _) => EffAtom.Eff(sym)
+        case _ => throw InvalidType(t)
+      }
     case Type.Cst(TypeConstructor.Region(sym), _) => EffAtom.Region(sym)
-    case assoc@Type.AssocType(_, _, _, _) => assocFromType(assoc)
+    case assoc @ Type.AssocType(_, _, _, _) => assocFromType(assoc)
     case Type.Cst(TypeConstructor.Error(id, _), _) => EffAtom.Error(id)
     case Type.Alias(_, _, tpe, _) => fromType(tpe)
     case _ => throw InvalidType(t)
@@ -108,22 +110,25 @@ private object EffAtom {
     * @param acc the set to which the collected atoms are added.
     * @param effectArgs the map from polymorphic effect constructors to their non-empty argument lists.
     */
-  def collectAtoms(t: Type, acc: mutable.HashSet[EffAtom], effectArgs: mutable.Map[Symbol.EffSym, Nel[Type]])(implicit scope: RegionScope, renv: RigidityEnv): Unit = t match {
+  def collectAtoms(t: Type, acc: mutable.HashSet[EffAtom], effectArgs: mutable.Map[Symbol.EffSym, Nel[Type]])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): Unit = t match {
     case Type.Var(sym, _) if renv.isRigid(sym) => acc += EffAtom.VarRigid(sym)
     case Type.Var(sym, _) => acc += EffAtom.VarFlex(sym)
     case Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), _) => acc += EffAtom.Eff(sym)
-    case app@Type.Apply(tpe1, tpe2, _) => app.baseType match {
-      case Type.Cst(TypeConstructor.Effect(sym, _), _) if app.kind == Kind.Eff =>
-        acc += EffAtom.Eff(sym)
-        effectArgs.getOrElseUpdate(sym, Nel.unsafeFrom(app.typeArguments))
-      case _ =>
-        collectAtoms(tpe1, acc, effectArgs)
-        collectAtoms(tpe2, acc, effectArgs)
-    }
+    case app @ Type.Apply(tpe1, tpe2, _) => app.baseType match {
+        case Type.Cst(TypeConstructor.Effect(sym, _), _) if app.kind == Kind.Eff =>
+          acc += EffAtom.Eff(sym)
+          effectArgs.getOrElseUpdate(sym, Nel.unsafeFrom(app.typeArguments))
+        case _ =>
+          collectAtoms(tpe1, acc, effectArgs)
+          collectAtoms(tpe2, acc, effectArgs)
+      }
     case Type.Cst(TypeConstructor.Region(sym), _) => acc += EffAtom.Region(sym)
     case Type.Cst(TypeConstructor.Error(id, _), _) => acc += EffAtom.Error(id)
     case Type.Alias(_, _, tpe, _) => collectAtoms(tpe, acc, effectArgs)
-    case assoc@Type.AssocType(_, _, _, _) => getAssocAtoms(assoc).foreach(acc += _)
+    case assoc @ Type.AssocType(_, _, _, _) => getAssocAtoms(assoc).foreach(acc += _)
     case _ => ()
   }
 

@@ -3,9 +3,9 @@ mod Test.Derives.Eq {
     use Assert.{assertEq, assertNeq}
 
     pub enum Enum with Eq, ToString {
-      case EmptyCase
-      case SingletonCase(Int32)
-      case TupleCase(Int32, Bool)
+        case EmptyCase
+        case SingletonCase(Int32)
+        case TupleCase(Int32, Bool)
     }
 
     pub enum PolyEnum[a] with Eq, ToString {

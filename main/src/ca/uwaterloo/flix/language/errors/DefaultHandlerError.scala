@@ -36,7 +36,8 @@ object DefaultHandlerError {
     * @param loc1 the location of the first default handler.
     * @param loc2 the location of the second default handler.
     */
-  case class DuplicateHandler(sym: Symbol.EffSym, loc1: SourceLocation, loc2: SourceLocation) extends DefaultHandlerError {
+  case class DuplicateHandler(sym: Symbol.EffSym, loc1: SourceLocation, loc2: SourceLocation)
+      extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0734
 
     def summary: String = s"Duplicate default handler for effect '${sym.name}'."
@@ -62,14 +63,18 @@ object DefaultHandlerError {
     * @param arity      the number of arguments of the default handler.
     * @param loc        the location of the first extraneous argument.
     */
-  case class IllegalArity(handlerSym: Symbol.DefnSym, handledEff: Type, arity: Int, loc: SourceLocation) extends DefaultHandlerError {
+  case class IllegalArity(handlerSym: Symbol.DefnSym, handledEff: Type, arity: Int, loc: SourceLocation)
+      extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0838
 
-    def summary: String = s"Illegal default handler: '${handlerSym.name}' must take exactly one argument, but takes $arity."
+    def summary: String =
+      s"Illegal default handler: '${handlerSym.name}' must take exactly one argument, but takes $arity."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Illegal default handler: '${red(handlerSym.name)}' must take exactly one argument, but takes ${red(arity.toString)}.
+      s""">> Illegal default handler: '${red(handlerSym.name)}' must take exactly one argument, but takes ${red(
+          arity.toString
+        )}.
          |
          |${highlight(loc, "extraneous argument", fmt)}
          |
@@ -88,7 +93,8 @@ object DefaultHandlerError {
     * @param handledEff the handled effect applied to its type parameters, e.g. `E[t]`.
     * @param loc        the location of the constraint.
     */
-  case class IllegalConstraint(handlerSym: Symbol.DefnSym, handledEff: Type, loc: SourceLocation) extends DefaultHandlerError {
+  case class IllegalConstraint(handlerSym: Symbol.DefnSym, handledEff: Type, loc: SourceLocation)
+      extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0871
 
     def summary: String = s"Illegal default handler: '${handlerSym.name}' must not have trait or equality constraints."
@@ -117,18 +123,29 @@ object DefaultHandlerError {
     * @param actual     the declared effect.
     * @param loc        the location of the declared effect.
     */
-  case class IllegalEffect(handlerSym: Symbol.DefnSym, handledEff: Type, expected: Type, actual: Type, loc: SourceLocation) extends DefaultHandlerError {
+  case class IllegalEffect(
+    handlerSym: Symbol.DefnSym,
+    handledEff: Type,
+    expected: Type,
+    actual: Type,
+    loc: SourceLocation
+  ) extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0864
 
-    def summary: String = s"Illegal default handler effect: expected '${Pretty.tpe(expected).plain}', found '${Pretty.tpe(actual).plain}'."
+    def summary: String =
+      s"Illegal default handler effect: expected '${Pretty.tpe(expected).plain}', found '${Pretty.tpe(actual).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Illegal default handler effect: expected '${Pretty.tpe(expected).ansi(fmt)}', found '${Pretty.tpe(actual).ansi(fmt)}'.
+      s""">> Illegal default handler effect: expected '${Pretty.tpe(expected).ansi(fmt)}', found '${Pretty.tpe(
+          actual
+        ).ansi(fmt)}'.
          |
          |${highlight(loc, "illegal effect", fmt)}
          |
-         |${underline("Explanation:")} A default handler must remove the handled effect '${Pretty.tpe(handledEff).ansi(fmt)}'
+         |${underline(
+          "Explanation:"
+        )} A default handler must remove the handled effect '${Pretty.tpe(handledEff).ansi(fmt)}'
          |from the effect 'ef' of its thunk argument, and it may only introduce the 'IO' effect.
          |Expected signature:
          |
@@ -145,18 +162,24 @@ object DefaultHandlerError {
     * @param actual     the handled effect as it occurs in the declared effect, e.g. `E[Int32]`.
     * @param loc        the location of that occurrence.
     */
-  case class IllegalEffectArguments(handlerSym: Symbol.DefnSym, handledEff: Type, actual: Type, loc: SourceLocation) extends DefaultHandlerError {
+  case class IllegalEffectArguments(handlerSym: Symbol.DefnSym, handledEff: Type, actual: Type, loc: SourceLocation)
+      extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0863
 
-    def summary: String = s"Illegal default handler effect: expected '${Pretty.tpe(handledEff).plain}', found '${Pretty.tpe(actual).plain}'."
+    def summary: String =
+      s"Illegal default handler effect: expected '${Pretty.tpe(handledEff).plain}', found '${Pretty.tpe(actual).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Illegal default handler effect: expected '${Pretty.tpe(handledEff).ansi(fmt)}', found '${Pretty.tpe(actual).ansi(fmt)}'.
+      s""">> Illegal default handler effect: expected '${Pretty.tpe(handledEff).ansi(fmt)}', found '${Pretty.tpe(
+          actual
+        ).ansi(fmt)}'.
          |
          |${highlight(loc, "illegal type arguments", fmt)}
          |
-         |${underline("Explanation:")} A default handler must handle '${Pretty.tpe(handledEff).ansi(fmt)}' for all type arguments.
+         |${underline(
+          "Explanation:"
+        )} A default handler must handle '${Pretty.tpe(handledEff).ansi(fmt)}' for all type arguments.
          |Hence the handled effect must be applied to distinct type variables that do not occur
          |elsewhere in the signature. Expected signature:
          |
@@ -173,14 +196,18 @@ object DefaultHandlerError {
     * @param actual     the declared type of the parameter.
     * @param loc        the location of the declared type of the parameter.
     */
-  case class IllegalParameterType(handlerSym: Symbol.DefnSym, handledEff: Type, actual: Type, loc: SourceLocation) extends DefaultHandlerError {
+  case class IllegalParameterType(handlerSym: Symbol.DefnSym, handledEff: Type, actual: Type, loc: SourceLocation)
+      extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0839
 
-    def summary: String = s"Illegal default handler parameter: expected 'Unit -> a \\ ef', found '${Pretty.tpe(actual).plain}'."
+    def summary: String =
+      s"Illegal default handler parameter: expected 'Unit -> a \\ ef', found '${Pretty.tpe(actual).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Illegal default handler parameter: expected '${cyan("Unit -> a \\ ef")}', found '${Pretty.tpe(actual).ansi(fmt)}'.
+      s""">> Illegal default handler parameter: expected '${cyan(
+          "Unit -> a \\ ef"
+        )}', found '${Pretty.tpe(actual).ansi(fmt)}'.
          |
          |${highlight(loc, "illegal parameter type", fmt)}
          |
@@ -202,14 +229,23 @@ object DefaultHandlerError {
     * @param actual     the declared return type.
     * @param loc        the location of the declared return type.
     */
-  case class IllegalReturnType(handlerSym: Symbol.DefnSym, handledEff: Type, expected: Type, actual: Type, loc: SourceLocation) extends DefaultHandlerError {
+  case class IllegalReturnType(
+    handlerSym: Symbol.DefnSym,
+    handledEff: Type,
+    expected: Type,
+    actual: Type,
+    loc: SourceLocation
+  ) extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0851
 
-    def summary: String = s"Illegal default handler return type: expected '${Pretty.tpe(expected).plain}', found '${Pretty.tpe(actual).plain}'."
+    def summary: String =
+      s"Illegal default handler return type: expected '${Pretty.tpe(expected).plain}', found '${Pretty.tpe(actual).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Illegal default handler return type: expected '${Pretty.tpe(expected).ansi(fmt)}', found '${Pretty.tpe(actual).ansi(fmt)}'.
+      s""">> Illegal default handler return type: expected '${Pretty.tpe(expected).ansi(fmt)}', found '${Pretty.tpe(
+          actual
+        ).ansi(fmt)}'.
          |
          |${highlight(loc, "illegal return type", fmt)}
          |
@@ -229,10 +265,12 @@ object DefaultHandlerError {
     * @param actual     the declared effect of the default handler.
     * @param loc        the location of the declared effect.
     */
-  case class MissingHandledEffect(handlerSym: Symbol.DefnSym, handledEff: Type, actual: Type, loc: SourceLocation) extends DefaultHandlerError {
+  case class MissingHandledEffect(handlerSym: Symbol.DefnSym, handledEff: Type, actual: Type, loc: SourceLocation)
+      extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0852
 
-    def summary: String = s"Illegal default handler: '${handlerSym.name}' does not handle '${Pretty.tpe(handledEff).plain}'."
+    def summary: String =
+      s"Illegal default handler: '${handlerSym.name}' does not handle '${Pretty.tpe(handledEff).plain}'."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
@@ -241,7 +279,9 @@ object DefaultHandlerError {
          |${highlight(loc, s"does not remove '${Pretty.tpe(handledEff).ansi(fmt)}'", fmt)}
          |
          |${underline("Explanation:")} The effect of a default handler must remove the handled effect
-         |'${Pretty.tpe(handledEff).ansi(fmt)}' from the effect 'ef' of its thunk argument, but '${Pretty.tpe(handledEff).ansi(fmt)}'
+         |'${Pretty.tpe(handledEff).ansi(fmt)}' from the effect 'ef' of its thunk argument, but '${Pretty.tpe(
+          handledEff
+        ).ansi(fmt)}'
          |does not occur in the declared effect '${Pretty.tpe(actual).ansi(fmt)}'. Expected signature:
          |
          |  ${expectedSignature(handlerSym, handledEff)}
@@ -278,7 +318,8 @@ object DefaultHandlerError {
   case class NotInCompanionModule(handlerSym: Symbol.DefnSym, loc: SourceLocation) extends DefaultHandlerError {
     def code: ErrorCode = ErrorCode.E0621
 
-    def summary: String = s"Misplaced default handler: '${handlerSym.name}' must be in the companion module of its effect."
+    def summary: String =
+      s"Misplaced default handler: '${handlerSym.name}' must be in the companion module of its effect."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*

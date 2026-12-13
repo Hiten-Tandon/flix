@@ -46,7 +46,8 @@ object GenReifiedSourceLocation {
   }
 
   def Constructor: ConstructorMethod = ConstructorMethod(
-    this.Desc, List(JavaClasses.String, CD_int, CD_int, CD_int, CD_int)
+    this.Desc,
+    List(JavaClasses.String, CD_int, CD_int, CD_int, CD_int)
   )
 
   private def constructorIns(implicit mv: MethodVisitor): Unit = {

@@ -27,6 +27,7 @@ import scala.collection.mutable
 class TypeContext(val subEffecting: Boolean = true) {
 
   private object ScopeConstraints {
+
     /**
       * Creates an empty ScopeConstraints with no associated region.
       *
@@ -189,7 +190,12 @@ class TypeContext(val subEffecting: Boolean = true) {
     *
     * We assume that the length of `expectedTypes`, `actualTypes`, and `actualLocs` match.
     */
-  def expectTypeArguments(sym: Symbol, expectedTypes: List[Type], actualTypes: List[Type], actualLocs: List[SourceLocation]): Unit = {
+  def expectTypeArguments(
+    sym: Symbol,
+    expectedTypes: List[Type],
+    actualTypes: List[Type],
+    actualLocs: List[SourceLocation]
+  ): Unit = {
     // Perf: We use a low-level imperative style for optimal performance.
     var idx = 1
     var es = expectedTypes

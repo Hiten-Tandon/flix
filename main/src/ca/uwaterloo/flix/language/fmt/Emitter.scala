@@ -140,7 +140,11 @@ object AnsiEmitter {
   *
   * The declaration of a symbol is a colored token too: a declaration does not link to itself.
   */
-class HtmlEmitter(link: Symbol => Option[String], builtinLink: TypeConstructor => Option[String], cssClass: SemanticTokenType => Option[String]) extends Emitter[String] {
+class HtmlEmitter(
+  link: Symbol => Option[String],
+  builtinLink: TypeConstructor => Option[String],
+  cssClass: SemanticTokenType => Option[String]
+) extends Emitter[String] {
 
   def text(s: String): String = HtmlEmitter.escape(s)
 

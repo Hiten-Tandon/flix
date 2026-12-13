@@ -35,7 +35,9 @@ object Highlighter {
     *
     * If `root` is `None` then returns the source code without highlighting.
     */
-  private def highlightWithMessage(msg: String, loc: SourceLocation, root: Option[TypedAst.Root])(implicit fmt: Formatter): String = {
+  private def highlightWithMessage(msg: String, loc: SourceLocation, root: Option[TypedAst.Root])(implicit
+    fmt: Formatter
+  ): String = {
     val source = loc.source
     val sourceStr = new String(source.data)
     val coloring = root match {
@@ -62,7 +64,9 @@ object Highlighter {
     *              The variable 's' is unused
     * }}}
     */
-  private def highlightSingleLine(msg: String, source: String, coloring: Coloring, loc: SourceLocation)(implicit fmt: Formatter): String = {
+  private def highlightSingleLine(msg: String, source: String, coloring: Coloring, loc: SourceLocation)(implicit
+    fmt: Formatter
+  ): String = {
     val lineNo = loc.startLine
     val lineNoStr = lineNo.toString + " | "
     val highlightedLine = coloring match {
@@ -94,7 +98,9 @@ object Highlighter {
     * This function has unreachable code
     * }}}
     */
-  private def highlightMultiLine(msg: String, source: String, coloring: Coloring, loc: SourceLocation)(implicit fmt: Formatter): String = {
+  private def highlightMultiLine(msg: String, source: String, coloring: Coloring, loc: SourceLocation)(implicit
+    fmt: Formatter
+  ): String = {
     val numWidth = loc.endLine.toString.length
     val sb = new StringBuilder
 
@@ -120,7 +126,13 @@ object Highlighter {
     *
     * Returns the colorized source substring for the given line range.
     */
-  private def applyColors(source: String, lexerTokens: ArraySeq[Token], semanticTokens: ArraySeq[SemanticToken], startLine: Int, endLine: Int)(implicit fmt: Formatter): String = {
+  private def applyColors(
+    source: String,
+    lexerTokens: ArraySeq[Token],
+    semanticTokens: ArraySeq[SemanticToken],
+    startLine: Int,
+    endLine: Int
+  )(implicit fmt: Formatter): String = {
     // Compute substring boundaries
     val startOffset = lineOffset(source, startLine)
     val endOffset = lineOffset(source, endLine)
@@ -177,7 +189,11 @@ object Highlighter {
     *   buildTokenMap(List(SemanticToken(...)), 5, 6) = Map((5, 10) -> Variable)
     * }}}
     */
-  private def buildSemanticTokenIndex(tokens: ArraySeq[SemanticToken], startLine: Int, endLine: Int): Map[(Int, Int), SemanticTokenType] = {
+  private def buildSemanticTokenIndex(
+    tokens: ArraySeq[SemanticToken],
+    startLine: Int,
+    endLine: Int
+  ): Map[(Int, Int), SemanticTokenType] = {
     val m = mutable.Map.empty[(Int, Int), SemanticTokenType]
     for (t <- tokens) {
       if (startLine <= t.loc.startLine && t.loc.startLine < endLine) {
@@ -238,6 +254,7 @@ object Highlighter {
   private sealed trait Coloring
 
   private object Coloring {
+
     /**
       * No syntax highlighting - render plain text.
       */

@@ -1,12 +1,13 @@
 mod TestFromJava {
 
-    use Assert.{assertTrue, assertEq};
-    import java.util.{Map => JMap};
-    import java.util.{Set => JSet};
-    import java.util.{List => JList};
-    import java.lang.{String => JString};
-    import java.math.BigInteger;
-    import java.math.BigDecimal;
+    use Assert.{assertTrue, assertEq}
+
+    import java.util.{Map => JMap}
+    import java.util.{Set => JSet}
+    import java.util.{List => JList}
+    import java.lang.{String => JString}
+    import java.math.BigInteger
+    import java.math.BigDecimal
 
     /////////////////////////////////////////////////////////////////////////////
     // Int8                                                                    //

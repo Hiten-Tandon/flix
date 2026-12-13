@@ -10,7 +10,10 @@ import ca.uwaterloo.flix.language.ast.shared.EffSymOrRigidVar.{Eff, RigidVar}
 import ca.uwaterloo.flix.language.ast.shared.{EffSymOrRigidVar, RegionScope}
 import ca.uwaterloo.flix.language.errors.TypeError
 import ca.uwaterloo.flix.language.ast.{Rigidity, RigidityEnv, SourceLocation, Symbol, Type, TypeConstructor}
-import ca.uwaterloo.flix.language.phase.typer.EffectProvenance.Vertex.{ArgVertex, CstVertex, IOVertex, PureExplicitVertex, PureImplicitVertex, RigidVarVertex, SignatureVertex, VarVertex, sameType, symbol}
+import ca.uwaterloo.flix.language.phase.typer.EffectProvenance.Vertex.{
+  ArgVertex, CstVertex, IOVertex, PureExplicitVertex, PureImplicitVertex, RigidVarVertex, SignatureVertex, VarVertex,
+  sameType, symbol
+}
 import ca.uwaterloo.flix.language.phase.typer.EffectProvenance.NodeType.{ArgNode, IntermediateNode, SinkNode}
 import ca.uwaterloo.flix.language.phase.typer.TypeConstraint.EffConflicted
 
@@ -24,6 +27,7 @@ import ca.uwaterloo.flix.language.phase.typer.TypeConstraint.EffConflicted
   * It generates lists of all paths from some effect flowing into another (conflicting) effect.
   */
 object EffectProvenance {
+
   /**
     * Represents a directed edge in the effect constraint graph.
     */
@@ -77,10 +81,13 @@ object EffectProvenance {
     * @return the set of (vertex, location) pairs associated with the given vertex,
     *         or the empty set if no entry matches
     */
-  private def lookupVertex(vertex: Vertex, lattice: Map[Vertex, Set[(Vertex, SourceLocation)]]): Set[(Vertex, SourceLocation)] = {
+  private def lookupVertex(
+    vertex: Vertex,
+    lattice: Map[Vertex, Set[(Vertex, SourceLocation)]]
+  ): Set[(Vertex, SourceLocation)] = {
     lattice.foldLeft(Set.empty[(Vertex, SourceLocation)]) {
-      case (acc, (arg@ArgVertex(_, _), s)) => if (arg.lookup(vertex).isDefined) s else acc
-      case (acc, (v, xs))                  => if (v == vertex) xs else acc
+      case (acc, (arg @ ArgVertex(_, _), s)) => if (arg.lookup(vertex).isDefined) s else acc
+      case (acc, (v, xs)) => if (v == vertex) xs else acc
     }
   }
 
@@ -109,10 +116,12 @@ object EffectProvenance {
   sealed trait Vertex
 
   object Vertex {
+
     /**
       * Represents the effects defined in a function signature's argument
       */
     case class ArgVertex(argEff: List[Vertex], loc: SourceLocation) extends Vertex {
+
       /**
         * Lookup method which deconstructs an argvertex with a special case for argvertex
         * if @vertex is an ArgVertex then, lookup attempts to find a vertex in argEff which is contained in @vertex
@@ -236,7 +245,10 @@ object EffectProvenance {
     * @param constrs0 the list of type constraints to analyze
     * @return a list of conflicts if conflicts could be found, None otherwise
     */
-  def getErrors(constrs0: List[TypeConstraint])(implicit scope: RegionScope, renv: RigidityEnv): Option[List[EffConflicted]] = {
+  def getErrors(constrs0: List[TypeConstraint])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): Option[List[EffConflicted]] = {
     val graph = buildGraph(constrs0)
     graph.flatMap(analysis)
   }
@@ -292,7 +304,10 @@ object EffectProvenance {
     * @param constraints the type constraints to analyze
     * @return Some(graph) if one or more edges could be created, otherwise None
     */
-  private def buildGraph(constraints: List[TypeConstraint])(implicit scope: RegionScope, renv: RigidityEnv): Option[Graph] = {
+  private def buildGraph(constraints: List[TypeConstraint])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): Option[Graph] = {
     var flow: List[Edge] = List()
     var v: Set[Vertex] = Set.empty
 
@@ -321,7 +336,14 @@ object EffectProvenance {
       * Adds the edges under which the effect `tpe2`, as a node of type `nt2`, flows into the effect
       * `tpe1`, as a node of type `nt1`. The vertices are located at `loc` and the edges at `prov.loc`.
       */
-    def addEdgesAs(tpe1: Type, tpe2: Type, nt1: NodeType, nt2: NodeType, loc: SourceLocation, prov: TypeConstraint.Provenance): Unit = {
+    def addEdgesAs(
+      tpe1: Type,
+      tpe2: Type,
+      nt1: NodeType,
+      nt2: NodeType,
+      loc: SourceLocation,
+      prov: TypeConstraint.Provenance
+    ): Unit = {
       val v1 = toVertex(tpe1, loc, nt1)
       val v2 = toVertex(tpe2, loc, nt2)
       (v1, v2) match {
@@ -341,9 +363,9 @@ object EffectProvenance {
       case TypeConstraint.SubEff(eff1, eff2, prov) =>
         val flexibleUpperBound = eff2 match {
           case Type.Var(sym, _) => renv.get(sym) match {
-            case Rigidity.Flexible => true
-            case Rigidity.Rigid => false
-          }
+              case Rigidity.Flexible => true
+              case Rigidity.Rigid => false
+            }
           case _ => false
         }
         if (flexibleUpperBound) {
@@ -437,13 +459,39 @@ object EffectProvenance {
     case _ =>
       val prov = ys.sortBy(_._2).lastOption.map(_._2)
 
-      val errOpt = (v: (Vertex, SourceLocation)) => v match {
-        case (PureImplicitVertex(_), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(xs.flatMap(Vertex.symbol), Nil, prov.getOrElse(provLoc), aLoc, provLoc)))
-        case (IOVertex(loc), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(xs.flatMap(Vertex.symbol), List(Eff(Symbol.IO)), prov.getOrElse(provLoc), aLoc, loc)))
-        case (CstVertex(sym, loc), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(xs.flatMap(Vertex.symbol), List(Eff(sym)), prov.getOrElse(provLoc), aLoc, loc)))
-        case (RigidVarVertex(sym, loc), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(xs.flatMap(Vertex.symbol), List(RigidVar(sym)), loc, aLoc, provLoc)))
-        case _ => None
-      }
+      val errOpt = (v: (Vertex, SourceLocation)) =>
+        v match {
+          case (PureImplicitVertex(_), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(
+              xs.flatMap(Vertex.symbol),
+              Nil,
+              prov.getOrElse(provLoc),
+              aLoc,
+              provLoc
+            )))
+          case (IOVertex(loc), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(
+              xs.flatMap(Vertex.symbol),
+              List(Eff(Symbol.IO)),
+              prov.getOrElse(provLoc),
+              aLoc,
+              loc
+            )))
+          case (CstVertex(sym, loc), provLoc) => Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(
+              xs.flatMap(Vertex.symbol),
+              List(Eff(sym)),
+              prov.getOrElse(provLoc),
+              aLoc,
+              loc
+            )))
+          case (RigidVarVertex(sym, loc), provLoc) =>
+            Some(TypeConstraint.EffConflicted(TypeError.ArgumentGivenWrongEffect(
+              xs.flatMap(Vertex.symbol),
+              List(RigidVar(sym)),
+              loc,
+              aLoc,
+              provLoc
+            )))
+          case _ => None
+        }
 
       // checks if arguments are used on the right hand side
       val a = !xs.forall(e => ys.exists(i => sameType(e, i._1)))
@@ -467,12 +515,16 @@ object EffectProvenance {
     * @param sink   the `PureImplicitVertex` representing the implicitly-pure declaration
     * @return `Some(error)` if the combination is a known implicit-pure conflict, `None` otherwise
     */
-  private def mkImplicitPureError(source: Vertex, sink: Vertex, provLoc: SourceLocation): Option[EffConflicted] = (source, sink) match {
-    case (IOVertex(_), PureImplicitVertex(loc2)) => Some(TypeConstraint.EffConflicted(TypeError.ImplicitlyPureFunctionUsesIO(loc2, provLoc)))
-    case (CstVertex(sym, _), PureImplicitVertex(loc2)) => Some(TypeConstraint.EffConflicted(TypeError.ImplicitlyPureFunctionUsesEffect(Eff(sym), loc2, provLoc)))
-    case (RigidVarVertex(sym1, loc1), PureImplicitVertex(loc2)) => Some(TypeConstraint.EffConflicted(TypeError.ImplicitlyPureFunctionUsesEffect(RigidVar(sym1), loc2, loc1)))
-    case _ => None
-  }
+  private def mkImplicitPureError(source: Vertex, sink: Vertex, provLoc: SourceLocation): Option[EffConflicted] =
+    (source, sink) match {
+      case (IOVertex(_), PureImplicitVertex(loc2)) =>
+        Some(TypeConstraint.EffConflicted(TypeError.ImplicitlyPureFunctionUsesIO(loc2, provLoc)))
+      case (CstVertex(sym, _), PureImplicitVertex(loc2)) =>
+        Some(TypeConstraint.EffConflicted(TypeError.ImplicitlyPureFunctionUsesEffect(Eff(sym), loc2, provLoc)))
+      case (RigidVarVertex(sym1, loc1), PureImplicitVertex(loc2)) =>
+        Some(TypeConstraint.EffConflicted(TypeError.ImplicitlyPureFunctionUsesEffect(RigidVar(sym1), loc2, loc1)))
+      case _ => None
+    }
 
   /**
     * Produces an error when an explicitly-pure function body performs an effectful operation.
@@ -485,12 +537,16 @@ object EffectProvenance {
     * @param sink   the `PureExplicitVertex` representing the `{}` annotation
     * @return `Some(error)` if the combination is a known explicit-pure conflict, `None` otherwise
     */
-  private def mkExplicitPureError(source: Vertex, sink: Vertex, provLoc: SourceLocation): Option[EffConflicted] = (source, sink) match {
-    case (IOVertex(_), PureExplicitVertex(loc2)) => Some(TypeConstraint.EffConflicted(TypeError.ExplicitlyPureFunctionUsesIO(loc2, provLoc)))
-    case (CstVertex(sym, _), PureExplicitVertex(loc2)) => Some(TypeConstraint.EffConflicted(TypeError.ExplicitlyPureFunctionUsesEffect(Eff(sym), loc2, provLoc)))
-    case (RigidVarVertex(sym1, loc1), PureExplicitVertex(loc2)) => Some(TypeConstraint.EffConflicted(TypeError.ExplicitlyPureFunctionUsesEffect(RigidVar(sym1), loc2, loc1)))
-    case _ => None
-  }
+  private def mkExplicitPureError(source: Vertex, sink: Vertex, provLoc: SourceLocation): Option[EffConflicted] =
+    (source, sink) match {
+      case (IOVertex(_), PureExplicitVertex(loc2)) =>
+        Some(TypeConstraint.EffConflicted(TypeError.ExplicitlyPureFunctionUsesIO(loc2, provLoc)))
+      case (CstVertex(sym, _), PureExplicitVertex(loc2)) =>
+        Some(TypeConstraint.EffConflicted(TypeError.ExplicitlyPureFunctionUsesEffect(Eff(sym), loc2, provLoc)))
+      case (RigidVarVertex(sym1, loc1), PureExplicitVertex(loc2)) =>
+        Some(TypeConstraint.EffConflicted(TypeError.ExplicitlyPureFunctionUsesEffect(RigidVar(sym1), loc2, loc1)))
+      case _ => None
+    }
 
   /**
     * Produces an `EffectfulFunctionUsesOtherEffect` error for a signature with multiple effects
@@ -504,10 +560,26 @@ object EffectProvenance {
     * @param provLoc  the source location of the provenance (where the conflict originates)
     * @return `Some(error)` if the sink is a recognized concrete effect, `None` otherwise
     */
-  private def mkEffectfulErrorBySource(source: Vertex, symList: List[EffSymOrRigidVar], lhsLoc: SourceLocation, provLoc: SourceLocation): Option[EffConflicted] = source match {
-    case IOVertex(_) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(symList, Eff(Symbol.IO), lhsLoc, provLoc)))
-    case CstVertex(sym, _) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(symList, Eff(sym), lhsLoc, provLoc)))
-    case RigidVarVertex(sym, _) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(symList, RigidVar(sym), lhsLoc, provLoc)))
+  private def mkEffectfulErrorBySource(
+    source: Vertex,
+    symList: List[EffSymOrRigidVar],
+    lhsLoc: SourceLocation,
+    provLoc: SourceLocation
+  ): Option[EffConflicted] = source match {
+    case IOVertex(_) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(
+        symList,
+        Eff(Symbol.IO),
+        lhsLoc,
+        provLoc
+      )))
+    case CstVertex(sym, _) =>
+      Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(symList, Eff(sym), lhsLoc, provLoc)))
+    case RigidVarVertex(sym, _) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(
+        symList,
+        RigidVar(sym),
+        lhsLoc,
+        provLoc
+      )))
     case _ => None
 
   }
@@ -525,13 +597,30 @@ object EffectProvenance {
     * @return `Some(error)` if both vertices are recognized concrete effects, `None` otherwise
     */
   private def mkEffectfulErrorBySink(sink: Vertex, source: Vertex, provLoc: SourceLocation): Option[EffConflicted] = {
-    symbol(source).flatMap(sourceSym => sink match {
-      case CstVertex(sym2, loc2) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(List(Eff(sym2)), sourceSym, loc2, provLoc)))
-      case IOVertex(loc2) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(List(Eff(Symbol.IO)), sourceSym, loc2, provLoc)))
-      case RigidVarVertex(sym, loc2) =>  Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(List(RigidVar(sym)), sourceSym, loc2, provLoc)))
-      case _ => None
+    symbol(source).flatMap(sourceSym =>
+      sink match {
+        case CstVertex(sym2, loc2) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(
+            List(Eff(sym2)),
+            sourceSym,
+            loc2,
+            provLoc
+          )))
+        case IOVertex(loc2) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(
+            List(Eff(Symbol.IO)),
+            sourceSym,
+            loc2,
+            provLoc
+          )))
+        case RigidVarVertex(sym, loc2) => Some(TypeConstraint.EffConflicted(TypeError.EffectfulFunctionUsesOtherEffect(
+            List(RigidVar(sym)),
+            sourceSym,
+            loc2,
+            provLoc
+          )))
+        case _ => None
 
-    })
+      }
+    )
   }
 
   /**
@@ -544,7 +633,8 @@ object EffectProvenance {
   private def mkUnusedError(sink: Vertex): Option[EffConflicted] = sink match {
     case IOVertex(loc) => Some(TypeConstraint.EffConflicted(TypeError.UnusedEffectInSignature(Eff(Symbol.IO), loc)))
     case CstVertex(sym, loc) => Some(TypeConstraint.EffConflicted(TypeError.UnusedEffectInSignature(Eff(sym), loc)))
-    case RigidVarVertex(sym, loc) => Some(TypeConstraint.EffConflicted(TypeError.UnusedEffectInSignature(RigidVar(sym), loc)))
+    case RigidVarVertex(sym, loc) =>
+      Some(TypeConstraint.EffConflicted(TypeError.UnusedEffectInSignature(RigidVar(sym), loc)))
     case _ => None
 
   }
@@ -599,7 +689,12 @@ object EffectProvenance {
     * @param lhsLoc  the source location of the signature declaration
     * @return a list of `EffConflicted` errors (may be empty)
     */
-  private def mkSignatureErrors(lhs: List[Vertex], rhs: List[(Vertex, SourceLocation)], symList: List[EffSymOrRigidVar], lhsLoc: SourceLocation) = {
+  private def mkSignatureErrors(
+    lhs: List[Vertex],
+    rhs: List[(Vertex, SourceLocation)],
+    symList: List[EffSymOrRigidVar],
+    lhsLoc: SourceLocation
+  ) = {
     val unused = findUnused(lhs, rhs)
     val e1: List[EffConflicted] = if (unused.nonEmpty) unused.flatMap(mkUnusedError) else Nil
 
@@ -607,7 +702,7 @@ object EffectProvenance {
     val undefined = findUndeclared(lhs, rhs)
     val e2: List[EffConflicted] =
       if (undefined.nonEmpty)
-        undefined.flatMap{case (e, provLoc) => mkEffectfulErrorBySource(e, symList, lhsLoc, provLoc)}
+        undefined.flatMap { case (e, provLoc) => mkEffectfulErrorBySource(e, symList, lhsLoc, provLoc) }
       else Nil
     e1 ++ e2
   }
@@ -629,18 +724,19 @@ object EffectProvenance {
   private def mkErrors(sink: Vertex, incoming: Set[(Vertex, SourceLocation)]): List[EffConflicted] = {
     (sink, incoming.toList) match {
       case (ArgVertex(xs, aLoc), ys) => mkArgErrors(xs, ys, aLoc)
-      case (s@SignatureVertex(xs, sigLoc), ys) => xs match {
-        case Nil => Nil
-        case x :: Nil =>
-          val xUnused = findUnused(List(x), ys).nonEmpty
-          if (xUnused) mkUnusedError(x).toList ::: mkErrors(x, ys.toSet)
-          else mkErrors(x, ys.toSet)
-        case _ => mkSignatureErrors(xs, ys, s.symbols, sigLoc)
-      }
+      case (s @ SignatureVertex(xs, sigLoc), ys) => xs match {
+          case Nil => Nil
+          case x :: Nil =>
+            val xUnused = findUnused(List(x), ys).nonEmpty
+            if (xUnused) mkUnusedError(x).toList ::: mkErrors(x, ys.toSet)
+            else mkErrors(x, ys.toSet)
+          case _ => mkSignatureErrors(xs, ys, s.symbols, sigLoc)
+        }
       case (x, ys) => ys.filter(e => !sameType(x, e._1)).flatMap { case (y, provLoc) =>
-        val a = mkEffectfulErrorBySink(x, y, provLoc) :: mkExplicitPureError(y, x, provLoc) :: mkImplicitPureError(y, x, provLoc) :: Nil
-        a.flatten
-      }
+          val a = mkEffectfulErrorBySink(x, y, provLoc) :: mkExplicitPureError(y, x, provLoc) ::
+            mkImplicitPureError(y, x, provLoc) :: Nil
+          a.flatten
+        }
     }
   }
 
@@ -669,22 +765,29 @@ object EffectProvenance {
     * @param vtpe     the role this type plays in the constraint graph
     * @return the list of vertices representing this type's effects
     */
-  private def toVertex(tpe: Type, constLoc: SourceLocation, vtpe: NodeType)(implicit scope: RegionScope, renv: RigidityEnv): List[Vertex] = {
+  private def toVertex(tpe: Type, constLoc: SourceLocation, vtpe: NodeType)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): List[Vertex] = {
 
-    def toVerticesFromType(tpe: Type, constLoc: SourceLocation)(implicit scope: RegionScope, renv: RigidityEnv): List[Vertex] = tpe match {
+    def toVerticesFromType(tpe: Type, constLoc: SourceLocation)(implicit
+      scope: RegionScope,
+      renv: RigidityEnv
+    ): List[Vertex] = tpe match {
       case Type.Var(sym, loc) => renv.get(sym) match {
-        case Rigidity.Flexible => List(VarVertex(sym))
-        case Rigidity.Rigid => List(RigidVarVertex(sym, loc))
-      }
-      case Type.Cst(tc, loc) => tc match {
-        case TypeConstructor.Pure => if (loc.isReal) List(PureExplicitVertex(loc)) else List(PureImplicitVertex(constLoc))
-        case TypeConstructor.Effect(sym, _) => sym match {
-          case Symbol.IO => List(IOVertex(loc))
-          case Symbol.Debug => Nil
-          case eff => List(CstVertex(eff, loc))
+          case Rigidity.Flexible => List(VarVertex(sym))
+          case Rigidity.Rigid => List(RigidVarVertex(sym, loc))
         }
-        case _ => List()
-      }
+      case Type.Cst(tc, loc) => tc match {
+          case TypeConstructor.Pure =>
+            if (loc.isReal) List(PureExplicitVertex(loc)) else List(PureImplicitVertex(constLoc))
+          case TypeConstructor.Effect(sym, _) => sym match {
+              case Symbol.IO => List(IOVertex(loc))
+              case Symbol.Debug => Nil
+              case eff => List(CstVertex(eff, loc))
+            }
+          case _ => List()
+        }
 
       /**
         * The basic pattern for an apply:
@@ -699,10 +802,12 @@ object EffectProvenance {
         *   Op
         */
       // A heap effect, e.g. `Read[r]`, is a constant. Its region is not tracked here.
-      case Type.Apply(Type.Cst(TypeConstructor.Effect(sym, _), loc), _, _) if Symbol.isHeapEff(sym) => List(CstVertex(sym, loc))
+      case Type.Apply(Type.Cst(TypeConstructor.Effect(sym, _), loc), _, _) if Symbol.isHeapEff(sym) =>
+        List(CstVertex(sym, loc))
 
       case Type.Apply(tpe1, tpe2, _) => (tpe1, tpe2) match {
-        /**
+
+          /**
           * The "leaf" pattern :
           *           .
           *          / \
@@ -714,21 +819,21 @@ object EffectProvenance {
           *    |
           *   Op
           */
-        case (Type.Apply(Type.Cst(tc, _), v1@Type.Var(_, _), _), v2@Type.Var(_, _)) => tc match {
-          case TypeConstructor.Union => toVerticesFromType(v1, constLoc) ::: toVerticesFromType(v2, constLoc)
-          case _ => List()
-        }
-        case (Type.Apply(Type.Cst(tc, _), cst@Type.Cst(_, _), _), v@Type.Var(_, _)) => tc match {
-          case TypeConstructor.Union => toVerticesFromType(cst, constLoc) ::: toVerticesFromType(v, constLoc)
-          case _ => List()
-        }
+          case (Type.Apply(Type.Cst(tc, _), v1 @ Type.Var(_, _), _), v2 @ Type.Var(_, _)) => tc match {
+              case TypeConstructor.Union => toVerticesFromType(v1, constLoc) ::: toVerticesFromType(v2, constLoc)
+              case _ => List()
+            }
+          case (Type.Apply(Type.Cst(tc, _), cst @ Type.Cst(_, _), _), v @ Type.Var(_, _)) => tc match {
+              case TypeConstructor.Union => toVerticesFromType(cst, constLoc) ::: toVerticesFromType(v, constLoc)
+              case _ => List()
+            }
 
-        case (Type.Apply(Type.Cst(tc, _), x@Type.Cst(_, _), _), y@Type.Cst(_, _)) => tc match {
-          case TypeConstructor.Union => toVerticesFromType(x, constLoc) ::: toVerticesFromType(y, constLoc)
-          case _ => List()
-        }
+          case (Type.Apply(Type.Cst(tc, _), x @ Type.Cst(_, _), _), y @ Type.Cst(_, _)) => tc match {
+              case TypeConstructor.Union => toVerticesFromType(x, constLoc) ::: toVerticesFromType(y, constLoc)
+              case _ => List()
+            }
 
-        /**
+          /**
           * The pattern where the right-hand side is nested :
           *           .
           *          / \
@@ -740,19 +845,19 @@ object EffectProvenance {
           *    |
           *   Op
           */
-        case (Type.Apply(Type.Cst(tc, _), v@Type.Var(_, _), _), Type.Apply(_, _, _)) =>
-          tc match {
-            case TypeConstructor.Union => toVerticesFromType(v, constLoc) ::: toVerticesFromType(tpe2, constLoc)
-            case _ => List()
-          }
+          case (Type.Apply(Type.Cst(tc, _), v @ Type.Var(_, _), _), Type.Apply(_, _, _)) =>
+            tc match {
+              case TypeConstructor.Union => toVerticesFromType(v, constLoc) ::: toVerticesFromType(tpe2, constLoc)
+              case _ => List()
+            }
 
-        case (Type.Apply(Type.Cst(tc, _), v@Type.Var(_, _), _), cst@Type.Cst(_, _)) =>
-          tc match {
-            case TypeConstructor.Union =>  toVerticesFromType(v, constLoc) ::: toVerticesFromType(cst, constLoc)
-            case _ => List()
-          }
+          case (Type.Apply(Type.Cst(tc, _), v @ Type.Var(_, _), _), cst @ Type.Cst(_, _)) =>
+            tc match {
+              case TypeConstructor.Union => toVerticesFromType(v, constLoc) ::: toVerticesFromType(cst, constLoc)
+              case _ => List()
+            }
 
-        /**
+          /**
           * The pattern where the left-hand side is nested :
           *           .
           *          / \
@@ -764,32 +869,33 @@ object EffectProvenance {
           *    |       ...
           *   Op
           */
-        case (Type.Apply(Type.Cst(tc, _), nested@Type.Apply(_, _, _), _), v@Type.Var(_, _)) =>
-          tc match {
-            case TypeConstructor.Union => toVerticesFromType(v, constLoc) ::: toVerticesFromType(nested, constLoc)
-            case _ => List()
-          }
+          case (Type.Apply(Type.Cst(tc, _), nested @ Type.Apply(_, _, _), _), v @ Type.Var(_, _)) =>
+            tc match {
+              case TypeConstructor.Union => toVerticesFromType(v, constLoc) ::: toVerticesFromType(nested, constLoc)
+              case _ => List()
+            }
 
-        case (Type.Apply(Type.Cst(tc, _), nested@Type.Apply(_, _, _), _), cst@Type.Cst(_, _)) =>
-          tc match {
-            case TypeConstructor.Union => toVerticesFromType(cst, constLoc) ::: toVerticesFromType(nested, constLoc)
-            case _ => List()
-          }
+          case (Type.Apply(Type.Cst(tc, _), nested @ Type.Apply(_, _, _), _), cst @ Type.Cst(_, _)) =>
+            tc match {
+              case TypeConstructor.Union => toVerticesFromType(cst, constLoc) ::: toVerticesFromType(nested, constLoc)
+              case _ => List()
+            }
 
-        case (Type.Apply(Type.Cst(tc, _), cst@Type.Cst(_, _), _), nested@Type.Apply(_, _, _)) =>
-          tc match {
-            case TypeConstructor.Union => toVerticesFromType(cst, constLoc) ::: toVerticesFromType(nested, constLoc)
-            case _ => List()
-          }
+          case (Type.Apply(Type.Cst(tc, _), cst @ Type.Cst(_, _), _), nested @ Type.Apply(_, _, _)) =>
+            tc match {
+              case TypeConstructor.Union => toVerticesFromType(cst, constLoc) ::: toVerticesFromType(nested, constLoc)
+              case _ => List()
+            }
 
-        case (Type.Apply(Type.Cst(tc, _), nested1@Type.Apply(_, _, _), _), nested2@Type.Apply(_, _, _)) =>
-          tc match {
-            case TypeConstructor.Union => toVerticesFromType(nested1, constLoc) ::: toVerticesFromType(nested2, constLoc)
-            case _ => List()
-          }
+          case (Type.Apply(Type.Cst(tc, _), nested1 @ Type.Apply(_, _, _), _), nested2 @ Type.Apply(_, _, _)) =>
+            tc match {
+              case TypeConstructor.Union => toVerticesFromType(nested1, constLoc) :::
+                  toVerticesFromType(nested2, constLoc)
+              case _ => List()
+            }
 
-        case _ => List()
-      }
+          case _ => List()
+        }
       case _ => List()
     }
 

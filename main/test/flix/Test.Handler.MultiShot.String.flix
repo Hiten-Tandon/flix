@@ -1,6 +1,6 @@
 mod Test.Handler.MultiShot.String {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: String): String

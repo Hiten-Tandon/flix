@@ -191,7 +191,8 @@ class TestJavaMemberResolver extends AnyFunSuite {
       JavaMemberResolver.methods(owner, "asList", arguments, static = true) match {
         case Ok(methods) =>
           assert(methods.map(_.ref.owner) == List(owner))
-          assert(methods.map(_.ref.descriptor) == List(MethodTypeDesc.ofDescriptor("([Ljava/lang/Object;)Ljava/util/List;")))
+          assert(methods.map(_.ref.descriptor) ==
+            List(MethodTypeDesc.ofDescriptor("([Ljava/lang/Object;)Ljava/util/List;")))
         case Err(error) => fail(error.toString)
       }
     } finally flix.close()
@@ -208,9 +209,12 @@ class TestJavaMemberResolver extends AnyFunSuite {
   // --- overridableMethods ---
 
   /** Returns the overridable methods of `owner` named `name` with the given erased parameter descriptors. */
-  private def overridable(owner: ClassDesc, name: String, parameters: ClassDesc*)(implicit flix: Flix): List[JavaMethod] =
+  private def overridable(owner: ClassDesc, name: String, parameters: ClassDesc*)(implicit
+    flix: Flix
+  ): List[JavaMethod] =
     JavaMemberResolver.overridableMethods(owner) match {
-      case Ok(methods) => methods.filter(m => m.ref.name == name && m.ref.descriptor.parameterList().asScala.toList == parameters.toList)
+      case Ok(methods) =>
+        methods.filter(m => m.ref.name == name && m.ref.descriptor.parameterList().asScala.toList == parameters.toList)
       case Err(error) => fail(error.toString)
     }
 
@@ -354,7 +358,8 @@ class TestJavaMemberResolver extends AnyFunSuite {
       assert(method.ref.owner == ClassDesc.of("java.lang.Comparable"))
       // The bound of T is Comparable, so the variable erases to Comparable rather than Object.
       val comparable = ClassDesc.of("java.lang.Comparable")
-      assert(method.parameterTypes == List(JavaType.Variable(JavaTypeVariable(JavaTypeVariableOwner.Class(owner), "T"), comparable)))
+      assert(method.parameterTypes ==
+        List(JavaType.Variable(JavaTypeVariable(JavaTypeVariableOwner.Class(owner), "T"), comparable)))
     } finally flix.close()
   }
 
@@ -412,7 +417,8 @@ class TestJavaMemberResolver extends AnyFunSuite {
       assert(theOverridable(owner, "protectedConcreteMethod", CD_String).isProtected)
       // Protected methods inherited from Object are overridable by a subclass.
       assert(theOverridable(owner, "clone").ref.owner == CD_Object)
-      assert(theOverridable(ClassDesc.of("java.util.AbstractList"), "removeRange", CD_int, CD_int).ref.owner == ClassDesc.of("java.util.AbstractList"))
+      assert(theOverridable(ClassDesc.of("java.util.AbstractList"), "removeRange", CD_int, CD_int).ref.owner ==
+        ClassDesc.of("java.util.AbstractList"))
     } finally flix.close()
   }
 
@@ -443,7 +449,8 @@ class TestJavaMemberResolver extends AnyFunSuite {
           val names = methods.map(_.ref.name).toSet
           assert(Set("add", "size", "toString", "getClass", "wait").subsetOf(names))
           assert(methods.forall(m => m.isPublic && !m.isStatic))
-          assert(!names.contains("clone") || methods.exists(m => m.ref.name == "clone" && m.ref.owner == ClassDesc.of("java.util.ArrayList")))
+          assert(!names.contains("clone") ||
+            methods.exists(m => m.ref.name == "clone" && m.ref.owner == ClassDesc.of("java.util.ArrayList")))
         case Err(error) => fail(error.toString)
       }
     } finally flix.close()
@@ -488,7 +495,10 @@ class TestJavaMemberResolver extends AnyFunSuite {
           assert(names.contains("valueOf") && names.contains("UTC"))
         case Err(error) => fail(error.toString)
       }
-      assert(JavaMemberResolver.staticMethods(ClassDesc.of("java.util.ArrayList")).map(_.map(_.ref.name).contains("of")) == Ok(false))
+      assert(
+        JavaMemberResolver.staticMethods(ClassDesc.of("java.util.ArrayList")).map(_.map(_.ref.name).contains("of")) ==
+          Ok(false)
+      )
       assert(JavaMemberResolver.staticMethods(CD_int) == Ok(Nil))
     } finally flix.close()
   }
@@ -497,8 +507,13 @@ class TestJavaMemberResolver extends AnyFunSuite {
     implicit val flix: Flix = new Flix
     try {
       // JarEntry inherits the constants of ZipEntry; ObjectOutputStream inherits the constants of ObjectStreamConstants.
-      assert(JavaMemberResolver.fields(ClassDesc.of("java.util.jar.JarEntry")).map(_.map(_.ref.name).contains("STORED")) == Ok(true))
-      assert(JavaMemberResolver.fields(ClassDesc.of("java.io.ObjectOutputStream")).map(_.map(_.ref.name).contains("STREAM_MAGIC")) == Ok(true))
+      assert(
+        JavaMemberResolver.fields(ClassDesc.of("java.util.jar.JarEntry")).map(_.map(_.ref.name).contains("STORED")) ==
+          Ok(true)
+      )
+      assert(JavaMemberResolver.fields(
+        ClassDesc.of("java.io.ObjectOutputStream")
+      ).map(_.map(_.ref.name).contains("STREAM_MAGIC")) == Ok(true))
       JavaMemberResolver.fields(ClassDesc.of("java.awt.Point")) match {
         case Ok(fields) =>
           assert(fields.map(_.ref.name) == List("x", "y"))

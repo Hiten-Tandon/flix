@@ -724,7 +724,6 @@ class TestTyper extends AnyFunSuite with TestUtils {
     expectError[TypeError](result)
   }
 
-
   test("Test.UnexpectedType.OpParam.01") {
     val input =
       """
@@ -737,7 +736,6 @@ class TestTyper extends AnyFunSuite with TestUtils {
     val result = check(input, Options.TestWithLibNix)
     expectError[TypeError](result)
   }
-
 
   test("Test.MismatchedEff.Apply.02") {
     val input =

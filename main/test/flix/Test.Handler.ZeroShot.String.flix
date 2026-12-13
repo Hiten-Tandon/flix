@@ -1,6 +1,6 @@
 mod Test.Handler.ZeroShot.String {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff Exc {
         def raise(): String
@@ -42,7 +42,7 @@ mod Test.Handler.ZeroShot.String {
     @Test
     def testRecursiveLetRec01(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(0)
         } with handler Exc {
@@ -53,7 +53,7 @@ mod Test.Handler.ZeroShot.String {
     @Test
     def testRecursiveLetRec02(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(1)
         } with handler Exc {
@@ -64,7 +64,7 @@ mod Test.Handler.ZeroShot.String {
     @Test
     def testRecursiveLetRec03(): Unit \ Assert =
         def f() = Exc.raise();
-        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() } ;
+        def r(x) = if (x == 0) f() else { discard r(x - 1); unreachable!() };
         let result = run {
             r(10)
         } with handler Exc {
@@ -127,8 +127,8 @@ mod Test.Handler.ZeroShot.String {
         assertEq(expected = "b", result)
 
     def f(): String \ Exc =
-         discard Exc.raise();
-         unreachable!()
+        discard Exc.raise();
+        unreachable!()
 
     def mutual1(x: Int32): String \ Exc =
         if (x == 0) f() else { discard mutual2(x - 1); unreachable!() }

@@ -1,6 +1,6 @@
 mod TestMutDisjointSets {
 
-    use Assert.{assertEq, assertTrue, assertFalse};
+    use Assert.{assertEq, assertTrue, assertFalse}
 
     @Test
     def makeSet01(): Unit \ Assert = region rc {
@@ -10,7 +10,7 @@ mod TestMutDisjointSets {
         };
         let actual =
             List.range(0, 10)
-            |> List.forAll(x -> MutDisjointSets.memberOf(x, s));
+                |> List.forAll(x -> MutDisjointSets.memberOf(x, s));
         assertTrue(actual)
     }
 
@@ -30,7 +30,7 @@ mod TestMutDisjointSets {
         MutDisjointSets.makeSets(List.range(0, 10), s);
         let actual =
             List.range(0, 10)
-            |> List.forAll(x -> MutDisjointSets.memberOf(x, s));
+                |> List.forAll(x -> MutDisjointSets.memberOf(x, s));
         assertTrue(actual)
     }
 
@@ -290,7 +290,6 @@ mod TestMutDisjointSets {
         assertTrue(MutDisjointSets.equivalent(1, 0, s))
     }
 
-
     @Test
     def equivalent01(): Unit \ Assert = region rc {
         let s = MutDisjointSets.empty(rc);
@@ -372,11 +371,12 @@ mod TestMutDisjointSets {
         MutDisjointSets.makeSets(List.range(-100, 100), s);
         let actual =
             List.range(0, 10)
-            |> List.forAll(x ->
-                List.range(0, 10)
-                |> List.filter(y -> x != y)
-                |> List.forAll(y -> not MutDisjointSets.equivalent(x, y, s))
-            );
+                |> List.forAll(
+                    x ->
+                        List.range(0, 10)
+                            |> List.filter(y -> x != y)
+                            |> List.forAll(y -> not MutDisjointSets.equivalent(x, y, s))
+                );
         assertTrue(actual)
     }
 

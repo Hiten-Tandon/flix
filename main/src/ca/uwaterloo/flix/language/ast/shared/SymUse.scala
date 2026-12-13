@@ -14,6 +14,7 @@ import ca.uwaterloo.flix.language.ast.{SourceLocation, Symbol}
 sealed trait SymUse
 
 object SymUse {
+
   /**
     * Represents a use of an associated type sym.
     */

@@ -58,27 +58,27 @@ pub mod Util.Json.JsonError {
 
     instance ToString[ParseErrorKind] {
         pub def toString(k: ParseErrorKind): String = match k {
-            case ParseErrorKind.DuplicateKey(k1)   => "duplicate key '${k1}'"
-            case ParseErrorKind.InvalidEscape(s)   => "invalid escape sequence '${s}'"
-            case ParseErrorKind.InvalidNumber(s)   => "invalid number '${s}'"
-            case ParseErrorKind.InvalidUnicode(s)  => "invalid unicode '${s}'"
-            case ParseErrorKind.MaxDepthExceeded   => "maximum nesting depth exceeded"
-            case ParseErrorKind.UnexpectedChar(c)  => "unexpected character '${c}'"
-            case ParseErrorKind.UnexpectedEof      => "unexpected end of input"
+            case ParseErrorKind.DuplicateKey(k1)  => "duplicate key '${k1}'"
+            case ParseErrorKind.InvalidEscape(s)  => "invalid escape sequence '${s}'"
+            case ParseErrorKind.InvalidNumber(s)  => "invalid number '${s}'"
+            case ParseErrorKind.InvalidUnicode(s) => "invalid unicode '${s}'"
+            case ParseErrorKind.MaxDepthExceeded  => "maximum nesting depth exceeded"
+            case ParseErrorKind.UnexpectedChar(c) => "unexpected character '${c}'"
+            case ParseErrorKind.UnexpectedEof     => "unexpected end of input"
         }
     }
 
     instance ToString[DecodeErrorKind] {
         pub def toString(k: DecodeErrorKind): String = match k {
-            case DecodeErrorKind.MissingIndex(i)   => "missing index ${i}"
-            case DecodeErrorKind.MissingKey(k1)    => "missing key '${k1}'"
-            case DecodeErrorKind.TypeMismatch(d)   => "type mismatch: expected ${d}"
+            case DecodeErrorKind.MissingIndex(i) => "missing index ${i}"
+            case DecodeErrorKind.MissingKey(k1)  => "missing key '${k1}'"
+            case DecodeErrorKind.TypeMismatch(d) => "type mismatch: expected ${d}"
         }
     }
 
     instance ToString[JsonError] {
         pub def toString(e: JsonError): String = match e {
-            case JsonError.Parse(o, k)  => "${ToString.toString(k)} at offset ${o}"
+            case JsonError.Parse(o, k) => "${ToString.toString(k)} at offset ${o}"
             case JsonError.Decode(p, k) => match steps(p) {
                 case Nil => ToString.toString(k)
                 case _   => "${ToString.toString(k)} at ${p}"
@@ -96,7 +96,7 @@ pub mod Util.Json.JsonError {
 
     instance Formattable[JsonError] {
         pub def format(e: JsonError): RichString = match e {
-            case JsonError.Parse(o, k)  =>
+            case JsonError.Parse(o, k) =>
                 Formattable.format(k) + RichString.fromString(" at offset ") + RichString.yellow(Int32.toString(o))
             case JsonError.Decode(p, k) => match steps(p) {
                 case Nil => Formattable.format(k)
@@ -127,7 +127,7 @@ pub mod Util.Json.JsonError {
     pub def prependPath(p: JsonPath, e: JsonError): JsonError = match e {
         case JsonError.Decode(p2, k) =>
             JsonError.Decode(fromList(steps(p) ::: steps(p2)), k)
-        case JsonError.Parse(_, _)  => e
+        case JsonError.Parse(_, _) => e
     }
 
 }

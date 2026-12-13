@@ -79,23 +79,58 @@ object InferredAst {
 
     case class ApplyClo(exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends ApplyExpr
 
-    case class ApplyDef(symUse: DefSymUse, exps: List[Expr], targs: List[Type], itpe: Type, tpe: Type, eff: Type, loc: SourceLocation) extends ApplyExpr
+    case class ApplyDef(
+      symUse: DefSymUse,
+      exps: List[Expr],
+      targs: List[Type],
+      itpe: Type,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends ApplyExpr
 
-    case class ApplyLocalDef(symUse: LocalDefSymUse, exps: List[Expr], arrowTpe: Type, tpe: Type, eff: Type, loc: SourceLocation) extends ApplyExpr
+    case class ApplyLocalDef(
+      symUse: LocalDefSymUse,
+      exps: List[Expr],
+      arrowTpe: Type,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends ApplyExpr
 
     case class ApplyOp(symUse: OpSymUse, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends ApplyExpr
 
-    case class ApplySig(symUse: SigSymUse, exps: List[Expr], targ: Type, targs: List[Type], itpe: Type, tpe: Type, eff: Type, loc: SourceLocation) extends ApplyExpr
+    case class ApplySig(
+      symUse: SigSymUse,
+      exps: List[Expr],
+      targ: Type,
+      targs: List[Type],
+      itpe: Type,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends ApplyExpr
 
     case class Unary(sop: SemanticOp.UnaryOp, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class Binary(sop: SemanticOp.BinaryOp, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class Binary(sop: SemanticOp.BinaryOp, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends Expr
 
     case class Let(bnd: Binder, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class LocalDef(ann: Annotations, bnd: Binder, fparams: Nel[FormalParam], exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class LocalDef(
+      ann: Annotations,
+      bnd: Binder,
+      fparams: Nel[FormalParam],
+      exp1: Expr,
+      exp2: Expr,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends Expr
 
-    case class Region(bnd: Binder, regSym: Symbol.RegionSym, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class Region(bnd: Binder, regSym: Symbol.RegionSym, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends Expr
 
     case class IfThenElse(exp1: Expr, exp2: Expr, exp3: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
@@ -107,13 +142,26 @@ object InferredAst {
 
     case class Match(exp: Expr, rules: List[MatchRule], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class RestrictableChoose(star: Boolean, exp: Expr, rules: List[RestrictableChooseRule], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class RestrictableChoose(
+      star: Boolean,
+      exp: Expr,
+      rules: List[RestrictableChooseRule],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends Expr
 
     case class ExtMatch(exp: Expr, rules: List[ExtMatchRule], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
     case class Tag(symUse: CaseSymUse, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
 
-    case class RestrictableTag(symUse: RestrictableCaseSymUse, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
+    case class RestrictableTag(
+      symUse: RestrictableCaseSymUse,
+      exps: List[Expr],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends DataExpr
 
     case class ExtTag(label: Name.Label, exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
 
@@ -121,7 +169,8 @@ object InferredAst {
 
     case class RecordSelect(exp: Expr, label: Name.Label, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
 
-    case class RecordExtend(label: Name.Label, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
+    case class RecordExtend(label: Name.Label, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends DataExpr
 
     case class RecordRestrict(label: Name.Label, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
 
@@ -139,13 +188,23 @@ object InferredAst {
       def tpe: Type = Type.Unit
     }
 
-    case class ArraySlice(exp1: Expr, exp2: Expr, exp3: Expr, exp4: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
+    case class ArraySlice(exp1: Expr, exp2: Expr, exp3: Expr, exp4: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends DataExpr
 
-    case class StructNew(sym: Symbol.StructSym, fields: List[(StructFieldSymUse, Expr)], region: Option[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
+    case class StructNew(
+      sym: Symbol.StructSym,
+      fields: List[(StructFieldSymUse, Expr)],
+      region: Option[Expr],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends DataExpr
 
-    case class StructGet(exp: Expr, symUse: StructFieldSymUse, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
+    case class StructGet(exp: Expr, symUse: StructFieldSymUse, tpe: Type, eff: Type, loc: SourceLocation)
+        extends DataExpr
 
-    case class StructPut(exp1: Expr, symUse: StructFieldSymUse, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
+    case class StructPut(exp1: Expr, symUse: StructFieldSymUse, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends DataExpr
 
     case class VectorLit(exps: List[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
 
@@ -162,7 +221,14 @@ object InferredAst {
 
     case class Force(exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends DataExpr
 
-    case class Ascribe(exp: Expr, expectedType: Option[Type], expectedEff: Option[Type], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class Ascribe(
+      exp: Expr,
+      expectedType: Option[Type],
+      expectedEff: Option[Type],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends Expr
 
     case class InstanceOf(exp: Expr, clazz: ClassDesc, loc: SourceLocation) extends Expr {
       def eff: Type = exp.eff
@@ -171,15 +237,31 @@ object InferredAst {
 
     case class CheckedCast(cast: CheckedCastType, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class UncheckedCast(exp: Expr, declaredType: Option[Type], declaredEff: Option[Type], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class UncheckedCast(
+      exp: Expr,
+      declaredType: Option[Type],
+      declaredEff: Option[Type],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends Expr
 
-    case class Unsafe(exp: Expr, runEff: Type, asEff: Option[Type], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
+    case class Unsafe(exp: Expr, runEff: Type, asEff: Option[Type], tpe: Type, eff: Type, loc: SourceLocation)
+        extends Expr
 
     case class TryCatch(exp: Expr, rules: List[CatchRule], tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
     case class Throw(exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends Expr
 
-    case class Handler(symUse: EffSymUse, rules: List[HandlerRule], bodyType: Type, bodyEff: Type, handledEff: Type, tpe: Type, loc: SourceLocation) extends Expr {
+    case class Handler(
+      symUse: EffSymUse,
+      rules: List[HandlerRule],
+      bodyType: Type,
+      bodyEff: Type,
+      handledEff: Type,
+      tpe: Type,
+      loc: SourceLocation
+    ) extends Expr {
       def eff: Type = Type.Pure
     }
 
@@ -188,40 +270,54 @@ object InferredAst {
     /**
       * A Java constructor call where `jvar` resolves to the constructor once the type constraints have been solved.
       */
-    case class InvokeConstructor(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
+    case class InvokeConstructor(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation)
+        extends JvmExpr
 
     /**
       * A Java super constructor call where `jvar` resolves to the constructor once the type constraints have been solved.
       */
-    case class InvokeSuperConstructor(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
+    case class InvokeSuperConstructor(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation)
+        extends JvmExpr
 
     /**
       * A Java method call where `jvar` resolves to the method once the type constraints have been solved.
       */
-    case class InvokeMethod(exp: Expr, exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
+    case class InvokeMethod(exp: Expr, exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation)
+        extends JvmExpr
 
     /**
       * A Java super method call where `jvar` resolves to the method once the type constraints have been solved.
       */
-    case class InvokeSuperMethod(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
+    case class InvokeSuperMethod(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation)
+        extends JvmExpr
 
     /**
       * A Java static method call where `jvar` resolves to the method once the type constraints have been solved.
       */
-    case class InvokeStaticMethod(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
+    case class InvokeStaticMethod(exps: List[Expr], jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation)
+        extends JvmExpr
 
     /**
       * A Java field read where `jvar` resolves to the field once the type constraints have been solved.
       */
     case class GetField(exp: Expr, jvar: Type.Var, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
 
-    case class PutField(field: JavaField, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
+    case class PutField(field: JavaField, exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends JvmExpr
 
     case class GetStaticField(field: JavaField, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
 
     case class PutStaticField(field: JavaField, exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends JvmExpr
 
-    case class NewObject(sym: Symbol.AnonClassSym, clazz: JClass, tpe: Type, eff: Type, constructors: List[JvmConstructor], methods: List[JvmMethod], loc: SourceLocation) extends JvmExpr
+    case class NewObject(
+      sym: Symbol.AnonClassSym,
+      clazz: JClass,
+      tpe: Type,
+      eff: Type,
+      constructors: List[JvmConstructor],
+      methods: List[JvmMethod],
+      loc: SourceLocation
+    ) extends JvmExpr
 
     case class NewChannel(exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends ChannelExpr
 
@@ -229,27 +325,65 @@ object InferredAst {
 
     case class PutChannel(exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends ChannelExpr
 
-    case class SelectChannel(rules: List[SelectChannelRule], default: Option[Expr], tpe: Type, eff: Type, loc: SourceLocation) extends ChannelExpr
+    case class SelectChannel(
+      rules: List[SelectChannelRule],
+      default: Option[Expr],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends ChannelExpr
 
     case class Spawn(exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends ChannelExpr
 
-    case class ParYield(frags: List[ParYieldFragment], exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends ChannelExpr
+    case class ParYield(frags: List[ParYieldFragment], exp: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends ChannelExpr
 
     case class FixpointConstraintSet(cs: List[Constraint], tpe: Type, loc: SourceLocation) extends FixpointExpr {
       def eff: Type = Type.Pure
     }
 
-    case class FixpointLambda(pparams: List[PredicateParam], exp: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends FixpointExpr
+    case class FixpointLambda(pparams: List[PredicateParam], exp: Expr, tpe: Type, eff: Type, loc: SourceLocation)
+        extends FixpointExpr
 
     case class FixpointMerge(exp1: Expr, exp2: Expr, tpe: Type, eff: Type, loc: SourceLocation) extends FixpointExpr
 
-    case class FixpointQueryWithProvenance(exps: List[Expr], select: Predicate.Head, withh: List[Name.Pred], tpe: Type, eff: Type, loc: SourceLocation) extends FixpointExpr
+    case class FixpointQueryWithProvenance(
+      exps: List[Expr],
+      select: Predicate.Head,
+      withh: List[Name.Pred],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends FixpointExpr
 
-    case class FixpointQueryWithSelect(exps: List[Expr], queryExp: Expr, selects: List[Expr], from: List[Predicate.Body], where: List[Expr], pred: Name.Pred, tpe: Type, eff: Type, loc: SourceLocation) extends FixpointExpr
+    case class FixpointQueryWithSelect(
+      exps: List[Expr],
+      queryExp: Expr,
+      selects: List[Expr],
+      from: List[Predicate.Body],
+      where: List[Expr],
+      pred: Name.Pred,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends FixpointExpr
 
-    case class FixpointSolveWithProject(exps: List[Expr], optPreds: Option[List[Name.Pred]], mode: SolveMode, tpe: Type, eff: Type, loc: SourceLocation) extends FixpointExpr
+    case class FixpointSolveWithProject(
+      exps: List[Expr],
+      optPreds: Option[List[Name.Pred]],
+      mode: SolveMode,
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends FixpointExpr
 
-    case class FixpointInjectInto(exps: List[Expr], predsAndArities: List[PredicateAndArity], tpe: Type, eff: Type, loc: SourceLocation) extends FixpointExpr
+    case class FixpointInjectInto(
+      exps: List[Expr],
+      predsAndArities: List[PredicateAndArity],
+      tpe: Type,
+      eff: Type,
+      loc: SourceLocation
+    ) extends FixpointExpr
 
     case class Error(m: CompilationMessage, tpe: Type, eff: Type) extends Expr {
       override def loc: SourceLocation = m.loc
@@ -274,7 +408,8 @@ object InferredAst {
 
     case class Tuple(pats: Nel[Pattern], tpe: Type, loc: SourceLocation) extends Pattern
 
-    case class Record(pats: List[Record.RecordLabelPattern], pat: Pattern, tpe: Type, loc: SourceLocation) extends Pattern
+    case class Record(pats: List[Record.RecordLabelPattern], pat: Pattern, tpe: Type, loc: SourceLocation)
+        extends Pattern
 
     object Record {
       case class RecordLabelPattern(label: Name.Label, pat: Pattern, tpe: Type, loc: SourceLocation)
@@ -298,7 +433,8 @@ object InferredAst {
 
     case class Var(bnd: Binder, tpe: Type, loc: SourceLocation) extends VarOrWild
 
-    case class Tag(symUse: RestrictableCaseSymUse, pat: List[VarOrWild], tpe: Type, loc: SourceLocation) extends RestrictableChoosePattern
+    case class Tag(symUse: RestrictableCaseSymUse, pat: List[VarOrWild], tpe: Type, loc: SourceLocation)
+        extends RestrictableChoosePattern
 
     case class Error(tpe: Type, loc: SourceLocation) extends VarOrWild with RestrictableChoosePattern
 
@@ -345,7 +481,8 @@ object InferredAst {
 
     object Head {
 
-      case class Atom(pred: Name.Pred, den: Denotation, terms: List[Expr], tpe: Type, loc: SourceLocation) extends Predicate.Head
+      case class Atom(pred: Name.Pred, den: Denotation, terms: List[Expr], tpe: Type, loc: SourceLocation)
+          extends Predicate.Head
 
     }
 
@@ -353,7 +490,15 @@ object InferredAst {
 
     object Body {
 
-      case class Atom(pred: Name.Pred, den: Denotation, polarity: Polarity, fixity: Fixity, terms: List[Pattern], tpe: Type, loc: SourceLocation) extends Predicate.Body
+      case class Atom(
+        pred: Name.Pred,
+        den: Denotation,
+        polarity: Polarity,
+        fixity: Fixity,
+        terms: List[Pattern],
+        tpe: Type,
+        loc: SourceLocation
+      ) extends Predicate.Body
 
       case class Functional(outBnds: List[Binder], exp: Expr, loc: SourceLocation) extends Predicate.Body
 
@@ -365,7 +510,12 @@ object InferredAst {
 
   case class Binder(sym: Symbol.VarSym, tpe: Type)
 
-  case class Constraint(cparams: List[ConstraintParam], head: Predicate.Head, body: List[Predicate.Body], loc: SourceLocation)
+  case class Constraint(
+    cparams: List[ConstraintParam],
+    head: Predicate.Head,
+    body: List[Predicate.Body],
+    loc: SourceLocation
+  )
 
   case class ConstraintParam(bnd: Binder, tpe: Type, loc: SourceLocation)
 
@@ -375,7 +525,15 @@ object InferredAst {
 
   case class JvmConstructor(exp: Expr, retTpe: Type, eff: Type, loc: SourceLocation)
 
-  case class JvmMethod(ann: List[JvmAnnotation], ident: Name.Ident, fparams: Nel[FormalParam], exp: Expr, retTpe: Type, eff: Type, loc: SourceLocation)
+  case class JvmMethod(
+    ann: List[JvmAnnotation],
+    ident: Name.Ident,
+    fparams: Nel[FormalParam],
+    exp: Expr,
+    retTpe: Type,
+    eff: Type,
+    loc: SourceLocation
+  )
 
   case class CatchRule(bnd: Binder, clazz: ClassDesc, exp: Expr, loc: SourceLocation)
 

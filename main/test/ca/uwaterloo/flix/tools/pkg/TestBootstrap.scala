@@ -112,7 +112,8 @@ class TestBootstrap extends AnyFunSuite {
     Bootstrap.bootstrap(p, PkgTestUtils.gitHubToken)(Formatter.getDefault, System.out).unsafeGet
 
     val stale = Lockfile(LockfileParser.parse(p.resolve(Bootstrap.PACKAGES_LOCK)).unsafeGet.packages
-      + ((PackageId(Repository.GitHub, "flix", "gone"), SemVer(9, 9, 9)) -> LockEntry(Sha256("a" * 64), Some(Sha256("b" * 64)))))
+      + ((PackageId(Repository.GitHub, "flix", "gone"), SemVer(9, 9, 9)) ->
+        LockEntry(Sha256("a" * 64), Some(Sha256("b" * 64)))))
     Files.writeString(p.resolve(Bootstrap.PACKAGES_LOCK), Lockfile.format(stale))
 
     Bootstrap.bootstrap(p, PkgTestUtils.gitHubToken)(Formatter.getDefault, System.out).unsafeGet
@@ -138,7 +139,8 @@ class TestBootstrap extends AnyFunSuite {
     // museum-clerk is built at 2.1.3. It is compared by the version it is built at.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -148,7 +150,8 @@ class TestBootstrap extends AnyFunSuite {
          |# museum reaches museum-restaurant, which has a Maven dependency.
          |"github:flix/museum" = { version = "3.0.2", security = "unrestricted" }
          |"github:flix/museum-clerk" = { version = "2.1.2", mount = "clerk" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
     val b = Bootstrap.bootstrap(p, PkgTestUtils.gitHubToken)(Formatter.getDefault, System.out).unsafeGet
 
     val bytes = new ByteArrayOutputStream()
@@ -174,10 +177,12 @@ class TestBootstrap extends AnyFunSuite {
     val p = mkProjectWithDependency()
     // A manifest declares only what is read, so a comment is the one thing in it that the
     // package manager does not model.
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""${Files.readString(p.resolve(Bootstrap.FLIX_TOML))}
          |# The clerk of the museum.
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     val added = PackageId(Repository.GitHub, "flix", "museum-giftshop")
     install(p, s"flix/${added.name}@2.0.2").unsafeGet
@@ -205,7 +210,8 @@ class TestBootstrap extends AnyFunSuite {
     Bootstrap.init(p)(System.out)
     install(p, "flix/museum-giftshop").unsafeGet
 
-    val versions = GitHub.getReleaseVersions(GitHub.Project("flix", "museum-giftshop"), PkgTestUtils.gitHubToken).unsafeGet
+    val versions =
+      GitHub.getReleaseVersions(GitHub.Project("flix", "museum-giftshop"), PkgTestUtils.gitHubToken).unsafeGet
     val dep = flixDependency(p, PackageId(Repository.GitHub, "flix", "museum-giftshop"))
     assert(dep.version == versions.max)
   }
@@ -232,7 +238,8 @@ class TestBootstrap extends AnyFunSuite {
     // the install is refused before anything is -- so it only has to be declared.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -240,7 +247,8 @@ class TestBootstrap extends AnyFunSuite {
          |
          |[dependencies]
          |"github:flix/museum-giftshop" = { version = "2.0.2", mount = "MuseumClerk" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
     val before = Files.readString(p.resolve(Bootstrap.FLIX_TOML))
 
     install(p, "flix/museum-clerk@1.1.0") match {
@@ -411,7 +419,8 @@ class TestBootstrap extends AnyFunSuite {
     // museum-entrance requires rather than the one that was declared.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -420,12 +429,14 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |"$ClerkIdentifier" = { version = "$ClerkVersion", mount = "Clerk" }
          |"github:flix/museum-entrance" = { version = "2.0.2", mount = "Entrance" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     remove(p, "flix/museum-clerk").unsafeGet
 
     val manifest = ManifestParser.parse(p.resolve(Bootstrap.FLIX_TOML)).unsafeGet
-    assert(manifest.flixDependencies.map(dep => dep.id) == List(PackageId(Repository.GitHub, "flix", "museum-entrance")))
+    assert(manifest.flixDependencies.map(dep => dep.id) ==
+      List(PackageId(Repository.GitHub, "flix", "museum-entrance")))
 
     val lockfile = LockfileParser.parse(p.resolve(Bootstrap.PACKAGES_LOCK)).unsafeGet
     assert(lockfile.packages.contains((ClerkIdentifier, SemVer(2, 1, 2))))
@@ -436,7 +447,8 @@ class TestBootstrap extends AnyFunSuite {
     // what is left.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -446,7 +458,8 @@ class TestBootstrap extends AnyFunSuite {
          |"$ClerkIdentifier" = { version = "$ClerkVersion", mount = "Clerk" }
          |"github:flix/museum-entrance" = { version = "2.0.2", mount = "Entrance" }
          |"github:flix/museum-giftshop" = { version = "2.0.2", mount = "Giftshop" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     remove(p, "flix/museum-entrance", "flix/museum-giftshop").unsafeGet
 
@@ -478,7 +491,8 @@ class TestBootstrap extends AnyFunSuite {
     // it said before.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -487,7 +501,8 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |"$ClerkIdentifier" = { version = "2.1.2", mount = "Clerk", security = "paranoid" }
          |"github:flix/museum-restaurant" = { version = "2.0.2", mount = "Restaurant", security = "unrestricted" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     upgrade(p, s"flix/museum-clerk@$ClerkVersion").unsafeGet
 
@@ -498,7 +513,8 @@ class TestBootstrap extends AnyFunSuite {
 
     // The declaration is replaced where it is, and not dropped and added.
     val manifest = ManifestParser.parse(p.resolve(Bootstrap.FLIX_TOML)).unsafeGet
-    assert(manifest.flixDependencies.map(d => d.id) == List(ClerkIdentifier, PackageId(Repository.GitHub, "flix", "museum-restaurant")))
+    assert(manifest.flixDependencies.map(d => d.id) ==
+      List(ClerkIdentifier, PackageId(Repository.GitHub, "flix", "museum-restaurant")))
 
     // The new version is installed, and the lock file records it.
     assert(Files.exists(libFile(p, ClerkIdentifier, ClerkVersion, Bootstrap.EXT_FPKG)))
@@ -514,7 +530,8 @@ class TestBootstrap extends AnyFunSuite {
     val museum = PackageId(Repository.GitHub, "flix", "museum")
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -523,10 +540,14 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |# museum reaches museum-restaurant, which has a Maven dependency.
          |"$museum" = { version = "3.0.1", security = "unrestricted" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     val bytes = new ByteArrayOutputStream()
-    Bootstrap.upgrade(p, List("flix/museum"), PkgTestUtils.gitHubToken)(Formatter.NoFormatter, new PrintStream(bytes)).unsafeGet
+    Bootstrap.upgrade(p, List("flix/museum"), PkgTestUtils.gitHubToken)(
+      Formatter.NoFormatter,
+      new PrintStream(bytes)
+    ).unsafeGet
 
     val versions = GitHub.getReleaseVersions(GitHub.Project("flix", "museum"), PkgTestUtils.gitHubToken).unsafeGet
     val newestOfMajor = versions.filter(v => v.major == 3).max
@@ -544,7 +565,10 @@ class TestBootstrap extends AnyFunSuite {
     // version to pin as well as a version to raise.
     val p = mkProjectWithDependency()
     val bytes = new ByteArrayOutputStream()
-    Bootstrap.upgrade(p, List("flix/museum-clerk@2.1.2"), PkgTestUtils.gitHubToken)(Formatter.NoFormatter, new PrintStream(bytes)).unsafeGet
+    Bootstrap.upgrade(p, List("flix/museum-clerk@2.1.2"), PkgTestUtils.gitHubToken)(
+      Formatter.NoFormatter,
+      new PrintStream(bytes)
+    ).unsafeGet
 
     val dep = flixDependency(p, ClerkIdentifier)
     assert(dep.version == SemVer(2, 1, 2))
@@ -582,7 +606,8 @@ class TestBootstrap extends AnyFunSuite {
     // compatibility boundary, so museum-clerk 1.1.0 is not a version both can be given.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -591,7 +616,8 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |"$ClerkIdentifier" = { version = "$ClerkVersion", mount = "Clerk" }
          |"github:flix/museum-entrance" = { version = "2.0.2", mount = "Entrance" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
     val before = Files.readString(p.resolve(Bootstrap.FLIX_TOML))
 
     upgrade(p, "flix/museum-clerk@1.1.0") match {
@@ -608,7 +634,8 @@ class TestBootstrap extends AnyFunSuite {
     val giftshop = PackageId(Repository.GitHub, "flix", "museum-giftshop")
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -617,10 +644,15 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |"$ClerkIdentifier" = { version = "2.1.2", mount = "Clerk" }
          |"$giftshop" = { version = "2.0.2", mount = "Giftshop" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     val bytes = new ByteArrayOutputStream()
-    Bootstrap.upgrade(p, List(s"flix/museum-clerk@$ClerkVersion", "flix/museum-giftshop@2.0.2"), PkgTestUtils.gitHubToken)(Formatter.NoFormatter, new PrintStream(bytes)).unsafeGet
+    Bootstrap.upgrade(
+      p,
+      List(s"flix/museum-clerk@$ClerkVersion", "flix/museum-giftshop@2.0.2"),
+      PkgTestUtils.gitHubToken
+    )(Formatter.NoFormatter, new PrintStream(bytes)).unsafeGet
 
     assert(flixDependency(p, ClerkIdentifier).version == ClerkVersion)
     assert(flixDependency(p, giftshop).version == SemVer(2, 0, 2))
@@ -635,7 +667,8 @@ class TestBootstrap extends AnyFunSuite {
     val entrance = PackageId(Repository.GitHub, "flix", "museum-entrance")
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -644,7 +677,8 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |"$ClerkIdentifier" = { version = "1.1.0", mount = "Clerk" }
          |"$entrance" = { version = "1.2.0", mount = "Entrance" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     upgrade(p, s"flix/museum-clerk@$ClerkVersion", "flix/museum-entrance@2.0.2").unsafeGet
 
@@ -664,7 +698,8 @@ class TestBootstrap extends AnyFunSuite {
     // put back.
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -673,7 +708,8 @@ class TestBootstrap extends AnyFunSuite {
          |[dependencies]
          |"$ClerkIdentifier" = { version = "$ClerkVersion", mount = "Clerk" }
          |"github:flix/museum-entrance" = { version = "2.0.2", mount = "Entrance" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
     val before = Files.readString(p.resolve(Bootstrap.FLIX_TOML))
 
     upgrade(p, "flix/museum-entrance@2.0.1", "flix/museum-clerk@1.1.0") match {
@@ -691,7 +727,8 @@ class TestBootstrap extends AnyFunSuite {
     val museum = PackageId(Repository.GitHub, "flix", "museum")
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -701,7 +738,8 @@ class TestBootstrap extends AnyFunSuite {
          |# museum reaches museum-restaurant, which has a Maven dependency.
          |"$museum" = { version = "3.0.1", security = "unrestricted" }
          |"$ClerkIdentifier" = { version = "2.1.0", mount = "Clerk" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     val bytes = new ByteArrayOutputStream()
     Bootstrap.upgrade(p, Nil, PkgTestUtils.gitHubToken)(Formatter.NoFormatter, new PrintStream(bytes)).unsafeGet
@@ -834,7 +872,8 @@ class TestBootstrap extends AnyFunSuite {
 
     assert(
       hash1 == hash2,
-      s"Two file hashes are not same: $hash1 and $hash2")
+      s"Two file hashes are not same: $hash1 and $hash2"
+    )
   }
 
   test("build-pkg") {
@@ -880,7 +919,8 @@ class TestBootstrap extends AnyFunSuite {
 
     assert(
       hash1 == hash2,
-      s"Two file hashes are not same: $hash1 and $hash2")
+      s"Two file hashes are not same: $hash1 and $hash2"
+    )
   }
 
   test("build-pkg refuses a project that does not check") {
@@ -920,7 +960,8 @@ class TestBootstrap extends AnyFunSuite {
       fail(
         s"""build output is not as expected:
            |${buildFiles.mkString(System.lineSeparator())}
-           |""".stripMargin)
+           |""".stripMargin
+      )
     }
     Bootstrap.clean(p)
     val newBuildFiles = FileOps.getFilesIn(buildDir, Int.MaxValue)
@@ -928,7 +969,8 @@ class TestBootstrap extends AnyFunSuite {
       fail(
         s"""at least one file was not cleaned from build dir:
            |${newBuildFiles.mkString(System.lineSeparator())}
-           |""".stripMargin)
+           |""".stripMargin
+      )
     }
   }
 
@@ -960,10 +1002,12 @@ class TestBootstrap extends AnyFunSuite {
 
   test("clean-should-do-nothing-in-directory-mode") {
     val p = Files.createTempDirectory(ProjectPrefix)
-    FileOps.writeString(p.resolve("./Main.flix").normalize(),
+    FileOps.writeString(
+      p.resolve("./Main.flix").normalize(),
       """
         |def main(): Unit = ()
-        |""".stripMargin)
+        |""".stripMargin
+    )
     val buildDir = p.resolve("./build/").normalize()
     if (Files.exists(buildDir)) {
       fail("did not expected build directory to exist")
@@ -1004,7 +1048,8 @@ class TestBootstrap extends AnyFunSuite {
       case Result.Err(e: BootstrapError.FlixVersionTooOld) =>
         assert(e.required == SemVer(999, 0, 0))
         assert(e.current == SemVer.ofVersion(Version.CurrentVersion))
-      case Result.Err(e) => fail(s"Expected BootstrapError.FlixVersionTooOld, but got: ${e.message(Formatter.NoFormatter)}")
+      case Result.Err(e) =>
+        fail(s"Expected BootstrapError.FlixVersionTooOld, but got: ${e.message(Formatter.NoFormatter)}")
     }
   }
 
@@ -1077,7 +1122,8 @@ class TestBootstrap extends AnyFunSuite {
   private def mkProjectWithDependency(): Path = {
     val p = Files.createTempDirectory(ProjectPrefix)
     Bootstrap.init(p)(System.out)
-    Files.writeString(p.resolve(Bootstrap.FLIX_TOML),
+    Files.writeString(
+      p.resolve(Bootstrap.FLIX_TOML),
       s"""
          |[package]
          |version = "0.1.0"
@@ -1085,7 +1131,8 @@ class TestBootstrap extends AnyFunSuite {
          |
          |[dependencies]
          |"$ClerkIdentifier" = { version = "$ClerkVersion", mount = "Clerk" }
-         |""".stripMargin)
+         |""".stripMargin
+    )
     p
   }
 

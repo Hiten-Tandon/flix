@@ -17,15 +17,19 @@ object JarPackageManager {
     * Installs all the jar dependencies for a list of Manifests at the /lib/external directory
     * of `path` and returns a list of paths to all the dependencies.
     */
-  def installAll(manifests: List[Manifest], path: Path, token: Option[String])(implicit out: PrintStream): Result[List[Path], PackageError] = {
+  def installAll(manifests: List[Manifest], path: Path, token: Option[String])(implicit
+    out: PrintStream
+  ): Result[List[Path], PackageError] = {
     out.println("Downloading external jar dependencies...")
 
-    val allJarDeps: List[JarDependency] = manifests.foldLeft(List.empty[JarDependency])((l, m) => l ++ findJarDependencies(m))
+    val allJarDeps: List[JarDependency] =
+      manifests.foldLeft(List.empty[JarDependency])((l, m) => l ++ findJarDependencies(m))
 
     val jarPaths = allJarDeps.map(dep => {
       install(dep, path, token) match {
         case Ok(p) => p
-        case Err(e) => out.println(s"ERROR: Installation of `${dep.fileName}` from `${dep.url.toString}` failed."); return Err(e)
+        case Err(e) =>
+          out.println(s"ERROR: Installation of `${dep.fileName}` from `${dep.url.toString}` failed."); return Err(e)
       }
     })
 
@@ -44,11 +48,13 @@ object JarPackageManager {
     *
     * Returns the path to the downloaded file.
     */
-  private def install(dep: JarDependency, p: Path, token: Option[String])(implicit out: PrintStream): Result[Path, PackageError] = {
+  private def install(dep: JarDependency, p: Path, token: Option[String])(implicit
+    out: PrintStream
+  ): Result[Path, PackageError] = {
     val lib = Bootstrap.getLibraryDirectory(p)
     val dirPath = lib.resolve(DirName)
 
-    //create the directory if it does not exist
+    // create the directory if it does not exist
     Files.createDirectories(dirPath)
     val assetPath = dirPath.resolve(dep.fileName)
 

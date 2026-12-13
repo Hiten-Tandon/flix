@@ -14,7 +14,9 @@ import scala.annotation.unused
 
 object FormattingProvider {
 
-  def formatDocument(name: SourceName, @unused options: FormattingOptions)(implicit @unused flix: Flix): List[TextEdit] = {
+  def formatDocument(name: SourceName, @unused options: FormattingOptions)(implicit
+    @unused flix: Flix
+  ): List[TextEdit] = {
     val parsedAst = flix.getParsedAst
     FormatterLsp.format(parsedAst, name)
   }

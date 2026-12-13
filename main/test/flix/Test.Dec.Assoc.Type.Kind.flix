@@ -21,7 +21,6 @@ mod Test.Dec.Assoc.Type.Kind {
         pub def f(x: Int64): Vector[String] = Vector#{"${x}"}
     }
 
-
     ////////////////////////////////////////////////////////
     // Polymorphic functions using Foo                    //
     ////////////////////////////////////////////////////////
@@ -33,7 +32,6 @@ mod Test.Dec.Assoc.Type.Kind {
         Foo.f(x)
             |> f
             |> Foo.f
-
 
     ////////////////////////////////////////////////////////
     // Monomorphic functions using Foo                    //
@@ -56,7 +54,6 @@ mod Test.Dec.Assoc.Type.Kind {
     pub def twiceInt3202(x: Int32): List[String] =
         twice(List.length, x)
 
-
     // Vector
 
     pub def duplicateInt6401(x: Int64): Vector[String] =
@@ -74,7 +71,6 @@ mod Test.Dec.Assoc.Type.Kind {
 
     pub def twiceInt6402(x: Int64): Vector[String] =
         twice(Vector.length >> Int32.toInt64, x)
-
 
     ////////////////////////////////////////////////////////
     // Tests                                              //
@@ -112,7 +108,6 @@ mod Test.Dec.Assoc.Type.Kind {
     pub def testInt3208(): Unit \ Assert =
         assertEq(expected = List#{"1"}, twiceInt3202(200))
 
-
     // Vector
 
     @Test
@@ -146,6 +141,5 @@ mod Test.Dec.Assoc.Type.Kind {
     @Test
     pub def testInt6408(): Unit \ Assert =
         assertEq(expected = Vector#{"1"}, twiceInt6402(200i64))
-
 
 }

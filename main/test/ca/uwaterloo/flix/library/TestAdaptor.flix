@@ -1,6 +1,6 @@
 mod TestAdaptor {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     import java.util.Optional
     import java.util.stream.Stream
@@ -39,7 +39,7 @@ mod TestAdaptor {
     @Test
     def fromOptional01(): Unit \ Assert + IO =
         let o = Optional.empty();
-        assertEq(expected = (None : Option[String]), Adaptor.fromOptional(o))
+        assertEq(expected = (None: Option[String]), Adaptor.fromOptional(o))
 
     @Test
     def fromOptional02(): Unit \ Assert + IO =
@@ -62,7 +62,7 @@ mod TestAdaptor {
     @Test
     def fromList01(): Unit \ Assert + IO =
         let l = JList.of();
-        assertEq(expected = (List#{} : List[String]), Adaptor.fromList(l))
+        assertEq(expected = (List#{}: List[String]), Adaptor.fromList(l))
 
     @Test
     def fromList02(): Unit \ Assert + IO =
@@ -81,7 +81,7 @@ mod TestAdaptor {
     @Test
     def fromListToIterator01(): Unit \ Assert + IO = region rc {
         let l = JList.of();
-        assertEq(expected = (List#{} : List[String]), Iterator.toList(Adaptor.fromListToIterator(rc, l)))
+        assertEq(expected = (List#{}: List[String]), Iterator.toList(Adaptor.fromListToIterator(rc, l)))
     }
 
     @Test
@@ -103,7 +103,7 @@ mod TestAdaptor {
     @Test
     def fromSet01(): Unit \ Assert + IO =
         let s = JSet.of();
-        assertEq(expected = (Set#{} : Set[String]), Adaptor.fromSet(s))
+        assertEq(expected = (Set#{}: Set[String]), Adaptor.fromSet(s))
 
     @Test
     def fromSet02(): Unit \ Assert + IO =
@@ -122,7 +122,7 @@ mod TestAdaptor {
     @Test
     def fromSetToIterator01(): Unit \ Assert + IO = region rc {
         let s = JSet.of();
-        assertEq(expected = (Set#{} : Set[String]), Iterator.toSet(Adaptor.fromSetToIterator(rc, s)))
+        assertEq(expected = (Set#{}: Set[String]), Iterator.toSet(Adaptor.fromSetToIterator(rc, s)))
     }
 
     @Test
@@ -144,7 +144,7 @@ mod TestAdaptor {
     @Test
     def fromMap01(): Unit \ Assert + IO =
         let m = JMap.of();
-        assertEq(expected = (Map#{} : Map[String, String]), Adaptor.fromMap(m))
+        assertEq(expected = (Map#{}: Map[String, String]), Adaptor.fromMap(m))
 
     @Test
     def fromMap02(): Unit \ Assert + IO =
@@ -163,7 +163,7 @@ mod TestAdaptor {
     @Test
     def fromMapToIterator01(): Unit \ Assert + IO = region rc {
         let m = JMap.of();
-        assertEq(expected = (Map#{} : Map[String, String]), Iterator.toMap(Adaptor.fromMapToIterator(rc, m)))
+        assertEq(expected = (Map#{}: Map[String, String]), Iterator.toMap(Adaptor.fromMapToIterator(rc, m)))
     }
 
     @Test
@@ -186,7 +186,7 @@ mod TestAdaptor {
     def fromIterator01(): Unit \ Assert + IO = region rc {
         let iter = JList.of().iterator();
         let flixIter = Adaptor.fromIterator(rc, (Proxy.Proxy: Proxy[String]), iter);
-        assertEq(expected = (Nil : List[String]), Iterator.toList(flixIter))
+        assertEq(expected = (Nil: List[String]), Iterator.toList(flixIter))
     }
 
     @Test
@@ -195,7 +195,6 @@ mod TestAdaptor {
         let flixIter = Adaptor.fromIterator(rc, (Proxy.Proxy: Proxy[String]), iter);
         assertEq(expected = List#{"hello"}, Iterator.toList(flixIter))
     }
-
 
     @Test
     def fromIterator03(): Unit \ Assert + IO = region rc {
@@ -211,7 +210,7 @@ mod TestAdaptor {
     @Test
     def fromStreamToIterator01(): Unit \ Assert + IO = region rc {
         let s = Stream.empty();
-        assertEq(expected = (Nil : List[String]), Iterator.toList(Adaptor.fromStreamToIterator(rc, s)))
+        assertEq(expected = (Nil: List[String]), Iterator.toList(Adaptor.fromStreamToIterator(rc, s)))
     }
 
     @Test
@@ -232,19 +231,19 @@ mod TestAdaptor {
 
     @Test
     def fromCollectionToIterator01(): Unit \ Assert + IO = region rc {
-        let col = checked_cast (JList.of());
-        assertEq(expected = (Nil : List[String]), Iterator.toList(Adaptor.fromCollectionToIterator(rc, col)))
+        let col = checked_cast(JList.of());
+        assertEq(expected = (Nil: List[String]), Iterator.toList(Adaptor.fromCollectionToIterator(rc, col)))
     }
 
     @Test
     def fromCollectionToIterator02(): Unit \ Assert + IO = region rc {
-        let col = checked_cast (JList.of("hello"));
+        let col = checked_cast(JList.of("hello"));
         assertEq(expected = "hello" :: Nil, Iterator.toList(Adaptor.fromCollectionToIterator(rc, col)))
     }
 
     @Test
     def fromCollectionToIterator03(): Unit \ Assert + IO = region rc {
-        let col = checked_cast (JList.of("hello", "world"));
+        let col = checked_cast(JList.of("hello", "world"));
         assertEq(expected = "hello" :: "world" :: Nil, Iterator.toList(Adaptor.fromCollectionToIterator(rc, col)))
     }
 
@@ -334,7 +333,7 @@ mod TestAdaptor {
 
     @Test
     def toSet01(): Unit \ Assert + IO =
-        let s = Adaptor.toSet((Set#{} : Set[String]));
+        let s = Adaptor.toSet((Set#{}: Set[String]));
         assertTrue(JSet.of().equals(s))
 
     @Test
@@ -353,7 +352,7 @@ mod TestAdaptor {
 
     @Test
     def toTreeSet01(): Unit \ Assert + IO =
-        let s = Adaptor.toTreeSet((Set#{} : Set[String]));
+        let s = Adaptor.toTreeSet((Set#{}: Set[String]));
         assertTrue(new TreeSet(JList.of()).equals(s))
 
     @Test
@@ -372,7 +371,7 @@ mod TestAdaptor {
 
     @Test
     def toMap01(): Unit \ Assert + IO =
-        let m = Adaptor.toMap((Map#{} : Map[String, String]));
+        let m = Adaptor.toMap((Map#{}: Map[String, String]));
         assertTrue(JMap.of().equals(m))
 
     @Test
@@ -391,7 +390,7 @@ mod TestAdaptor {
 
     @Test
     def toTreeMap01(): Unit \ Assert + IO =
-        let m = Adaptor.toTreeMap((Map#{} : Map[String, String]));
+        let m = Adaptor.toTreeMap((Map#{}: Map[String, String]));
         assertTrue(new TreeMap(JMap.of()).equals(m))
 
     @Test

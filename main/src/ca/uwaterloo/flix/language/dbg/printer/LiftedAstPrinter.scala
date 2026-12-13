@@ -53,7 +53,8 @@ object LiftedAstPrinter {
   def print(e: LiftedAst.Expr): DocAst.Expr = e match {
     case Cst(cst, _, _) => ConstantPrinter.print(cst)
     case Var(sym, _, _) => printVarSym(sym)
-    case ApplyAtomic(op, exps, tpe, purity, _) => OpPrinter.print(op, exps.map(print), SimpleTypePrinter.print(tpe), PurityPrinter.print(purity))
+    case ApplyAtomic(op, exps, tpe, purity, _) =>
+      OpPrinter.print(op, exps.map(print), SimpleTypePrinter.print(tpe), PurityPrinter.print(purity))
     case ApplyClo(exp1, exp2, _, _, _) => DocAst.Expr.ApplyClo(print(exp1), List(print(exp2)))
     case ApplyDef(sym, args, _, _, _) => DocAst.Expr.ApplyDef(sym, args.map(print))
     case ApplyOp(sym, exps, _, _, _) => DocAst.Expr.ApplyOp(sym, exps.map(print))
@@ -64,16 +65,24 @@ object LiftedAstPrinter {
       val cs = cases.map { case (sym, body) => (DocAst.Expr.Meta(sym.toString), None, print(body)) }
       val d = (DocAst.Expr.Meta("_"), None, print(defaultExp))
       DocAst.Expr.Match(print(exp), cs :+ d)
-    case Let(sym, exp1, exp2, _, _, _) => DocAst.Expr.Let(printVarSym(sym), Some(SimpleTypePrinter.print(exp1.tpe)), print(exp1), print(exp2))
+    case Let(sym, exp1, exp2, _, _, _) =>
+      DocAst.Expr.Let(printVarSym(sym), Some(SimpleTypePrinter.print(exp1.tpe)), print(exp1), print(exp2))
     case Stm(exps, exp, _, _, _) => exps.foldRight(print(exp))((e, acc) => DocAst.Expr.Stm(print(e), acc))
     case Region(sym, exp, _, _, _) => DocAst.Expr.Region(printVarSym(sym), print(exp))
-    case TryCatch(exp, rules, _, _, _) => DocAst.Expr.TryCatch(print(exp), rules.map {
-      case LiftedAst.CatchRule(sym, clazz, rexp) => (sym, DocAst.Expr.javaClassName(clazz), print(rexp))
-    })
-    case RunWith(exp, effUse, rules, _, _, _) => DocAst.Expr.RunWithHandler(print(exp), effUse.sym, rules.map {
-      case LiftedAst.HandlerRule(symUse, fparams, body) =>
-        (symUse.sym, fparams.map(printFormalParam), print(body))
-    })
+    case TryCatch(exp, rules, _, _, _) => DocAst.Expr.TryCatch(
+        print(exp),
+        rules.map {
+          case LiftedAst.CatchRule(sym, clazz, rexp) => (sym, DocAst.Expr.javaClassName(clazz), print(rexp))
+        }
+      )
+    case RunWith(exp, effUse, rules, _, _, _) => DocAst.Expr.RunWithHandler(
+        print(exp),
+        effUse.sym,
+        rules.map {
+          case LiftedAst.HandlerRule(symUse, fparams, body) =>
+            (symUse.sym, fparams.map(printFormalParam), print(body))
+        }
+      )
     case NewObject(sym, clazz, tpe, _, constructors, methods, _) =>
       val cs = constructors.map {
         case LiftedAst.JvmConstructor(clo, retTpe, _, _) =>
@@ -81,7 +90,13 @@ object LiftedAstPrinter {
       }
       val ms = methods.map {
         case LiftedAst.JvmMethod(ann, ident, fparams, clo, retTpe, _, _, _) =>
-          DocAst.JvmMethod(ann.map(a => ClassDescs.simpleNameOf(a.clazz)), ident, fparams.map(printFormalParam), print(clo), SimpleTypePrinter.print(retTpe))
+          DocAst.JvmMethod(
+            ann.map(a => ClassDescs.simpleNameOf(a.clazz)),
+            ident,
+            fparams.map(printFormalParam),
+            print(clo),
+            SimpleTypePrinter.print(retTpe)
+          )
       }
       DocAst.Expr.NewObject(sym, DocAst.Expr.javaClassName(clazz.desc), SimpleTypePrinter.print(tpe), cs, ms)
   }

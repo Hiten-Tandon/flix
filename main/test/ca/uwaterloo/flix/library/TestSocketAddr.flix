@@ -1,6 +1,6 @@
 mod TestSocketAddr {
 
-    use Assert.{assertEq, assertNone, fail};
+    use Assert.{assertEq, assertNone, fail}
     use Net.SocketAddr
 
     @Test

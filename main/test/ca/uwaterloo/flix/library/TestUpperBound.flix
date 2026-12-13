@@ -1,7 +1,7 @@
 mod TestUpperBound {
 
-    use Assert.{assertEq};
-    use UpperBound.maxValue;
+    use Assert.{assertEq}
+    use UpperBound.maxValue
 
     @Test
     def maxValue_Unit01(): Unit \ Assert =

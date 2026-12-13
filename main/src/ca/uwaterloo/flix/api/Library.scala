@@ -36,7 +36,7 @@ object Library {
     "Reflect.flix" -> LocalResource.get("/src/library/Reflect.flix"),
     "Sub.flix" -> LocalResource.get("/src/library/Sub.flix"),
     "ToString.flix" -> LocalResource.get("/src/library/ToString.flix"),
-    "UpperBound.flix" -> LocalResource.get("/src/library/UpperBound.flix"),
+    "UpperBound.flix" -> LocalResource.get("/src/library/UpperBound.flix")
   )
 
   /**
@@ -140,17 +140,21 @@ object Library {
     "Fixpoint3/Phase/Compiler.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/Compiler.flix"),
     "Fixpoint3/Phase/Hoisting.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/Hoisting.flix"),
     "Fixpoint3/Phase/IndexSelection.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/IndexSelection.flix"),
-    "Fixpoint3/Phase/IndexSelection/AutomaticIndexSelection.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/IndexSelection/AutomaticIndexSelection.flix"),
+    "Fixpoint3/Phase/IndexSelection/AutomaticIndexSelection.flix" ->
+      LocalResource.get("/src/library/Fixpoint3/Phase/IndexSelection/AutomaticIndexSelection.flix"),
     "Fixpoint3/Phase/Lowering.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/Lowering.flix"),
-    "Fixpoint3/Phase/ProvenanceAugment.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/ProvenanceAugment.flix"),
+    "Fixpoint3/Phase/ProvenanceAugment.flix" ->
+      LocalResource.get("/src/library/Fixpoint3/Phase/ProvenanceAugment.flix"),
     "Fixpoint3/Phase/RenamePredSyms.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/RenamePredSyms.flix"),
     "Fixpoint3/Phase/Simplifier.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/Simplifier.flix"),
     "Fixpoint3/Phase/Stratifier.flix" -> LocalResource.get("/src/library/Fixpoint3/Phase/Stratifier.flix"),
     "Fixpoint3/PrecedenceGraph.flix" -> LocalResource.get("/src/library/Fixpoint3/PrecedenceGraph.flix"),
-    "Fixpoint3/PrecedenceGraph/MutGraph.flix" -> LocalResource.get("/src/library/Fixpoint3/PrecedenceGraph/MutGraph.flix"),
+    "Fixpoint3/PrecedenceGraph/MutGraph.flix" ->
+      LocalResource.get("/src/library/Fixpoint3/PrecedenceGraph/MutGraph.flix"),
     "Fixpoint3/Predicate.flix" -> LocalResource.get("/src/library/Fixpoint3/Predicate.flix"),
     "Fixpoint3/ProvenanceReconstruct.flix" -> LocalResource.get("/src/library/Fixpoint3/ProvenanceReconstruct.flix"),
-    "Fixpoint3/ProvenanceReconstruct/ProofTree.flix" -> LocalResource.get("/src/library/Fixpoint3/ProvenanceReconstruct/ProofTree.flix"),
+    "Fixpoint3/ProvenanceReconstruct/ProofTree.flix" ->
+      LocalResource.get("/src/library/Fixpoint3/ProvenanceReconstruct/ProofTree.flix"),
     "Fixpoint3/ReadWriteLock.flix" -> LocalResource.get("/src/library/Fixpoint3/ReadWriteLock.flix"),
     "Fixpoint3/Solver.flix" -> LocalResource.get("/src/library/Fixpoint3/Solver.flix"),
     "Fixpoint3/TypeInfo.flix" -> LocalResource.get("/src/library/Fixpoint3/TypeInfo.flix"),
@@ -264,7 +268,7 @@ object Library {
     "Validation.flix" -> LocalResource.get("/src/library/Validation.flix"),
     "Vector.flix" -> LocalResource.get("/src/library/Vector.flix"),
     "Witherable.flix" -> LocalResource.get("/src/library/Witherable.flix"),
-    "Writable.flix" -> LocalResource.get("/src/library/Writable.flix"),
+    "Writable.flix" -> LocalResource.get("/src/library/Writable.flix")
   )
 
 }

@@ -42,117 +42,117 @@ object OpPrinter {
     */
   def print(so: SemanticOp): String = so match {
     case BoolOp.Not |
-         Int8Op.Not |
-         Int16Op.Not |
-         Int32Op.Not |
-         Int64Op.Not => not
+        Int8Op.Not |
+        Int16Op.Not |
+        Int32Op.Not |
+        Int64Op.Not => not
     case BoolOp.And |
-         Int8Op.And |
-         Int16Op.And |
-         Int32Op.And => and
+        Int8Op.And |
+        Int16Op.And |
+        Int32Op.And => and
     case BoolOp.Or |
-         Int8Op.Or |
-         Int16Op.Or |
-         Int32Op.Or |
-         Int64Op.Or => or
+        Int8Op.Or |
+        Int16Op.Or |
+        Int32Op.Or |
+        Int64Op.Or => or
     case BoolOp.Eq |
-         Float32Op.Eq |
-         CharOp.Eq |
-         Float64Op.Eq |
-         Int8Op.Eq |
-         Int16Op.Eq |
-         Int32Op.Eq |
-         Int64Op.Eq => eq
+        Float32Op.Eq |
+        CharOp.Eq |
+        Float64Op.Eq |
+        Int8Op.Eq |
+        Int16Op.Eq |
+        Int32Op.Eq |
+        Int64Op.Eq => eq
     case BoolOp.Neq |
-         CharOp.Neq |
-         Float32Op.Neq |
-         Float64Op.Neq |
-         Int8Op.Neq |
-         Int16Op.Neq |
-         Int32Op.Neq |
-         Int64Op.Neq => neq
+        CharOp.Neq |
+        Float32Op.Neq |
+        Float64Op.Neq |
+        Int8Op.Neq |
+        Int16Op.Neq |
+        Int32Op.Neq |
+        Int64Op.Neq => neq
     case CharOp.Lt |
-         Float32Op.Lt |
-         Float64Op.Lt |
-         Int8Op.Lt |
-         Int16Op.Lt |
-         Int32Op.Lt |
-         Int64Op.Lt => lt
+        Float32Op.Lt |
+        Float64Op.Lt |
+        Int8Op.Lt |
+        Int16Op.Lt |
+        Int32Op.Lt |
+        Int64Op.Lt => lt
     case CharOp.Le |
-         Float32Op.Le |
-         Float64Op.Le |
-         Int8Op.Le |
-         Int16Op.Le |
-         Int32Op.Le |
-         Int64Op.Le => le
+        Float32Op.Le |
+        Float64Op.Le |
+        Int8Op.Le |
+        Int16Op.Le |
+        Int32Op.Le |
+        Int64Op.Le => le
     case CharOp.Gt |
-         Float32Op.Gt |
-         Float64Op.Gt |
-         Int8Op.Gt |
-         Int16Op.Gt |
-         Int32Op.Gt |
-         Int64Op.Gt => gt
+        Float32Op.Gt |
+        Float64Op.Gt |
+        Int8Op.Gt |
+        Int16Op.Gt |
+        Int32Op.Gt |
+        Int64Op.Gt => gt
     case CharOp.Ge |
-         Float32Op.Ge |
-         Float64Op.Ge |
-         Int8Op.Ge |
-         Int16Op.Ge |
-         Int32Op.Ge |
-         Int64Op.Ge => ge
+        Float32Op.Ge |
+        Float64Op.Ge |
+        Int8Op.Ge |
+        Int16Op.Ge |
+        Int32Op.Ge |
+        Int64Op.Ge => ge
     case Float32Op.Add |
-         Float64Op.Add |
-         Int8Op.Add |
-         Int16Op.Add |
-         Int32Op.Add |
-         Int64Op.Add |
-         Int64Op.And |
-         StringOp.Concat => plus
+        Float64Op.Add |
+        Int8Op.Add |
+        Int16Op.Add |
+        Int32Op.Add |
+        Int64Op.Add |
+        Int64Op.And |
+        StringOp.Concat => plus
     case Float32Op.Sub |
-         Float64Op.Sub |
-         Int8Op.Sub |
-         Int16Op.Sub |
-         Int32Op.Sub |
-         Int64Op.Sub => minus
+        Float64Op.Sub |
+        Int8Op.Sub |
+        Int16Op.Sub |
+        Int32Op.Sub |
+        Int64Op.Sub => minus
     case Float32Op.Mul |
-         Float64Op.Mul |
-         Int8Op.Mul |
-         Int16Op.Mul |
-         Int32Op.Mul |
-         Int64Op.Mul => mul
+        Float64Op.Mul |
+        Int8Op.Mul |
+        Int16Op.Mul |
+        Int32Op.Mul |
+        Int64Op.Mul => mul
     case Float32Op.Div |
-         Float64Op.Div |
-         Int8Op.Div |
-         Int16Op.Div |
-         Int32Op.Div |
-         Int64Op.Div => div
+        Float64Op.Div |
+        Int8Op.Div |
+        Int16Op.Div |
+        Int32Op.Div |
+        Int64Op.Div => div
     case Float32Op.Exp |
-         Float64Op.Exp |
-         Int8Op.Exp |
-         Int16Op.Exp |
-         Int32Op.Exp |
-         Int64Op.Exp => exp
+        Float64Op.Exp |
+        Int8Op.Exp |
+        Int16Op.Exp |
+        Int32Op.Exp |
+        Int64Op.Exp => exp
     case Float32Op.Neg |
-         Float64Op.Neg |
-         Int8Op.Neg |
-         Int16Op.Neg |
-         Int32Op.Neg |
-         Int64Op.Neg => neg
+        Float64Op.Neg |
+        Int8Op.Neg |
+        Int16Op.Neg |
+        Int32Op.Neg |
+        Int64Op.Neg => neg
     case Int8Op.Rem |
-         Int16Op.Rem |
-         Int32Op.Rem |
-         Int64Op.Rem => rem
+        Int16Op.Rem |
+        Int32Op.Rem |
+        Int64Op.Rem => rem
     case Int8Op.Xor |
-         Int16Op.Xor |
-         Int32Op.Xor |
-         Int64Op.Xor => xor
+        Int16Op.Xor |
+        Int32Op.Xor |
+        Int64Op.Xor => xor
     case Int8Op.Shl |
-         Int16Op.Shl |
-         Int32Op.Shl |
-         Int64Op.Shl => shl
+        Int16Op.Shl |
+        Int32Op.Shl |
+        Int64Op.Shl => shl
     case Int8Op.Shr |
-         Int16Op.Shr |
-         Int32Op.Shr |
-         Int64Op.Shr => shr
+        Int16Op.Shr |
+        Int32Op.Shr |
+        Int64Op.Shr => shr
     case ReflectOp.ReflectEff => "reflectEff"
     case ReflectOp.ReflectType => "reflectType"
     case ReflectOp.ReflectValue => "reflectValue"

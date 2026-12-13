@@ -4,6 +4,7 @@ package ca.uwaterloo.flix.util.collection
   * Companion object for the [[MultiMap]] class.
   */
 object MultiMap {
+
   /**
     * Returns the empty multi map.
     */

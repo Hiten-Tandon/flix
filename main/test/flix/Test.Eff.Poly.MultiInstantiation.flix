@@ -2,11 +2,11 @@ mod Test.Eff.Poly.MultiInstantiation {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff EqAskTell[t] {
+    eff EqAskTell [t] {
         def askTell(x: t): t with Eq[t]
     }
 

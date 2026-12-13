@@ -96,6 +96,7 @@ object Name {
     * @param loc  the source location of the identifier.
     */
   case class Ident(name: String, loc: SourceLocation) {
+
     /**
       * Returns `true`if `this` identifier is a wildcard.
       */
@@ -159,6 +160,7 @@ object Name {
   }
 
   case class NName(idents: List[Ident], loc: SourceLocation) {
+
     /**
       * Returns `true` if this is the root namespace.
       */
@@ -217,11 +219,11 @@ object Name {
     *   - "A.B." -> namespace = ["A", "B"], ident = ""
     */
   case class QName(namespace: NName, ident: Ident, loc: SourceLocation) {
+
     /**
       * Returns `true` if this name is unqualified (i.e. has no namespace).
       */
     def isUnqualified: Boolean = namespace.isRoot
-
 
     /**
       * Human readable representation.

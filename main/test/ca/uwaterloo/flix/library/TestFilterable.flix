@@ -1,7 +1,7 @@
 mod TestFilterable {
 
-    use Assert.{assertEq};
-    use Filterable.{filter, filterMap};
+    use Assert.{assertEq}
+    use Filterable.{filter, filterMap}
 
     def isOdd(i: Int32): Bool = not (i `Int32.remainder` 2 == 0)
 
@@ -23,7 +23,6 @@ mod TestFilterable {
     def filterChain03(): Unit \ Assert =
         assertEq(expected = 1 :: 3 :: Nil, filter(isOdd, List.toChain(1 :: 2 :: 3 :: 4 :: Nil)) |> Chain.toList)
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterMapChain                                                          //
     /////////////////////////////////////////////////////////////////////////////
@@ -39,7 +38,6 @@ mod TestFilterable {
     @Test
     def filterMapChain03(): Unit \ Assert =
         assertEq(expected = 11 :: 13 :: Nil, filterMap(oddPlus10, List.toChain(1 :: 2 :: 3 :: 4 :: Nil)) |> Chain.toList)
-
 
     /////////////////////////////////////////////////////////////////////////////
     // filterList                                                              //
@@ -57,7 +55,6 @@ mod TestFilterable {
     def filterList03(): Unit \ Assert =
         assertEq(expected = 1 :: 3 :: Nil, filter(isOdd, 1 :: 2 :: 3 :: 4 :: Nil))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterMapList                                                           //
     /////////////////////////////////////////////////////////////////////////////
@@ -73,7 +70,6 @@ mod TestFilterable {
     @Test
     def filterMapList03(): Unit \ Assert =
         assertEq(expected = 11 :: 13 :: Nil, filterMap(oddPlus10, 1 :: 2 :: 3 :: 4 :: Nil))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // filterMap                                                              //
@@ -91,7 +87,6 @@ mod TestFilterable {
     def filterMap03(): Unit \ Assert =
         assertEq(expected = Map#{1 => 1, 3 => 3}, filter(isOdd, Map#{1 => 1, 2 => 2, 3 => 3, 4 => 4}))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterMapMap                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -107,7 +102,6 @@ mod TestFilterable {
     @Test
     def filterMapMap03(): Unit \ Assert =
         assertEq(expected = Map#{1 => 11, 3 => 13}, filterMap(oddPlus10, Map#{1 => 1, 2 => 2, 3 => 3, 4 => 4}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // filterOption                                                            //
@@ -125,7 +119,6 @@ mod TestFilterable {
     def filterOption03(): Unit \ Assert =
         assertEq(expected = None, filter(isOdd, Some(2)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterMapOption                                                         //
     /////////////////////////////////////////////////////////////////////////////
@@ -142,7 +135,6 @@ mod TestFilterable {
     def filterMapOption03(): Unit \ Assert =
         assertEq(expected = None, filterMap(oddPlus10, Some(2)))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // filterRedBlackTree                                                      //
     /////////////////////////////////////////////////////////////////////////////
@@ -153,10 +145,12 @@ mod TestFilterable {
 
     @Test
     def filterRedBlackTree02(): Unit \ Assert =
-        assertEq(expected = (1, 1) :: (3, 3) :: Nil,
+        assertEq(
+            expected = (1, 1) :: (3, 3) :: Nil,
             filter(isOdd, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
-            |> RedBlackTree.toList |> List.sort)
-
+                |> RedBlackTree.toList
+                |> List.sort
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // filterMapRedBlackTree                                                   //
@@ -164,13 +158,18 @@ mod TestFilterable {
 
     @Test
     def filterMapRedBlackTree01(): Unit \ Assert =
-        assertEq(expected = (1, 11) :: Nil,
-            filterMap(oddPlus10, RedBlackTree.empty() |> RedBlackTree.insert(1, 1)) |> RedBlackTree.toList |> List.sort)
+        assertEq(
+            expected = (1, 11) :: Nil,
+            filterMap(oddPlus10, RedBlackTree.empty() |> RedBlackTree.insert(1, 1)) |> RedBlackTree.toList |> List.sort
+        )
 
     @Test
     def filterMapRedBlackTree02(): Unit \ Assert =
-        assertEq(expected = (1, 11) :: (3, 13) :: Nil,
+        assertEq(
+            expected = (1, 11) :: (3, 13) :: Nil,
             filterMap(oddPlus10, RedBlackTree.empty() |> RedBlackTree.insert(1, 1) |> RedBlackTree.insert(2, 2) |> RedBlackTree.insert(3, 3) |> RedBlackTree.insert(4, 4))
-            |> RedBlackTree.toList |> List.sort)
+                |> RedBlackTree.toList
+                |> List.sort
+        )
 
 }

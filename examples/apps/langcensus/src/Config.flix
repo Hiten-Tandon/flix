@@ -24,7 +24,7 @@ mod Config {
         let envVarOpt = Env.getEnv() |> Map.get(envName);
         match envVarOpt {
             case Some(envVar) => envVar
-            case None => AnalysisFailure.raiseConfigError("Environment variable ${envName} not found.")
+            case None         => AnalysisFailure.raiseConfigError("Environment variable ${envName} not found.")
         }
     }
 
@@ -35,7 +35,7 @@ mod Config {
         run {
             f()
         } with handler Config {
-            def getName(resume) = getEnv("GITHUB_NAME") |> resume
+            def getName(resume)  = getEnv("GITHUB_NAME") |> resume
             def getToken(resume) = getEnv("GITHUB_TOKEN") |> resume
         }
     }

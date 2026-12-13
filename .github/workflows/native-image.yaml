@@ -1,20 +1,15 @@
 name: Native Image
-
-on: [ pull_request, merge_group ]
-
+on: [pull_request, merge_group]
 permissions:
   contents: read
-
 # Cancel previous runs if the PR is updated
 concurrency:
   cancel-in-progress: true
   group: native-image-${{ github.ref }}
-
 jobs:
   build-native-image-and-smoke-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
     steps:
       - name: Check out master
         uses: actions/checkout@v5

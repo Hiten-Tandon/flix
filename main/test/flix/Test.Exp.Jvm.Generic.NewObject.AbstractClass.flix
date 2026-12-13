@@ -11,7 +11,7 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
     @CompileTest
     def testGenericAbstractClassCompile01(): TestGenericAbstractClass[String] \ IO =
         new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("hello")
+            def new() : TestGenericAbstractClass[String] \ IO = super("hello")
             def transform(_this: TestGenericAbstractClass[String], input: String): String =
                 input
         }
@@ -19,7 +19,7 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
     @CompileTest
     def testGenericAbstractClassCompile02(): TestGenericAbstractClass[JInteger] \ IO =
         new TestGenericAbstractClass[JInteger] {
-            def new(): TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(0i32))
+            def new() : TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(0i32))
             def transform(_this: TestGenericAbstractClass[JInteger], input: JInteger): JInteger =
                 input
         }
@@ -27,7 +27,7 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
     @CompileTest
     def testGenericAbstractClass2Compile01(): TestGenericAbstractClass2[String, JInteger] \ IO =
         new TestGenericAbstractClass2[String, JInteger] {
-            def new(): TestGenericAbstractClass2[String, JInteger] \ IO = super("key", JInteger.valueOf(0i32))
+            def new() : TestGenericAbstractClass2[String, JInteger] \ IO = super("key", JInteger.valueOf(0i32))
             def process(_this: TestGenericAbstractClass2[String, JInteger], key: String): JInteger =
                 JInteger.valueOf(key.length())
         }
@@ -35,9 +35,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
     // Tests
 
     @Test
-    def testGenericAbstractClassTransform01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClassTransform01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("hello")
+            def new() : TestGenericAbstractClass[String] \ IO = super("hello")
             def transform(_this: TestGenericAbstractClass[String], input: String): String =
                 input + "!"
         };
@@ -45,9 +45,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = "world!", r)
 
     @Test
-    def testGenericAbstractClassTransform02(): Unit \ {Assert, IO} =
+    def testGenericAbstractClassTransform02(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[JInteger] {
-            def new(): TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(10i32))
+            def new() : TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(10i32))
             def transform(_this: TestGenericAbstractClass[JInteger], input: JInteger): JInteger =
                 JInteger.valueOf(input.intValue() + 1)
         };
@@ -55,9 +55,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = 42, r.intValue())
 
     @Test
-    def testGenericAbstractClassGetValue01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClassGetValue01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("stored")
+            def new() : TestGenericAbstractClass[String] \ IO = super("stored")
             def transform(_this: TestGenericAbstractClass[String], input: String): String =
                 input
         };
@@ -65,9 +65,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = "stored", r)
 
     @Test
-    def testGenericAbstractClassGetValueInteger01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClassGetValueInteger01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[JInteger] {
-            def new(): TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(99i32))
+            def new() : TestGenericAbstractClass[JInteger] \ IO = super(JInteger.valueOf(99i32))
             def transform(_this: TestGenericAbstractClass[JInteger], input: JInteger): JInteger =
                 input
         };
@@ -75,9 +75,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = 99, r.intValue())
 
     @Test
-    def testGenericAbstractClassDescribe01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClassDescribe01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("test")
+            def new() : TestGenericAbstractClass[String] \ IO = super("test")
             def transform(_this: TestGenericAbstractClass[String], input: String): String =
                 input
         };
@@ -85,10 +85,10 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = "value=test", r)
 
     @Test
-    def testGenericAbstractClassWithCapture01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClassWithCapture01(): Unit \ { Assert, IO } =
         let suffix = "!";
         let obj = new TestGenericAbstractClass[String] {
-            def new(): TestGenericAbstractClass[String] \ IO = super("base")
+            def new() : TestGenericAbstractClass[String] \ IO = super("base")
             def transform(_this: TestGenericAbstractClass[String], input: String): String =
                 input + suffix
         };
@@ -96,9 +96,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = "captured!", r)
 
     @Test
-    def testGenericAbstractClass2Process01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClass2Process01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass2[String, JInteger] {
-            def new(): TestGenericAbstractClass2[String, JInteger] \ IO = super("key", JInteger.valueOf(0i32))
+            def new() : TestGenericAbstractClass2[String, JInteger] \ IO = super("key", JInteger.valueOf(0i32))
             def process(_this: TestGenericAbstractClass2[String, JInteger], key: String): JInteger =
                 JInteger.valueOf(key.length())
         };
@@ -106,9 +106,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = 5, r.intValue())
 
     @Test
-    def testGenericAbstractClass2GetKey01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClass2GetKey01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass2[String, JInteger] {
-            def new(): TestGenericAbstractClass2[String, JInteger] \ IO = super("mykey", JInteger.valueOf(42i32))
+            def new() : TestGenericAbstractClass2[String, JInteger] \ IO = super("mykey", JInteger.valueOf(42i32))
             def process(_this: TestGenericAbstractClass2[String, JInteger], key: String): JInteger =
                 JInteger.valueOf(key.length())
         };
@@ -116,9 +116,9 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = "mykey", r)
 
     @Test
-    def testGenericAbstractClass2GetVal01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClass2GetVal01(): Unit \ { Assert, IO } =
         let obj = new TestGenericAbstractClass2[String, JInteger] {
-            def new(): TestGenericAbstractClass2[String, JInteger] \ IO = super("mykey", JInteger.valueOf(42i32))
+            def new() : TestGenericAbstractClass2[String, JInteger] \ IO = super("mykey", JInteger.valueOf(42i32))
             def process(_this: TestGenericAbstractClass2[String, JInteger], key: String): JInteger =
                 JInteger.valueOf(key.length())
         };
@@ -126,10 +126,10 @@ mod Test.Exp.Jvm.Generic.NewObject.AbstractClass {
         assertEq(expected = 42, r.intValue())
 
     @Test
-    def testGenericAbstractClass2WithCapture01(): Unit \ {Assert, IO} =
+    def testGenericAbstractClass2WithCapture01(): Unit \ { Assert, IO } =
         let offset = 100;
         let obj = new TestGenericAbstractClass2[String, JInteger] {
-            def new(): TestGenericAbstractClass2[String, JInteger] \ IO = super("k", JInteger.valueOf(0i32))
+            def new() : TestGenericAbstractClass2[String, JInteger] \ IO = super("k", JInteger.valueOf(0i32))
             def process(_this: TestGenericAbstractClass2[String, JInteger], key: String): JInteger =
                 JInteger.valueOf(key.length() + offset)
         };

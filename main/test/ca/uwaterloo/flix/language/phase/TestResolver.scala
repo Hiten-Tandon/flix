@@ -1270,14 +1270,14 @@ class TestResolver extends AnyFunSuite with TestUtils {
     expectError[ResolutionError.UndefinedEffect](result)
   }
 
- test("UndefinedEffect.02") {
-   val input =
-     """
+  test("UndefinedEffect.02") {
+    val input =
+      """
        |def f(): Unit = run () with handler Ef
        |""".stripMargin
-   val result = check(input, Options.TestWithLibNix)
-   expectError[ResolutionError.UndefinedEffect](result)
- }
+    val result = check(input, Options.TestWithLibNix)
+    expectError[ResolutionError.UndefinedEffect](result)
+  }
 
   test("UndefinedOp.01") {
     val input =
@@ -1780,7 +1780,6 @@ class TestResolver extends AnyFunSuite with TestUtils {
     val result = check(input, Options.TestWithLibNix)
     expectError[TypeError.MismatchedTypes](result)
   }
-
 
   test("UndefinedJvmStaticField.01") {
     val input =
@@ -3206,7 +3205,6 @@ class TestResolver extends AnyFunSuite with TestUtils {
     val result = check(input, Options.TestWithLibNix)
     expectError[ResolutionError.MissingHandlerDef](result)
   }
-
 
   test("ResolutionError.Regression.01") {
     // Ensures we catch errors in arguments even if the function is not resolvable.

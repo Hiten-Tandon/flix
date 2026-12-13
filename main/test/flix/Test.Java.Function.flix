@@ -34,9 +34,11 @@ mod Test.Java.Function {
     def testConsumerAnonymousClass(): Unit \ { Assert, IO } = unsafe { Read[Global], Write[Global] } as IO {
         let st = Ref.fresh(Static, "<none>");
         let stream = Stream.of("8");
-        stream.forEach(new Consumer[String] {
-            def accept(_this: Consumer[String], s: String): Unit \ IO = unsafe Write[Global] as IO { Ref.put(s, st) }
-        });
+        stream.forEach(
+            new Consumer[String] {
+                def accept(_this: Consumer[String], s: String): Unit \ IO = unsafe Write[Global] as IO { Ref.put(s, st) }
+            }
+        );
         assertEq(expected = "8", Ref.get(st))
     }
 
@@ -78,7 +80,7 @@ mod Test.Java.Function {
     @Test
     def testIntUnaryOperator(): Unit \ { Assert, IO } = {
         let stream0 = IntStream.of(5);
-        let stream1 = stream0.map(i -> checked_ecast(i+7));
+        let stream1 = stream0.map(i -> checked_ecast(i + 7));
         assertEq(expected = 12, stream1.sum())
     }
 
@@ -110,7 +112,7 @@ mod Test.Java.Function {
     @Test
     def testLongUnaryOperator(): Unit \ { Assert, IO } = {
         let stream0 = LongStream.of(5i64);
-        let stream1 = stream0.map(i -> checked_ecast(i+7i64));
+        let stream1 = stream0.map(i -> checked_ecast(i + 7i64));
         assertEq(expected = 12i64, stream1.sum())
     }
 
@@ -121,7 +123,7 @@ mod Test.Java.Function {
             def toString(_this: Object): String = match Float64.tryToInt32(d) {
                 case Some(i) => "${i}"
                 case None    => ""
-           }
+            }
         };
         let stream1 = stream0.mapToObj(f);
         assertEq(expected = "42", stream1.findFirst().get().toString())
@@ -139,10 +141,15 @@ mod Test.Java.Function {
     @Test
     def testDoublePredicate(): Unit \ { Assert, IO } = region rc {
         let stream0 = DoubleStream.of(Array#{0.0f64, 1.0f64, 2.0f64, 3.0f64, 4.0f64, 5.0f64, 6.0f64, 7.0f64, 8.0f64} @ rc);
-        let stream1 = stream0.filter(d -> checked_ecast(match Float64.tryToInt32(d) {
-            case Some(i) => i `Int32.remainder` 2 == 0
-            case None    => false
-            }));
+        let stream1 = stream0.filter(
+            d ->
+                checked_ecast(
+                    match Float64.tryToInt32(d) {
+                        case Some(i) => i `Int32.remainder` 2 == 0
+                        case None    => false
+                    }
+                )
+        );
         let tot = stream1.sum();
         assertEq(expected = Some(20), Float64.tryToInt32(tot))
     }

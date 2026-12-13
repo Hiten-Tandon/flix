@@ -1,6 +1,6 @@
 mod Test.Dec.Enum.Simple {
 
-    use Assert.{assertEq, assertTrue, success};
+    use Assert.{assertEq, assertTrue, success}
 
     pub enum Empty
 
@@ -46,8 +46,8 @@ mod Test.Dec.Enum.Simple {
     def example03(): Unit \ Assert =
         match PolyMulti.Zero {
             case PolyMulti.Two(a, b) => assertTrue(a and b)
-            case PolyMulti.Tuple(t) => assertTrue(fst(t) and snd(t))
-            case _ => success("ok")
+            case PolyMulti.Tuple(t)  => assertTrue(fst(t) and snd(t))
+            case _                   => success("ok")
         }
 
     pub enum Recursive {

@@ -31,6 +31,7 @@ private sealed trait RegionAtom extends Ordered[RegionAtom] {
 }
 
 private object RegionAtom {
+
   /** Represents the global region. */
   case object Global extends RegionAtom
 

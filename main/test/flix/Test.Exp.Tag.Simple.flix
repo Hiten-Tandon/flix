@@ -98,7 +98,6 @@ mod Test.Exp.Tag.Simple {
     @CompileTest
     def testArrayOfIntTag02(): A \ IO = unsafe Write[Global] as IO { Test.Exp.Tag.Simple.A.OfArrayOfInt(Array#{1, 2, 3} @ Static) }
 
-
     @CompileTest
     def testArrayOfStringTag01(): A \ IO = unsafe Write[Global] as IO { A.OfArrayOfString(Array#{"a", "b", "c"} @ Static) }
 

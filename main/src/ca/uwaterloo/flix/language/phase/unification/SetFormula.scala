@@ -42,9 +42,9 @@ sealed trait SetFormula {
     case SetFormula.Cst(s) => s.map(_.toString).mkString("{", ", ", "}")
     case SetFormula.Var(x) => s"x$x"
     case SetFormula.Not(f) => f match {
-      case SetFormula.Var(x) => s"~x$x"
-      case _ => s"~($f)"
-    }
+        case SetFormula.Var(x) => s"~x$x"
+        case _ => s"~($f)"
+      }
     case SetFormula.And(f1, f2) => s"($f1 ∩ $f2)"
     case SetFormula.Or(f1, f2) => s"($f1 ∪ $f2)"
     case SetFormula.Xor(f1, f2) => s"($f1 ⊕ $f2)"
@@ -189,7 +189,9 @@ object SetFormula {
     *     Nil
     * }}}
     */
-  private def table(fvs: List[Int], bot: SetFormula, top: SetFormula)(implicit univ: Set[Int]): List[(SetFormula, Map[Int, SetFormula])] = fvs match {
+  private def table(fvs: List[Int], bot: SetFormula, top: SetFormula)(implicit
+    univ: Set[Int]
+  ): List[(SetFormula, Map[Int, SetFormula])] = fvs match {
     case Nil => List((top, Map.empty))
     case v :: vs =>
       table(vs, bot, top) flatMap {
@@ -200,7 +202,8 @@ object SetFormula {
       }
   }
 
-  private def applySubst(f: SetFormula, m: Map[Int, SetFormula])(implicit univ: Set[Int]): SetFormula = SetFormula.map(f)(m)(univ)
+  private def applySubst(f: SetFormula, m: Map[Int, SetFormula])(implicit univ: Set[Int]): SetFormula =
+    SetFormula.map(f)(m)(univ)
 
   /**
     * Runs the function `fn` on all the variables in the formula.
@@ -250,9 +253,9 @@ object SetFormula {
     */
   def fromCaseType(tpe: Type, m: Bimap[VarOrCase, Int], univ: Set[Int]): SetFormula = tpe match {
     case Type.Var(sym, _) => m.getForward(VarOrCase.Var(sym)) match {
-      case None => throw InternalCompilerException(s"Unexpected unbound variable: '$sym'.", sym.loc)
-      case Some(x) => Var(x)
-    }
+        case None => throw InternalCompilerException(s"Unexpected unbound variable: '$sym'.", sym.loc)
+        case Some(x) => Var(x)
+      }
     case Type.Cst(TypeConstructor.CaseSet(syms, _), _) =>
       val cases = syms.toSet
         .map(VarOrCase.Case.apply) // convert to case
@@ -276,7 +279,12 @@ object SetFormula {
     *
     * The map `m` must bind each free variable in `f` to a type variable.
     */
-  def toCaseType(f: SetFormula, enumSym: Symbol.RestrictableEnumSym, m: Bimap[VarOrCase, Int], loc: SourceLocation): Type = f match {
+  def toCaseType(
+    f: SetFormula,
+    enumSym: Symbol.RestrictableEnumSym,
+    m: Bimap[VarOrCase, Int],
+    loc: SourceLocation
+  ): Type = f match {
     case Cst(s) =>
       val syms = s
         .map(m.getBackward) // lookup in the map
@@ -284,12 +292,13 @@ object SetFormula {
         .map(VarOrCase.getCase)
       Type.Cst(TypeConstructor.CaseSet(syms.to(SortedSet), enumSym), loc)
     case Var(x) => m.getBackward(x) match {
-      case None => throw InternalCompilerException(s"Unexpected unbound variable: '$x'.", loc)
-      case Some(VarOrCase.Var(sym)) => Type.Var(sym, loc)
-      case Some(VarOrCase.Case(sym)) => Type.Cst(TypeConstructor.CaseSet(SortedSet(sym), enumSym), loc)
-    }
+        case None => throw InternalCompilerException(s"Unexpected unbound variable: '$x'.", loc)
+        case Some(VarOrCase.Var(sym)) => Type.Var(sym, loc)
+        case Some(VarOrCase.Case(sym)) => Type.Cst(TypeConstructor.CaseSet(SortedSet(sym), enumSym), loc)
+      }
     case Not(f1) => Type.mkCaseComplement(toCaseType(f1, enumSym, m, loc), enumSym, loc)
-    case And(t1, t2) => Type.mkCaseIntersection(toCaseType(t1, enumSym, m, loc), toCaseType(t2, enumSym, m, loc), enumSym, loc)
+    case And(t1, t2) =>
+      Type.mkCaseIntersection(toCaseType(t1, enumSym, m, loc), toCaseType(t2, enumSym, m, loc), enumSym, loc)
     case Or(t1, t2) => Type.mkCaseUnion(toCaseType(t1, enumSym, m, loc), toCaseType(t2, enumSym, m, loc), enumSym, loc)
     case Xor(t1, t2) => Type.mkCaseXor(toCaseType(t1, enumSym, m, loc), toCaseType(t2, enumSym, m, loc), enumSym, loc)
   }
@@ -300,6 +309,7 @@ object SetFormula {
   sealed trait VarOrCase
 
   object VarOrCase {
+
     /**
       * A type variable.
       */
@@ -397,7 +407,10 @@ object SetFormula {
     * boundsAnalysisType(Int32) = None
     * }}}
     */
-  private def boundsAnalysisType(tpe: Type, enm: TypedAst.RestrictableEnum): Option[(Set[Symbol.RestrictableCaseSym], Set[Symbol.RestrictableCaseSym])] = {
+  private def boundsAnalysisType(
+    tpe: Type,
+    enm: TypedAst.RestrictableEnum
+  ): Option[(Set[Symbol.RestrictableCaseSym], Set[Symbol.RestrictableCaseSym])] = {
     tpe.kind match {
       case Kind.CaseSet(_) =>
         val (m, setFormulaUniv) = mkEnv(List(tpe), SortedSet.from(enm.cases.keys))
@@ -413,11 +426,15 @@ object SetFormula {
     * the mappings in `m`.
     */
   private def cstToType(cst: Set[Int], m: Bimap[VarOrCase, Int]): Set[Symbol.RestrictableCaseSym] = {
-    cst.map(c => m.getBackward(c) match {
-      case Some(VarOrCase.Var(_)) => throw InternalCompilerException("Unexpected case set var in constant", SourceLocation.Unknown)
-      case Some(VarOrCase.Case(sym)) => sym
-      case None => throw InternalCompilerException("Unexpected empty case set constant mapping", SourceLocation.Unknown)
-    })
+    cst.map(c =>
+      m.getBackward(c) match {
+        case Some(VarOrCase.Var(_)) =>
+          throw InternalCompilerException("Unexpected case set var in constant", SourceLocation.Unknown)
+        case Some(VarOrCase.Case(sym)) => sym
+        case None =>
+          throw InternalCompilerException("Unexpected empty case set constant mapping", SourceLocation.Unknown)
+      }
+    )
   }
 
   /**
@@ -442,7 +459,9 @@ object SetFormula {
       case _ => throw InternalCompilerException("Unexpected non-evalued formula", SourceLocation.Unknown)
     }
 
-    val assignmentResults = table(f.freeVars.toList, bot, top).map{case (_, assignment) => extractCst(applySubst(f, assignment))}
+    val assignmentResults = table(f.freeVars.toList, bot, top).map { case (_, assignment) =>
+      extractCst(applySubst(f, assignment))
+    }
     // intersect all possible results to get a lower bound
     val minimum = assignmentResults.reduceOption(_.intersect(_)).getOrElse(extractCst(applySubst(f, Map.empty)))
     // union all possible results to get an upper bound
@@ -458,7 +477,10 @@ object SetFormula {
     * }}}
     * Only the simple names of symbols are used, no namespace info.
     */
-  private def formatBounds(lowerBound: Set[Symbol.RestrictableCaseSym], upperBound: Set[Symbol.RestrictableCaseSym]): String = {
+  private def formatBounds(
+    lowerBound: Set[Symbol.RestrictableCaseSym],
+    upperBound: Set[Symbol.RestrictableCaseSym]
+  ): String = {
     val minStr = lowerBound.map(_.name).mkString("{", ", ", "}")
     val maxStr = upperBound.map(_.name).mkString("{", ", ", "}")
     s"Lowerbound: $minStr\nUpperbound: $maxStr\n"

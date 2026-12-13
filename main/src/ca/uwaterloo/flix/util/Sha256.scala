@@ -115,8 +115,7 @@ object Sha256 {
   /**
     * Returns `true` if `c` is a lowercase hexadecimal character.
     */
-  private def isLowerHex(c: Char): Boolean =
-    ('0' <= c && c <= '9') || ('a' <= c && c <= 'f')
+  private def isLowerHex(c: Char): Boolean = ('0' <= c && c <= '9') || ('a' <= c && c <= 'f')
 
   /**
     * Returns `bytes` as a string of lowercase hexadecimal characters.
@@ -124,8 +123,8 @@ object Sha256 {
   private def toHex(bytes: Array[Byte]): String = {
     val sb = new StringBuilder(bytes.length * 2)
     for (b <- bytes) {
-      sb.append(HexDigits((b >> 4) & 0xF))
-      sb.append(HexDigits(b & 0xF))
+      sb.append(HexDigits((b >> 4) & 0xf))
+      sb.append(HexDigits(b & 0xf))
     }
     sb.toString
   }

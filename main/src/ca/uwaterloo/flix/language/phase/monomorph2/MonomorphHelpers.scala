@@ -29,11 +29,15 @@ private[monomorph2] object MonomorphHelpers {
   }
 
   /** Returns the free variables of `exp0` that are quantified (bound by `cparams0`). */
-  private[monomorph2] def quantifiedVars(cparams0: List[TypedAst.ConstraintParam], exp0: Expr): List[(Symbol.VarSym, Type)] =
+  private[monomorph2] def quantifiedVars(
+    cparams0: List[TypedAst.ConstraintParam],
+    exp0: Expr
+  ): List[(Symbol.VarSym, Type)] =
     TypedAstOps.freeVars(exp0).toList.filter { case (sym, _) => isQuantifiedVar(sym, cparams0) }
 
   /** Returns a table for fast lookup of instances. */
-  private[monomorph2] def mkInstanceMap(instances: ListMap[Symbol.TraitSym, TypedAst.Instance]): Map[(Symbol.TraitSym, TypeConstructor), TypedAst.Instance] =
+  private[monomorph2] def mkInstanceMap(instances: ListMap[Symbol.TraitSym, TypedAst.Instance])
+    : Map[(Symbol.TraitSym, TypeConstructor), TypedAst.Instance] =
     instances.map { case (sym, inst) => ((sym, inst.tpe.typeConstructor.get), inst) }.toMap
 
   /**
@@ -58,15 +62,17 @@ private[monomorph2] object MonomorphHelpers {
   /** Rewrites every `Region` constant and every heap effect, i.e. `Read[r]` and `Write[r]`, in `t` to `IO`. */
   private[monomorph2] def rewriteRegionToIO(t: Type): Type = t match {
     case Type.Cst(TypeConstructor.Region(_), loc) => Type.Cst(TypeConstructor.Effect(Symbol.IO, Kind.Eff), loc)
-    case Type.Apply(Type.Cst(TypeConstructor.Effect(sym, _), loc), _, _) if Symbol.isHeapEff(sym) => Type.Cst(TypeConstructor.Effect(Symbol.IO, Kind.Eff), loc)
-    case Type.Cst(_, _)                           => t
-    case Type.Var(_, _)                           => t
-    case Type.Apply(t1, t2, loc)                  => Type.Apply(rewriteRegionToIO(t1), rewriteRegionToIO(t2), loc)
-    case Type.Alias(sym, args, inner, loc)        => Type.Alias(sym, args.map(rewriteRegionToIO), rewriteRegionToIO(inner), loc)
-    case Type.AssocType(sym, arg, kind, loc)      => Type.AssocType(sym, rewriteRegionToIO(arg), kind, loc)
-    case Type.JvmToType(tpe, loc)                 => Type.JvmToType(rewriteRegionToIO(tpe), loc)
-    case Type.JvmToEff(tpe, loc)                  => Type.JvmToEff(rewriteRegionToIO(tpe), loc)
-    case Type.UnresolvedJvmType(_, _)             => t
+    case Type.Apply(Type.Cst(TypeConstructor.Effect(sym, _), loc), _, _) if Symbol.isHeapEff(sym) =>
+      Type.Cst(TypeConstructor.Effect(Symbol.IO, Kind.Eff), loc)
+    case Type.Cst(_, _) => t
+    case Type.Var(_, _) => t
+    case Type.Apply(t1, t2, loc) => Type.Apply(rewriteRegionToIO(t1), rewriteRegionToIO(t2), loc)
+    case Type.Alias(sym, args, inner, loc) =>
+      Type.Alias(sym, args.map(rewriteRegionToIO), rewriteRegionToIO(inner), loc)
+    case Type.AssocType(sym, arg, kind, loc) => Type.AssocType(sym, rewriteRegionToIO(arg), kind, loc)
+    case Type.JvmToType(tpe, loc) => Type.JvmToType(rewriteRegionToIO(tpe), loc)
+    case Type.JvmToEff(tpe, loc) => Type.JvmToEff(rewriteRegionToIO(tpe), loc)
+    case Type.UnresolvedJvmType(_, _) => t
   }
 
   /** Rewrites `tpe`'s regions to `IO`, defaults its free vars, and reduces/normalizes the result. */

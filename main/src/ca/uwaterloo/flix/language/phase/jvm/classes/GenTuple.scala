@@ -25,7 +25,6 @@ object GenTuple {
   def desc(elms: List[ClassDesc]): ClassDesc =
     mkDesc(RootPackage, Mangle.mkClassName("Tuple", elms.map(Mangle.erasedName)))
 
-
   def gen(elms: List[ClassDesc])(implicit flix: Flix): JvmClass = {
     val cm = ClassMaker.mkClass(desc(elms), IsFinal)
 
@@ -54,6 +53,5 @@ object GenTuple {
       }
       RETURN()
     }
-
 
 }

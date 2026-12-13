@@ -43,12 +43,13 @@ object EntryPoints {
   // We don't use regions, so we are safe to use the global scope everywhere in this phase.
   private implicit val S: RegionScope = RegionScope.Top
 
-  def run(root: TypedAst.Root)(implicit flix: Flix): (TypedAst.Root, List[EntryPointError]) = flix.phase("EntryPoints") {
-    val (root1, errs1) = resolveMain(root)
-    val (root2, errs2) = checkEntryPoints(root1)
-    val root3 = findEntryPoints(root2)
-    (root3, errs1 ++ errs2)
-  }
+  def run(root: TypedAst.Root)(implicit flix: Flix): (TypedAst.Root, List[EntryPointError]) =
+    flix.phase("EntryPoints") {
+      val (root1, errs1) = resolveMain(root)
+      val (root2, errs2) = checkEntryPoints(root1)
+      val root3 = findEntryPoints(root2)
+      (root3, errs1 ++ errs2)
+    }
 
   /**
     * Converts [[TypedAst.Root.mainEntryPoint]] to be explicit instead of implicit and checks that a
@@ -71,17 +72,17 @@ object EntryPoints {
             (root.copy(mainEntryPoint = Some(entryPoint.sym)), Nil)
         }
       case Some(sym) => root.defs.get(sym) match {
-        case Some(shell) if shell.sym.name == Shell.ShellEntryPointName =>
-          // A main is given and it is the shell's main - transform it.
-          val newShell = rewriteShellEntryPoint(shell)
-          (root.copy(defs = root.defs + (shell.sym -> newShell)), Nil)
-        case Some(_) =>
-          // A main is given and it exists - use it.
-          (root, Nil)
-        case None =>
-          // A main is given and it does not exist - no main and give an error.
-          (root.copy(mainEntryPoint = None), List(EntryPointError.EntryPointNotFound(sym)))
-      }
+          case Some(shell) if shell.sym.name == Shell.ShellEntryPointName =>
+            // A main is given and it is the shell's main - transform it.
+            val newShell = rewriteShellEntryPoint(shell)
+            (root.copy(defs = root.defs + (shell.sym -> newShell)), Nil)
+          case Some(_) =>
+            // A main is given and it exists - use it.
+            (root, Nil)
+          case None =>
+            // A main is given and it does not exist - no main and give an error.
+            (root.copy(mainEntryPoint = None), List(EntryPointError.EntryPointNotFound(sym)))
+        }
     }
   }
 
@@ -297,7 +298,12 @@ object EntryPoints {
     val loc = original.loc
 
     def union(syms: SortedSet[Symbol.EffSym]): Type =
-      Type.mkUnion(syms.toList.map(sym => Type.findEffect(sym, original).getOrElse(Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc))), loc)
+      Type.mkUnion(
+        syms.toList.map(sym =>
+          Type.findEffect(sym, original).getOrElse(Type.Cst(TypeConstructor.Effect(sym, Kind.Eff), loc))
+        ),
+        loc
+      )
 
     s match {
       case CofiniteSet.Set(syms) => union(syms)
@@ -316,6 +322,7 @@ object EntryPoints {
   }
 
   private object SharedContext {
+
     /** Returns a fresh shared context. */
     def mk(): SharedContext = new SharedContext(
       new ConcurrentLinkedQueue(),

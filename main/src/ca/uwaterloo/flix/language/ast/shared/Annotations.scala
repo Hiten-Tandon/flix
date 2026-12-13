@@ -6,11 +6,11 @@
  */
 package ca.uwaterloo.flix.language.ast.shared
 
-
 /**
   * Companion object of [[Annotations]].
   */
 object Annotations {
+
   /**
     * The empty sequence of annotations.
     */

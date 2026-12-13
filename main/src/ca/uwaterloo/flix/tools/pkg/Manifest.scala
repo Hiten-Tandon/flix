@@ -12,11 +12,15 @@ import ca.uwaterloo.flix.tools.pkg.Dependency.{FlixDependency, JarDependency, Ma
 import ca.uwaterloo.flix.tools.pkg.github.GitHub
 import org.tomlj.{Toml, TomlTable}
 
-case class Manifest(version: SemVer,
-                    repository: Option[GitHub.Project],
-                    flix: SemVer,
-                    dependencies: List[Dependency]) {
-  def flixDependencies: List[Dependency.FlixDependency] = dependencies.collect { case dep: Dependency.FlixDependency => dep }
+case class Manifest(
+  version: SemVer,
+  repository: Option[GitHub.Project],
+  flix: SemVer,
+  dependencies: List[Dependency]
+) {
+  def flixDependencies: List[Dependency.FlixDependency] = dependencies.collect { case dep: Dependency.FlixDependency =>
+    dep
+  }
 
   /**
     * Returns how this package is named in a message.
@@ -39,9 +43,12 @@ case class Manifest(version: SemVer,
   def mounts: Map[Mountpoint, PackageId] =
     flixDependencies.map(dep => dep.mount -> dep.id).toMap
 
-  def mavenDependencies: List[Dependency.MavenDependency] = dependencies.collect { case dep: Dependency.MavenDependency => dep }
+  def mavenDependencies: List[Dependency.MavenDependency] =
+    dependencies.collect { case dep: Dependency.MavenDependency => dep }
 
-  def jarDependencies: List[Dependency.JarDependency] = dependencies.collect { case dep: Dependency.JarDependency => dep }
+  def jarDependencies: List[Dependency.JarDependency] = dependencies.collect { case dep: Dependency.JarDependency =>
+    dep
+  }
 }
 
 object Manifest {
@@ -119,7 +126,8 @@ object Manifest {
     val table = declared.filter(_.isTable(quotedKey)).map(_.getTable(quotedKey))
     // A declared key is kept, so that a rewrite does not take away what was written. One that
     // was not declared is written only when it would not be derived again.
-    val mount = Option.when(table.exists(_.contains("mount")) || !Mountpoint.ofRepoName(dep.id).contains(dep.mount))(dep.mount)
+    val mount =
+      Option.when(table.exists(_.contains("mount")) || !Mountpoint.ofRepoName(dep.id).contains(dep.mount))(dep.mount)
     val security = Option.when(table.exists(_.contains("security")) || dep.sctx != SecurityContext.Default)(dep.sctx)
     if (table.isEmpty && mount.isEmpty && security.isEmpty) {
       Entry(dep.id.toString, Value.Str(dep.version.toString))

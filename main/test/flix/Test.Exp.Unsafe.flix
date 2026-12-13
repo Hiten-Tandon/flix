@@ -2,7 +2,7 @@ mod Test.Exp.Unsafe {
 
     import java.lang.System
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     @Test
     def test01(): Unit = unsafe IO { println(42) }
@@ -17,14 +17,14 @@ mod Test.Exp.Unsafe {
 
     @Test
     def test04(): Unit \ Assert =
-        assertEq(expected = 2, unsafe OutOfBounds { Vector#{1, 2, 3}[1] })
+        assertEq(expected = 2, unsafe OutOfBounds { Vector#{1, 2, 3} [1] })
 
     def unsafeCompose(f: a -> b \ ef1, g: b -> c \ ef2): a -> c \ ef2 =
         x -> g(unsafe ef1 { f(x) }) // note that `unsafe .. (g(f(x))` would give ef2 - ef1
 
     @Test
     def test05(): Unit \ Assert = {
-        def f() = {println("hello"); 42};
+        def f() = { println("hello"); 42 };
         def g(i) = i + 1;
         assertEq(expected = 43, unsafeCompose(f, g)())
     }
@@ -34,7 +34,7 @@ mod Test.Exp.Unsafe {
 
     @Test
     def test06(): Unit \ Assert = {
-        assertEq(expected = 42, unsafeAbortKeyNotFoundHandler(() -> Map#{'a' => 42}['a'])())
+        assertEq(expected = 42, unsafeAbortKeyNotFoundHandler(() -> Map#{'a' => 42} ['a'])())
     }
 
     @Test

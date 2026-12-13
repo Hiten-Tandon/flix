@@ -1,6 +1,6 @@
 mod Test.Handler.Gen.String {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Gen {
         def gen(): String
@@ -48,7 +48,7 @@ mod Test.Handler.Gen.String {
         case "x" => "y"
         case "y" => "z"
         case "z" => "a"
-        case _ => unreachable!()
+        case _   => unreachable!()
     }
 
     def getAndInc(r: Ref[String, r]): String \ Read[r] + Write[r] =

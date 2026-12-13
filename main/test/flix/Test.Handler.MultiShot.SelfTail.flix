@@ -1,6 +1,6 @@
 mod Test.Handler.MultiShot.SelfTail {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /// Regression tests for https://github.com/flix/flix/issues/12765.
     ///
@@ -18,7 +18,6 @@ mod Test.Handler.MultiShot.SelfTail {
     ///
     /// The tests below exercise multi-shot resumption inside self-recursive
     /// tail calls whose arguments invoke an effect operation.
-
     eff RandomBool {
         def randomBool(): Bool
     }

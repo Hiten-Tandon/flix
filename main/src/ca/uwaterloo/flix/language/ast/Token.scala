@@ -25,7 +25,15 @@ import ca.uwaterloo.flix.language.ast.shared.Source
   * @param start      The source position that the lexeme __starts__ on.
   * @param end        The source position that the lexeme __ends__ on (exclusive).
   */
-case class Token(kind: TokenKind, src: Source, startIndex: Int, endIndex: Int, start: SourcePosition, end: SourcePosition) extends SyntaxTree.Child {
+case class Token(
+  kind: TokenKind,
+  src: Source,
+  startIndex: Int,
+  endIndex: Int,
+  start: SourcePosition,
+  end: SourcePosition
+) extends SyntaxTree.Child {
+
   /**
     * Computes the lexeme that the token refers to by slicing it from `src`.
     *
@@ -43,5 +51,6 @@ case class Token(kind: TokenKind, src: Source, startIndex: Int, endIndex: Int, s
   /**
     * Returns a one-indexed string representation of this token. Must only be used for debugging.
     */
-  override def toString: String = s"Token($kind, $text, ${start.lineOneIndexed}, ${start.colOneIndexed}, ${end.lineOneIndexed}, ${end.colOneIndexed})"
+  override def toString: String =
+    s"Token($kind, $text, ${start.lineOneIndexed}, ${start.colOneIndexed}, ${end.lineOneIndexed}, ${end.colOneIndexed})"
 }

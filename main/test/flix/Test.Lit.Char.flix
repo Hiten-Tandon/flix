@@ -65,42 +65,42 @@ mod Test.Lit.Char {
 
     @Test
     def charEscape05(): Unit \ Assert =
-        assertEq(expected = '☃',  '\u2603')   // Snowman
+        assertEq(expected = '☃', '\u2603') // Snowman
 
     @Test
     def charEscape06(): Unit \ Assert =
-        assertEq(expected = '\n', '\u000A')   // Line feed
+        assertEq(expected = '\n', '\u000A') // Line feed
 
     @Test
     def charEscape07(): Unit \ Assert =
-        assertEq(expected = '\r', '\u000D')   // Carriage return
+        assertEq(expected = '\r', '\u000D') // Carriage return
 
     @Test
     def charEscape08(): Unit \ Assert =
-        assertEq(expected = '\t', '\u0009')   // Tab
+        assertEq(expected = '\t', '\u0009') // Tab
 
     @Test
     def charEscape09(): Unit \ Assert =
-        assertEq(expected = '"', '\u0022')   // Double quote
+        assertEq(expected = '"', '\u0022') // Double quote
 
     @Test
     def charEscape10(): Unit \ Assert =
-        assertEq(expected = '\'', '\u0027')  // Single quote
+        assertEq(expected = '\'', '\u0027') // Single quote
 
     @Test
     def charEscape11(): Unit \ Assert =
-        assertEq(expected = '\\', '\u005C')  // Backslash
+        assertEq(expected = '\\', '\u005C') // Backslash
 
     @Test
     def charEscape12(): Unit \ Assert =
-        assertEq(expected = ' ', '\u0020')   // Space
+        assertEq(expected = ' ', '\u0020') // Space
 
     @Test
     def charEscape13(): Unit \ Assert =
-        assertEq(expected = '€', '\u20AC')   // Euro sign
+        assertEq(expected = '€', '\u20AC') // Euro sign
 
     @Test
     def charEscape14(): Unit \ Assert =
-        assertEq(expected = '→', '\u2192')   // Right arrow
+        assertEq(expected = '→', '\u2192') // Right arrow
 
 }

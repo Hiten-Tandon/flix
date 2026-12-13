@@ -15,10 +15,18 @@ import ca.uwaterloo.flix.language.ast.shared.{AnchorPosition, LocalScope, Resolu
 import ca.uwaterloo.flix.language.ast.{Name, Symbol, TypedAst}
 
 object OpCompleter {
+
   /**
     * Returns a List of Completion for Op for UndefinedName.
     */
-  def getCompletions(name: SourceName, pos: Position, qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit root: TypedAst.Root): Iterable[OpCompletion] = {
+  def getCompletions(
+    name: SourceName,
+    pos: Position,
+    qn: Name.QName,
+    range: Range,
+    ap: AnchorPosition,
+    scp: LocalScope
+  )(implicit root: TypedAst.Root): Iterable[OpCompletion] = {
     val ectx = ExprContext.getExprContext(name, pos)
     if (qn.namespace.nonEmpty) {
       fullyQualifiedCompletion(qn, range, ap, ectx) ++ partiallyQualifiedCompletions(qn, range, ap, scp, ectx)
@@ -39,7 +47,9 @@ object OpCompleter {
     *
     * We assume the user is trying to type a fully qualified name and will only match against fully qualified names.
     */
-  private def fullyQualifiedCompletion(qn: Name.QName, range: Range, ap: AnchorPosition, ectx: ExprContext)(implicit root: TypedAst.Root): Iterable[OpCompletion] = {
+  private def fullyQualifiedCompletion(qn: Name.QName, range: Range, ap: AnchorPosition, ectx: ExprContext)(implicit
+    root: TypedAst.Root
+  ): Iterable[OpCompletion] = {
     val effSym = Symbol.mkEffSym(qn.namespace.toString)
     root.effects.get(effSym).toList.flatMap(eff =>
       eff.ops.collect {
@@ -57,7 +67,13 @@ object OpCompleter {
     *
     * We assume the user is trying to type a partially qualified name and will only match against partially qualified names.
     */
-  private def partiallyQualifiedCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope, ectx: ExprContext)(implicit root: TypedAst.Root): Iterable[OpCompletion] = {
+  private def partiallyQualifiedCompletions(
+    qn: Name.QName,
+    range: Range,
+    ap: AnchorPosition,
+    scp: LocalScope,
+    ectx: ExprContext
+  )(implicit root: TypedAst.Root): Iterable[OpCompletion] = {
     // The namespace is taken from the symbol and not from how it prints: a symbol of a package
     // prints under the identifier of the package, which is not the namespace it is named under.
     val namespaceHead = scp.resolve(qn.namespace.idents.head.name) match {

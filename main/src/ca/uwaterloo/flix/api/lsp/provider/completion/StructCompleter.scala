@@ -19,16 +19,20 @@ object StructCompleter {
     * Whether the returned completions are qualified is based on whether the name in the error is qualified.
     * When providing completions for unqualified enums that is not in scope, we will also automatically use the enum.
     */
-  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getCompletions(qn: Name.QName, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     if (qn.namespace.nonEmpty)
       root.structs.values.collect {
-        case struct if CompletionUtils.isAvailable(struct) && CompletionUtils.matchesName(struct.sym, qn, qualified = true) =>
+        case struct
+            if CompletionUtils.isAvailable(struct) && CompletionUtils.matchesName(struct.sym, qn, qualified = true) =>
           val priority = Priority.Lower(0)
           StructCompletion(struct, range, priority, ap, qualified = true, inScope = true)
       }
     else
       root.structs.values.collect({
-        case struct if CompletionUtils.isAvailable(struct) && CompletionUtils.matchesName(struct.sym, qn, qualified = false) =>
+        case struct
+            if CompletionUtils.isAvailable(struct) && CompletionUtils.matchesName(struct.sym, qn, qualified = false) =>
           val s = inScope(struct, scp)
           val priority = if (s) Priority.High(0) else Priority.Lower(0)
           StructCompletion(struct, range, priority, ap, qualified = false, inScope = s)

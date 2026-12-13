@@ -58,7 +58,8 @@ object RedundancyError {
     * @param loc1  the location of the first pattern.
     * @param loc2  the location of the second pattern.
     */
-  case class DuplicateExtPattern(label: Name.Label, loc1: SourceLocation, loc2: SourceLocation) extends RedundancyError {
+  case class DuplicateExtPattern(label: Name.Label, loc1: SourceLocation, loc2: SourceLocation)
+      extends RedundancyError {
     def code: ErrorCode = ErrorCode.E6843
 
     def summary: String = s"Duplicate extensible pattern '${label.name}'."
@@ -151,10 +152,15 @@ object RedundancyError {
     * @param redundantTconstr the tconstr that is made redundant by the other.
     * @param loc              the location where the error occured.
     */
-  case class RedundantTraitConstraint(entailingTconstr: TraitConstraint, redundantTconstr: TraitConstraint, loc: SourceLocation) extends RedundancyError {
+  case class RedundantTraitConstraint(
+    entailingTconstr: TraitConstraint,
+    redundantTconstr: TraitConstraint,
+    loc: SourceLocation
+  ) extends RedundancyError {
     def code: ErrorCode = ErrorCode.E7394
 
-    def amb: SymbolSet = SymbolSet.ambiguous(SymbolSet.symbolsOf(entailingTconstr), SymbolSet.symbolsOf(redundantTconstr))
+    def amb: SymbolSet =
+      SymbolSet.ambiguous(SymbolSet.symbolsOf(entailingTconstr), SymbolSet.symbolsOf(redundantTconstr))
 
     private implicit def opts: FormatOptions = FormatOptions.Default.copy(qualify = amb)
 

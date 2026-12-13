@@ -162,10 +162,12 @@ object Doc {
   def fill(width: Int, doc: Doc): Doc =
     layoutChoice(
       doc,
-      column(k1 => doc <> column(k2 => {
-        val used = k2 - k1
-        if (used >= width) empty else text(" " * (width - used))
-      }))
+      column(k1 =>
+        doc <> column(k2 => {
+          val used = k2 - k1
+          if (used >= width) empty else text(" " * (width - used))
+        })
+      )
     )
 
   /** Folds `docs` with `<|>`, separating each pair by a soft line break. */

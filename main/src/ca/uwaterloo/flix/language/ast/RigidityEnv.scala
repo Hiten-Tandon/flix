@@ -10,8 +10,8 @@ import ca.uwaterloo.flix.language.ast.shared.RegionScope
 
 import scala.collection.immutable.SortedSet
 
-
 object RigidityEnv {
+
   /**
     * The empty rigidity environment.
     */
@@ -55,7 +55,8 @@ case class RigidityEnv(s: SortedSet[Symbol.KindedTypeVarSym]) {
   /**
     * Returns the flexible vars from the given list.
     */
-  def getFlexibleVarsOf(tvars: List[Type.Var])(implicit scope: RegionScope): List[Type.Var] = tvars.filter(tvar => isFlexible(tvar.sym))
+  def getFlexibleVarsOf(tvars: List[Type.Var])(implicit scope: RegionScope): List[Type.Var] =
+    tvars.filter(tvar => isFlexible(tvar.sym))
 
   /**
     * Marks the given `sym` as rigid in this environment.

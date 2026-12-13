@@ -11,7 +11,11 @@
   };
 
   outputs =
-    { self, nixpkgs, treefmt-nix }:
+    {
+      self,
+      nixpkgs,
+      treefmt-nix,
+    }:
     let
       # Mill is distributed as a platform-specific native launcher, so only the
       # platforms for which upstream publishes one are supported.
@@ -325,9 +329,7 @@
       });
 
       # `nix fmt`
-      formatter = forAllSystems (
-        system: mkTreefmt nixpkgs.legacyPackages.${system} (mkFlixFmt system)
-      );
+      formatter = forAllSystems (system: mkTreefmt nixpkgs.legacyPackages.${system} (mkFlixFmt system));
 
       devShells = forAllSystems (
         system:

@@ -15,6 +15,7 @@ import ca.uwaterloo.flix.util.collection.Bimap
   * Companion object for the [[CaseSetSubstitution]] class.
   */
 object CaseSetSubstitution {
+
   /**
     * Returns the empty substitution.
     */
@@ -117,9 +118,13 @@ case class CaseSetSubstitution(m: Map[Int, SetFormula]) {
   def toTypeSubstitution(sym: Symbol.RestrictableEnumSym, env: Bimap[SetFormula.VarOrCase, Int]): Substitution = {
     val map = m.map {
       case (k0, v0) =>
-        val k = env.getBackward(k0).getOrElse(throw InternalCompilerException(s"missing key $k0", SourceLocation.Unknown)) match {
+        val k = env.getBackward(k0).getOrElse(throw InternalCompilerException(
+          s"missing key $k0",
+          SourceLocation.Unknown
+        )) match {
           case VarOrCase.Var(varSym) => varSym
-          case VarOrCase.Case(_) => throw InternalCompilerException("unexpected substituted case", SourceLocation.Unknown)
+          case VarOrCase.Case(_) =>
+            throw InternalCompilerException("unexpected substituted case", SourceLocation.Unknown)
         }
         val v = SetFormula.toCaseType(v0, sym, env, SourceLocation.Unknown)
         (k, v)

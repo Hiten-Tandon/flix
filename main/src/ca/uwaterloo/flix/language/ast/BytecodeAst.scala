@@ -21,11 +21,11 @@ object BytecodeAst {
     * @param main  main (if present) refers to a function of type `Array[String] -> Unit`
     */
   case class Root(
-                   classes: Map[ClassDesc, JvmClass],
-                   tests: Map[Symbol.DefnSym, Test],
-                   main: Option[Def],
-                   sources: Map[Source, SourceLocation]
-                 )
+    classes: Map[ClassDesc, JvmClass],
+    tests: Map[Symbol.DefnSym, Test],
+    main: Option[Def],
+    sources: Map[Source, SourceLocation]
+  )
 
   case class Def(className: ClassDesc, methodName: String)
 

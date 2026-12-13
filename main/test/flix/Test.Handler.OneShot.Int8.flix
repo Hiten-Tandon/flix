@@ -1,6 +1,6 @@
 mod Test.Handler.OneShot.Int8 {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Int8): Int8

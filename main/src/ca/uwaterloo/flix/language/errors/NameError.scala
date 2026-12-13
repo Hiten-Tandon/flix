@@ -214,7 +214,6 @@ object NameError {
     }
   }
 
-
   /**
     * An error raised to indicate that the public module `ns` is declared inside another module.
     *
@@ -243,6 +242,7 @@ object NameError {
          |""".stripMargin
     }
   }
+
   /**
     * An error raised to indicate that the given `name` is a reserved name.
     *
@@ -361,7 +361,9 @@ object NameError {
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
-      s""">> Companion '${red(qname.ident.name)}' of non-public module '${red(qname.toString)}' cannot be '${red("pub")}'.
+      s""">> Companion '${red(qname.ident.name)}' of non-public module '${red(qname.toString)}' cannot be '${red(
+          "pub"
+        )}'.
          |
          |${highlight(loc, "public companion", fmt)}
          |

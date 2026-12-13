@@ -120,7 +120,9 @@ object EffectBinder {
       ReducedAst.FormalParam(sym, tpe)
   }
 
-  private def visitJvmConstructor(constructor: LiftedAst.JvmConstructor)(implicit flix: Flix): ReducedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: LiftedAst.JvmConstructor)(implicit
+    flix: Flix
+  ): ReducedAst.JvmConstructor = constructor match {
     case LiftedAst.JvmConstructor(clo0, retTpe, purity, loc) =>
       // JvmConstructors are generated as their own functions so let-binding do not
       // span across
@@ -243,14 +245,22 @@ object EffectBinder {
     * Necessary bindings are added to binders, where the first binder is the
     * outermost one.
     */
-  private def visitExprInnerWithBinders(binders: mutable.ArrayBuffer[Binder])(exp0: LiftedAst.Expr)(implicit flix: Flix): ReducedAst.Expr = exp0 match {
+  private def visitExprInnerWithBinders(binders: mutable.ArrayBuffer[Binder])(exp0: LiftedAst.Expr)(implicit
+    flix: Flix
+  ): ReducedAst.Expr = exp0 match {
     case LiftedAst.Expr.Cst(cst, tpe, loc) =>
       ReducedAst.Expr.Cst(cst, loc)
 
     case LiftedAst.Expr.Var(sym, tpe, loc) =>
       ReducedAst.Expr.Var(sym, tpe, loc)
 
-    case LiftedAst.Expr.ApplyAtomic(op@AtomicOp.Binary(SemanticOp.BoolOp.And | SemanticOp.BoolOp.Or), exps, tpe, purity, loc) =>
+    case LiftedAst.Expr.ApplyAtomic(
+          op @ AtomicOp.Binary(SemanticOp.BoolOp.And | SemanticOp.BoolOp.Or),
+          exps,
+          tpe,
+          purity,
+          loc
+        ) =>
       // And and Or does not leave the first argument on the stack in genExpression.
       val List(exp1, exp2) = exps
       val e1 = visitExprWithBinders(binders)(exp1)
@@ -346,7 +356,10 @@ object EffectBinder {
     * Necessary bindings are added to binders, where the first binder is the
     * outermost one.
     */
-  private def visitExprWithBinders(binders: mutable.ArrayBuffer[Binder])(exp: LiftedAst.Expr)(implicit flix: Flix): ReducedAst.Expr = {
+  private def visitExprWithBinders(binders: mutable.ArrayBuffer[Binder])(exp: LiftedAst.Expr)(implicit
+    flix: Flix
+  ): ReducedAst.Expr = {
+
     /**
       * Let-binds the given expression, unless its a variable or constant.
       * If the given argument is a binder, then the structure is flattened.
@@ -385,7 +398,9 @@ object EffectBinder {
     * Simply let-binds the given expression, adding a [[ReducedAst.Expr.Let]] to binders.
     * The local params of [[LocalContext]] is updated with this new binder.
     */
-  private def letBindExpr(binders: mutable.ArrayBuffer[Binder])(e: ReducedAst.Expr)(implicit flix: Flix): ReducedAst.Expr.Var = {
+  private def letBindExpr(binders: mutable.ArrayBuffer[Binder])(e: ReducedAst.Expr)(implicit
+    flix: Flix
+  ): ReducedAst.Expr.Var = {
     val loc = e.loc.asSynthetic
     val sym = Symbol.freshVarSym("anf", BoundBy.Let, loc)
     binders.addOne(LetBinder(sym, e, loc))

@@ -1,6 +1,6 @@
 mod TestBoxable {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
     use Fixpoint3.Boxable.{box, unbox}
 
     /////////////////////////////////////////////////////////////////////////////

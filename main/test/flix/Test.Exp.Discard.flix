@@ -95,11 +95,11 @@ mod Test.Exp.Discard {
     }
 
     pub enum Poly[a, b] {
-            case None,
-            case This(a)
-            case That(b)
-            case Both(a, b)
-        }
+        case None,
+        case This(a)
+        case That(b)
+        case Both(a, b)
+    }
 
     @CompileTest
     def testPolyDiscard01(): Unit \ IO = unsafe { Read[Global], Write[Global] } as IO {

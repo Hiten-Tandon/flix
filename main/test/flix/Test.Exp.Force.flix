@@ -191,8 +191,8 @@ mod Test.Exp.Force {
 
     @Test
     def testPrecedenceForce04(): Unit \ Assert =
-        let x = ((lazy 2) : Lazy[Int32]);
-        let y = ((force x) : Int32);
+        let x = ((lazy 2): Lazy[Int32]);
+        let y = ((force x): Int32);
         assertEq(expected = 2, y)
 
     pub enum Suit {

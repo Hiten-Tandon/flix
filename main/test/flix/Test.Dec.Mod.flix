@@ -64,7 +64,7 @@ mod Vis {
     }
 
     pub def isOn(l: Light): Bool = match l {
-        case Light.On => true
+        case Light.On  => true
         case Light.Off => false
     }
 
@@ -129,7 +129,7 @@ mod Vis {
         pub def viaCaseUse(): Bool = not Vis.isOn(Off)
 
         pub def viaCasePattern(): Bool = match Vis.Light.On {
-            case Vis.Light.On => true
+            case Vis.Light.On  => true
             case Vis.Light.Off => false
         }
 
@@ -174,7 +174,7 @@ mod Vis {
 
     // `Vis` can construct and match the cases of its own private enum.
     pub def ownCase(): Bool = match Light.On {
-        case Light.On => true
+        case Light.On  => true
         case Light.Off => false
     }
 

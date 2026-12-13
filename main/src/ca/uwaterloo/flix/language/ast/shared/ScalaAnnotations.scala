@@ -7,6 +7,7 @@
 package ca.uwaterloo.flix.language.ast.shared
 
 object ScalaAnnotations {
+
   /**
     * Represents that the annotated element is introduced by the class `clazz`.
     */

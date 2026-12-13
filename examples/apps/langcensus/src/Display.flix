@@ -9,7 +9,7 @@ eff Display {
     def displayByByte(stat: Map[String, BigInt]): Unit
 }
 
-mod Display{
+mod Display {
     use Common.Stat
 
     ///
@@ -19,12 +19,15 @@ mod Display{
         run {
             f()
         } with handler Display {
-            def displayByRepo(stat, resume) =  {
+            def displayByRepo(stat, resume) = {
                 println("\n==================== Analysis Result Per Repo ====================\n");
-                Map.forEach((repo, thisStat) -> {
-                    println("\nRepository: ${repo}");
-                    thisStat |> statFilter |> renameAndMerge |> sortMapByValue |> printEachLanguage
-                }, stat);
+                Map.forEach(
+                    (repo, thisStat) -> {
+                        println("\nRepository: ${repo}");
+                        thisStat |> statFilter |> renameAndMerge |> sortMapByValue |> printEachLanguage
+                    },
+                    stat
+                );
                 resume()
             }
 
@@ -38,7 +41,9 @@ mod Display{
                     ) {
                         MutMap.putWith(
                             match (oldAdds, oldDels) -> match (newAdds, newDels) -> (oldAdds + newAdds, oldDels + newDels),
-                            ext, data, map
+                            ext,
+                            data,
+                            map
                         )
                     };
                     map |> MutMap.toMap |> statFilter |> renameAndMerge |> sortMapByValue |> printEachLanguage;
@@ -49,8 +54,8 @@ mod Display{
             def displayByByte(stat, resume) = {
                 println("\n==================== Analysis Result By Bytes ====================\n");
                 stat
-                |> sortMapByValue
-                |> List.forEach(match (lang, size) -> println("${lang}: ${size} Bytes")) ;
+                    |> sortMapByValue
+                    |> List.forEach(match (lang, size) -> println("${lang}: ${size} Bytes"));
                 resume()
             }
         }
@@ -71,16 +76,22 @@ mod Display{
     /// Renames the extention to langauges and merge entries of the same language.
     ///
     def renameAndMerge(stat: Stat): Stat =
-        Map.foldLeftWithKey((acc, ext, data) -> {
-            match ext2Language(ext) {
-                case Option.None        => acc
-                case Option.Some(language) =>
-                    Map.insertWith(
-                        match (oldAdds, oldDels) -> match (newAdds, newDels) -> (oldAdds + newAdds, oldDels + newDels),
-                        language, data, acc
-                    )
-            }
-        }, Map.empty(), stat)
+        Map.foldLeftWithKey(
+            (acc, ext, data) -> {
+                match ext2Language(ext) {
+                    case Option.None => acc
+                    case Option.Some(language) =>
+                        Map.insertWith(
+                            match (oldAdds, oldDels) -> match (newAdds, newDels) -> (oldAdds + newAdds, oldDels + newDels),
+                            language,
+                            data,
+                            acc
+                        )
+                }
+            },
+            Map.empty(),
+            stat
+        )
 
     ///
     /// Sorts the map by converting it to a list.
@@ -92,60 +103,60 @@ mod Display{
     ///
     def ext2Language(ext: String): Option[String] =
         let mapping: Map[String, String] = Map#{
-            "ASM" => "Assembly",
-            "asm" => "Assembly",
-            "bat" => "Batch Script",
-            "c" => "C",
-            "cls" => "TeX Class",
-            "cpp" => "C++",
-            "cs" => "C#",
-            "css" => "CSS",
-            "dart" => "Dart",
-            "ex" => "Elixir",
-            "flix" => "Flix",
-            "fs" => "F#",
-            "go" => "Go",
+            "ASM"    => "Assembly",
+            "asm"    => "Assembly",
+            "bat"    => "Batch Script",
+            "c"      => "C",
+            "cls"    => "TeX Class",
+            "cpp"    => "C++",
+            "cs"     => "C#",
+            "css"    => "CSS",
+            "dart"   => "Dart",
+            "ex"     => "Elixir",
+            "flix"   => "Flix",
+            "fs"     => "F#",
+            "go"     => "Go",
             "gradle" => "Gradle",
-            "h" => "C Header",
-            "hs" => "Haskell",
-            "html" => "HTML",
-            "ipynb" => "Jupyter Notebook",
-            "java" => "Java",
-            "js" => "JavaScript",
-            "jsx" => "JavaScript JSX",
-            "kt" => "Kotlin",
-            "lds" => "Linker Script",
-            "lua" => "Lua",
-            "m" => "Matlab",
-            "md" => "Markdown",
-            "ml" => "OCaml",
-            "mli" => "OCaml Interface",
-            "mly" => "Menhir",
-            "opam" => "OPAM",
-            "php" => "PHP",
-            "pl" => "Perl",
-            "ps1" => "PowerShell",
-            "py" => "Python",
-            "r" => "R",
-            "rb" => "Ruby",
-            "rs" => "Rust",
-            "s" => "Assembly",
-            "S" => "Assembly",
-            "scala" => "Scala",
-            "scss" => "Sass",
-            "sh" => "Shell Script",
-            "sql" => "SQL",
-            "swift" => "Swift",
-            "sy" => "SystemVerilog",
-            "tex" => "TeX",
-            "toml" => "TOML",
-            "ts" => "TypeScript",
-            "tsx" => "TypeScript JSX",
-            "typ" => "Typst",
-            "vim" => "Vim script",
-            "vue" => "Vue",
-            "yaml" => "YAML",
-            "yml" => "YAML"
+            "h"      => "C Header",
+            "hs"     => "Haskell",
+            "html"   => "HTML",
+            "ipynb"  => "Jupyter Notebook",
+            "java"   => "Java",
+            "js"     => "JavaScript",
+            "jsx"    => "JavaScript JSX",
+            "kt"     => "Kotlin",
+            "lds"    => "Linker Script",
+            "lua"    => "Lua",
+            "m"      => "Matlab",
+            "md"     => "Markdown",
+            "ml"     => "OCaml",
+            "mli"    => "OCaml Interface",
+            "mly"    => "Menhir",
+            "opam"   => "OPAM",
+            "php"    => "PHP",
+            "pl"     => "Perl",
+            "ps1"    => "PowerShell",
+            "py"     => "Python",
+            "r"      => "R",
+            "rb"     => "Ruby",
+            "rs"     => "Rust",
+            "s"      => "Assembly",
+            "S"      => "Assembly",
+            "scala"  => "Scala",
+            "scss"   => "Sass",
+            "sh"     => "Shell Script",
+            "sql"    => "SQL",
+            "swift"  => "Swift",
+            "sy"     => "SystemVerilog",
+            "tex"    => "TeX",
+            "toml"   => "TOML",
+            "ts"     => "TypeScript",
+            "tsx"    => "TypeScript JSX",
+            "typ"    => "Typst",
+            "vim"    => "Vim script",
+            "vue"    => "Vue",
+            "yaml"   => "YAML",
+            "yml"    => "YAML"
         };
         Map.get(ext, mapping)
 }

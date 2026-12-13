@@ -17,6 +17,7 @@ import ca.uwaterloo.flix.util.Formatter
 import java.nio.file.Path
 
 sealed trait BootstrapError {
+
   /**
     * Returns a human-readable and formatted string representation of this error.
     */
@@ -42,7 +43,9 @@ object BootstrapError {
     */
   case class FlixVersionTooOld(path: Path, required: SemVer, current: SemVer) extends BootstrapError {
     override def message(f: Formatter): String =
-      s"""The project requires Flix version ${f.bold(required.toString)}, but the current version is ${f.red(current.toString)}.
+      s"""The project requires Flix version ${f.bold(required.toString)}, but the current version is ${f.red(
+          current.toString
+        )}.
          |Please upgrade to Flix ${f.bold(required.toString)} or newer.
          |The project file was found at ${f.cyan(path.toString)}.
          |""".stripMargin
@@ -144,7 +147,9 @@ object BootstrapError {
   case class NoMount(id: PackageId) extends BootstrapError {
     override def message(f: Formatter): String =
       s"""Unable to choose a mount for ${f.red(id.shortName)}.
-         |Run ${f.bold("flix install")} without ${f.bold("--yes")} to choose one, or add the dependency to ${f.cyan(Bootstrap.FLIX_TOML)} by hand.
+         |Run ${f.bold("flix install")} without ${f.bold("--yes")} to choose one, or add the dependency to ${f.cyan(
+          Bootstrap.FLIX_TOML
+        )} by hand.
          |""".stripMargin
   }
 

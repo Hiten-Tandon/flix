@@ -18,7 +18,13 @@ object CaseSetUnification {
   /**
     * Returns the most general unifier of the two given set formulas `tpe1` and `tpe2`.
     */
-  def unify(tpe1: Type, tpe2: Type, renv0: RigidityEnv, cases: SortedSet[Symbol.RestrictableCaseSym], enumSym: Symbol.RestrictableEnumSym)(implicit scope: RegionScope, flix: Flix): Option[Substitution] = {
+  def unify(
+    tpe1: Type,
+    tpe2: Type,
+    renv0: RigidityEnv,
+    cases: SortedSet[Symbol.RestrictableCaseSym],
+    enumSym: Symbol.RestrictableEnumSym
+  )(implicit scope: RegionScope, flix: Flix): Option[Substitution] = {
     ///
     /// Perform aggressive matching to optimize for common cases.
     ///
@@ -87,7 +93,9 @@ object CaseSetUnification {
   /**
     * Returns the most general unifier of the two given set formulas `tpe1` and `tpe2`.
     */
-  private def booleanUnification(tpe1: SetFormula, tpe2: SetFormula, renv: Set[Int], univ: Set[Int])(implicit flix: Flix): Option[CaseSetSubstitution] = {
+  private def booleanUnification(tpe1: SetFormula, tpe2: SetFormula, renv: Set[Int], univ: Set[Int])(implicit
+    flix: Flix
+  ): Option[CaseSetSubstitution] = {
     // The boolean expression we want to show is 0.
     val query = minimize(mkEq(tpe1, tpe2)(univ))(univ)
 
@@ -124,7 +132,10 @@ object CaseSetUnification {
   /**
     * Performs successive variable elimination on the given set expression `f`.
     */
-  private def successiveVariableElimination(f: SetFormula, fvs: List[Int])(implicit univ: Set[Int], flix: Flix): CaseSetSubstitution = fvs match {
+  private def successiveVariableElimination(f: SetFormula, fvs: List[Int])(implicit
+    univ: Set[Int],
+    flix: Flix
+  ): CaseSetSubstitution = fvs match {
     case Nil =>
       // Determine if f is necessarily empty when all (rigid) variables and constants are made flexible.
       if (isEmpty(dnf(f)))
@@ -258,13 +269,13 @@ object CaseSetUnification {
     case Var(sym) => Nnf.Singleton(Literal.Negative(Atom.Var(sym)))
     case Not(tpe) => nnf(tpe)
     case Or(tpe1, tpe2) => Nnf.Intersection(
-      nnf(mkNot(tpe1)),
-      nnf(mkNot(tpe2))
-    )
+        nnf(mkNot(tpe1)),
+        nnf(mkNot(tpe2))
+      )
     case And(tpe1, tpe2) => Nnf.Union(
-      nnf(mkNot(tpe1)),
-      nnf(mkNot(tpe2))
-    )
+        nnf(mkNot(tpe1)),
+        nnf(mkNot(tpe2))
+      )
     case xor: Xor => nnf(mkNot(elimXor(xor)))
   }
 
@@ -306,8 +317,8 @@ object CaseSetUnification {
   }
 
   /*complement *
-    * Returns true if `t1` represents an empty intersection of effects.
-    */
+   * Returns true if `t1` represents an empty intersection of effects.
+   */
   private def isEmptyIntersection(t1: Intersection)(implicit univ: Set[Int]): Boolean = {
     val pos = t1.collect {
       case Literal.Positive(atom) => atom

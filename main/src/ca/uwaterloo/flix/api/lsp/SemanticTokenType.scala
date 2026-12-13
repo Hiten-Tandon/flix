@@ -44,7 +44,8 @@ sealed trait SemanticTokenType {
     case SemanticTokenType.Operator => 21
     case SemanticTokenType.Decorator => 22
     case SemanticTokenType.Effect => 23
-  }}
+  }
+}
 
 object SemanticTokenType {
 

@@ -36,15 +36,18 @@ object AutoImportCompleter {
     * @param ap     the anchor position of the completion.
     * @param scp    the local scope.
     */
-  def getCompletions(prefix: String, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit flix: Flix): Iterable[AutoImportCompletion] = {
+  def getCompletions(prefix: String, range: Range, ap: AnchorPosition, scp: LocalScope)(implicit
+    flix: Flix
+  ): Iterable[AutoImportCompletion] = {
     if (!CompletionUtils.shouldComplete(prefix)) return Nil
     val availableClasses = flix.availableClasses.byClass.m.filter(_._1.exists(_.isUpper))
     availableClasses.keys.filter(CompletionUtils.fuzzyMatch(prefix, _)).flatMap { className =>
-      availableClasses(className).collect { case namespace if !scp.m.contains(className) =>
-        val qualifiedName = namespace.mkString(".") + "." + className
-        val priority = mkPriority(qualifiedName)
-        val labelDetails = CompletionItemLabelDetails(None, Some(s"import $qualifiedName"))
-        AutoImportCompletion(className, qualifiedName, range, ap, labelDetails, priority)
+      availableClasses(className).collect {
+        case namespace if !scp.m.contains(className) =>
+          val qualifiedName = namespace.mkString(".") + "." + className
+          val priority = mkPriority(qualifiedName)
+          val labelDetails = CompletionItemLabelDetails(None, Some(s"import $qualifiedName"))
+          AutoImportCompletion(className, qualifiedName, range, ap, labelDetails, priority)
       }
     }
   }

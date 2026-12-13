@@ -125,7 +125,7 @@ object Lexer {
 
       ("xor", TokenKind.KeywordXor),
       ("xvar", TokenKind.KeywordXvar),
-      ("yield", TokenKind.KeywordYield),
+      ("yield", TokenKind.KeywordYield)
     )
     PrefixTree.mk(keywords)
   }
@@ -150,7 +150,7 @@ object Lexer {
       ("{", TokenKind.CurlyL),
       ("|#", TokenKind.BarHash),
       ("}", TokenKind.CurlyR),
-      ("~", TokenKind.Tilde),
+      ("~", TokenKind.Tilde)
     )
     PrefixTree.mk(simpleTokens)
   }
@@ -184,7 +184,7 @@ object Lexer {
       (">", TokenKind.AngleR),
       (">=", TokenKind.AngleREqual),
       ("^", TokenKind.Caret),
-      ("|", TokenKind.Bar),
+      ("|", TokenKind.Bar)
     )
     PrefixTree.mk(simpleTokens)
   }
@@ -225,7 +225,9 @@ object Lexer {
   }
 
   /** Run the lexer on multiple `Source`s in parallel. */
-  def run(root: ReadAst.Root, oldTokens: Map[Source, SourceTokens], changeSet: ChangeSet)(implicit flix: Flix): (Map[Source, SourceTokens], List[LexerError]) =
+  def run(root: ReadAst.Root, oldTokens: Map[Source, SourceTokens], changeSet: ChangeSet)(implicit
+    flix: Flix
+  ): (Map[Source, SourceTokens], List[LexerError]) =
     flix.phase("Lexer") {
       // Compute the stale and fresh sources.
       val (stale, fresh) = changeSet.partition(root.sources, oldTokens)
@@ -425,7 +427,9 @@ object Lexer {
     * Advance the current position past a longest match in  `node` if it is followed by a char
     * where `tailCondition(c)` is `true` or is followed by EOF.
     */
-  private def advanceIfInTree(node: PrefixTree.Node[TokenKind], tailCondition: Char => Boolean)(implicit s: State): Option[TokenKind] = {
+  private def advanceIfInTree(node: PrefixTree.Node[TokenKind], tailCondition: Char => Boolean)(implicit
+    s: State
+  ): Option[TokenKind] = {
     @tailrec
     def loop(offset: Int, node: PrefixTree.Node[TokenKind]): Option[TokenKind] = {
       // A potential match must be:
@@ -468,8 +472,7 @@ object Lexer {
   }
 
   /** Returns `true` if `c` is allowed inside a built-in name. */
-  private def isBuiltInChar(c: Char): Boolean =
-    (isLetter(c) && c.isUpper) || isDigit(c) || c == '_'
+  private def isBuiltInChar(c: Char): Boolean = (isLetter(c) && c.isUpper) || isDigit(c) || c == '_'
 
   /**
     * Moves the current position past all pairs of `\` and any other character, returning
@@ -528,7 +531,7 @@ object Lexer {
 
   /** Checks whether `c` lies in unicode range U+2200 to U+22FF. */
   private def isMathNameChar(c: Char): Boolean =
-    0x2200 <= c && c <= 0x22FF
+    0x2200 <= c && c <= 0x22ff
 
   /** Moves current position past a named hole (e.g. "?foo"). */
   private def acceptNamedHole()(implicit s: State): TokenKind = {
@@ -589,7 +592,7 @@ object Lexer {
       val isInterpolation = !hasEscapes && prev.contains('$') & p == '{'
       if (isInterpolation) {
         acceptStringInterpolation() match {
-          case e@TokenKind.Err(_) => return e
+          case e @ TokenKind.Err(_) => return e
           case k =>
             // Resume regular string literal tokenization by resetting p and prev.
             kind = k
@@ -799,7 +802,8 @@ object Lexer {
 
       if (s.sc.advanceIfMatch("f32")) acceptOrSuffixError(TokenKind.LiteralFloat32, intSuffix = false, suffixStart)
       else if (s.sc.advanceIfMatch("f64")) acceptOrSuffixError(TokenKind.LiteralFloat64, intSuffix = false, suffixStart)
-      else if (s.sc.advanceIfMatch("ff")) acceptOrSuffixError(TokenKind.LiteralBigDecimal, intSuffix = false, suffixStart)
+      else if (s.sc.advanceIfMatch("ff"))
+        acceptOrSuffixError(TokenKind.LiteralBigDecimal, intSuffix = false, suffixStart)
       else {
         s.sc.advanceWhile(isNumberLikeChar)
         mkErrorKind(LexerError.IncorrectNumberSuffix(mkSourceLocation(suffixStart, sourcePositionAtCurrent())))
@@ -921,8 +925,7 @@ object Lexer {
   }
 
   /** Returns `true` if `c` is a letter. */
-  private def isLetter(c: Char): Boolean =
-    ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
+  private def isLetter(c: Char): Boolean = ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
 
   /** Returns `true` if `c` is a digit. */
   private def isDigit(c: Char): Boolean =
@@ -971,4 +974,3 @@ object Lexer {
   }
 
 }
-

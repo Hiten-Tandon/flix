@@ -33,7 +33,6 @@ sealed trait Kind {
     */
   override def toString: String = Pretty.kind(this).plain
 
-
 }
 
 object Kind {

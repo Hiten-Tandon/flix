@@ -6,13 +6,13 @@ mod Test.Exp.Lambda.ExtMatch {
     def testLambdaExtMatch01(): #| A(Int32) |# -> Int32 = ematch A(x) -> x
 
     @CompileTest
-    def testLambdaExtMatch02(): #| A(Int32, Int32) |# -> Int32 = ematch A(x, y) -> ((x + y) : Int32)
+    def testLambdaExtMatch02(): #| A(Int32, Int32) |# -> Int32 = ematch A(x, y) -> ((x + y): Int32)
 
     @CompileTest
-    def testLambdaExtMatch03(): #| A(Int32, Int32, Int32) |# -> Int32 = ematch A(x, y, z) -> ((x + y + z) : Int32)
+    def testLambdaExtMatch03(): #| A(Int32, Int32, Int32) |# -> Int32 = ematch A(x, y, z) -> ((x + y + z): Int32)
 
     @CompileTest
-    def testLambdaExtMatch04(): #| A(Int32, Int32, Int32, Int32) |# -> Int32 = ematch A(x, y, z, _) -> ((x + y + z) : Int32)
+    def testLambdaExtMatch04(): #| A(Int32, Int32, Int32, Int32) |# -> Int32 = ematch A(x, y, z, _) -> ((x + y + z): Int32)
 
     @CompileTest
     def testLambdaExtMatch05(): #| A(Int32) |# -> Int32 = ematch _ -> 42
@@ -24,13 +24,13 @@ mod Test.Exp.Lambda.ExtMatch {
     def testLambdaExtMatch07(): Unit \ Assert = assertEq(expected = 1, (ematch A(x) -> x)(xvar A(1)))
 
     @Test
-    def testLambdaExtMatch08(): Unit \ Assert = assertEq(expected = 3, (ematch A(x, y) -> ((x + y) : Int32))(xvar A(1, 2)))
+    def testLambdaExtMatch08(): Unit \ Assert = assertEq(expected = 3, (ematch A(x, y) -> ((x + y): Int32))(xvar A(1, 2)))
 
     @Test
-    def testLambdaExtMatch09(): Unit \ Assert = assertEq(expected = 6, (ematch A(x, y, z) -> ((x + y + z) : Int32))(xvar A(1, 2, 3)))
+    def testLambdaExtMatch09(): Unit \ Assert = assertEq(expected = 6, (ematch A(x, y, z) -> ((x + y + z): Int32))(xvar A(1, 2, 3)))
 
     @Test
-    def testLambdaExtMatch10(): Unit \ Assert = assertEq(expected = 6, (ematch A(x, y, z, _) -> ((x + y + z) : Int32))(xvar A(1, 2, 3, 4)))
+    def testLambdaExtMatch10(): Unit \ Assert = assertEq(expected = 6, (ematch A(x, y, z, _) -> ((x + y + z): Int32))(xvar A(1, 2, 3, 4)))
 
     @Test
     def testLambdaExtMatch11(): Unit \ Assert = assertEq(expected = 42, (ematch _ -> 42)(xvar A(0)))

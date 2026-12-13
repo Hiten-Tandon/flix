@@ -447,8 +447,8 @@ pub mod Fixpoint3.ProvenanceReconstruct {
                         case false => Some(v)
                         case true  => None
                     }
-                // We need to keep the order and positions for `registerVars`.
-                // We do not care about what `_` has been assigned to.
+                    // We need to keep the order and positions for `registerVars`.
+                    // We do not care about what `_` has been assigned to.
                     case BodyTerm.Wild => Some(VarSym.VarSym("_"))
                     case _ => None
                 }

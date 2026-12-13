@@ -703,7 +703,8 @@ class TestLexer extends AnyFunSuite with TestUtils {
   test("LexerError.UnterminatedStringInterpolation.04") {
     // Note: The innermost interpolation is unterminated,
     // but the lexer should stop after bottoming out so this should still be a 'too deep' error.
-    val input = """ "${"${"${"${"${"${"${"${"${"${"${"${"${"${"${${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${unterminated"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}}"}"}"}"}"}"}"}"}"}"}"}"}"}"}" """
+    val input =
+      """ "${"${"${"${"${"${"${"${"${"${"${"${"${"${"${${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${unterminated"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}}"}"}"}"}"}"}"}"}"}"}"}"}"}"}" """
     val result = check(input, Options.TestWithLibNix)
     expectError[LexerError.UnterminatedStringInterpolation](result)
   }
@@ -711,7 +712,8 @@ class TestLexer extends AnyFunSuite with TestUtils {
   test("LexerError.UnterminatedStringInterpolation.05") {
     // Note: The innermost interpolation is unterminated,
     // but the lexer should stop after bottoming out so this should still be a 'too deep' error.
-    val input = """ "${"${"${"${"${"${"${"${"${"${"${"${"${"${"${${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${unclosed and deep"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}}"}"}"}"}"}"}"}"}"}"}"}"}"}"}" """
+    val input =
+      """ "${"${"${"${"${"${"${"${"${"${"${"${"${"${"${${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${"${unclosed and deep"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}"}}"}"}"}"}"}"}"}"}"}"}"}"}"}"}" """
     val result = check(input, Options.TestWithLibNix)
     expectError[LexerError.UnterminatedStringInterpolation](result)
   }
@@ -725,7 +727,13 @@ class TestLexer extends AnyFunSuite with TestUtils {
   }
 
   test("ColonColon.Tight.03") {
-    assertResult(List(TokenKind.NameLowercase, TokenKind.ColonColonTight, TokenKind.NameLowercase, TokenKind.ColonColonTight, TokenKind.NameUppercase))(kindsOf("a::b::Nil"))
+    assertResult(List(
+      TokenKind.NameLowercase,
+      TokenKind.ColonColonTight,
+      TokenKind.NameLowercase,
+      TokenKind.ColonColonTight,
+      TokenKind.NameUppercase
+    ))(kindsOf("a::b::Nil"))
   }
 
   test("ColonColon.Whitespace.01") {
@@ -762,11 +770,26 @@ class TestLexer extends AnyFunSuite with TestUtils {
 
   test("ColonColon.Hyphen.01") {
     // A hyphen is always a minus, so a mount cannot contain one.
-    assertResult(List(TokenKind.NameLowercase, TokenKind.Minus, TokenKind.NameLowercase, TokenKind.Minus, TokenKind.NameLowercase, TokenKind.ColonColonTight, TokenKind.NameLowercase))(kindsOf("tic-tac-toe::x"))
+    assertResult(List(
+      TokenKind.NameLowercase,
+      TokenKind.Minus,
+      TokenKind.NameLowercase,
+      TokenKind.Minus,
+      TokenKind.NameLowercase,
+      TokenKind.ColonColonTight,
+      TokenKind.NameLowercase
+    ))(kindsOf("tic-tac-toe::x"))
   }
 
   test("ColonColon.Hyphen.02") {
-    assertResult(List(TokenKind.KeywordUse, TokenKind.NameLowercase, TokenKind.Minus, TokenKind.NameLowercase, TokenKind.ColonColonTight, TokenKind.NameUppercase))(kindsOf("use flix-json::Board"))
+    assertResult(List(
+      TokenKind.KeywordUse,
+      TokenKind.NameLowercase,
+      TokenKind.Minus,
+      TokenKind.NameLowercase,
+      TokenKind.ColonColonTight,
+      TokenKind.NameUppercase
+    ))(kindsOf("use flix-json::Board"))
   }
 
   /** Returns the kinds of the tokens of `s`, without the final [[TokenKind.Eof]]. */
@@ -775,7 +798,12 @@ class TestLexer extends AnyFunSuite with TestUtils {
 
   /** Returns the tokens of `s`, without the final [[TokenKind.Eof]]. */
   private def tokensOf(s: String): List[Token] = {
-    val src = Source.fromString(SourceName.PathName(CompilerConstants.VirtualTestFile), Origin.User, SecurityContext.Unrestricted, s)
+    val src = Source.fromString(
+      SourceName.PathName(CompilerConstants.VirtualTestFile),
+      Origin.User,
+      SecurityContext.Unrestricted,
+      s
+    )
     val (tokens, _) = Lexer.lex(src)
     tokens.tokens.toList.filterNot(_.kind == TokenKind.Eof)
   }

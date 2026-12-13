@@ -1,9 +1,21 @@
 mod Test.Import.Many {
 
-    import java.io.{File, InputStream, OutputStream, Reader, Writer}                                               // no aliases
-    import java.lang.{Boolean => JBoolean, Byte, Character, Double, Float, Integer, Long, Number, Short, System}   // alias first
-    import java.nio.charset.{Charset, CharsetDecoder => JCharsetDecoder, CharsetEncoder}                           // alias middle
-    import java.util.{Date, Locale, Random, TimeZone, UUID => JUUID}                                               // alias last
+    import java.io.{File, InputStream, OutputStream, Reader, Writer}
+
+    // no aliases
+
+    import java.lang.{Boolean => JBoolean, Byte, Character, Double, Float, Integer, Long, Number, Short, System}
+
+    // alias first
+
+    import java.nio.charset.{Charset, CharsetDecoder => JCharsetDecoder, CharsetEncoder}
+
+    // alias middle
+
+    import java.util.{Date, Locale, Random, TimeZone, UUID => JUUID}
+
+    // alias last
+
     import java.util.concurrent.atomic.{AtomicBoolean, AtomicInteger => JAtomicInteger, AtomicLong => JAtomicLong} // alias multiple
 
     // java.io

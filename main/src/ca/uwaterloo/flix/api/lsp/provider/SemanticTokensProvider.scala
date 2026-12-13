@@ -49,7 +49,11 @@ object SemanticTokensProvider {
             SemanticToken(SemanticTokenType.Comment, Nil, token.mkSourceLocation())
 
           case token: Token if token.kind.isCommentDoc =>
-            SemanticToken(SemanticTokenType.Comment, List(SemanticTokenModifier.Documentation), token.mkSourceLocation())
+            SemanticToken(
+              SemanticTokenType.Comment,
+              List(SemanticTokenModifier.Documentation),
+              token.mkSourceLocation()
+            )
         }
       case None => Iterator.empty
     }
@@ -113,7 +117,9 @@ object SemanticTokensProvider {
     //
     // Collect all tokens into one list.
     //
-    val allTokens = (keywordModifierOrCommentTokens ++ traitTokens ++ instanceTokens ++ defnTokens ++ enumTokens ++ structTokens ++ typeAliasTokens ++ effectTokens).toList
+    val allTokens =
+      (keywordModifierOrCommentTokens ++ traitTokens ++ instanceTokens ++ defnTokens ++ enumTokens ++ structTokens ++
+        typeAliasTokens ++ effectTokens).toList
 
     //
     // We keep all tokens that are: (i) have the same source as `name`, and (ii) come from real source locations.
@@ -155,7 +161,7 @@ object SemanticTokensProvider {
         superTraits.flatMap(visitTraitConstraint),
         assocs.flatMap(visitAssocTypeSig),
         visitTypeParam(tparam),
-        signatures.flatMap(visitSig),
+        signatures.flatMap(visitSig)
       )
   }
 
@@ -173,7 +179,7 @@ object SemanticTokensProvider {
         assocs.flatMap(visitAssocTypeDef),
         tconstrs.flatMap(visitTraitConstraint),
         econstrs.flatMap(visitEqualityConstraint),
-        defs.flatMap(visitDef),
+        defs.flatMap(visitDef)
       )
   }
 
@@ -189,12 +195,12 @@ object SemanticTokensProvider {
         visitAnnotations(ann),
         Iterator(t),
         tparams.flatMap(visitTypeParam),
-        Iterator(derives.traits *).map {
+        Iterator(derives.traits*).map {
           case Derivation(_, loc) => SemanticToken(SemanticTokenType.Class, Nil, loc)
         },
         cases.foldLeft(Iterator.empty[SemanticToken]) {
           case (acc, (_, caze)) => acc ++ visitCase(caze)
-        },
+        }
       )
   }
 
@@ -245,7 +251,7 @@ object SemanticTokensProvider {
       IteratorOps.all(
         Iterator(t),
         visitSpec(spec),
-        visitExp(exp),
+        visitExp(exp)
       )
   }
 
@@ -258,7 +264,7 @@ object SemanticTokensProvider {
       IteratorOps.all(
         Iterator(t),
         visitSpec(spec),
-        exp.iterator.flatMap(visitExp),
+        exp.iterator.flatMap(visitExp)
       )
   }
 
@@ -274,7 +280,7 @@ object SemanticTokensProvider {
         tconstrs.iterator.flatMap(visitTraitConstraint),
         econstrs.iterator.flatMap(visitEqualityConstraint),
         visitType(retTpe),
-        visitType(eff),
+        visitType(eff)
       )
   }
 
@@ -288,7 +294,7 @@ object SemanticTokensProvider {
         visitAnnotations(ann),
         Iterator(t),
         tparams.flatMap(visitTypeParam),
-        visitType(tpe),
+        visitType(tpe)
       )
   }
 
@@ -314,7 +320,7 @@ object SemanticTokensProvider {
       IteratorOps.all(
         Iterator(t),
         visitType(arg),
-        visitType(tpe),
+        visitType(tpe)
       )
   }
 
@@ -328,7 +334,7 @@ object SemanticTokensProvider {
         visitAnnotations(ann),
         Iterator(t),
         tparams.flatMap(visitTypeParam),
-        ops.flatMap(visitOp),
+        ops.flatMap(visitOp)
       )
   }
 
@@ -340,13 +346,15 @@ object SemanticTokensProvider {
       val t = SemanticToken(SemanticTokenType.Function, Nil, sym.loc)
       IteratorOps.all(
         Iterator(t),
-        visitSpec(spec),
+        visitSpec(spec)
       )
   }
 
-  private def visitAnnotations(annotations: Annotations): Iterator[SemanticToken] = annotations.annotations.iterator.map(visitAnnotation)
+  private def visitAnnotations(annotations: Annotations): Iterator[SemanticToken] =
+    annotations.annotations.iterator.map(visitAnnotation)
 
-  private def visitAnnotation(annotation: Annotation): SemanticToken = SemanticToken(SemanticTokenType.Decorator, Nil, annotation.loc)
+  private def visitAnnotation(annotation: Annotation): SemanticToken =
+    SemanticToken(SemanticTokenType.Decorator, Nil, annotation.loc)
 
   /**
     * Returns all semantic tokens in the given expression `exp0`.
@@ -372,38 +380,38 @@ object SemanticTokensProvider {
     case Expr.Use(_, _, exp, _) => visitExp(exp) // TODO NS-REFACTOR add token for sym
 
     case Expr.Cst(cst, _, loc) => cst match {
-      case Constant.Unit => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
+        case Constant.Unit => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
 
-      case Constant.Null => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
+        case Constant.Null => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
 
-      case Constant.Bool(_) => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
+        case Constant.Bool(_) => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
 
-      case Constant.Char(_) => Iterator(SemanticToken(SemanticTokenType.String, Nil, loc))
+        case Constant.Char(_) => Iterator(SemanticToken(SemanticTokenType.String, Nil, loc))
 
-      case Constant.Float32(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.Float32(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.Float64(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.Float64(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.BigDecimal(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.BigDecimal(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.Int8(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.Int8(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.Int16(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.Int16(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.Int32(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.Int32(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.Int64(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.Int64(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.BigInt(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
+        case Constant.BigInt(_) => Iterator(SemanticToken(SemanticTokenType.Number, Nil, loc))
 
-      case Constant.Str(_) => Iterator(SemanticToken(SemanticTokenType.String, Nil, loc))
+        case Constant.Str(_) => Iterator(SemanticToken(SemanticTokenType.String, Nil, loc))
 
-      case Constant.Regex(_) => Iterator(SemanticToken(SemanticTokenType.Regexp, Nil, loc))
+        case Constant.Regex(_) => Iterator(SemanticToken(SemanticTokenType.Regexp, Nil, loc))
 
-      case Constant.RecordEmpty => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
+        case Constant.RecordEmpty => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
 
-      case Constant.Static => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
-    }
+        case Constant.Static => Iterator(SemanticToken(SemanticTokenType.Type, Nil, loc))
+      }
 
     case Expr.Lambda(fparam, exp, _, _) =>
       visitFormalParam(fparam) ++ visitExp(exp)
@@ -567,7 +575,8 @@ object SemanticTokensProvider {
     case Expr.Force(exp, _, _, _) => visitExp(exp)
 
     case Expr.Ascribe(exp, expectedType, expectedEff, _, _, _) =>
-      visitExp(exp) ++ expectedType.map(visitType).getOrElse(Iterator.empty) ++ expectedEff.map(visitType).getOrElse(Iterator.empty)
+      visitExp(exp) ++ expectedType.map(visitType).getOrElse(Iterator.empty) ++
+        expectedEff.map(visitType).getOrElse(Iterator.empty)
 
     case Expr.InstanceOf(exp, _, _) =>
       visitExp(exp)
@@ -576,11 +585,11 @@ object SemanticTokensProvider {
       visitExp(exp)
 
     case Expr.UncheckedCast(exp, declaredType, declaredEff, _, _, _) =>
-      visitExp(exp) ++ declaredType.map(visitType).getOrElse(Iterator()) ++ declaredEff.map(visitType).getOrElse(Iterator())
+      visitExp(exp) ++ declaredType.map(visitType).getOrElse(Iterator()) ++
+        declaredEff.map(visitType).getOrElse(Iterator())
 
     case Expr.Unsafe(exp, runEff, asEff, _, _, _) =>
       visitType(runEff) ++ asEff.map(visitType).getOrElse(Iterator()) ++ visitExp(exp)
-
 
     case Expr.TryCatch(exp1, rules, _, _, _) =>
       rules.foldLeft(visitExp(exp1)) {
@@ -690,7 +699,8 @@ object SemanticTokensProvider {
       visitExps(exps) ++ visitHeadPredicate(select)
 
     case Expr.FixpointQueryWithSelect(exps, queryExp, selects, from, where, _, _, _, _) =>
-      visitExps(exps) ++ visitExp(queryExp) ++ visitExps(selects) ++ from.iterator.flatMap(visitBodyPredicate) ++ visitExps(where)
+      visitExps(exps) ++ visitExp(queryExp) ++ visitExps(selects) ++ from.iterator.flatMap(visitBodyPredicate) ++
+        visitExps(where)
 
     case Expr.FixpointSolveWithProject(exps, _, _, _, _, _) =>
       visitExps(exps)
@@ -1068,14 +1078,20 @@ object SemanticTokensProvider {
     val splitTokens = ArrayBuffer.empty[SemanticToken]
     tokens.foreach {
       // Do nothing if it's single-line
-      case token@SemanticToken(_, _, loc) if loc.isSingleLine =>
+      case token @ SemanticToken(_, _, loc) if loc.isSingleLine =>
         splitTokens += token
       // Split the multiline token
       case SemanticToken(tpe, modifiers, loc) =>
         for (line <- loc.start.lineOneIndexed to loc.end.lineOneIndexed) {
           val begin = if (line == loc.start.lineOneIndexed) loc.start.colOneIndexed else 1.toShort
-          val end = if (line == loc.end.lineOneIndexed) loc.end.colOneIndexed else (loc.source.getLine(line).length + 1).toShort // Column is 1-indexed
-          val newLoc = SourceLocation(isReal = true, loc.source, SourcePosition.mkFromOneIndexed(line, begin), SourcePosition.mkFromOneIndexed(line, end))
+          val end = if (line == loc.end.lineOneIndexed) loc.end.colOneIndexed
+          else (loc.source.getLine(line).length + 1).toShort // Column is 1-indexed
+          val newLoc = SourceLocation(
+            isReal = true,
+            loc.source,
+            SourcePosition.mkFromOneIndexed(line, begin),
+            SourcePosition.mkFromOneIndexed(line, end)
+          )
           splitTokens += SemanticToken(tpe, modifiers, newLoc)
         }
     }

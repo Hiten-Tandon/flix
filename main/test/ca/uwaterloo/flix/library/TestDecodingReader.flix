@@ -1,11 +1,12 @@
 mod TestDecodingReader {
     use Assert.{assertEq, assertTrue}
     use TestReader.mkDecodingReader
+
     import java.nio.charset.StandardCharsets
     import java.nio.charset.Charset
 
     struct TestReader[t, r] {
-        stream: Array[t, r],
+        stream:     Array[t, r],
         mut cursor: Int32
     }
 
@@ -55,7 +56,6 @@ mod TestDecodingReader {
             }
 
     }
-
 
     @Test
     def read01(): Unit \ Assert + IO = region rc {
@@ -416,4 +416,3 @@ mod TestDecodingReader {
     }
 
 }
-

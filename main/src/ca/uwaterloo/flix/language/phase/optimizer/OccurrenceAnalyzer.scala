@@ -137,7 +137,9 @@ object OccurrenceAnalyzer {
         val ctx5 = combineSeq(ctx3, ctx4)
         val occur = ctx5.get(sym)
         val ctx6 = ctx5.removeVar(sym)
-        if ((e1 eq exp1) && (e2 eq exp2) && fparams.zip(fps).forall { case (fp1, fp2) => fp1 eq fp2 } && (occur eq occur0)) {
+        if (
+          (e1 eq exp1) && (e2 eq exp2) && fparams.zip(fps).forall { case (fp1, fp2) => fp1 eq fp2 } && (occur eq occur0)
+        ) {
           (exp0, ctx6) // Reuse exp0.
         } else {
           (Expr.LocalDef(sym, fps, e1, e2, tpe, eff, occur, loc), ctx6)
@@ -236,8 +238,10 @@ object OccurrenceAnalyzer {
         val (cs, cCtxs) = constructors.map(visitJvmConstructor).unzip
         val (ms, mCtxs) = methods.map(visitJvmMethod).unzip
         val ctx = (cCtxs ++ mCtxs).foldLeft(ExprContext.Empty)(combineBranch)
-        if (ListOps.zip(constructors, cs).forall { case (c1, c2) => c1 eq c2 } &&
-            ListOps.zip(methods, ms).forall { case (m1, m2) => m1 eq m2 }) {
+        if (
+          ListOps.zip(constructors, cs).forall { case (c1, c2) => c1 eq c2 } &&
+          ListOps.zip(methods, ms).forall { case (m1, m2) => m1 eq m2 }
+        ) {
           (exp0, ctx) // Reuse exp0.
         } else {
           (Expr.NewObject(sym, clazz, tpe, eff, cs, ms, loc), ctx)
@@ -245,21 +249,24 @@ object OccurrenceAnalyzer {
     }
   }
 
-  private def visitMatchRule(rule: MonoAst.MatchRule)(implicit sym0: Symbol.DefnSym): (MonoAst.MatchRule, ExprContext) = rule match {
-    case MonoAst.MatchRule(pat, guard, exp) =>
-      val (g, ctx1) = guard.map(visitExp).unzip
-      val (e, ctx2) = visitExp(exp)
-      val ctx3 = combineSeqOpt(ctx1, ctx2)
-      val (p, syms) = visitPattern(pat, ctx3)
-      val ctx4 = ctx3.removeVars(syms)
-      if ((p eq pat) && (g eq guard) && (e eq exp)) {
-        (rule, ctx4) // Reuse rule.
-      } else {
-        (MonoAst.MatchRule(p, g, e), ctx4)
-      }
-  }
+  private def visitMatchRule(rule: MonoAst.MatchRule)(implicit sym0: Symbol.DefnSym): (MonoAst.MatchRule, ExprContext) =
+    rule match {
+      case MonoAst.MatchRule(pat, guard, exp) =>
+        val (g, ctx1) = guard.map(visitExp).unzip
+        val (e, ctx2) = visitExp(exp)
+        val ctx3 = combineSeqOpt(ctx1, ctx2)
+        val (p, syms) = visitPattern(pat, ctx3)
+        val ctx4 = ctx3.removeVars(syms)
+        if ((p eq pat) && (g eq guard) && (e eq exp)) {
+          (rule, ctx4) // Reuse rule.
+        } else {
+          (MonoAst.MatchRule(p, g, e), ctx4)
+        }
+    }
 
-  private def visitExtMatchRule(rule: MonoAst.ExtMatchRule)(implicit sym0: Symbol.DefnSym): (MonoAst.ExtMatchRule, ExprContext) = rule match {
+  private def visitExtMatchRule(rule: MonoAst.ExtMatchRule)(implicit
+    sym0: Symbol.DefnSym
+  ): (MonoAst.ExtMatchRule, ExprContext) = rule match {
     case MonoAst.ExtMatchRule(pat, exp, loc) =>
       val (e, ctx1) = visitExp(exp)
       val (p, syms) = visitExtPattern(pat, ctx1)
@@ -271,18 +278,21 @@ object OccurrenceAnalyzer {
       }
   }
 
-  private def visitCatchRule(rule: MonoAst.CatchRule)(implicit sym0: Symbol.DefnSym): (MonoAst.CatchRule, ExprContext) = rule match {
-    case MonoAst.CatchRule(sym, clazz, exp) =>
-      val (e, ctx1) = visitExp(exp)
-      val ctx2 = ctx1.removeVar(sym)
-      if (e eq exp) {
-        (rule, ctx2) // Reuse rule.
-      } else {
-        (MonoAst.CatchRule(sym, clazz, e), ctx2)
-      }
-  }
+  private def visitCatchRule(rule: MonoAst.CatchRule)(implicit sym0: Symbol.DefnSym): (MonoAst.CatchRule, ExprContext) =
+    rule match {
+      case MonoAst.CatchRule(sym, clazz, exp) =>
+        val (e, ctx1) = visitExp(exp)
+        val ctx2 = ctx1.removeVar(sym)
+        if (e eq exp) {
+          (rule, ctx2) // Reuse rule.
+        } else {
+          (MonoAst.CatchRule(sym, clazz, e), ctx2)
+        }
+    }
 
-  private def visitHandlerRule(rule: MonoAst.HandlerRule)(implicit sym0: Symbol.DefnSym): (MonoAst.HandlerRule, ExprContext) = rule match {
+  private def visitHandlerRule(rule: MonoAst.HandlerRule)(implicit
+    sym0: Symbol.DefnSym
+  ): (MonoAst.HandlerRule, ExprContext) = rule match {
     case MonoAst.HandlerRule(op, fparams, exp) =>
       val (e, ctx1) = visitExp(exp)
       val fps = fparams.map(visitFormalParam(_, ctx1))
@@ -294,7 +304,9 @@ object OccurrenceAnalyzer {
       }
   }
 
-  private def visitJvmConstructor(constructor: MonoAst.JvmConstructor)(implicit sym0: Symbol.DefnSym): (MonoAst.JvmConstructor, ExprContext) = constructor match {
+  private def visitJvmConstructor(constructor: MonoAst.JvmConstructor)(implicit
+    sym0: Symbol.DefnSym
+  ): (MonoAst.JvmConstructor, ExprContext) = constructor match {
     case MonoAst.JvmConstructor(exp, retTpe, eff, loc) =>
       val (e, ctx1) = visitExp(exp)
       if (e eq exp) {
@@ -304,7 +316,9 @@ object OccurrenceAnalyzer {
       }
   }
 
-  private def visitJvmMethod(method: MonoAst.JvmMethod)(implicit sym0: Symbol.DefnSym): (MonoAst.JvmMethod, ExprContext) = method match {
+  private def visitJvmMethod(method: MonoAst.JvmMethod)(implicit
+    sym0: Symbol.DefnSym
+  ): (MonoAst.JvmMethod, ExprContext) = method match {
     case MonoAst.JvmMethod(ann, ident, fparams, exp, retTpe, eff, javaSig, loc) =>
       val (e, ctx1) = visitExp(exp)
       val fps = fparams.map(visitFormalParam(_, ctx1))
@@ -360,7 +374,10 @@ object OccurrenceAnalyzer {
       }
   }
 
-  private def visitRecordLabelPattern(pat0: MonoAst.Pattern.Record.RecordLabelPattern, ctx: ExprContext): (MonoAst.Pattern.Record.RecordLabelPattern, Set[VarSym]) = pat0 match {
+  private def visitRecordLabelPattern(
+    pat0: MonoAst.Pattern.Record.RecordLabelPattern,
+    ctx: ExprContext
+  ): (MonoAst.Pattern.Record.RecordLabelPattern, Set[VarSym]) = pat0 match {
     case MonoAst.Pattern.Record.RecordLabelPattern(label, pat, tpe, loc) =>
       val (p, syms) = visitPattern(pat, ctx)
       if (p eq pat) {
@@ -370,35 +387,37 @@ object OccurrenceAnalyzer {
       }
   }
 
-  private def visitExtPattern(pat0: MonoAst.ExtPattern, ctx: ExprContext): (MonoAst.ExtPattern, Set[VarSym]) = pat0 match {
-    case MonoAst.ExtPattern.Default(_) =>
-      (pat0, Set.empty) // Always reuse pat0.
+  private def visitExtPattern(pat0: MonoAst.ExtPattern, ctx: ExprContext): (MonoAst.ExtPattern, Set[VarSym]) =
+    pat0 match {
+      case MonoAst.ExtPattern.Default(_) =>
+        (pat0, Set.empty) // Always reuse pat0.
 
-    case MonoAst.ExtPattern.Tag(label, pats, loc) =>
-      val (ps, nestedSyms) = pats.map(visitExtTagPattern(_, ctx)).unzip
-      val syms = nestedSyms.foldLeft(Set.empty[VarSym])(_ ++ _)
-      if (ps eq pats) {
-        (pat0, syms) // Reuse pat0.
-      } else {
-        (MonoAst.ExtPattern.Tag(label, ps, loc), syms)
-      }
-  }
+      case MonoAst.ExtPattern.Tag(label, pats, loc) =>
+        val (ps, nestedSyms) = pats.map(visitExtTagPattern(_, ctx)).unzip
+        val syms = nestedSyms.foldLeft(Set.empty[VarSym])(_ ++ _)
+        if (ps eq pats) {
+          (pat0, syms) // Reuse pat0.
+        } else {
+          (MonoAst.ExtPattern.Tag(label, ps, loc), syms)
+        }
+    }
 
-  private def visitExtTagPattern(pat0: MonoAst.ExtTagPattern, ctx: ExprContext): (MonoAst.ExtTagPattern, Set[VarSym]) = pat0 match {
-    case MonoAst.ExtTagPattern.Wild(_, _) =>
-      (pat0, Set.empty) // Always reuse pat0.
+  private def visitExtTagPattern(pat0: MonoAst.ExtTagPattern, ctx: ExprContext): (MonoAst.ExtTagPattern, Set[VarSym]) =
+    pat0 match {
+      case MonoAst.ExtTagPattern.Wild(_, _) =>
+        (pat0, Set.empty) // Always reuse pat0.
 
-    case MonoAst.ExtTagPattern.Var(sym, tpe, occur0, loc) =>
-      val occur = ctx.get(sym)
-      if (occur eq occur0) {
-        (pat0, Set(sym)) // Reuse pat0.
-      } else {
-        (MonoAst.ExtTagPattern.Var(sym, tpe, occur, loc), Set(sym))
-      }
+      case MonoAst.ExtTagPattern.Var(sym, tpe, occur0, loc) =>
+        val occur = ctx.get(sym)
+        if (occur eq occur0) {
+          (pat0, Set(sym)) // Reuse pat0.
+        } else {
+          (MonoAst.ExtTagPattern.Var(sym, tpe, occur, loc), Set(sym))
+        }
 
-    case MonoAst.ExtTagPattern.Unit(_, _) =>
-      (pat0, Set.empty) // Always reuse pat0.
-  }
+      case MonoAst.ExtTagPattern.Unit(_, _) =>
+        (pat0, Set.empty) // Always reuse pat0.
+    }
 
   private def visitFormalParam(fparam0: MonoAst.FormalParam, ctx: ExprContext): MonoAst.FormalParam = {
     val occur = ctx.get(fparam0.sym)
@@ -546,7 +565,8 @@ object OccurrenceAnalyzer {
     * Returns true if `defn` occurs in `ctx`.
     */
   private def isSelfRef(occur: Occur): Boolean = occur match {
-    case Occur.Unknown => throw InternalCompilerException("unexpected unknown occurrence information", SourceLocation.Unknown)
+    case Occur.Unknown =>
+      throw InternalCompilerException("unexpected unknown occurrence information", SourceLocation.Unknown)
     case Occur.Dead => false
     case Occur.Once => true
     case Occur.OnceInLambda => true

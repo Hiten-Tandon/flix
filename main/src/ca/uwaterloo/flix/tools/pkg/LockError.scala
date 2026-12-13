@@ -14,6 +14,7 @@ import java.nio.file.Path
   * A common super-type for errors in a `packages.lock` file.
   */
 sealed trait LockError {
+
   /**
     * Returns a human-readable and formatted string representation of this error.
     */
@@ -35,7 +36,9 @@ object LockError {
     */
   case class IllegalDigest(path: Path, identifier: String, property: String, digest: String) extends LockError {
     override def message(f: Formatter): String =
-      s"""The ${f.bold(property)} digest of ${f.bold(identifier)} should be formatted like so: 'sha256:' followed by 64 lowercase hexadecimal characters.
+      s"""The ${f.bold(property)} digest of ${f.bold(
+          identifier
+        )} should be formatted like so: 'sha256:' followed by 64 lowercase hexadecimal characters.
          |Instead found: ${f.red(digest)}.
          |The lock file was found at ${f.cyan(path.toString)}.
          |""".stripMargin
@@ -64,7 +67,9 @@ object LockError {
     */
   case class IllegalPackageKeyFound(path: Path, identifier: String, key: String) extends LockError {
     override def message(f: Formatter): String =
-      s"""The entry for ${f.bold(identifier)} should only contain the keys ${f.bold("version")}, ${f.bold("toml")}, and ${f.bold("fpkg")}.
+      s"""The entry for ${f.bold(identifier)} should only contain the keys ${f.bold("version")}, ${f.bold(
+          "toml"
+        )}, and ${f.bold("fpkg")}.
          |Instead found: ${f.red(key)}.
          |The lock file was found at ${f.cyan(path.toString)}.
          |""".stripMargin
@@ -151,7 +156,8 @@ object LockError {
     * @param requiredType the name of the type the property is required to hold.
     * @param message      the message of the underlying toml error.
     */
-  case class PropertyHasWrongType(path: Path, property: String, requiredType: String, message: String) extends LockError {
+  case class PropertyHasWrongType(path: Path, property: String, requiredType: String, message: String)
+      extends LockError {
     override def message(f: Formatter): String =
       s"""The property ${f.bold(property)} is required to have a value of type ${f.bold(requiredType)}.
          |Error: ${f.red(message)}

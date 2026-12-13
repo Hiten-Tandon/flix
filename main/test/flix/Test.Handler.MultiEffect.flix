@@ -45,7 +45,8 @@ mod Test.Handler.MultiEffect {
                 let cs = k(i);
                 i :: cs
             }
-        } with handler Ask {
+        }
+          with handler Ask {
             def ask(k) = k(999)
         };
         assertEq(expected = 1 :: 2 :: 3 :: -1 :: -2 :: -3 :: 999 :: Nil, result)
@@ -65,7 +66,8 @@ mod Test.Handler.MultiEffect {
                 let cs = k(i);
                 (base + i) :: cs
             }
-        } with handler Ask {
+        }
+          with handler Ask {
             def ask(k) = k(7)
         };
         assertEq(expected = 11 :: 12 :: 1 :: 2 :: 7 :: Nil, result)
@@ -88,7 +90,8 @@ mod Test.Handler.MultiEffect {
             a + b + d
         } with handler Collect {
             def col(i, k) = k(i) + i
-        } with handler Ask {
+        }
+          with handler Ask {
             def ask(k) = k(10) + k(100)
         };
         assertEq(expected = 122, result)
@@ -112,7 +115,8 @@ mod Test.Handler.MultiEffect {
                 let rest = k(x + y);
                 x * 100 + y * 10 + rest
             }
-        } with handler Ask {
+        }
+          with handler Ask {
             def ask(k) = k(5)
         };
         assertEq(expected = 475, result)
@@ -132,7 +136,8 @@ mod Test.Handler.MultiEffect {
                 let rest = k(s);
                 "${s}${rest}"
             }
-        } with handler Ask {
+        }
+          with handler Ask {
             def ask(k) = k(0)
         };
         assertEq(expected = "xy", result)

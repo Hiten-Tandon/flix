@@ -128,6 +128,7 @@ class TestListMap extends AnyFunSuite {
 
   test("ListMap.invert.03") {
     val lm = ListMap(1 -> List(1, 2), 2 -> List(1, 3, 4), 3 -> List(1, 5, 6))
-    assert(lm.invert == ListMap(1 -> List(1, 2, 3), 2 -> List(1), 3 -> List(2), 4 -> List(2), 5 -> List(3), 6 -> List(3)))
+    assert(lm.invert ==
+      ListMap(1 -> List(1, 2, 3), 2 -> List(1), 3 -> List(2), 4 -> List(2), 5 -> List(3), 6 -> List(3)))
   }
 }

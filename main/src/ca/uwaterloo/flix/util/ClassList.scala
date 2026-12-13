@@ -28,5 +28,6 @@ object ClassList {
     * Finally, remove the `./` prefix, e.g., `./com/sun/...` should be `com/sun/...`.
     *
     */
-  val TheList: List[String] = LocalResource.get("/src/ca/uwaterloo/flix/util/ClassList.txt").split('\n').map(_.trim).toList
+  val TheList: List[String] =
+    LocalResource.get("/src/ca/uwaterloo/flix/util/ClassList.txt").split('\n').map(_.trim).toList
 }

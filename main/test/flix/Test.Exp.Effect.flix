@@ -49,7 +49,6 @@ mod Test.Exp.Effect {
         }
     })
 
-
     @CompileTest
     def singleEffect(): Bool \ Fail = ???
 
@@ -93,10 +92,10 @@ mod Test.Exp.Effect {
     def effectSet04(): Bool \ {} = ???
 
     @CompileTest
-    def polyEffectSet01[ef: Eff](): Bool \ ef = ???
+    def polyEffectSet01 [ef: Eff] (): Bool \ ef = ???
 
     @CompileTest
-    def polyEffectSet02[ef: Eff](): Bool \ { ef, Fail } = ???
+    def polyEffectSet02 [ef: Eff] (): Bool \ { ef, Fail } = ???
 
     @CompileTest
     def arrowWithEffect01(f: a -> b \ {}): Bool = ???
@@ -111,10 +110,10 @@ mod Test.Exp.Effect {
     def enumWithEffect01(f: Do[{}]): Bool = ???
 
     @CompileTest
-    def enumWithEffect02(f: Do[{ef}]): Bool = ???
+    def enumWithEffect02(f: Do[{ ef }]): Bool = ???
 
     @CompileTest
-    def enumWithEffect03(f: Do[{ef, Fail}]): Bool = ???
+    def enumWithEffect03(f: Do[{ ef, Fail }]): Bool = ???
 
     @CompileTest
     def enumWithEffect04(f: Do[ef - Fail]): Bool = ???
@@ -139,11 +138,11 @@ mod Test.Exp.Effect {
     pub eff C
 
     @CompileTest
-    def f(): Unit \ {A, B, C} - {B} + {C} = ???
+    def f(): Unit \ { A, B, C } - { B } + { C } = ???
 
     @CompileTest
-    def g(): Unit \ ({A, B, C} - {B}) + {C} = f()
+    def g(): Unit \ ({ A, B, C } - { B }) + { C } = f()
 
     @CompileTest
-    def h(): Unit \ {A, C} = f()
+    def h(): Unit \ { A, C } = f()
 }

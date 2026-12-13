@@ -76,7 +76,8 @@ object ResolutionError {
     * @param loc1 the location of the first associated type definition.
     * @param loc2 the location of the second associated type definition.
     */
-  case class DuplicateAssocTypeDef(sym: Symbol.AssocTypeSym, loc1: SourceLocation, loc2: SourceLocation) extends ResolutionError {
+  case class DuplicateAssocTypeDef(sym: Symbol.AssocTypeSym, loc1: SourceLocation, loc2: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E9281
 
     def summary: String = s"Duplicate associated type definition: $sym."
@@ -102,7 +103,8 @@ object ResolutionError {
     * @param loc1 the location of the first definition.
     * @param loc2 the location of the second definition.
     */
-  case class DuplicateInstanceDef(name: String, sym: Symbol.TraitSym, loc1: SourceLocation, loc2: SourceLocation) extends ResolutionError {
+  case class DuplicateInstanceDef(name: String, sym: Symbol.TraitSym, loc1: SourceLocation, loc2: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E9290
 
     def summary: String = s"Duplicate definition '$name' in instance of trait '${sym.name}'."
@@ -129,7 +131,8 @@ object ResolutionError {
     * @param loc1 the location of the first occurrence.
     * @param loc2 the location of the second occurrence.
     */
-  case class DuplicateDerivation(sym: Symbol.TraitSym, loc1: SourceLocation, loc2: SourceLocation) extends ResolutionError {
+  case class DuplicateDerivation(sym: Symbol.TraitSym, loc1: SourceLocation, loc2: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E9394
 
     def summary: String = s"Duplicate derivation: ${sym.name}"
@@ -155,7 +158,8 @@ object ResolutionError {
     * @param field the name of the extra field.
     * @param loc   the location where the error occurred.
     */
-  case class ExtraStructFieldInNew(sym: Symbol.StructSym, field: Name.Label, loc: SourceLocation) extends ResolutionError {
+  case class ExtraStructFieldInNew(sym: Symbol.StructSym, field: Name.Label, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E9407
 
     def summary: String = s"Unexpected field '$field' in new struct expression"
@@ -233,7 +237,8 @@ object ResolutionError {
     * @param tvar the type variable of the trait.
     * @param loc  the location where the error occurred.
     */
-  case class IllegalSignature(sym: Symbol.SigSym, tvar: Symbol.UnkindedTypeVarSym, loc: SourceLocation) extends ResolutionError {
+  case class IllegalSignature(sym: Symbol.SigSym, tvar: Symbol.UnkindedTypeVarSym, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E9736
 
     def summary: String = s"Unexpected signature which does not mention the type variable '${tvar.toString}'."
@@ -476,7 +481,8 @@ object ResolutionError {
     * @param ns  the namespace where the symbol is not accessible.
     * @param loc the location where the error occurred.
     */
-  case class InaccessibleRestrictableEnum(sym: Symbol.RestrictableEnumSym, ns: Name.NName, loc: SourceLocation) extends ResolutionError {
+  case class InaccessibleRestrictableEnum(sym: Symbol.RestrictableEnumSym, ns: Name.NName, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E0673
 
     def summary: String = s"Inaccessible enum: '${sym.name}'."
@@ -522,7 +528,8 @@ object ResolutionError {
     * @param ns  the namespace where the symbol is not accessible.
     * @param loc the location where the error occurred.
     */
-  case class InaccessibleTypeAlias(sym: Symbol.TypeAliasSym, ns: Name.NName, loc: SourceLocation) extends ResolutionError {
+  case class InaccessibleTypeAlias(sym: Symbol.TypeAliasSym, ns: Name.NName, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E0895
 
     def summary: String = s"Inaccessible type alias: '${sym.name}'."
@@ -599,7 +606,8 @@ object ResolutionError {
   case class NewStructWithObjectConstructors(name: Name.QName, loc: SourceLocation) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E6285
 
-    def summary: String = s"'${name.toString}' is a struct. A new struct expression must use struct syntax with a region and fields."
+    def summary: String =
+      s"'${name.toString}' is a struct. A new struct expression must use struct syntax with a region and fields."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
@@ -625,7 +633,8 @@ object ResolutionError {
   case class NewStructWithObjectMethods(name: Name.QName, loc: SourceLocation) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E1541
 
-    def summary: String = s"'${name.toString}' is a struct. A new struct expression must use struct syntax with a region and fields."
+    def summary: String =
+      s"'${name.toString}' is a struct. A new struct expression must use struct syntax with a region and fields."
 
     def message(fmt: Formatter)(implicit root: Option[TypedAst.Root]): String = {
       import fmt.*
@@ -722,7 +731,8 @@ object ResolutionError {
     * @param actual   the actual number of patterns.
     * @param loc      the location where the error occurred.
     */
-  case class MismatchedTagPatternArity(caze: Symbol.CaseSym, expected: Int, actual: Int, loc: SourceLocation) extends ResolutionError {
+  case class MismatchedTagPatternArity(caze: Symbol.CaseSym, expected: Int, actual: Int, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E1023
 
     def summary: String = s"Mismatched arity for tag '${caze.name}'."
@@ -809,7 +819,8 @@ object ResolutionError {
     * @param field the name of the missing field.
     * @param loc   the location where the error occurred.
     */
-  case class MissingStructFieldInNew(sym: Symbol.StructSym, field: Name.Label, loc: SourceLocation) extends ResolutionError {
+  case class MissingStructFieldInNew(sym: Symbol.StructSym, field: Name.Label, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E1356
 
     def summary: String = s"Missing struct field '$field' in new struct expression."
@@ -872,7 +883,12 @@ object ResolutionError {
     * @param assocs the available associated types on the trait.
     * @param loc    the location where the error occurred.
     */
-  case class UndefinedAssocType(trt: Symbol.TraitSym, assoc: Name.QName, assocs: List[Symbol.AssocTypeSym], loc: SourceLocation) extends ResolutionError {
+  case class UndefinedAssocType(
+    trt: Symbol.TraitSym,
+    assoc: Name.QName,
+    assocs: List[Symbol.AssocTypeSym],
+    loc: SourceLocation
+  ) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E1578
 
     def summary: String = s"Undefined associated type: '$assoc'."
@@ -900,7 +916,8 @@ object ResolutionError {
     * @param scp the local scope.
     * @param loc the location where the error occurred.
     */
-  case class UndefinedEffect(qn: Name.QName, ap: AnchorPosition, scp: LocalScope, ns: Name.NName, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedEffect(qn: Name.QName, ap: AnchorPosition, scp: LocalScope, ns: Name.NName, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E1689
 
     def summary: String = s"Undefined effect '${qn.toString}'."
@@ -944,7 +961,8 @@ object ResolutionError {
     * @param msg  the Java error message.
     * @param loc  the location of the class name.
     */
-  case class UndefinedJvmImport(name: String, ap: AnchorPosition, msg: String, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedJvmImport(name: String, ap: AnchorPosition, msg: String, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E1803
 
     def summary: String = s"Undefined Java class: '$name'."
@@ -1020,7 +1038,8 @@ object ResolutionError {
     * @param scp the variables in the scope.
     * @param loc the location where the error occurred.
     */
-  case class UndefinedName(qn: Name.QName, ap: AnchorPosition, scp: LocalScope, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedName(qn: Name.QName, ap: AnchorPosition, scp: LocalScope, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2136
 
     def summary: String = s"Undefined name: '${qn.toString}'."
@@ -1043,7 +1062,8 @@ object ResolutionError {
     * @param scp the variables in the scope.
     * @param loc the location where the error occurred.
     */
-  case class UndefinedNameUnrecoverable(qn: Name.QName, ns: Name.NName, scp: LocalScope, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedNameUnrecoverable(qn: Name.QName, ns: Name.NName, scp: LocalScope, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2247
 
     def summary: String = s"Undefined name: '${qn.toString}'."
@@ -1066,7 +1086,8 @@ object ResolutionError {
     * @param scp  the local scope.
     * @param loc  the location of the class/struct name.
     */
-  case class UndefinedNew(name: Name.Ident, ap: AnchorPosition, scp: LocalScope, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedNew(name: Name.Ident, ap: AnchorPosition, scp: LocalScope, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2358
 
     def summary: String = s"Undefined class or struct: '$name'."
@@ -1094,7 +1115,14 @@ object ResolutionError {
     * @param ops the available operations in the effect.
     * @param loc the location where the error occurred.
     */
-  case class UndefinedOp(eff: Symbol.EffSym, op: Name.QName, ops: List[Symbol.OpSym], ap: AnchorPosition, scp: LocalScope, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedOp(
+    eff: Symbol.EffSym,
+    op: Name.QName,
+    ops: List[Symbol.OpSym],
+    ap: AnchorPosition,
+    scp: LocalScope,
+    loc: SourceLocation
+  ) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2469
 
     def summary: String = s"Undefined operation '${op.ident.name}' in effect '${eff.name}'."
@@ -1163,7 +1191,8 @@ object ResolutionError {
     * @param ns  the current namespace.
     * @param loc the location where the error occurred.
     */
-  case class UndefinedTag(qn: Name.QName, ap: AnchorPosition, scp: LocalScope, ns: Name.NName, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedTag(qn: Name.QName, ap: AnchorPosition, scp: LocalScope, ns: Name.NName, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2794
 
     def summary: String = s"Undefined tag: '$qn'."
@@ -1187,7 +1216,14 @@ object ResolutionError {
     * @param ns           the current namespace.
     * @param loc          the location where the error occurred.
     */
-  case class UndefinedTrait(qn: Name.QName, traitUseKind: TraitUsageKind, ap: AnchorPosition, scp: LocalScope, ns: Name.NName, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedTrait(
+    qn: Name.QName,
+    traitUseKind: TraitUsageKind,
+    ap: AnchorPosition,
+    scp: LocalScope,
+    ns: Name.NName,
+    loc: SourceLocation
+  ) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2805
 
     def summary: String = s"Undefined trait: '${qn.toString}'."
@@ -1210,7 +1246,13 @@ object ResolutionError {
     * @param ap      the enclosing module.
     * @param loc     the location where the error occurred.
     */
-  case class UndefinedType(qn: Name.QName, kindOpt: Option[Kind], ap: AnchorPosition, scp: LocalScope, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedType(
+    qn: Name.QName,
+    kindOpt: Option[Kind],
+    ap: AnchorPosition,
+    scp: LocalScope,
+    loc: SourceLocation
+  ) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E2916
 
     def summary: String = s"Undefined type: '${qn.toString}'."
@@ -1253,7 +1295,13 @@ object ResolutionError {
     * @param env the variables in the scope.
     * @param loc the location where the error occurred.
     */
-  case class UndefinedUse(pkg: Option[Name.Ident], qn: Name.QName, ns: Name.NName, env: Map[String, Symbol.VarSym], loc: SourceLocation) extends ResolutionError {
+  case class UndefinedUse(
+    pkg: Option[Name.Ident],
+    qn: Name.QName,
+    ns: Name.NName,
+    env: Map[String, Symbol.VarSym],
+    loc: SourceLocation
+  ) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E3138
 
     def summary: String = s"Undefined use: '$path'."
@@ -1282,7 +1330,13 @@ object ResolutionError {
     * @param isModule  whether `pkg` names a module or a declaration with members, i.e. `::` was written where `.` was meant.
     * @param loc       the location where the error occurred.
     */
-  case class UndefinedPackage(pkg: Name.Ident, qn: Name.QName, available: List[Mountpoint], isModule: Boolean, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedPackage(
+    pkg: Name.Ident,
+    qn: Name.QName,
+    available: List[Mountpoint],
+    isModule: Boolean,
+    loc: SourceLocation
+  ) extends ResolutionError {
     def code: ErrorCode = ErrorCode.E3142
 
     def summary: String = s"Undefined package: '${pkg.name}'."
@@ -1421,7 +1475,8 @@ object ResolutionError {
     * @param field  the name of the missing field.
     * @param loc    the location where the error occurred.
     */
-  case class UndefinedStructField(struct: Option[Symbol.StructSym], field: Name.Label, loc: SourceLocation) extends ResolutionError {
+  case class UndefinedStructField(struct: Option[Symbol.StructSym], field: Name.Label, loc: SourceLocation)
+      extends ResolutionError {
     def code: ErrorCode = ErrorCode.E3574
 
     def summary: String = s"Undefined struct field '$field'$structMessage"

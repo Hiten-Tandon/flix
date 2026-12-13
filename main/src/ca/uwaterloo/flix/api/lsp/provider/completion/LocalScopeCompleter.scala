@@ -17,13 +17,15 @@ import ca.uwaterloo.flix.language.ast.shared.{LocalScope, Resolution}
   *   - Resolution.LocalDef: local definitions.
   */
 object LocalScopeCompleter {
+
   /**
     * Returns a list of completions for UndefinedName.
     * We will provide all sorts of completions except for Resolution.TypeVar
     */
   def getCompletionsExpr(range: Range, scp: LocalScope): Iterable[Completion] =
     scp.scp.m.foldLeft(List.empty[Completion]) { case (acc, (name, resolutions)) =>
-      acc ++ mkJavaClassCompletion(name, resolutions, range) ++ mkVarCompletion(name, resolutions, range) ++ mkLocalDefCompletion(resolutions, range)
+      acc ++ mkJavaClassCompletion(name, resolutions, range) ++ mkVarCompletion(name, resolutions, range) ++
+        mkLocalDefCompletion(resolutions, range)
     }
 
   /**
@@ -48,10 +50,13 @@ object LocalScopeCompleter {
     * Tries to create a VarCompletion for the given name and resolutions.
     */
   private def mkVarCompletion(name: String, resolutions: List[Resolution], range: Range): Iterable[Completion] = {
-    if (resolutions.exists {
-      case Resolution.Var(_) => true
-      case _ => false
-    }) Completion.LocalVarCompletion(name, range, Priority.High(0)) :: Nil else Nil
+    if (
+      resolutions.exists {
+        case Resolution.Var(_) => true
+        case _ => false
+      }
+    ) Completion.LocalVarCompletion(name, range, Priority.High(0)) :: Nil
+    else Nil
   }
 
   /**

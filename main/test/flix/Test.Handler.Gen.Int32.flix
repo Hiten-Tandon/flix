@@ -1,6 +1,6 @@
 mod Test.Handler.Gen.Int32 {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     eff Gen {
         def gen(): Int32

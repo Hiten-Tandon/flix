@@ -105,7 +105,10 @@ object ConstraintSolver2 {
     *
     * Returns None if the type are not unifiable.
     */
-  def fullyUnify(tpe1: Type, tpe2: Type, scope: RegionScope, renv: RigidityEnv)(implicit eqenv: EqualityEnv, flix: Flix): Option[Substitution] = {
+  def fullyUnify(tpe1: Type, tpe2: Type, scope: RegionScope, renv: RigidityEnv)(implicit
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): Option[Substitution] = {
     // unification is now defined as taking a single constraint and applying rules until it's done
     val constr = TypeConstraint.Equality(tpe1, tpe2, Provenance.Match(tpe1, tpe2, SourceLocation.Unknown))
     implicit val r: RigidityEnv = renv
@@ -133,7 +136,17 @@ object ConstraintSolver2 {
     *
     * An effect equation with more than `maxEffVars` variables is considered too complex to solve.
     */
-  def solveAll(constrs0: List[TypeConstraint], initialSubst: SubstitutionTree, maxEffVars: Int = CompilerConstants.MaxEffUnificationVars)(implicit scope: RegionScope, renv: RigidityEnv, trenv: TraitEnv, eqenv: EqualityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = {
+  def solveAll(
+    constrs0: List[TypeConstraint],
+    initialSubst: SubstitutionTree,
+    maxEffVars: Int = CompilerConstants.MaxEffUnificationVars
+  )(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    trenv: TraitEnv,
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = {
     val (leftovers, tree) = solveToFixpoint(constrs0, initialSubst, maxEffVars)
     (reportUndeterminedRegions(leftovers), tree)
   }
@@ -143,7 +156,13 @@ object ConstraintSolver2 {
     *
     * A block of effect constraints that is still deferred is returned as it is.
     */
-  private def solveToFixpoint(constrs0: List[TypeConstraint], initialSubst: SubstitutionTree, maxEffVars: Int)(implicit scope: RegionScope, renv: RigidityEnv, trenv: TraitEnv, eqenv: EqualityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = {
+  private def solveToFixpoint(constrs0: List[TypeConstraint], initialSubst: SubstitutionTree, maxEffVars: Int)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    trenv: TraitEnv,
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = {
     // Apply the initial substitution to the constraints.
     val constrs = ListOps.mapWithReuse(constrs0)(initialSubst.apply)
     val soup = new Soup(constrs, initialSubst)
@@ -200,14 +219,14 @@ object ConstraintSolver2 {
     var equalities: List[TypeConstraint] = Nil
 
     def visitType(tpe: Type): Type = tpe match {
-      case app0@Type.Apply(tpe1, tpe2, loc) =>
+      case app0 @ Type.Apply(tpe1, tpe2, loc) =>
         // Canonicalize the arguments first, so nested applications are covered and the
         // representative is stored in canonical form.
         val app = app0.renew(visitType(tpe1), visitType(tpe2), loc)
         app.baseType match {
           // A heap effect is identified by its region too, so `Read[r1]` and `Read[r2]` may both occur.
           case Type.Cst(TypeConstructor.Effect(sym, _), _) if Symbol.isHeapEff(sym) => app
-          case Type.Cst(tc@TypeConstructor.Effect(sym, _), _) if app.kind == Kind.Eff =>
+          case Type.Cst(tc @ TypeConstructor.Effect(sym, _), _) if app.kind == Kind.Eff =>
             representatives.get(sym) match {
               case None =>
                 representatives = representatives + (sym -> app)
@@ -219,8 +238,14 @@ object ConstraintSolver2 {
                   app
                 } else {
                   // Not canonical: equate its arguments with the representative's and replace it by the representative.
-                  for ((representativeArg, arg, i) <- ListOps.zipWithIndex(representative.typeArguments, app.typeArguments)) {
-                    equalities = TypeConstraint.Equality(representativeArg, arg, Provenance.PolyEffEq(sym, i + 1, representative, app, loc)) :: equalities
+                  for (
+                    (representativeArg, arg, i) <- ListOps.zipWithIndex(representative.typeArguments, app.typeArguments)
+                  ) {
+                    equalities = TypeConstraint.Equality(
+                      representativeArg,
+                      arg,
+                      Provenance.PolyEffEq(sym, i + 1, representative, app, loc)
+                    ) :: equalities
                   }
                   // Keep the location of the occurrence.
                   Type.mkApply(Type.Cst(tc, loc), representative.typeArguments, loc)
@@ -261,7 +286,8 @@ object ConstraintSolver2 {
         val e1 = visitType(eff1)
         val e2 = visitType(eff2)
         val ns = ListOps.mapWithReuse(nested)(visitConstraint)
-        if ((e1 eq eff1) && (e2 eq eff2) && (ns eq nested)) constr else TypeConstraint.Purification(sym, e1, e2, prov, ns)
+        if ((e1 eq eff1) && (e2 eq eff2) && (ns eq nested)) constr
+        else TypeConstraint.Purification(sym, e1, e2, prov, ns)
       case TypeConstraint.Conflicted(tpe1, tpe2, prov) =>
         val t1 = visitType(tpe1)
         val t2 = visitType(tpe2)
@@ -292,12 +318,22 @@ object ConstraintSolver2 {
     * constraints are solved by effect unification. For example, `ef ~ Read[x]` is solved by
     * `ef ↦ Read[x]`, where `x` stays free.
     */
-  def solveAllTypes(constrs0: List[TypeConstraint])(implicit scope: RegionScope, renv: RigidityEnv, eqenv: EqualityEnv, flix: Flix): (List[TypeConstraint], Substitution) = {
+  def solveAllTypes(constrs0: List[TypeConstraint])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], Substitution) = {
     val trenv = TraitEnv(Map.empty)
 
     @tailrec
-    def loop(constrs: List[TypeConstraint], tree0: SubstitutionTree, renv0: RigidityEnv): (List[TypeConstraint], Substitution) = {
-      val (leftovers, tree) = solveToFixpoint(constrs, tree0, CompilerConstants.MaxEffUnificationVars)(scope, renv0, trenv, eqenv, flix)
+    def loop(
+      constrs: List[TypeConstraint],
+      tree0: SubstitutionTree,
+      renv0: RigidityEnv
+    ): (List[TypeConstraint], Substitution) = {
+      val (leftovers, tree) =
+        solveToFixpoint(constrs, tree0, CompilerConstants.MaxEffUnificationVars)(scope, renv0, trenv, eqenv, flix)
       val undetermined = undeterminedRegionVars(leftovers)(scope, renv0)
       if (undetermined.isEmpty)
         (leftovers, tree.root)
@@ -311,7 +347,11 @@ object ConstraintSolver2 {
   /**
     * Iterates once over all reduction rules to apply them to the constraint set.
     */
-  private def solveOne(soup: Soup, progress: Progress, maxEffVars: Int)(implicit scope: RegionScope, renv: RigidityEnv, trenv: TraitEnv, eqenv: EqualityEnv, flix: Flix): Soup = {
+  private def solveOne(
+    soup: Soup,
+    progress: Progress,
+    maxEffVars: Int
+  )(implicit scope: RegionScope, renv: RigidityEnv, trenv: TraitEnv, eqenv: EqualityEnv, flix: Flix): Soup = {
     val reduced = soup
       .exhaustively(progress) {
         (soup, progress) =>
@@ -346,7 +386,10 @@ object ConstraintSolver2 {
     * N.B.: We cannot use `progress` to detect this, since alias unwrapping in
     * type reduction changes constraints without marking progress.
     */
-  private def simplifyAndSubstitute(soup: Soup, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv, eqenv: EqualityEnv, flix: Flix): Soup = {
+  private def simplifyAndSubstitute(
+    soup: Soup,
+    progress: Progress
+  )(implicit scope: RegionScope, renv: RigidityEnv, eqenv: EqualityEnv, flix: Flix): Soup = {
     val s1 = soup
       .flatMap(simplify(_, progress))
       .flatMapSubst(makeSubstitution(_, progress))
@@ -377,35 +420,42 @@ object ConstraintSolver2 {
     * This fuses what would otherwise be one traversal per rule into a single traversal,
     * preserving the order in which rules are applied to any given constraint.
     */
-  private def simplify(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv, eqenv: EqualityEnv, flix: Flix): List[TypeConstraint] = constr match {
+  private def simplify(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): List[TypeConstraint] = constr match {
     case TypeConstraint.Equality(tpe1, tpe2, prov) => (tpe1, tpe2) match {
-      // (appU)
-      // We only decompose an application when the head type constructors can unify. Two types with
-      // distinct, known constructors (e.g. `Map[k, v]` against `a -> b`) can never be unified, and
-      // decomposing them structurally aligns unrelated components, producing a cascade of misleading
-      // positional errors. Leaving the constraint intact lets a single, clear error be reported.
-      case (Type.Apply(t11, t12, _), Type.Apply(t21, t22, _)) if isSyntactic(tpe1.kind) && isSyntactic(tpe2.kind) && constructorsMayUnify(tpe1, tpe2) =>
-        progress.markProgress()
-        simplify(TypeConstraint.Equality(t11, t21, prov), progress) ::: simplify(TypeConstraint.Equality(t12, t22, prov), progress)
-
-      case _ =>
-        // (reflU)
-        if (tpe1 == tpe2) {
+        // (appU)
+        // We only decompose an application when the head type constructors can unify. Two types with
+        // distinct, known constructors (e.g. `Map[k, v]` against `a -> b`) can never be unified, and
+        // decomposing them structurally aligns unrelated components, producing a cascade of misleading
+        // positional errors. Leaving the constraint intact lets a single, clear error be reported.
+        case (Type.Apply(t11, t12, _), Type.Apply(t21, t22, _))
+            if isSyntactic(tpe1.kind) && isSyntactic(tpe2.kind) && constructorsMayUnify(tpe1, tpe2) =>
           progress.markProgress()
-          Nil
-        } else if (isEliminable(tpe1) || isEliminable(tpe2)) {
-          Nil
-        } else {
-          // (redU)
-          val (r1, cs1) = reduce(tpe1)(scope, renv, progress, eqenv, flix)
-          val (r2, cs2) = reduce(tpe2)(scope, renv, progress, eqenv, flix)
-          // Performance: Reuse this, if possible.
-          if ((r1 eq tpe1) && (r2 eq tpe2) && cs1.isEmpty && cs2.isEmpty)
-            constr :: Nil
-          else
-            TypeConstraint.Equality(r1, r2, prov) :: cs1 ::: cs2
-        }
-    }
+          simplify(TypeConstraint.Equality(t11, t21, prov), progress) :::
+            simplify(TypeConstraint.Equality(t12, t22, prov), progress)
+
+        case _ =>
+          // (reflU)
+          if (tpe1 == tpe2) {
+            progress.markProgress()
+            Nil
+          } else if (isEliminable(tpe1) || isEliminable(tpe2)) {
+            Nil
+          } else {
+            // (redU)
+            val (r1, cs1) = reduce(tpe1)(scope, renv, progress, eqenv, flix)
+            val (r2, cs2) = reduce(tpe2)(scope, renv, progress, eqenv, flix)
+            // Performance: Reuse this, if possible.
+            if ((r1 eq tpe1) && (r2 eq tpe2) && cs1.isEmpty && cs2.isEmpty)
+              constr :: Nil
+            else
+              TypeConstraint.Equality(r1, r2, prov) :: cs1 ::: cs2
+          }
+      }
 
     case TypeConstraint.SubEff(eff1, eff2, prov) =>
       if (isEliminable(eff1) || isEliminable(eff2)) {
@@ -513,7 +563,7 @@ object ConstraintSolver2 {
       progress.markProgress()
       val purified = Type.purifyRegion(eff2, sym)
       TypeConstraint.Equality(eff1, purified, prov)
-    case c@TypeConstraint.Purification(sym, eff1, eff2, prov, nested0) =>
+    case c @ TypeConstraint.Purification(sym, eff1, eff2, prov, nested0) =>
       val nested = ListOps.mapWithReuse(nested0)(purifyEmptyRegion(_, progress))
       // Performance: Reuse this, if possible.
       if (nested eq nested0)
@@ -586,15 +636,22 @@ object ConstraintSolver2 {
     *   instance Ord[List[a]] with Ord[a]
     * }}}
     */
-  private def contextReduction(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv0: RigidityEnv, trenv: TraitEnv, eqenv: EqualityEnv, flix: Flix): List[TypeConstraint] = constr match {
+  private def contextReduction(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv0: RigidityEnv,
+    trenv: TraitEnv,
+    eqenv: EqualityEnv,
+    flix: Flix
+  ): List[TypeConstraint] = constr match {
     // Case 1: Non-trait constraint. Do nothing.
     case c: TypeConstraint.Equality => List(c)
     case c: TypeConstraint.SubEff => List(c)
     case c: TypeConstraint.Conflicted => List(c)
     case c: TypeConstraint.EffConflicted => List(c)
 
-    case c@TypeConstraint.Purification(sym, eff1, eff2, prov, nested0) =>
-      val nested = ListOps.flatMapWithReuse(nested0)(contextReduction(_, progress)(scope.enter(sym), renv0, trenv, eqenv, flix))
+    case c @ TypeConstraint.Purification(sym, eff1, eff2, prov, nested0) =>
+      val nested =
+        ListOps.flatMapWithReuse(nested0)(contextReduction(_, progress)(scope.enter(sym), renv0, trenv, eqenv, flix))
       // Performance: Reuse this, if possible.
       if (nested eq nested0)
         c :: Nil
@@ -602,7 +659,7 @@ object ConstraintSolver2 {
         List(TypeConstraint.Purification(sym, eff1, eff2, prov, nested))
 
     // Case 2: Trait constraint. Perform context reduction.
-    case c@TypeConstraint.Trait(sym, tpe, loc) =>
+    case c @ TypeConstraint.Trait(sym, tpe, loc) =>
 
       // Get all the instances from the context
       val insts = trenv.getInstance(sym, tpe)
@@ -647,15 +704,19 @@ object ConstraintSolver2 {
   /**
     * Performs case set unification on the given constraint.
     */
-  private def caseSetUnification(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = constr match {
-    case c@TypeConstraint.Equality(tpe1, tpe2, _) => (tpe1.kind, tpe2.kind) match {
-      case (Kind.CaseSet(sym1), Kind.CaseSet(sym2)) if sym1 == sym2 =>
-        CaseSetZhegalkinUnification.unify(tpe1, tpe2, renv, sym1.universe, sym1) match {
-          case Some(subst) => (Nil, SubstitutionTree.shallow(subst))
-          case None => (List(c), SubstitutionTree.empty)
-        }
-      case _ => (List(c), SubstitutionTree.empty)
-    }
+  private def caseSetUnification(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = constr match {
+    case c @ TypeConstraint.Equality(tpe1, tpe2, _) => (tpe1.kind, tpe2.kind) match {
+        case (Kind.CaseSet(sym1), Kind.CaseSet(sym2)) if sym1 == sym2 =>
+          CaseSetZhegalkinUnification.unify(tpe1, tpe2, renv, sym1.universe, sym1) match {
+            case Some(subst) => (Nil, SubstitutionTree.shallow(subst))
+            case None => (List(c), SubstitutionTree.empty)
+          }
+        case _ => (List(c), SubstitutionTree.empty)
+      }
 
     case c: TypeConstraint.Purification =>
       foldSubstitutionNested(c)(caseSetUnification(_, progress)(scope.enter(c.sym), renv, flix))
@@ -666,8 +727,12 @@ object ConstraintSolver2 {
   /**
     * Performs Boolean unification on the given constraint.
     */
-  private def booleanUnification(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = constr match {
-    case c@TypeConstraint.Equality(tpe1, tpe2, _) if tpe1.kind == Kind.Bool && tpe2.kind == Kind.Bool =>
+  private def booleanUnification(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = constr match {
+    case c @ TypeConstraint.Equality(tpe1, tpe2, _) if tpe1.kind == Kind.Bool && tpe2.kind == Kind.Bool =>
       // BoolUnification is all-or-nothing:
       // Either we get a substitution and have nothing left over
       // Or we have leftovers but the substitution is empty.
@@ -687,7 +752,11 @@ object ConstraintSolver2 {
     *
     * An effect equation with more than `maxEffVars` variables is considered too complex to solve.
     */
-  private def blockEffectUnification(constrs0: List[TypeConstraint], progress: Progress, maxEffVars: Int)(implicit scope: RegionScope, renv: RigidityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = {
+  private def blockEffectUnification(constrs0: List[TypeConstraint], progress: Progress, maxEffVars: Int)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = {
 
     // Separate out the effect unification stuff: the effect equalities, the subeffect
     // constraints, and everything else.
@@ -696,7 +765,7 @@ object ConstraintSolver2 {
     val rest0 = mutable.ArrayBuffer.empty[TypeConstraint]
     for (constr <- constrs0) {
       constr match {
-        case eq@TypeConstraint.Equality(tpe1, _, _) if tpe1.kind == Kind.Eff => eqConstrs += eq
+        case eq @ TypeConstraint.Equality(tpe1, _, _) if tpe1.kind == Kind.Eff => eqConstrs += eq
         case sub: TypeConstraint.SubEff => subConstrs += sub
         case other => rest0 += other
       }
@@ -749,7 +818,7 @@ object ConstraintSolver2 {
     val rest = ListOps.mapWithReuse(rest1) {
       // If it's a purification constraint, solve the nested constraints
       // and put the substitution in the tree
-      case c@TypeConstraint.Purification(sym, eff1, eff2_0, prov, nested0) =>
+      case c @ TypeConstraint.Purification(sym, eff1, eff2_0, prov, nested0) =>
         // Note: `tree0` has already been applied to `nested0` by the mapping over `rest0a` above.
         val (nested, subst2) = blockEffectUnification(nested0, progress, maxEffVars)(scope.enter(sym), renv, flix)
         branches = branches + (sym -> subst2)
@@ -775,13 +844,14 @@ object ConstraintSolver2 {
   /**
     * Returns `true` if `constr` is an effect constraint with a heap effect whose region is a flexible variable.
     */
-  private def isUndetermined(constr: TypeConstraint)(implicit scope: RegionScope, renv: RigidityEnv): Boolean = constr match {
-    case TypeConstraint.Equality(tpe1, tpe2, _) =>
-      Type.flexibleHeapEffects(tpe1).nonEmpty || Type.flexibleHeapEffects(tpe2).nonEmpty
-    case TypeConstraint.SubEff(eff1, eff2, _) =>
-      Type.flexibleHeapEffects(eff1).nonEmpty || Type.flexibleHeapEffects(eff2).nonEmpty
-    case _ => false
-  }
+  private def isUndetermined(constr: TypeConstraint)(implicit scope: RegionScope, renv: RigidityEnv): Boolean =
+    constr match {
+      case TypeConstraint.Equality(tpe1, tpe2, _) =>
+        Type.flexibleHeapEffects(tpe1).nonEmpty || Type.flexibleHeapEffects(tpe2).nonEmpty
+      case TypeConstraint.SubEff(eff1, eff2, _) =>
+        Type.flexibleHeapEffects(eff1).nonEmpty || Type.flexibleHeapEffects(eff2).nonEmpty
+      case _ => false
+    }
 
   /**
     * A heap effect `eff` whose region is the flexible variable `sym`, in a constraint at `loc`.
@@ -793,18 +863,28 @@ object ConstraintSolver2 {
     *
     * Returns the empty list if `constr` is not an effect constraint.
     */
-  private def undeterminedHeapEffects(constr: TypeConstraint)(implicit scope: RegionScope, renv: RigidityEnv): List[UndeterminedEffect] = constr match {
+  private def undeterminedHeapEffects(constr: TypeConstraint)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): List[UndeterminedEffect] = constr match {
     case TypeConstraint.Equality(tpe1, tpe2, prov) if tpe1.kind == Kind.Eff =>
-      (Type.flexibleHeapEffects(tpe1) ::: Type.flexibleHeapEffects(tpe2)).map { case (sym, eff) => UndeterminedEffect(sym, eff, prov.loc) }
+      (Type.flexibleHeapEffects(tpe1) ::: Type.flexibleHeapEffects(tpe2)).map { case (sym, eff) =>
+        UndeterminedEffect(sym, eff, prov.loc)
+      }
     case TypeConstraint.SubEff(eff1, eff2, prov) =>
-      (Type.flexibleHeapEffects(eff1) ::: Type.flexibleHeapEffects(eff2)).map { case (sym, eff) => UndeterminedEffect(sym, eff, prov.loc) }
+      (Type.flexibleHeapEffects(eff1) ::: Type.flexibleHeapEffects(eff2)).map { case (sym, eff) =>
+        UndeterminedEffect(sym, eff, prov.loc)
+      }
     case _ => Nil
   }
 
   /**
     * Returns the region variables of the heap effects in `constrs` whose region is a flexible variable.
     */
-  private def undeterminedRegionVars(constrs: List[TypeConstraint])(implicit scope: RegionScope, renv: RigidityEnv): List[Symbol.KindedTypeVarSym] =
+  private def undeterminedRegionVars(constrs: List[TypeConstraint])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): List[Symbol.KindedTypeVarSym] =
     constrs.flatMap(undeterminedHeapEffects(_)).map(_.sym)
 
   /**
@@ -829,7 +909,10 @@ object ConstraintSolver2 {
     * The check runs per scope: inside a nested `region` scope the variables of the enclosing scopes
     * are rigid, so only the variables introduced in the scope itself can be undetermined there.
     */
-  private def reportUndeterminedRegions(constrs0: List[TypeConstraint])(implicit scope: RegionScope, renv: RigidityEnv): List[TypeConstraint] = {
+  private def reportUndeterminedRegions(constrs0: List[TypeConstraint])(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): List[TypeConstraint] = {
     def isEffConstr(constr: TypeConstraint): Boolean = constr match {
       case TypeConstraint.Equality(tpe1, _, _) => tpe1.kind == Kind.Eff
       case TypeConstraint.SubEff(_, _, _) => true
@@ -838,7 +921,7 @@ object ConstraintSolver2 {
 
     // Nested scopes first.
     val constrs = ListOps.mapWithReuse(constrs0) {
-      case c@TypeConstraint.Purification(sym, eff1, eff2, prov, nested0) =>
+      case c @ TypeConstraint.Purification(sym, eff1, eff2, prov, nested0) =>
         val nested = reportUndeterminedRegions(nested0)(scope.enter(sym), renv)
         if (nested eq nested0) c else TypeConstraint.Purification(sym, eff1, eff2, prov, nested)
       case c => c
@@ -865,7 +948,12 @@ object ConstraintSolver2 {
   /**
     * Performs record row unification on the given type constraint.
     */
-  private def recordUnification(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv, eqEnv: EqualityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = constr match {
+  private def recordUnification(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    eqEnv: EqualityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = constr match {
     case TypeConstraint.Equality(tpe1, tpe2, prov) if tpe1.kind == Kind.RecordRow && tpe2.kind == Kind.RecordRow =>
       RecordConstraintSolver.solve(tpe1, tpe2, scope, renv, prov)(progress, flix) match {
         case (constrs, subst) => (constrs, SubstitutionTree.shallow(subst))
@@ -880,7 +968,12 @@ object ConstraintSolver2 {
   /**
     * Performs schema row unification on the given type constraint.
     */
-  private def schemaUnification(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv, eqEnv: EqualityEnv, flix: Flix): (List[TypeConstraint], SubstitutionTree) = constr match {
+  private def schemaUnification(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv,
+    eqEnv: EqualityEnv,
+    flix: Flix
+  ): (List[TypeConstraint], SubstitutionTree) = constr match {
     case TypeConstraint.Equality(tpe1, tpe2, prov) if tpe1.kind == Kind.SchemaRow && tpe2.kind == Kind.SchemaRow =>
       SchemaConstraintSolver.solve(tpe1, tpe2, scope, renv, prov)(progress, flix) match {
         case (constrs, subst) => (constrs, SubstitutionTree.shallow(subst))
@@ -906,7 +999,10 @@ object ConstraintSolver2 {
     * }}}
     */
   // (varU)
-  private def makeSubstitution(constr: TypeConstraint, progress: Progress)(implicit scope: RegionScope, renv: RigidityEnv): (List[TypeConstraint], SubstitutionTree) = constr match {
+  private def makeSubstitution(constr: TypeConstraint, progress: Progress)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): (List[TypeConstraint], SubstitutionTree) = constr match {
     case TypeConstraint.Equality(Type.Var(sym, _), tpe2, _) if canSubstitute(sym, tpe2) =>
       progress.markProgress()
       (Nil, SubstitutionTree.singleton(sym, tpe2))
@@ -924,12 +1020,15 @@ object ConstraintSolver2 {
   /**
     * Returns true if it is valid to create a substitution from the given type variable to the given type.
     */
-  private def canSubstitute(sym: Symbol.KindedTypeVarSym, tpe: Type)(implicit scope: RegionScope, renv: RigidityEnv): Boolean = {
+  private def canSubstitute(sym: Symbol.KindedTypeVarSym, tpe: Type)(implicit
+    scope: RegionScope,
+    renv: RigidityEnv
+  ): Boolean = {
     renv.isFlexible(sym) &&
-      sym.kind == tpe.kind &&
-      hasIdempotentSubstitution(sym.kind) &&
-      !tpe.typeVars.exists { tvar => tvar.sym == sym } &&
-      !Type.hasJvmType(tpe)
+    sym.kind == tpe.kind &&
+    hasIdempotentSubstitution(sym.kind) &&
+    !tpe.typeVars.exists { tvar => tvar.sym == sym } &&
+    !Type.hasJvmType(tpe)
   }
 
   /**
@@ -951,7 +1050,10 @@ object ConstraintSolver2 {
     *
     * Performance: Returns `c` itself and the empty tree if nothing changed.
     */
-  private def foldSubstitutionNested(c: TypeConstraint.Purification)(f: TypeConstraint => (List[TypeConstraint], SubstitutionTree)): (List[TypeConstraint], SubstitutionTree) = {
+  private def foldSubstitutionNested(c: TypeConstraint.Purification)(f: TypeConstraint => (
+    List[TypeConstraint],
+    SubstitutionTree
+  )): (List[TypeConstraint], SubstitutionTree) = {
     val (nested, branch) = foldSubstitution(c.nested)(f)
     // Performance: Reuse this, if possible.
     if ((nested eq c.nested) && branch.isEmpty) {
@@ -968,7 +1070,10 @@ object ConstraintSolver2 {
     *
     * Ensures that the resulting substitution has been applied to all constraints.
     */
-  private def foldSubstitution(constrs: List[TypeConstraint])(f: TypeConstraint => (List[TypeConstraint], SubstitutionTree)): (List[TypeConstraint], SubstitutionTree) = {
+  private def foldSubstitution(constrs: List[TypeConstraint])(f: TypeConstraint => (
+    List[TypeConstraint],
+    SubstitutionTree
+  )): (List[TypeConstraint], SubstitutionTree) = {
     var subst = SubstitutionTree.empty
     val newConstrs = ListOps.flatMapWithReuse(constrs) { constr =>
       val (cs, s) = f(subst(constr))
@@ -987,20 +1092,22 @@ object ConstraintSolver2 {
     *
     * Replaces the location with the given location.
     */
-  private def traitConstraintToTypeConstraint(constr: TraitConstraint, loc: SourceLocation): TypeConstraint = constr match {
-    case TraitConstraint(head, arg, _) => TypeConstraint.Trait(head.sym, arg, loc)
-  }
+  private def traitConstraintToTypeConstraint(constr: TraitConstraint, loc: SourceLocation): TypeConstraint =
+    constr match {
+      case TraitConstraint(head, arg, _) => TypeConstraint.Trait(head.sym, arg, loc)
+    }
 
   /**
     * Converts a syntactic equality constraint into a semantic type constraint.
     *
     * Replaces the location with the given location.
     */
-  private def equalityConstraintToTypeConstraint(constr: EqualityConstraint, loc: SourceLocation): TypeConstraint = constr match {
-    case EqualityConstraint(cst, tpe1, tpe2, _) =>
-      val assoc = Type.AssocType(cst, tpe1, tpe2.kind, tpe1.loc)
-      TypeConstraint.Equality(assoc, tpe2, Provenance.Match(tpe1, tpe2, loc))
-  }
+  private def equalityConstraintToTypeConstraint(constr: EqualityConstraint, loc: SourceLocation): TypeConstraint =
+    constr match {
+      case EqualityConstraint(cst, tpe1, tpe2, _) =>
+        val assoc = Type.AssocType(cst, tpe1, tpe2.kind, tpe1.loc)
+        TypeConstraint.Equality(assoc, tpe2, Provenance.Match(tpe1, tpe2, loc))
+    }
 
   /**
     * Returns `true` if the head type constructors of `tpe1` and `tpe2` may unify.

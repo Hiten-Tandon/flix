@@ -88,7 +88,6 @@ object CofiniteSet {
     }
   }
 
-
   /** Represents a finite set. */
   case class Set[T](s: SortedSet[T]) extends CofiniteSet[T]
 

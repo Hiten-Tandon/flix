@@ -1,6 +1,6 @@
 mod TestFloat64 {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, fail, assertSome, assertNone};
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, fail, assertSome, assertNone}
 
     /////////////////////////////////////////////////////////////////////////////
     // mul                                                                     //
@@ -233,8 +233,8 @@ mod TestFloat64 {
 
     @Test
     def fromString09(): Unit \ Assert = match Float64.fromString("NaN") {
-        case Some(x)  => assertTrue(Float64.isNan(x))
-        case _ => fail("Expected Some(NaN)")
+        case Some(x) => assertTrue(Float64.isNan(x))
+        case _       => fail("Expected Some(NaN)")
     }
 
     @Test
@@ -315,7 +315,6 @@ mod TestFloat64 {
     @Test
     def tryToInt3207(): Unit \ Assert = assertNone(Float64.tryToInt32(-2147483649.0f64))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // tryToInt64                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -332,13 +331,13 @@ mod TestFloat64 {
     def tryToInt6404(): Unit \ Assert = assertSome(Float64.tryToInt64(9223372036854775807.0f64))
 
     @Test
-    def tryToInt6405(): Unit \ Assert = assertNone(Float64.tryToInt64(9223372036854780000.0f64))        // Allow some imprecision
+    def tryToInt6405(): Unit \ Assert = assertNone(Float64.tryToInt64(9223372036854780000.0f64)) // Allow some imprecision
 
     @Test
     def tryToInt6406(): Unit \ Assert = assertSome(Float64.tryToInt64(-9223372036854775808.0f64))
 
     @Test
-    def tryToInt6407(): Unit \ Assert = assertNone(Float64.tryToInt64(-9223372036854780000.0f64))       // Allow some imprecision
+    def tryToInt6407(): Unit \ Assert = assertNone(Float64.tryToInt64(-9223372036854780000.0f64)) // Allow some imprecision
 
     /////////////////////////////////////////////////////////////////////////////
     // tryToBigInt                                                             //
@@ -376,14 +375,14 @@ mod TestFloat64 {
 
     @Test
     def tryToFloat3204(): Unit \ Assert = match Float64.tryToFloat32(123456789.10f64) {
-        case None => fail("Expected Some value")
-        case Some(d) => assertTrue(d >= 123456700.0f32 and d <= 123456800.0f32)       // Allow imprecision
+        case None    => fail("Expected Some value")
+        case Some(d) => assertTrue(d >= 123456700.0f32 and d <= 123456800.0f32) // Allow imprecision
     }
 
     @Test
     def tryToFloat3205(): Unit \ Assert = match Float64.tryToFloat32(-123456789.10f64) {
-        case None => fail("Expected Some value")
-        case Some(d) => assertTrue(d <= -123456700.0f32 and d >= -123456800.0f32)     // Allow imprecision
+        case None    => fail("Expected Some value")
+        case Some(d) => assertTrue(d <= -123456700.0f32 and d >= -123456800.0f32) // Allow imprecision
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -400,14 +399,14 @@ mod TestFloat64 {
 
     @Test
     def tryToBigDecimal04(): Unit \ Assert = match Float64.tryToBigDecimal(123456789.10f64) {
-        case None => fail("Expected Some value")
-        case Some(d) => assertTrue(d >= 123456700.0ff and d <= 123456800.0ff)       // Allow imprecision
+        case None    => fail("Expected Some value")
+        case Some(d) => assertTrue(d >= 123456700.0ff and d <= 123456800.0ff) // Allow imprecision
     }
 
     @Test
     def tryToBigDecimal05(): Unit \ Assert = match Float64.tryToBigDecimal(-123456789.10f64) {
-        case None => fail("Expected Some value")
-        case Some(d) => assertTrue(d <= -123456700.0ff and d >= -123456800.0ff)     // Allow imprecision
+        case None    => fail("Expected Some value")
+        case Some(d) => assertTrue(d <= -123456700.0ff and d >= -123456800.0ff) // Allow imprecision
     }
 
     @Test

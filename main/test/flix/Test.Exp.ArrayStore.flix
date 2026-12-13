@@ -263,8 +263,8 @@ mod Test.Exp.ArrayStore {
 
     @Test
     def testArrayStore38(): Unit \ Assert = region rc {
-        let x = Array#{Array#{(7 , 10)} @ rc, Array#{(7 , 10)} @ rc} @ rc;
-        %%ARRAY_STORE%%(x, 1, Array#{(19 , 10)} @ rc);
+        let x = Array#{Array#{(7, 10)} @ rc, Array#{(7, 10)} @ rc} @ rc;
+        %%ARRAY_STORE%%(x, 1, Array#{(19, 10)} @ rc);
         assertEq(expected = (19, 10), %%ARRAY_LOAD%%(%%ARRAY_LOAD%%(x, 1), 0))
     }
 

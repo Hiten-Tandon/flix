@@ -336,7 +336,6 @@ class TestParserRecovery extends AnyFunSuite with TestUtils {
     expectMain(result)
   }
 
-
   test("NoDefBody.01") {
     val input =
       """
@@ -597,7 +596,6 @@ class TestParserRecovery extends AnyFunSuite with TestUtils {
     expectError[ParseError](result)
     expectMain(result)
   }
-
 
   test("BadLambda.01") {
     val input =

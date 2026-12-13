@@ -38,11 +38,16 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
       val manifest = ManifestParser.parse(toml, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
 
       val path = Files.createTempDirectory("")
-      val resolution = FlixPackageManager.resolve(manifest, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock).map(FlixPackageManager.resolveSecurityLevels) match {
+      val resolution = FlixPackageManager.resolve(
+        manifest,
+        path,
+        PkgTestUtils.gitHubToken,
+        PkgTestUtils.NoLock
+      ).map(FlixPackageManager.resolveSecurityLevels) match {
         case Ok(res) => res
         case Err(e) => fail(e.message(formatter))
       }
@@ -73,7 +78,7 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
       val manifest = ManifestParser.parse(toml, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
 
       val path = Files.createTempDirectory("")
@@ -83,7 +88,8 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
           case Err(e) => fail(e.message(formatter))
         }
       FlixPackageManager.installAll(manifests, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock) match {
-        case Ok(l) => l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg")) &&
+        case Ok(l) =>
+          l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg")) &&
           l.packages.exists(_.path.endsWith(s"flix${s}museum-clerk${s}2.1.2${s}museum-clerk-2.1.2.fpkg"))
         case Err(e) => e
       }
@@ -122,28 +128,43 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
       val manifest1 = ManifestParser.parse(toml1, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
       val manifest2 = ManifestParser.parse(toml2, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
 
       val path = Files.createTempDirectory("")
 
-      val resolution1 = FlixPackageManager.resolve(manifest1, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock).map(FlixPackageManager.resolveSecurityLevels) match {
+      val resolution1 = FlixPackageManager.resolve(
+        manifest1,
+        path,
+        PkgTestUtils.gitHubToken,
+        PkgTestUtils.NoLock
+      ).map(FlixPackageManager.resolveSecurityLevels) match {
         case Ok(res) => res
         case Err(e) => fail(e.message(formatter))
       }
-      val resolution2 = FlixPackageManager.resolve(manifest2, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock).map(FlixPackageManager.resolveSecurityLevels) match {
+      val resolution2 = FlixPackageManager.resolve(
+        manifest2,
+        path,
+        PkgTestUtils.gitHubToken,
+        PkgTestUtils.NoLock
+      ).map(FlixPackageManager.resolveSecurityLevels) match {
         case Ok(res) => res
         case Err(e) => fail(e.message(formatter))
       }
-      val resolution = FlixPackageManager.SecureResolution(origin = manifest1, security = resolution1.security ++ resolution2.security, manifestToFlixDeps = resolution1.manifestToFlixDeps ++ resolution2.manifestToFlixDeps, tomlDigests = resolution1.tomlDigests ++ resolution2.tomlDigests)
-
+      val resolution = FlixPackageManager.SecureResolution(
+        origin = manifest1,
+        security = resolution1.security ++ resolution2.security,
+        manifestToFlixDeps = resolution1.manifestToFlixDeps ++ resolution2.manifestToFlixDeps,
+        tomlDigests = resolution1.tomlDigests ++ resolution2.tomlDigests
+      )
 
       FlixPackageManager.installAll(resolution, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock) match {
-        case Ok(l) => l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg")) &&
+        case Ok(l) =>
+          l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg")) &&
           l.packages.exists(_.path.endsWith(s"flix${s}museum-clerk${s}2.1.2${s}museum-clerk-2.1.2.fpkg"))
         case Err(e) => e.message(formatter)
       }
@@ -168,17 +189,32 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
       val manifest = ManifestParser.parse(toml, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
 
       val path = Files.createTempDirectory("")
 
-      val resolution = FlixPackageManager.resolve(manifest, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock).map(FlixPackageManager.resolveSecurityLevels) match {
+      val resolution = FlixPackageManager.resolve(
+        manifest,
+        path,
+        PkgTestUtils.gitHubToken,
+        PkgTestUtils.NoLock
+      ).map(FlixPackageManager.resolveSecurityLevels) match {
         case Ok(res) => res
         case Err(e) => fail(e.message(formatter))
       }
-      FlixPackageManager.installAll(resolution, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock) // installs the dependency
-      FlixPackageManager.installAll(resolution, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock) match { // does nothing
+      FlixPackageManager.installAll(
+        resolution,
+        path,
+        PkgTestUtils.gitHubToken,
+        PkgTestUtils.NoLock
+      ) // installs the dependency
+      FlixPackageManager.installAll(
+        resolution,
+        path,
+        PkgTestUtils.gitHubToken,
+        PkgTestUtils.NoLock
+      ) match { // does nothing
         case Ok(l) =>
           l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg"))
         case Err(e) => e.message(formatter)
@@ -204,7 +240,7 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
       val manifest = ManifestParser.parse(toml, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
 
       val path = Files.createTempDirectory("")
@@ -234,11 +270,16 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
     val manifest = ManifestParser.parse(toml, ManifestPath) match {
       case Ok(m) => m
-      case Err(e) => fail(e.message(formatter)) //should not happen
+      case Err(e) => fail(e.message(formatter)) // should not happen
     }
 
     val path = Files.createTempDirectory("")
-    FlixPackageManager.resolve(manifest, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock).map(FlixPackageManager.resolveSecurityLevels) match {
+    FlixPackageManager.resolve(
+      manifest,
+      path,
+      PkgTestUtils.gitHubToken,
+      PkgTestUtils.NoLock
+    ).map(FlixPackageManager.resolveSecurityLevels) match {
       case Ok(res) => fail(res.toString)
       case Err(e) =>
         e.message(formatter)
@@ -296,7 +337,7 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
       val manifest = ManifestParser.parse(toml, ManifestPath) match {
         case Ok(m) => m
-        case Err(e) => fail(e.message(formatter)) //should not happen
+        case Err(e) => fail(e.message(formatter)) // should not happen
       }
 
       val path = Files.createTempDirectory("")
@@ -308,10 +349,10 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
       FlixPackageManager.installAll(manifests, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock) match {
         case Ok(l) =>
           l.packages.exists(_.path.endsWith(s"flix${s}museum${s}3.0.1${s}museum-3.0.1.fpkg")) &&
-            l.packages.exists(_.path.endsWith(s"flix${s}museum-clerk${s}2.1.2${s}museum-clerk-2.1.2.fpkg")) &&
-            l.packages.exists(_.path.endsWith(s"flix${s}museum-entrance${s}2.0.2${s}museum-entrance-2.0.2.fpkg")) &&
-            l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg")) &&
-            l.packages.exists(_.path.endsWith(s"flix${s}museum-restaurant${s}2.0.2${s}museum-restaurant-2.0.2.fpkg"))
+          l.packages.exists(_.path.endsWith(s"flix${s}museum-clerk${s}2.1.2${s}museum-clerk-2.1.2.fpkg")) &&
+          l.packages.exists(_.path.endsWith(s"flix${s}museum-entrance${s}2.0.2${s}museum-entrance-2.0.2.fpkg")) &&
+          l.packages.exists(_.path.endsWith(s"flix${s}museum-giftshop${s}2.0.2${s}museum-giftshop-2.0.2.fpkg")) &&
+          l.packages.exists(_.path.endsWith(s"flix${s}museum-restaurant${s}2.0.2${s}museum-restaurant-2.0.2.fpkg"))
         case Err(e) => e.message(formatter)
       }
     })
@@ -341,9 +382,11 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
     * be unrestricted.
     */
   private def levelOfShared(left: String, right: String): SecurityContext = {
-    val origin = mkManifest("origin",
+    val origin = mkManifest(
+      "origin",
       """"github:flix/left" = { version = "1.0.0", security = "unrestricted" }
-        |"github:flix/right" = { version = "1.0.0", security = "unrestricted" }""".stripMargin)
+        |"github:flix/right" = { version = "1.0.0", security = "unrestricted" }""".stripMargin
+    )
     val l = mkManifest("left", s""""github:flix/shared" = { version = "1.0.0", security = "$left" }""")
     val r = mkManifest("right", s""""github:flix/shared" = { version = "1.0.0", security = "$right" }""")
     val shared = mkManifest("shared", "")
@@ -402,7 +445,9 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
       tomlDigests = Map.empty
     )
 
-    assertResult(expected = SecurityContext.Paranoid)(actual = FlixPackageManager.resolveSecurityLevels(resolution).security(older))
+    assertResult(expected =
+      SecurityContext.Paranoid
+    )(actual = FlixPackageManager.resolveSecurityLevels(resolution).security(older))
   }
 
   test("resolveSecurityLevels.cycle.03") {
@@ -431,7 +476,14 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
   test("checkFlixVersions.01") {
     // A package that requires a newer Flix than the one that is running.
     val resolution = mkResolutionOf(origin = "0.33.0", a = "0.80.0", b = "0.33.0")
-    assertResult(expected = List(PackageError.FlixVersionTooOld(PackageId(Repository.GitHub, "flix", "a"), SemVer(0, 1, 0), SemVer(0, 80, 0), SemVer(0, 76, 0))))(
+    assertResult(expected =
+      List(PackageError.FlixVersionTooOld(
+        PackageId(Repository.GitHub, "flix", "a"),
+        SemVer(0, 1, 0),
+        SemVer(0, 80, 0),
+        SemVer(0, 76, 0)
+      ))
+    )(
       actual = FlixPackageManager.checkFlixVersions(resolution, SemVer(0, 76, 0))
     )
   }
@@ -463,9 +515,12 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
     * project and the two packages each require the given version of Flix.
     */
   private def mkResolutionOf(origin: String, a: String, b: String): FlixPackageManager.Resolution = {
-    val project = mkManifest("origin",
+    val project = mkManifest(
+      "origin",
       """"github:flix/b" = "0.1.0"
-        |"github:flix/a" = "0.1.0"""".stripMargin, flix = origin)
+        |"github:flix/a" = "0.1.0"""".stripMargin,
+      flix = origin
+    )
     val manifestA = mkManifest("a", "", flix = a)
     val manifestB = mkManifest("b", "", flix = b)
     val List(toB, toA) = FlixPackageManager.findFlixDependencies(project)
@@ -528,13 +583,15 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
     val dir = Bootstrap.getLibraryDirectory(path)
       .resolve("github").resolve(id.owner).resolve(id.name).resolve(released.toString)
     Files.createDirectories(dir)
-    Files.writeString(dir.resolve(s"${id.name}-$released.${Bootstrap.EXT_TOML}"),
+    Files.writeString(
+      dir.resolve(s"${id.name}-$released.${Bootstrap.EXT_TOML}"),
       s"""
          |[package]
          |version = "$declared"
          |repository = "$id"
          |flix = "${Version.CurrentVersion}"
-         |""".stripMargin)
+         |""".stripMargin
+    )
 
     val toml = PkgTestUtils.mkTomlWithDeps(
       s"""
@@ -565,7 +622,9 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
     val requirements = List(beta, alpha, gamma).map(m => (m, FlixPackageManager.findFlixDependencies(m).head))
     val error = FlixPackageManager.mkIncompatibleVersions(id, requirements)
     assertResult(expected = id)(actual = error.identifier)
-    assertResult(expected = List(("flix/gamma", SemVer(1, 1, 0)), ("flix/alpha", SemVer(2, 0, 0)), ("flix/beta", SemVer(2, 0, 0))))(
+    assertResult(expected =
+      List(("flix/gamma", SemVer(1, 1, 0)), ("flix/alpha", SemVer(2, 0, 0)), ("flix/beta", SemVer(2, 0, 0)))
+    )(
       actual = error.requirements.map { case (dependent, dep) => (dependent.displayName, dep.version) }
     )
   }
@@ -584,7 +643,12 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
     }
 
     val path = Files.createTempDirectory("")
-    FlixPackageManager.resolve(manifest, path, PkgTestUtils.gitHubToken, PkgTestUtils.NoLock).map(FlixPackageManager.resolveSecurityLevels) match {
+    FlixPackageManager.resolve(
+      manifest,
+      path,
+      PkgTestUtils.gitHubToken,
+      PkgTestUtils.NoLock
+    ).map(FlixPackageManager.resolveSecurityLevels) match {
       case Ok(resolution) =>
         val clerk = PackageId(Repository.GitHub, "flix", "museum-clerk")
         assertResult(expected = Some(SemVer(2, 1, 3)))(
@@ -616,8 +680,12 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
         val clerk = PackageId(Repository.GitHub, "flix", "museum-clerk")
         // Both versions are locked, since the manifest of each was read to resolve the graph. Only
         // the package that was downloaded records an fpkg.
-        assertResult(expected = Some(true))(actual = installation.lockfile.packages.get((clerk, SemVer(2, 1, 3))).map(_.fpkg.isDefined))
-        assertResult(expected = Some(false))(actual = installation.lockfile.packages.get((clerk, SemVer(2, 1, 2))).map(_.fpkg.isDefined))
+        assertResult(expected =
+          Some(true)
+        )(actual = installation.lockfile.packages.get((clerk, SemVer(2, 1, 3))).map(_.fpkg.isDefined))
+        assertResult(expected =
+          Some(false)
+        )(actual = installation.lockfile.packages.get((clerk, SemVer(2, 1, 2))).map(_.fpkg.isDefined))
         assertResult(expected = List(s"museum-clerk-2.1.3.fpkg"))(
           actual = installation.packages.filter(_.id == clerk).map(_.path.getFileName.toString).distinct
         )
@@ -659,7 +727,11 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
   private val X = PackageId(Repository.GitHub, "flix", "x")
 
   private val ExampleNodes = List(
-    (A, SemVer(1, 0, 0)), (B, SemVer(1, 0, 0)), (C, SemVer(1, 1, 1)), (C, SemVer(1, 1, 2)), (X, SemVer(1, 0, 0))
+    (A, SemVer(1, 0, 0)),
+    (B, SemVer(1, 0, 0)),
+    (C, SemVer(1, 1, 1)),
+    (C, SemVer(1, 1, 2)),
+    (X, SemVer(1, 0, 0))
   )
 
   private val ExampleRequires = Map(
@@ -670,7 +742,9 @@ class TestFlixPackageManager extends AnyFunSuite with BeforeAndAfter {
 
   test("select.01") {
     // Every package is given the greatest version it is required at.
-    assertResult(expected = Ok(Map(A -> SemVer(1, 0, 0), B -> SemVer(1, 0, 0), C -> SemVer(1, 1, 2), X -> SemVer(1, 0, 0))))(
+    assertResult(expected =
+      Ok(Map(A -> SemVer(1, 0, 0), B -> SemVer(1, 0, 0), C -> SemVer(1, 1, 2), X -> SemVer(1, 0, 0)))
+    )(
       actual = FlixPackageManager.select(ExampleNodes)
     )
   }

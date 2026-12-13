@@ -105,11 +105,13 @@ pub mod Util.Json.ToJson {
     /// Object keys are encoded by `ToString.toString` of the Map's key type.
     instance ToJson[Map[k, v]] with ToString[k], ToJson[v] {
         pub def toJson(m: Map[k, v]): Json =
-            JObject(Map.foldLeftWithKey(
-                (acc, k, v) -> Map.insert(ToString.toString(k), ToJson.toJson(v), acc),
-                Map#{},
-                m
-            ))
+            JObject(
+                Map.foldLeftWithKey(
+                    (acc, k, v) -> Map.insert(ToString.toString(k), ToJson.toJson(v), acc),
+                    Map#{},
+                    m
+                )
+            )
     }
 
     instance ToJson[(a1, a2)] with ToJson[a1], ToJson[a2] {
@@ -133,60 +135,100 @@ pub mod Util.Json.ToJson {
     instance ToJson[(a1, a2, a3, a4, a5)] with ToJson[a1], ToJson[a2], ToJson[a3], ToJson[a4], ToJson[a5] {
         pub def toJson(x: (a1, a2, a3, a4, a5)): Json =
             let (v1, v2, v3, v4, v5) = x;
-            JArray(Vector#{
-                ToJson.toJson(v1), ToJson.toJson(v2), ToJson.toJson(v3),
-                ToJson.toJson(v4), ToJson.toJson(v5)
-            })
+            JArray(
+                Vector#{
+                    ToJson.toJson(v1),
+                    ToJson.toJson(v2),
+                    ToJson.toJson(v3),
+                    ToJson.toJson(v4),
+                    ToJson.toJson(v5)
+                }
+            )
     }
 
     instance ToJson[(a1, a2, a3, a4, a5, a6)] with ToJson[a1], ToJson[a2], ToJson[a3], ToJson[a4], ToJson[a5], ToJson[a6] {
         pub def toJson(x: (a1, a2, a3, a4, a5, a6)): Json =
             let (v1, v2, v3, v4, v5, v6) = x;
-            JArray(Vector#{
-                ToJson.toJson(v1), ToJson.toJson(v2), ToJson.toJson(v3),
-                ToJson.toJson(v4), ToJson.toJson(v5), ToJson.toJson(v6)
-            })
+            JArray(
+                Vector#{
+                    ToJson.toJson(v1),
+                    ToJson.toJson(v2),
+                    ToJson.toJson(v3),
+                    ToJson.toJson(v4),
+                    ToJson.toJson(v5),
+                    ToJson.toJson(v6)
+                }
+            )
     }
 
     instance ToJson[(a1, a2, a3, a4, a5, a6, a7)] with ToJson[a1], ToJson[a2], ToJson[a3], ToJson[a4], ToJson[a5], ToJson[a6], ToJson[a7] {
         pub def toJson(x: (a1, a2, a3, a4, a5, a6, a7)): Json =
             let (v1, v2, v3, v4, v5, v6, v7) = x;
-            JArray(Vector#{
-                ToJson.toJson(v1), ToJson.toJson(v2), ToJson.toJson(v3),
-                ToJson.toJson(v4), ToJson.toJson(v5), ToJson.toJson(v6),
-                ToJson.toJson(v7)
-            })
+            JArray(
+                Vector#{
+                    ToJson.toJson(v1),
+                    ToJson.toJson(v2),
+                    ToJson.toJson(v3),
+                    ToJson.toJson(v4),
+                    ToJson.toJson(v5),
+                    ToJson.toJson(v6),
+                    ToJson.toJson(v7)
+                }
+            )
     }
 
     instance ToJson[(a1, a2, a3, a4, a5, a6, a7, a8)] with ToJson[a1], ToJson[a2], ToJson[a3], ToJson[a4], ToJson[a5], ToJson[a6], ToJson[a7], ToJson[a8] {
         pub def toJson(x: (a1, a2, a3, a4, a5, a6, a7, a8)): Json =
             let (v1, v2, v3, v4, v5, v6, v7, v8) = x;
-            JArray(Vector#{
-                ToJson.toJson(v1), ToJson.toJson(v2), ToJson.toJson(v3),
-                ToJson.toJson(v4), ToJson.toJson(v5), ToJson.toJson(v6),
-                ToJson.toJson(v7), ToJson.toJson(v8)
-            })
+            JArray(
+                Vector#{
+                    ToJson.toJson(v1),
+                    ToJson.toJson(v2),
+                    ToJson.toJson(v3),
+                    ToJson.toJson(v4),
+                    ToJson.toJson(v5),
+                    ToJson.toJson(v6),
+                    ToJson.toJson(v7),
+                    ToJson.toJson(v8)
+                }
+            )
     }
 
     instance ToJson[(a1, a2, a3, a4, a5, a6, a7, a8, a9)] with ToJson[a1], ToJson[a2], ToJson[a3], ToJson[a4], ToJson[a5], ToJson[a6], ToJson[a7], ToJson[a8], ToJson[a9] {
         pub def toJson(x: (a1, a2, a3, a4, a5, a6, a7, a8, a9)): Json =
             let (v1, v2, v3, v4, v5, v6, v7, v8, v9) = x;
-            JArray(Vector#{
-                ToJson.toJson(v1), ToJson.toJson(v2), ToJson.toJson(v3),
-                ToJson.toJson(v4), ToJson.toJson(v5), ToJson.toJson(v6),
-                ToJson.toJson(v7), ToJson.toJson(v8), ToJson.toJson(v9)
-            })
+            JArray(
+                Vector#{
+                    ToJson.toJson(v1),
+                    ToJson.toJson(v2),
+                    ToJson.toJson(v3),
+                    ToJson.toJson(v4),
+                    ToJson.toJson(v5),
+                    ToJson.toJson(v6),
+                    ToJson.toJson(v7),
+                    ToJson.toJson(v8),
+                    ToJson.toJson(v9)
+                }
+            )
     }
 
     instance ToJson[(a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)] with ToJson[a1], ToJson[a2], ToJson[a3], ToJson[a4], ToJson[a5], ToJson[a6], ToJson[a7], ToJson[a8], ToJson[a9], ToJson[a10] {
         pub def toJson(x: (a1, a2, a3, a4, a5, a6, a7, a8, a9, a10)): Json =
             let (v1, v2, v3, v4, v5, v6, v7, v8, v9, v10) = x;
-            JArray(Vector#{
-                ToJson.toJson(v1), ToJson.toJson(v2), ToJson.toJson(v3),
-                ToJson.toJson(v4), ToJson.toJson(v5), ToJson.toJson(v6),
-                ToJson.toJson(v7), ToJson.toJson(v8), ToJson.toJson(v9),
-                ToJson.toJson(v10)
-            })
+            JArray(
+                Vector#{
+                    ToJson.toJson(v1),
+                    ToJson.toJson(v2),
+                    ToJson.toJson(v3),
+                    ToJson.toJson(v4),
+                    ToJson.toJson(v5),
+                    ToJson.toJson(v6),
+                    ToJson.toJson(v7),
+                    ToJson.toJson(v8),
+                    ToJson.toJson(v9),
+                    ToJson.toJson(v10)
+                }
+            )
     }
 
 }

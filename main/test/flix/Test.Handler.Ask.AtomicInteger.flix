@@ -2,7 +2,7 @@ mod Test.Handler.Ask.AtomicInteger {
 
     import java.util.concurrent.atomic.AtomicInteger
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     def newAtomicInteger(n: Int32): AtomicInteger =
         unsafe IO { new AtomicInteger(n) }

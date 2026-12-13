@@ -1,6 +1,6 @@
 mod TestGetOpt {
 
-    use Util.GetOpt;
+    use Util.GetOpt
     use Util.GetOpt.{OptionDescr}
     use Util.GetOpt.ArgDescr.{NoArg, ReqArg, OptArg}
     use Util.GetOpt.ArgOrder.{RequireOrder, Permute, ReturnInOrder}
@@ -18,37 +18,35 @@ mod TestGetOpt {
 
     instance Eq[Flag] {
         pub def eq(x: Flag, y: Flag): Bool = match (x, y) {
-            case (Flag.HiRes, Flag.HiRes)             => true
-            case (Flag.Colour(x1), Flag.Colour(y1))   => x1 == y1
-            case (Flag.Width(x1), Flag.Width(y1))     => x1 == y1
-            case (Flag.Height(x1), Flag.Height(y1))   => x1 == y1
-            case (_, _)                               => false
+            case (Flag.HiRes, Flag.HiRes)           => true
+            case (Flag.Colour(x1), Flag.Colour(y1)) => x1 == y1
+            case (Flag.Width(x1), Flag.Width(y1))   => x1 == y1
+            case (Flag.Height(x1), Flag.Height(y1)) => x1 == y1
+            case (_, _)                             => false
         }
     }
 
     instance ToString[Flag] {
         pub def toString(x: Flag): String = match x {
-            case Flag.HiRes      => "A"
-            case Flag.Colour(y)  => "Colour(${y})"
-            case Flag.Width(i)   => "Width('${i}')"
-            case Flag.Height(i)  => "Height('${i}')"
+            case Flag.HiRes     => "A"
+            case Flag.Colour(y) => "Colour(${y})"
+            case Flag.Width(i)  => "Width('${i}')"
+            case Flag.Height(i) => "Height('${i}')"
         }
     }
 
     def colour(x: Option[String]): Option[Flag] = Some(Flag.Colour(x))
 
-    def width(x: String): Option[Flag] = Option.map(x1 -> Flag.Width(x1), (FromString.fromString(x) : Option[Int32]))
+    def width(x: String): Option[Flag] = Option.map(x1 -> Flag.Width(x1), (FromString.fromString(x): Option[Int32]))
 
-    def height(x: String): Option[Flag] = Option.map(x1 -> Flag.Height(x1), (FromString.fromString(x) : Option[Int32]))
-
+    def height(x: String): Option[Flag] = Option.map(x1 -> Flag.Height(x1), (FromString.fromString(x): Option[Int32]))
 
     def options(): List[OptionDescr[Flag]] =
-            {optionIds = 'X' :: Nil,        optionNames = "hires" :: Nil,               argDescriptor = NoArg(Flag.HiRes),          explanation = "show in high resolution"}
-        ::  {optionIds = 'c' :: 'C' :: Nil, optionNames = "colour" :: "color" :: Nil,   argDescriptor = OptArg(colour, "COLOUR"),   explanation = "add filter of COLOUR"}
-        ::  {optionIds = 'w':: Nil,         optionNames = "width" :: Nil,               argDescriptor = ReqArg(width, "WIDTH"),     explanation = "image WIDTH" }
-        ::  {optionIds = 'h':: Nil,         optionNames = "height" :: Nil,              argDescriptor = ReqArg(height, "HEIGHT"),   explanation = "image HEIGHT" }
-        :: Nil
-
+        {optionIds = 'X' :: Nil, optionNames = "hires" :: Nil, argDescriptor = NoArg(Flag.HiRes), explanation = "show in high resolution"}
+            :: {optionIds = 'c' :: 'C' :: Nil, optionNames = "colour" :: "color" :: Nil, argDescriptor = OptArg(colour, "COLOUR"), explanation = "add filter of COLOUR"}
+            :: {optionIds = 'w' :: Nil, optionNames = "width" :: Nil, argDescriptor = ReqArg(width, "WIDTH"), explanation = "image WIDTH"}
+            :: {optionIds = 'h' :: Nil, optionNames = "height" :: Nil, argDescriptor = ReqArg(height, "HEIGHT"), explanation = "image HEIGHT"}
+            :: Nil
 
     /////////////////////////////////////////////////////////////////////////////
     // No command line arguments                                               //
@@ -188,7 +186,7 @@ mod TestGetOpt {
         // "-m" not defined
         let args = "-m" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -197,7 +195,7 @@ mod TestGetOpt {
         // "-m" not defined
         let args = "-Xm" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -206,7 +204,7 @@ mod TestGetOpt {
         // "-m" not defined
         let args = "-X" :: "-m" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -309,7 +307,7 @@ mod TestGetOpt {
         // "--multiple" not defined
         let args = "--multiple" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -318,7 +316,7 @@ mod TestGetOpt {
         // "--multiple" not defined
         let args = "--hires" :: "--multiple" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -327,7 +325,7 @@ mod TestGetOpt {
         // "--multiple" not defined
         let args = "--hires" :: "--multiple" :: "test_option1" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -430,7 +428,7 @@ mod TestGetOpt {
         // "-m" not defined
         let args = "--hires" :: "-m" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -439,7 +437,7 @@ mod TestGetOpt {
         // "--multiple" not defined
         let args = "-X" :: "--multiple" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -448,7 +446,7 @@ mod TestGetOpt {
         // "--multiple" not defined
         let args = "-X" :: "--multiple" :: "test_option1" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -461,7 +459,7 @@ mod TestGetOpt {
         // Fail: Could be "hires" or "height"
         let args = "--h=1000" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -520,7 +518,7 @@ mod TestGetOpt {
     def testDecodeArgs02(): Unit \ Assert =
         let args = "--width=fourteen_thousand" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -539,7 +537,7 @@ mod TestGetOpt {
     def testDecodeArgs04(): Unit \ Assert =
         let args = "--width=fourteen_hundred" :: "--height=1000" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -547,7 +545,7 @@ mod TestGetOpt {
     def testDecodeArgs05(): Unit \ Assert =
         let args = "--width=1400" :: "--height=one_thousand" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 1, Nec.length(es))
         }
 
@@ -555,7 +553,7 @@ mod TestGetOpt {
     def testDecodeArgs06(): Unit \ Assert =
         let args = "--width=fourteen_hundred" :: "--height=one_thousand" :: Nil;
         match getOpt(Permute, options(), args) {
-            case Validation.Success(_) => fail("Expected failure but got success")
+            case Validation.Success(_)  => fail("Expected failure but got success")
             case Validation.Failure(es) => assertEq(expected = 2, Nec.length(es))
         }
 
@@ -576,7 +574,6 @@ mod TestGetOpt {
         let args = String.split({regex = "\\s+"}, "--version");
         let result = GetOpt.preprocess({quoteOpen = squote(), quoteClose = squote(), stripQuoteMarks = false}, args);
         assertEq(expected = "--version" :: Nil, result)
-
 
     @Test
     def preprocess03(): Unit \ Assert =

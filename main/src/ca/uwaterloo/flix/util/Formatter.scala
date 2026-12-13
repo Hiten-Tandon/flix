@@ -264,9 +264,11 @@ object Formatter {
 
     override def underline(s: String): String = Console.UNDERLINED + s + Console.RESET
 
-    override def fgColor(r: Int, g: Int, b: Int, s: String): String = escape() + s"[38;2;$r;$g;${b}m" + s + escape() + "[0m"
+    override def fgColor(r: Int, g: Int, b: Int, s: String): String = escape() + s"[38;2;$r;$g;${b}m" + s + escape() +
+      "[0m"
 
-    override def bgColor(r: Int, g: Int, b: Int, s: String): String = escape() + s"[48;2;$r;$g;${b}m" + s + escape() + "[0m"
+    override def bgColor(r: Int, g: Int, b: Int, s: String): String = escape() + s"[48;2;$r;$g;${b}m" + s + escape() +
+      "[0m"
 
     private def escape(): String = "\u001b"
 

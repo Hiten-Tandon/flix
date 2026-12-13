@@ -461,19 +461,19 @@ mod TestValidation {
 
     @Test
     def map201(): Unit \ Assert =
-        assertEq(expected = Success(124), (Validation.map2((x1,x2) -> x1 + x2, Success(123), Success(1)): Validation[String, Int32]))
+        assertEq(expected = Success(124), (Validation.map2((x1, x2) -> x1 + x2, Success(123), Success(1)): Validation[String, Int32]))
 
     @Test
     def map202(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map2((x1,x2) -> x1 + x2, Success(123), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map2((x1, x2) -> x1 + x2, Success(123), Failure(singleton("e1"))))
 
     @Test
     def map203(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map2((x1,x2) -> x1 + x2, Failure(singleton("e1")), Success(1)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map2((x1, x2) -> x1 + x2, Failure(singleton("e1")), Success(1)))
 
     @Test
     def map204(): Unit \ Assert =
-        assertEq(expected = Failure(necOf2("e1", "e2")), Validation.map2((x1,x2) -> x1 + x2, Failure(singleton("e1")), (Failure(singleton("e2")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf2("e1", "e2")), Validation.map2((x1, x2) -> x1 + x2, Failure(singleton("e1")), (Failure(singleton("e2")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map3                                                                    //
@@ -481,31 +481,31 @@ mod TestValidation {
 
     @Test
     def map301(): Unit \ Assert =
-        assertEq(expected = Success(126), (Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Success(123), Success(1), Success(2)): Validation[String, Int32]))
+        assertEq(expected = Success(126), (Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Success(123), Success(1), Success(2)): Validation[String, Int32]))
 
     @Test
     def map302(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Success(123), Success(1), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Success(123), Success(1), Failure(singleton("e1"))))
 
     @Test
     def map303(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Success(123), Failure(singleton("e1")), Success(2)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Success(123), Failure(singleton("e1")), Success(2)))
 
     @Test
     def map304(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Failure(singleton("e1")), Success(1), Success(2)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Failure(singleton("e1")), Success(1), Success(2)))
 
     @Test
     def map305(): Unit \ Assert =
-        assertEq(expected = Failure(necOf2("e1", "e2")), Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Success(123), Failure(singleton("e1")), Failure(singleton("e2"))))
+        assertEq(expected = Failure(necOf2("e1", "e2")), Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Success(123), Failure(singleton("e1")), Failure(singleton("e2"))))
 
     @Test
     def map306(): Unit \ Assert =
-        assertEq(expected = Failure(necOf2("e1", "e2")), Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Failure(singleton("e1")), Success(1), Failure(singleton("e2"))))
+        assertEq(expected = Failure(necOf2("e1", "e2")), Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Failure(singleton("e1")), Success(1), Failure(singleton("e2"))))
 
     @Test
     def map307(): Unit \ Assert =
-        assertEq(expected = Failure(necOf3("e1", "e2", "e3")), Validation.map3((x1,x2,x3) -> x1 + x2 + x3, Failure(singleton("e1")), Failure(singleton("e2")), (Failure(singleton("e3")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf3("e1", "e2", "e3")), Validation.map3((x1, x2, x3) -> x1 + x2 + x3, Failure(singleton("e1")), Failure(singleton("e2")), (Failure(singleton("e3")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map4                                                                    //
@@ -513,27 +513,27 @@ mod TestValidation {
 
     @Test
     def map401(): Unit \ Assert =
-        assertEq(expected = Success(129), (Validation.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Success(123), Success(1), Success(2), Success(3)): Validation[String, Int32]))
+        assertEq(expected = Success(129), (Validation.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Success(123), Success(1), Success(2), Success(3)): Validation[String, Int32]))
 
     @Test
     def map402(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Success(123), Success(1), Success(2), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Success(123), Success(1), Success(2), Failure(singleton("e1"))))
 
     @Test
     def map403(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Success(123), Success(1), Failure(singleton("e1")), Success(3)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Success(123), Success(1), Failure(singleton("e1")), Success(3)))
 
     @Test
     def map404(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Success(123), Failure(singleton("e1")), Success(2), Success(3)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Success(123), Failure(singleton("e1")), Success(2), Success(3)))
 
     @Test
     def map405(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Failure(singleton("e1")), Success(1), Success(2), Success(3)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Failure(singleton("e1")), Success(1), Success(2), Success(3)))
 
     @Test
     def map406(): Unit \ Assert =
-        assertEq(expected = Failure(necOf4("e1", "e2", "e3", "e4")), Validation.map4((x1,x2,x3,x4) -> x1 + x2 + x3 + x4, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), (Failure(singleton("e4")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf4("e1", "e2", "e3", "e4")), Validation.map4((x1, x2, x3, x4) -> x1 + x2 + x3 + x4, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), (Failure(singleton("e4")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map5                                                                    //
@@ -541,31 +541,31 @@ mod TestValidation {
 
     @Test
     def map501(): Unit \ Assert =
-        assertEq(expected = Success(133), (Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Success(2), Success(3), Success(4)): Validation[String, Int32]))
+        assertEq(expected = Success(133), (Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Success(2), Success(3), Success(4)): Validation[String, Int32]))
 
     @Test
     def map502(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1"))))
 
     @Test
     def map503(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4)))
 
     @Test
     def map504(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4)))
 
     @Test
     def map505(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4)))
 
     @Test
     def map506(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4)))
 
     @Test
     def map507(): Unit \ Assert =
-        assertEq(expected = Failure(necOf5("e1", "e2", "e3", "e4", "e5")), Validation.map5((x1,x2,x3,x4,x5) -> x1 + x2 + x3 + x4 + x5, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), (Failure(singleton("e5")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf5("e1", "e2", "e3", "e4", "e5")), Validation.map5((x1, x2, x3, x4, x5) -> x1 + x2 + x3 + x4 + x5, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), (Failure(singleton("e5")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map6                                                                    //
@@ -573,35 +573,35 @@ mod TestValidation {
 
     @Test
     def map601(): Unit \ Assert =
-        assertEq(expected = Success(138), (Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5)): Validation[String, Int32]))
+        assertEq(expected = Success(138), (Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5)): Validation[String, Int32]))
 
     @Test
     def map602(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1"))))
 
     @Test
     def map603(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5)))
 
     @Test
     def map604(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5)))
 
     @Test
     def map605(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5)))
 
     @Test
     def map606(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5)))
 
     @Test
     def map607(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5)))
 
     @Test
     def map608(): Unit \ Assert =
-        assertEq(expected = Failure(necOf6("e1", "e2", "e3", "e4", "e5", "e6")), Validation.map6((x1,x2,x3,x4,x5,x6) -> x1 + x2 + x3 + x4 + x5 + x6, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), (Failure(singleton("e6")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf6("e1", "e2", "e3", "e4", "e5", "e6")), Validation.map6((x1, x2, x3, x4, x5, x6) -> x1 + x2 + x3 + x4 + x5 + x6, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), (Failure(singleton("e6")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map7                                                                    //
@@ -609,39 +609,39 @@ mod TestValidation {
 
     @Test
     def map701(): Unit \ Assert =
-        assertEq(expected = Success(144), (Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6)): Validation[String, Int32]))
+        assertEq(expected = Success(144), (Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6)): Validation[String, Int32]))
 
     @Test
     def map702(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1"))))
 
     @Test
     def map703(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6)))
 
     @Test
     def map704(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6)))
 
     @Test
     def map705(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6)))
 
     @Test
     def map706(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6)))
 
     @Test
     def map707(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6)))
 
     @Test
     def map708(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6)))
 
     @Test
     def map709(): Unit \ Assert =
-        assertEq(expected = Failure(necOf7("e1", "e2", "e3", "e4", "e5", "e6", "e7")), Validation.map7((x1,x2,x3,x4,x5,x6,x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), (Failure(singleton("e7")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf7("e1", "e2", "e3", "e4", "e5", "e6", "e7")), Validation.map7((x1, x2, x3, x4, x5, x6, x7) -> x1 + x2 + x3 + x4 + x5 + x6 + x7, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), (Failure(singleton("e7")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map8                                                                    //
@@ -649,43 +649,43 @@ mod TestValidation {
 
     @Test
     def map801(): Unit \ Assert =
-        assertEq(expected = Success(151), (Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7)): Validation[String, Int32]))
+        assertEq(expected = Success(151), (Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7)): Validation[String, Int32]))
 
     @Test
     def map802(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Failure(singleton("e1"))))
 
     @Test
     def map803(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1")), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1")), Success(7)))
 
     @Test
     def map804(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6), Success(7)))
 
     @Test
     def map805(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6), Success(7)))
 
     @Test
     def map806(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6), Success(7)))
 
     @Test
     def map807(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6), Success(7)))
 
     @Test
     def map808(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7)))
 
     @Test
     def map809(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7)))
 
     @Test
     def map810(): Unit \ Assert =
-        assertEq(expected = Failure(necOf8("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8")), Validation.map8((x1,x2,x3,x4,x5,x6,x7,x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), Failure(singleton("e7")), (Failure(singleton("e8")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf8("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8")), Validation.map8((x1, x2, x3, x4, x5, x6, x7, x8) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), Failure(singleton("e7")), (Failure(singleton("e8")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map9                                                                    //
@@ -693,47 +693,47 @@ mod TestValidation {
 
     @Test
     def map901(): Unit \ Assert =
-        assertEq(expected = Success(159), (Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)): Validation[String, Int32]))
+        assertEq(expected = Success(159), (Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)): Validation[String, Int32]))
 
     @Test
     def map902(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Failure(singleton("e1"))))
 
     @Test
     def map903(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Failure(singleton("e1")), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Failure(singleton("e1")), Success(8)))
 
     @Test
     def map904(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1")), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1")), Success(7), Success(8)))
 
     @Test
     def map905(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6), Success(7), Success(8)))
 
     @Test
     def map906(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6), Success(7), Success(8)))
 
     @Test
     def map907(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6), Success(7), Success(8)))
 
     @Test
     def map908(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)))
 
     @Test
     def map909(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)))
 
     @Test
     def map910(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8)))
 
     @Test
     def map911(): Unit \ Assert =
-        assertEq(expected = Failure(necOf9("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9")), Validation.map9((x1,x2,x3,x4,x5,x6,x7,x8,x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), Failure(singleton("e7")), Failure(singleton("e8")), (Failure(singleton("e9")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf9("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9")), Validation.map9((x1, x2, x3, x4, x5, x6, x7, x8, x9) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), Failure(singleton("e7")), Failure(singleton("e8")), (Failure(singleton("e9")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // map10                                                                   //
@@ -741,51 +741,51 @@ mod TestValidation {
 
     @Test
     def map1001(): Unit \ Assert =
-        assertEq(expected = Success(168), (Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)): Validation[String, Int32]))
+        assertEq(expected = Success(168), (Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)): Validation[String, Int32]))
 
     @Test
     def map1002(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Failure(singleton("e1"))))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Failure(singleton("e1"))))
 
     @Test
     def map1003(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Failure(singleton("e1")), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Failure(singleton("e1")), Success(9)))
 
     @Test
     def map1004(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Failure(singleton("e1")), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Failure(singleton("e1")), Success(8), Success(9)))
 
     @Test
     def map1005(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1")), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Success(5), Failure(singleton("e1")), Success(7), Success(8), Success(9)))
 
     @Test
     def map1006(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Success(4), Failure(singleton("e1")), Success(6), Success(7), Success(8), Success(9)))
 
     @Test
     def map1007(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Success(3), Failure(singleton("e1")), Success(5), Success(6), Success(7), Success(8), Success(9)))
 
     @Test
     def map1008(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Success(2), Failure(singleton("e1")), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
 
     @Test
     def map1009(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Success(1), Failure(singleton("e1")), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
 
     @Test
     def map1010(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Success(123), Failure(singleton("e1")), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
 
     @Test
     def map1011(): Unit \ Assert =
-        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
+        assertEq(expected = Failure(singleton("e1")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Failure(singleton("e1")), Success(1), Success(2), Success(3), Success(4), Success(5), Success(6), Success(7), Success(8), Success(9)))
 
     @Test
     def map1012(): Unit \ Assert =
-        assertEq(expected = Failure(necOf10("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10")), Validation.map10((x1,x2,x3,x4,x5,x6,x7,x8,x9,x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), Failure(singleton("e7")), Failure(singleton("e8")), Failure(singleton("e9")), (Failure(singleton("e10")): Validation[String, Int32])))
+        assertEq(expected = Failure(necOf10("e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10")), Validation.map10((x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) -> x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10, Failure(singleton("e1")), Failure(singleton("e2")), Failure(singleton("e3")), Failure(singleton("e4")), Failure(singleton("e5")), Failure(singleton("e6")), Failure(singleton("e7")), Failure(singleton("e8")), Failure(singleton("e9")), (Failure(singleton("e10")): Validation[String, Int32])))
 
     /////////////////////////////////////////////////////////////////////////////
     // hash                                                                    //

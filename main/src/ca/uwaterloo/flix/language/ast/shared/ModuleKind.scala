@@ -12,6 +12,7 @@ package ca.uwaterloo.flix.language.ast.shared
 sealed trait ModuleKind
 
 object ModuleKind {
+
   /**
     * A module associated with an effect, enum, struct, or trait.
     */

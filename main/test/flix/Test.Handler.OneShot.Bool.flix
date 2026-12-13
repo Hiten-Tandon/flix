@@ -1,6 +1,6 @@
 mod Test.Handler.OneShot.Bool {
 
-    use Assert.assertTrue;
+    use Assert.assertTrue
 
     eff AskTell {
         def askTell(x: Bool): Bool

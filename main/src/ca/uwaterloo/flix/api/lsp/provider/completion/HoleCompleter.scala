@@ -20,7 +20,10 @@ object HoleCompleter {
   /**
     * Gets completions for when the cursor position is on a hole expression with an expression
     */
-  def getHoleCompletion(name: SourceName, pos: Position)(implicit root: TypedAst.Root, flix: Flix): Iterable[Completion] = {
+  def getHoleCompletion(name: SourceName, pos: Position)(implicit
+    root: TypedAst.Root,
+    flix: Flix
+  ): Iterable[Completion] = {
     val stack = StackConsumer()
 
     if (pos.character >= 2) {
@@ -48,7 +51,9 @@ object HoleCompleter {
     * For example, for source type `List[String]` and target type `String`,
     * the candidates would include `List.toString : List[a] -> String` and  `List.join : (String, List[String]) -> String`
     */
-  private def candidates(sourceType: Type, targetType: Type, root: TypedAst.Root)(implicit flix: Flix): List[Symbol.DefnSym] = {
+  private def candidates(sourceType: Type, targetType: Type, root: TypedAst.Root)(implicit
+    flix: Flix
+  ): List[Symbol.DefnSym] = {
     // Top scope is used since we're comparing with declarations, which are at the top scope.
     val matchType = Type.mkArrowWithEffect(
       sourceType,

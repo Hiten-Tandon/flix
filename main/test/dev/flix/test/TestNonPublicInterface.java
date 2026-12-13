@@ -1,4 +1,3 @@
 package dev.flix.test;
 
-interface TestNonPublicInterface {
-}
+interface TestNonPublicInterface {}

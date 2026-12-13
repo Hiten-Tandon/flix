@@ -2,7 +2,9 @@ package ca.uwaterloo.flix.language.phase
 
 import ca.uwaterloo.flix.api.Flix
 import ca.uwaterloo.flix.language.ast.SimpleType.erase
-import ca.uwaterloo.flix.language.ast.{AtomicOp, ErasedAst, Purity, ReducedAst, SimpleType, SourceLocation, Symbol, Type, TypeConstructor}
+import ca.uwaterloo.flix.language.ast.{
+  AtomicOp, ErasedAst, Purity, ReducedAst, SimpleType, SourceLocation, Symbol, Type, TypeConstructor
+}
 import ca.uwaterloo.flix.language.dbg.AstPrinter.DebugNoOp
 import ca.uwaterloo.flix.util.collection.ListOps
 import ca.uwaterloo.flix.util.{InternalCompilerException, ParOps}
@@ -55,7 +57,16 @@ object Eraser {
     case ReducedAst.Def(ann, mod, sym, fparams, exp, tpe, originalTpe, loc) =>
       val eNew = visitExp(exp)
       val e = ErasedAst.Expr.ApplyAtomic(AtomicOp.Box, List(eNew), box(tpe), exp.purity, loc)
-      ErasedAst.Def(ann, mod, sym, fparams.map(visitParam), e, box(tpe), ErasedAst.UnboxedType(erase(originalTpe.tpe)), loc)
+      ErasedAst.Def(
+        ann,
+        mod,
+        sym,
+        fparams.map(visitParam),
+        e,
+        box(tpe),
+        ErasedAst.UnboxedType(erase(originalTpe.tpe)),
+        loc
+      )
   }
 
   private def visitClo(clo: ReducedAst.Clo)(implicit ctx: SharedContext, flix: Flix): ErasedAst.Clo = clo match {
@@ -65,7 +76,10 @@ object Eraser {
       ErasedAst.Clo(sym, cparams.map(visitParam), fparams.map(visitParam), e, box(tpe), loc)
   }
 
-  private def specializeEnums(specializations: List[(Symbol.EnumSym, List[SimpleType], Symbol.EnumSym)])(implicit root: ReducedAst.Root, flix: Flix): Map[Symbol.EnumSym, ErasedAst.Enum] = {
+  private def specializeEnums(specializations: List[(Symbol.EnumSym, List[SimpleType], Symbol.EnumSym)])(implicit
+    root: ReducedAst.Root,
+    flix: Flix
+  ): Map[Symbol.EnumSym, ErasedAst.Enum] = {
     ParOps.parMap(specializations) {
       case (sym, targs, newSym) =>
         val enm0 = root.enums(sym)
@@ -76,7 +90,11 @@ object Eraser {
     }.toMap
   }
 
-  private def specializeCases(cases: Map[Symbol.CaseSym, ReducedAst.Case], newSym: Symbol.EnumSym, subst: Map[Symbol.KindedTypeVarSym, SimpleType]): Map[Symbol.CaseSym, ErasedAst.Case] = {
+  private def specializeCases(
+    cases: Map[Symbol.CaseSym, ReducedAst.Case],
+    newSym: Symbol.EnumSym,
+    subst: Map[Symbol.KindedTypeVarSym, SimpleType]
+  ): Map[Symbol.CaseSym, ErasedAst.Case] = {
     cases.values.map {
       case caze0 =>
         val caze = specializeCase(caze0, newSym, subst)
@@ -84,12 +102,19 @@ object Eraser {
     }.toMap
   }
 
-  private def specializeCase(caze: ReducedAst.Case, newSym: Symbol.EnumSym, subst: Map[Symbol.KindedTypeVarSym, SimpleType]): ErasedAst.Case = {
+  private def specializeCase(
+    caze: ReducedAst.Case,
+    newSym: Symbol.EnumSym,
+    subst: Map[Symbol.KindedTypeVarSym, SimpleType]
+  ): ErasedAst.Case = {
     val sym = new Symbol.CaseSym(newSym, caze.sym.name, caze.sym.ordinal, caze.sym.loc)
     ErasedAst.Case(sym, caze.tpes.map(instantiateAndEraseType(subst, _)), caze.loc)
   }
 
-  private def specializeStructs(specializations: List[(Symbol.StructSym, List[SimpleType], Symbol.StructSym)])(implicit root: ReducedAst.Root, flix: Flix): Map[Symbol.StructSym, ErasedAst.Struct] = {
+  private def specializeStructs(specializations: List[(Symbol.StructSym, List[SimpleType], Symbol.StructSym)])(implicit
+    root: ReducedAst.Root,
+    flix: Flix
+  ): Map[Symbol.StructSym, ErasedAst.Struct] = {
     ParOps.parMap(specializations) {
       case (sym, targs, newSym) =>
         val struct = root.structs(sym)
@@ -99,37 +124,55 @@ object Eraser {
     }.map(enm => enm.sym -> enm).toMap
   }
 
-  private def specializeStructField(field: ReducedAst.StructField, newSym: Symbol.StructSym, subst: Map[Symbol.KindedTypeVarSym, SimpleType]): ErasedAst.StructField = {
+  private def specializeStructField(
+    field: ReducedAst.StructField,
+    newSym: Symbol.StructSym,
+    subst: Map[Symbol.KindedTypeVarSym, SimpleType]
+  ): ErasedAst.StructField = {
     val sym = new Symbol.StructFieldSym(newSym, field.sym.name, field.sym.loc)
     ErasedAst.StructField(sym, instantiateAndEraseType(subst, field.tpe), field.loc)
   }
 
-  private def visitParam(fp: ReducedAst.FormalParam)(implicit ctx: SharedContext, flix: Flix): ErasedAst.FormalParam = fp match {
-    case ReducedAst.FormalParam(sym, tpe) =>
-      ErasedAst.FormalParam(sym, visitType(tpe))
-  }
+  private def visitParam(fp: ReducedAst.FormalParam)(implicit ctx: SharedContext, flix: Flix): ErasedAst.FormalParam =
+    fp match {
+      case ReducedAst.FormalParam(sym, tpe) =>
+        ErasedAst.FormalParam(sym, visitType(tpe))
+    }
 
-  private def visitBranch(branch: (Symbol.LabelSym, ReducedAst.Expr))(implicit ctx: SharedContext, flix: Flix): (Symbol.LabelSym, ErasedAst.Expr) = branch match {
+  private def visitBranch(branch: (Symbol.LabelSym, ReducedAst.Expr))(implicit
+    ctx: SharedContext,
+    flix: Flix
+  ): (Symbol.LabelSym, ErasedAst.Expr) = branch match {
     case (sym, exp) =>
       (sym, visitExp(exp))
   }
 
-  private def visitCatchRule(rule: ReducedAst.CatchRule)(implicit ctx: SharedContext, flix: Flix): ErasedAst.CatchRule = rule match {
-    case ReducedAst.CatchRule(sym, clazz, exp) =>
-      ErasedAst.CatchRule(sym, clazz, visitExp(exp))
-  }
+  private def visitCatchRule(rule: ReducedAst.CatchRule)(implicit ctx: SharedContext, flix: Flix): ErasedAst.CatchRule =
+    rule match {
+      case ReducedAst.CatchRule(sym, clazz, exp) =>
+        ErasedAst.CatchRule(sym, clazz, visitExp(exp))
+    }
 
-  private def visitHandlerRule(rule: ReducedAst.HandlerRule)(implicit ctx: SharedContext, flix: Flix): ErasedAst.HandlerRule = rule match {
+  private def visitHandlerRule(rule: ReducedAst.HandlerRule)(implicit
+    ctx: SharedContext,
+    flix: Flix
+  ): ErasedAst.HandlerRule = rule match {
     case ReducedAst.HandlerRule(op, fparams, exp) =>
       ErasedAst.HandlerRule(op, fparams.map(visitParam), visitExp(exp))
   }
 
-  private def visitJvmConstructor(constructor: ReducedAst.JvmConstructor)(implicit ctx: SharedContext, flix: Flix): ErasedAst.JvmConstructor = constructor match {
+  private def visitJvmConstructor(constructor: ReducedAst.JvmConstructor)(implicit
+    ctx: SharedContext,
+    flix: Flix
+  ): ErasedAst.JvmConstructor = constructor match {
     case ReducedAst.JvmConstructor(clo, retTpe, purity, loc) =>
       ErasedAst.JvmConstructor(visitExp(clo), visitType(retTpe), purity, loc)
   }
 
-  private def visitJvmMethod(method: ReducedAst.JvmMethod)(implicit ctx: SharedContext, flix: Flix): ErasedAst.JvmMethod = method match {
+  private def visitJvmMethod(method: ReducedAst.JvmMethod)(implicit
+    ctx: SharedContext,
+    flix: Flix
+  ): ErasedAst.JvmMethod = method match {
     case ReducedAst.JvmMethod(ann, ident, fparams, clo, retTpe, purity, javaSig, loc) =>
       // return type is not erased to maintain class signatures
       ErasedAst.JvmMethod(ann, ident, fparams.map(visitParam), visitExp(clo), visitType(retTpe), purity, javaSig, loc)
@@ -180,7 +223,13 @@ object Eraser {
         case AtomicOp.StructNew(_, mutability, fields) =>
           val specializedStruct = t.asInstanceOf[SimpleType.Struct]
           val specializedFields = fields.map(fieldSym => specializedFieldSym(fieldSym, specializedStruct))
-          ErasedAst.Expr.ApplyAtomic(AtomicOp.StructNew(specializedStruct.sym, mutability, specializedFields), es, t, purity, loc)
+          ErasedAst.Expr.ApplyAtomic(
+            AtomicOp.StructNew(specializedStruct.sym, mutability, specializedFields),
+            es,
+            t,
+            purity,
+            loc
+          )
         case AtomicOp.StructGet(sym) =>
           val List(e) = es
           val specializedStruct = e.tpe.asInstanceOf[SimpleType.Struct]
@@ -254,7 +303,15 @@ object Eraser {
       val tw = ErasedAst.Expr.RunWith(visitExp(exp), effUse, rules.map(visitHandlerRule), ct, box(tpe), purity, loc)
       castExp(unboxExp(tw, erase(tpe), purity, loc), visitType(tpe), purity, loc)
     case ReducedAst.Expr.NewObject(sym, clazz, tpe, purity, constructors, methods, loc) =>
-      ErasedAst.Expr.NewObject(sym, clazz, visitType(tpe), purity, constructors.map(visitJvmConstructor), methods.map(visitJvmMethod), loc)
+      ErasedAst.Expr.NewObject(
+        sym,
+        clazz,
+        visitType(tpe),
+        purity,
+        constructors.map(visitJvmConstructor),
+        methods.map(visitJvmMethod),
+        loc
+      )
   }
 
   /**
@@ -287,10 +344,11 @@ object Eraser {
     ErasedAst.Expr.ApplyAtomic(AtomicOp.Unbox, List(exp), t, purity, loc.asSynthetic)
   }
 
-  private def visitEffect(eff: ReducedAst.Effect)(implicit ctx: SharedContext, flix: Flix): ErasedAst.Effect = eff match {
-    case ReducedAst.Effect(ann, mod, sym, ops, loc) =>
-      ErasedAst.Effect(ann, mod, sym, ops.map(visitOp), loc)
-  }
+  private def visitEffect(eff: ReducedAst.Effect)(implicit ctx: SharedContext, flix: Flix): ErasedAst.Effect =
+    eff match {
+      case ReducedAst.Effect(ann, mod, sym, ops, loc) =>
+        ErasedAst.Effect(ann, mod, sym, ops.map(visitOp), loc)
+    }
 
   private def visitOp(op: ReducedAst.Op)(implicit ctx: SharedContext, flix: Flix): ErasedAst.Op = op match {
     case ReducedAst.Op(sym, ann, mod, fparams, tpe, purity, loc) =>
@@ -351,17 +409,17 @@ object Eraser {
   private def instantiateAndEraseType(subst: Map[Symbol.KindedTypeVarSym, SimpleType], tpe: Type) = tpe match {
     case Type.Var(sym, _) => erase(subst(sym))
     case Type.Cst(tc, _) => tc match {
-      case TypeConstructor.Bool => SimpleType.Bool
-      case TypeConstructor.Char => SimpleType.Char
-      case TypeConstructor.Float32 => SimpleType.Float32
-      case TypeConstructor.Float64 => SimpleType.Float64
-      case TypeConstructor.Int8 => SimpleType.Int8
-      case TypeConstructor.Int16 => SimpleType.Int16
-      case TypeConstructor.Int32 => SimpleType.Int32
-      case TypeConstructor.Int64 => SimpleType.Int64
-      // All primitive types are covered, so the rest can only be erased to Object.
-      case _ => SimpleType.Object
-    }
+        case TypeConstructor.Bool => SimpleType.Bool
+        case TypeConstructor.Char => SimpleType.Char
+        case TypeConstructor.Float32 => SimpleType.Float32
+        case TypeConstructor.Float64 => SimpleType.Float64
+        case TypeConstructor.Int8 => SimpleType.Int8
+        case TypeConstructor.Int16 => SimpleType.Int16
+        case TypeConstructor.Int32 => SimpleType.Int32
+        case TypeConstructor.Int64 => SimpleType.Int64
+        // All primitive types are covered, so the rest can only be erased to Object.
+        case _ => SimpleType.Object
+      }
     // Any type application will result in an Object type.
     case Type.Apply(_, _, _) => SimpleType.Object
 
@@ -408,7 +466,9 @@ object Eraser {
       toList(enumSpecializations)
 
     /** Returns the specialized version of `sym` according to `targs`, creating a new symbol if not done already. */
-    def getSpecializedStructName(sym: Symbol.StructSym, targs: List[SimpleType])(implicit flix: Flix): Symbol.StructSym = {
+    def getSpecializedStructName(sym: Symbol.StructSym, targs: List[SimpleType])(implicit
+      flix: Flix
+    ): Symbol.StructSym = {
       targs match {
         case Nil =>
           // No specialization required.

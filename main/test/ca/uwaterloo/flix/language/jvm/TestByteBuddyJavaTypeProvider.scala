@@ -51,7 +51,8 @@ class TestByteBuddyJavaTypeProvider extends AnyFunSuite {
       provider.lookupClass(arrayListDesc) match {
         case Ok(arrayList) =>
           val get = arrayList.declaredMethods.find(m =>
-            m.ref.name == "get" && m.ref.descriptor == MethodTypeDesc.ofDescriptor("(I)Ljava/lang/Object;"))
+            m.ref.name == "get" && m.ref.descriptor == MethodTypeDesc.ofDescriptor("(I)Ljava/lang/Object;")
+          )
           assert(get.exists(_.returnType == Variable(
             JavaTypeVariable(Class(arrayListDesc), "E"),
             ClassDesc.of("java.lang.Object")
@@ -97,9 +98,17 @@ class TestByteBuddyJavaTypeProvider extends AnyFunSuite {
     val className = "dev.flix.prototype.Invalid"
     val classDesc = ClassDesc.of(className)
     val classBytes = Array[Byte](
-      0xca.toByte, 0xfe.toByte, 0xba.toByte, 0xbe.toByte,
-      0x00.toByte, 0x00.toByte, 0x00.toByte, 0x41.toByte,
-      0x00.toByte, 0x02.toByte, 0x00.toByte
+      0xca.toByte,
+      0xfe.toByte,
+      0xba.toByte,
+      0xbe.toByte,
+      0x00.toByte,
+      0x00.toByte,
+      0x00.toByte,
+      0x41.toByte,
+      0x00.toByte,
+      0x02.toByte,
+      0x00.toByte
     )
     val locator = ClassFileLocator.Simple.of(className, classBytes)
     val pool = new TypePool.Default.WithLazyResolution(
@@ -203,7 +212,9 @@ class TestByteBuddyJavaTypeProvider extends AnyFunSuite {
       // Deprecated has runtime retention, Override has source retention, and String is not an annotation.
       assert(provider.lookupClass(ClassDesc.of("java.lang.Deprecated")).map(_.isRuntimeVisibleAnnotation) == Ok(true))
       assert(provider.lookupClass(ClassDesc.of("java.lang.Override")).map(_.isRuntimeVisibleAnnotation) == Ok(false))
-      assert(provider.lookupClass(ClassDesc.of("java.lang.String")).map(c => (c.isAnnotation, c.isRuntimeVisibleAnnotation)) == Ok((false, false)))
+      assert(provider.lookupClass(ClassDesc.of("java.lang.String")).map(c =>
+        (c.isAnnotation, c.isRuntimeVisibleAnnotation)
+      ) == Ok((false, false)))
     } finally provider.close()
   }
 

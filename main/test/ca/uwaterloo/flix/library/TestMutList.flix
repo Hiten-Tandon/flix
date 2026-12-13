@@ -1,6 +1,5 @@
-
 mod TestMutList {
-    use Assert.{assertEq, assertTrue, assertFalse, assertSome, fail};
+    use Assert.{assertEq, assertTrue, assertFalse, assertSome, fail}
     use Math.Shuffle
     use MutList.sameElements
     use ToString.toString
@@ -135,7 +134,6 @@ mod TestMutList {
         assertEq(expected = "item 30", MutList.get(30, l))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // put                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -168,8 +166,6 @@ mod TestMutList {
         MutList.put(1234, 30, l);
         assertEq(expected = Some(1234), MutList.nth(30, l))
     }
-
-
 
     /////////////////////////////////////////////////////////////////////////////
     // nth                                                                     //
@@ -219,7 +215,6 @@ mod TestMutList {
         assertEq(expected = None, MutList.nth(50, MutList.range(rc, 0, 42)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // length                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -250,7 +245,6 @@ mod TestMutList {
     def length05(): Unit \ Assert = region rc {
         assertEq(expected = 42, MutList.length(MutList.range(rc, 0, 42)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // size                                                                    //
@@ -283,7 +277,6 @@ mod TestMutList {
         assertEq(expected = 42, MutList.size(MutList.range(rc, 0, 42)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // isEmpty                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -313,7 +306,6 @@ mod TestMutList {
         assertFalse(MutList.isEmpty(MutList.range(rc, 3, 4)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // nonEmpty                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -342,7 +334,6 @@ mod TestMutList {
     def nonEmpty05(): Unit \ Assert = region rc {
         assertTrue(MutList.nonEmpty(MutList.range(rc, 3, 4)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // memberOf                                                                //
@@ -382,7 +373,6 @@ mod TestMutList {
         assertTrue(MutList.memberOf(2, MutList.range(rc, 0, 3)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // count                                                                   //
     /////////////////////////////////////////////////////////////////////////////
@@ -406,7 +396,6 @@ mod TestMutList {
     def count04(): Unit \ Assert = region rc {
         assertEq(expected = 1, MutList.count(x -> x == 11, MutList.range(rc, 0, 21)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
@@ -437,7 +426,6 @@ mod TestMutList {
         assertFalse(MutList.exists(x -> x == 0, MutList.empty(rc)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // forAll                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -461,7 +449,6 @@ mod TestMutList {
     def forAll05(): Unit \ Assert = region rc {
         assertTrue(MutList.forAll(x -> x > 0, MutList.empty(rc)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // head                                                                    //
@@ -487,7 +474,6 @@ mod TestMutList {
         assertEq(expected = Some(101), MutList.head(v))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // last                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -509,7 +495,6 @@ mod TestMutList {
         MutList.push('B', v);
         assertEq(expected = Some('B'), MutList.last(v))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // indexOfLeft                                                             //
@@ -675,7 +660,6 @@ mod TestMutList {
         assertEq(expected = Some(4), MutList.findRight(x -> x < 5, MutList.range(rc, 3, 11)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // scanLeft                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -706,7 +690,6 @@ mod TestMutList {
         let v = MutList.scanLeft(rc, (x, y) -> x + y, 7, MutList.range(rc, 5, 13));
         assertEq(expected = Some(75), MutList.last(v))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // scanRight                                                               //
@@ -739,7 +722,6 @@ mod TestMutList {
         assertEq(expected = Some(7), MutList.last(v))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // map                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -769,7 +751,6 @@ mod TestMutList {
         let v = MutList.map(rc, x -> x + 1, MutList.range(rc, 0, 100));
         assertTrue(MutList.sameElements(v, MutList.range(rc, 1, 101)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // flatten                                                             //
@@ -875,7 +856,6 @@ mod TestMutList {
         assertTrue(MutList.sameElements(v, MutList.range(rc, 1, 101)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // mapWithIndex                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -901,7 +881,6 @@ mod TestMutList {
         let v = MutList.mapWithIndex(rc, (i, _) -> if (i == 0) 42 else 0, MutList.empty(rc));
         assertTrue(MutList.sameElements(v, MutList.empty(rc)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // transformWithIndex                                                      //
@@ -931,7 +910,6 @@ mod TestMutList {
         MutList.transformWithIndex((i, _) -> if (i == 0) 42 else 0, v);
         assertTrue(MutList.sameElements(v, MutList.empty(rc)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // foldLeft                                                                //
@@ -964,7 +942,6 @@ mod TestMutList {
     def foldLeft05(): Unit \ Assert = region rc {
         assertEq(expected = 42, MutList.foldLeft((acc, x) -> acc + x, 42, MutList.empty(rc)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // foldRight                                                               //
@@ -1023,7 +1000,7 @@ mod TestMutList {
     @Test
     def foldMap04(): Unit \ Assert = region rc {
         let l = MutList.empty(rc);
-        MutList.pushAll("a" :: "b" :: "c":: Nil, l);
+        MutList.pushAll("a" :: "b" :: "c" :: Nil, l);
         assertEq(expected = "abb", MutList.foldMap(x -> if (x == "c") "b" else x, l))
     }
 
@@ -1033,7 +1010,6 @@ mod TestMutList {
         MutList.pushAll(1 :: 2 :: 3 :: Nil, l);
         assertEq(expected = "123", MutList.foldMap(Int32.toString, l))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // reduceLeft                                                              //
@@ -1059,7 +1035,6 @@ mod TestMutList {
         assertEq(expected = Some(1), MutList.reduceLeft((_, y) -> if (y > 4) 1 else 0, MutList.range(rc, 0, 6)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // reduceRight                                                             //
     /////////////////////////////////////////////////////////////////////////////
@@ -1083,7 +1058,6 @@ mod TestMutList {
     def reduceRight04(): Unit \ Assert = region rc {
         assertEq(expected = Some(1), MutList.reduceRight((x, _) -> if (x < 2) 1 else 0, MutList.range(rc, 0, 6)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // clear                                                                   //
@@ -1112,7 +1086,6 @@ mod TestMutList {
         MutList.clear(v);
         assertTrue(MutList.isEmpty(v))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // copy                                                                    //
@@ -1151,7 +1124,6 @@ mod TestMutList {
         assertTrue(MutList.toArray(rc, v1) `Array.sameElements` MutList.toArray(rc, v2))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // pop                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -1183,7 +1155,6 @@ mod TestMutList {
         assertEq(expected = Some(1), one);
         assertEq(expected = None, none)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // push                                                                    //
@@ -1233,7 +1204,6 @@ mod TestMutList {
         assertEq(expected = Some(0), MutList.nth(2, v));
         assertEq(expected = Some(0), MutList.nth(3, v))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // insert                                                                  //
@@ -1326,7 +1296,6 @@ mod TestMutList {
         assertTrue(MutList.sameElements(l1, l2))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // remove                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -1391,7 +1360,6 @@ mod TestMutList {
         assertTrue(MutList.sameElements(v, MutList.range(rc, 0, 3)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // pushAll                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -1438,7 +1406,6 @@ mod TestMutList {
         assertTrue(MutList.sameElements(v, MutList.range(rc, 1, 99)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // retain                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -1476,7 +1443,6 @@ mod TestMutList {
         MutList.retain(x -> x > 10, v);
         assertTrue(MutList.sameElements(v, MutList.empty(rc)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // replace                                                                 //
@@ -1539,7 +1505,6 @@ mod TestMutList {
         assertTrue(MutList.sameElements(l1, l2))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // reverse                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -1587,7 +1552,6 @@ mod TestMutList {
         assertTrue(MutList.sameElements(l, MutList.range(rc, 2, 8)))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // shrink                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -1627,7 +1591,6 @@ mod TestMutList {
         assertEq(expected = 6, MutList.length(v))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // truncate                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -1666,7 +1629,6 @@ mod TestMutList {
         MutList.truncate(1, v);
         assertTrue(MutList.sameElements(v, MutList.range(rc, 99, 100)))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // iterator                                                                //
@@ -1761,7 +1723,6 @@ mod TestMutList {
         assertEq(expected = "FF", StringBuilder.toString(sb))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // forEachWithIndex                                                        //
     /////////////////////////////////////////////////////////////////////////////
@@ -1795,7 +1756,6 @@ mod TestMutList {
         assertEq(expected = "TFTFT", StringBuilder.toString(sb))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // minimumBy                                                               //
     /////////////////////////////////////////////////////////////////////////////
@@ -1828,7 +1788,6 @@ mod TestMutList {
         let cmp = (x, y) -> if (x < y and x `Int32.remainder` 2 == 0) Comparison.LessThan else Comparison.GreaterThan;
         assertEq(expected = Some(10), MutList.minimumBy(cmp, v))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // maximumBy                                                               //
@@ -1898,7 +1857,7 @@ mod TestMutList {
 
     @Test
     def toVector01(): Unit \ Assert = region rc {
-        assertTrue(MutList.toVector((MutList.empty(rc) : MutList[Int32, _])) `Vector.equals` Vector.empty())
+        assertTrue(MutList.toVector((MutList.empty(rc): MutList[Int32, _])) `Vector.equals` Vector.empty())
     }
 
     @Test
@@ -1940,7 +1899,6 @@ mod TestMutList {
         assertTrue(ml `sameElements` MutList.range(rc, 0, 1000))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toChain                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -1977,7 +1935,6 @@ mod TestMutList {
         assertEq(expected = List.toChain(1 :: 2 :: 3 :: Nil), MutList.toChain(l))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // toMutDeque                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -1987,9 +1944,12 @@ mod TestMutList {
     /////////////////////////////////////////////////////////////////////////////
 
     def cmp(x: Int32, y: Int32): Comparison =
-        if (x < y) Comparison.LessThan
-        else if (x == y) Comparison.EqualTo
-        else Comparison.GreaterThan
+        if (x < y)
+            Comparison.LessThan
+        else if (x == y)
+            Comparison.EqualTo
+        else
+            Comparison.GreaterThan
 
     @Test
     def sortWith01(): Unit \ Assert = region rc {
@@ -2195,7 +2155,6 @@ mod TestMutList {
         assertTrue(testSortSortWith(ml))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sortBy                                                                  //
     /////////////////////////////////////////////////////////////////////////////
@@ -2344,7 +2303,6 @@ mod TestMutList {
         assertTrue(b `sameElements` expected2)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sum                                                                     //
     /////////////////////////////////////////////////////////////////////////////
@@ -2402,7 +2360,6 @@ mod TestMutList {
         assertEq(expected = 5050, MutList.sum(l))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -2452,7 +2409,6 @@ mod TestMutList {
         assertEq(expected = 2, MutList.sumWith(x -> x + 1, l))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // join                                                                    //
     /////////////////////////////////////////////////////////////////////////////
@@ -2485,7 +2441,6 @@ mod TestMutList {
         List.forEach(x -> MutList.push(x, l), xs);
         assertEq(expected = "1,2,3", MutList.join(",", l))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
@@ -2525,7 +2480,7 @@ mod TestMutList {
     /////////////////////////////////////////////////////////////////////////////
 
     @Test
-    def shuffle01(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle01(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l: List[Int32] = Nil;
             let v1 = MutList.empty(rc);
@@ -2541,7 +2496,7 @@ mod TestMutList {
     }
 
     @Test
-    def shuffle02(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle02(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l = 1 :: Nil;
             let v1 = MutList.empty(rc);
@@ -2557,7 +2512,7 @@ mod TestMutList {
     }
 
     @Test
-    def shuffle03(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle03(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l = 1 :: 2 :: 3 :: Nil;
             let v1 = MutList.empty(rc);
@@ -2573,7 +2528,7 @@ mod TestMutList {
     }
 
     @Test
-    def shuffle04(): Unit \ {Assert, NonDet} = region rc {
+    def shuffle04(): Unit \ { Assert, NonDet } = region rc {
         run {
             let l = 0 :: 1 :: 2 :: 3 :: 4 :: 5 :: 6 :: 7 :: 8 :: 9 :: Nil;
             let v1 = MutList.empty(rc);

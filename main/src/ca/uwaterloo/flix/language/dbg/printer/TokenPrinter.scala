@@ -14,7 +14,7 @@ import ca.uwaterloo.flix.language.dbg.DocAst
 object TokenPrinter {
 
   def print(root: Map[Source, Array[Token]]): DocAst.Program = {
-    val files = root.map{case (src, tokens) => (src.name, print(tokens))}.toList
+    val files = root.map { case (src, tokens) => (src.name, print(tokens)) }.toList
     DocAst.Program(Nil, Nil, files)
   }
 

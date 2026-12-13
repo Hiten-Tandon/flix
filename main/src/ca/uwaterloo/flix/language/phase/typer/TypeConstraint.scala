@@ -11,7 +11,6 @@ import ca.uwaterloo.flix.language.errors.TypeError
 
 import scala.annotation.tailrec
 
-
 /**
   * A constraint generated via type inference.
   */
@@ -110,7 +109,8 @@ object TypeConstraint {
     *   eff1 ~ eff2[sym ↦ Pure] ∧ nested
     * }}}
     */
-  case class Purification(sym: Symbol.RegionSym, eff1: Type, eff2: Type, prov: Provenance, nested: List[TypeConstraint]) extends TypeConstraint {
+  case class Purification(sym: Symbol.RegionSym, eff1: Type, eff2: Type, prov: Provenance, nested: List[TypeConstraint])
+      extends TypeConstraint {
     def loc: SourceLocation = prov.loc
   }
 
@@ -144,7 +144,8 @@ object TypeConstraint {
     /**
       * The constraint indicates that the left type is the expected type of the `n`th argument to a function.
       */
-    case class ExpectArgument(expected: Type, actual: Type, sym: Symbol, num: Int, loc: SourceLocation) extends Provenance
+    case class ExpectArgument(expected: Type, actual: Type, sym: Symbol, num: Int, loc: SourceLocation)
+        extends Provenance
 
     /**
       * The constraint indicates that the types must match.
@@ -167,7 +168,8 @@ object TypeConstraint {
       * label types may not be known until later. The provenance follows every constraint derived
       * from the label types, so the label is available whenever any part of them fails to unify.
       */
-    case class Label(label: Name.Label, loc1: SourceLocation, loc2: SourceLocation, inner: Provenance) extends Provenance {
+    case class Label(label: Name.Label, loc1: SourceLocation, loc2: SourceLocation, inner: Provenance)
+        extends Provenance {
       def loc: SourceLocation = inner.loc
     }
 
@@ -177,7 +179,8 @@ object TypeConstraint {
       * `loc1` and `loc2` are the locations of the two occurrences of the predicate, and `inner` is
       * the provenance of the constraint the two rows came from. See [[Label]].
       */
-    case class Predicate(pred: Name.Pred, loc1: SourceLocation, loc2: SourceLocation, inner: Provenance) extends Provenance {
+    case class Predicate(pred: Name.Pred, loc1: SourceLocation, loc2: SourceLocation, inner: Provenance)
+        extends Provenance {
       def loc: SourceLocation = inner.loc
     }
 

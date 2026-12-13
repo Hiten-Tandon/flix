@@ -30,6 +30,7 @@ object Model {
     *     `rnd` mean.
     */
   sealed trait View {
+
     /**
       * The next table view in the `Tab` cycle:
       * [[View.Defs]] → [[View.Modules]] → [[View.Phases]] → [[View.Defs]].
@@ -37,17 +38,17 @@ object Model {
       * the input loop special-cases leaving help separately.
       */
     final def toggledTable: View = this match {
-      case View.Defs    => View.Modules
+      case View.Defs => View.Modules
       case View.Modules => View.Phases
-      case View.Phases  => View.Defs
-      case View.Help    => View.Help
+      case View.Phases => View.Defs
+      case View.Help => View.Help
     }
   }
   object View {
-    case object Defs    extends View
+    case object Defs extends View
     case object Modules extends View
-    case object Phases  extends View
-    case object Help    extends View
+    case object Phases extends View
+    case object Help extends View
   }
 
   /**
@@ -66,9 +67,9 @@ object Model {
     final def key: Char = label.head
   }
   object PhaseFilter {
-    case object All      extends PhaseFilter { val label = "all" }
+    case object All extends PhaseFilter { val label = "all" }
     case object Frontend extends PhaseFilter { val label = "frontend" }
-    case object Backend  extends PhaseFilter { val label = "backend" }
+    case object Backend extends PhaseFilter { val label = "backend" }
 
     /** All filter values in legend display order. */
     val all: List[PhaseFilter] = List(All, Frontend, Backend)
@@ -87,9 +88,24 @@ object Model {
     * treated as backend.
     */
   val FrontendPhases: Set[String] = Set(
-    "Lexer", "Parser2", "Weeder2", "Desugar", "Namer", "Resolver",
-    "Kinder", "Deriver", "Typer", "EntryPoints", "Instances", "PredDeps",
-    "Stratifier", "PatMatch", "Redundancy", "Safety", "Terminator", "Dependencies",
+    "Lexer",
+    "Parser2",
+    "Weeder2",
+    "Desugar",
+    "Namer",
+    "Resolver",
+    "Kinder",
+    "Deriver",
+    "Typer",
+    "EntryPoints",
+    "Instances",
+    "PredDeps",
+    "Stratifier",
+    "PatMatch",
+    "Redundancy",
+    "Safety",
+    "Terminator",
+    "Dependencies"
   )
 
   /**
@@ -112,8 +128,13 @@ object Model {
     * closeable blind spots and belong in the unaccounted tally.
     */
   val NonAttributablePhases: Set[String] = Set(
-    "Lexer", "Parser2", "Weeder2", "Desugar", "Namer",
-    "TreeShaker1", "TreeShaker2",
+    "Lexer",
+    "Parser2",
+    "Weeder2",
+    "Desugar",
+    "Namer",
+    "TreeShaker1",
+    "TreeShaker2"
   )
 
   /**
@@ -129,26 +150,36 @@ object Model {
     */
   sealed trait Sort { def key: Char }
   object Sort {
+
     /** Slowest defs first. The default. */
-    case object Time    extends Sort { val key = 't' }
+    case object Time extends Sort { val key = 't' }
+
     /** Hottest-per-line defs first — small defs that burn disproportionate time. */
     case object Hotness extends Sort { val key = 'h' }
+
     /** Most monomorphic instances first — surfaces generic-explosion hotspots. */
-    case object Mono    extends Sort { val key = 'm' }
+    case object Mono extends Sort { val key = 'm' }
+
     /** Most times inlined at a call site first — surfaces small leaf defs that get duplicated everywhere. */
-    case object Inl     extends Sort { val key = 'i' }
+    case object Inl extends Sort { val key = 'i' }
+
     /** Most class files emitted first — surfaces JVM fan-out from polymorphism / closures. */
-    case object Cls     extends Sort { val key = 'c' }
+    case object Cls extends Sort { val key = 'c' }
+
     /** Largest total `.class` byte size first — surfaces defs whose bodies compile to bulky bytecode. */
-    case object Size    extends Sort { val key = 's' }
+    case object Size extends Sort { val key = 's' }
+
     /** Most heap bytes allocated by the compiler while processing this def — surfaces compiler-side data-structure blow-up (e.g. unification trails, IR duplication) independent of wall time. */
-    case object Alloc   extends Sort { val key = 'l' }
+    case object Alloc extends Sort { val key = 'l' }
+
     /** Most type constraints first — surfaces type-checking-heavy defs. The key is `n` (not `c`, which is taken by [[Cls]]). */
-    case object Cns     extends Sort { val key = 'n' }
+    case object Cns extends Sort { val key = 'n' }
+
     /** Most type variables first — surfaces broadly polymorphic defs. */
-    case object Tvars   extends Sort { val key = 'v' }
+    case object Tvars extends Sort { val key = 'v' }
+
     /** Most effect variables first — surfaces effect-polymorphic defs. */
-    case object Evars   extends Sort { val key = 'e' }
+    case object Evars extends Sort { val key = 'e' }
 
     /** All sort values. */
     val all: List[Sort] = List(Time, Hotness, Mono, Inl, Cls, Size, Alloc, Cns, Tvars, Evars)
@@ -159,6 +190,7 @@ object Model {
 
   /** Phases whose `track` count maps to the `mono` column — number of monomorphic instances created. */
   val MonoCountPhases: Set[String] = Set("Monomorpher")
+
   /** Phases whose `track` count maps to the `cls` column — class files emitted post-specialization. */
   val ClsCountPhases: Set[String] = Set("CodeGen")
 
@@ -178,7 +210,21 @@ object Model {
     * @param totalClassBytes summed bytecode byte size of emitted `.class` files across the module's defs.
     * @param totalAllocBytes summed compiler-side heap allocation bytes across the module's defs.
     */
-  final case class ModuleStats(module: String, totalNanos: Long, totalLines: Int, byPhase: Map[String, Long], byPhaseCount: Map[String, Long], byPhaseAlloc: Map[String, Long], totalCns: Long, totalTvars: Long, totalEvars: Long, totalInlined: Long, totalClassBytes: Long, totalAllocBytes: Long) {
+  final case class ModuleStats(
+    module: String,
+    totalNanos: Long,
+    totalLines: Int,
+    byPhase: Map[String, Long],
+    byPhaseCount: Map[String, Long],
+    byPhaseAlloc: Map[String, Long],
+    totalCns: Long,
+    totalTvars: Long,
+    totalEvars: Long,
+    totalInlined: Long,
+    totalClassBytes: Long,
+    totalAllocBytes: Long
+  ) {
+
     /** Returns the phase that consumed the most time in this module, or None if empty. */
     def dominantPhase: Option[String] =
       if (byPhase.isEmpty) None else Some(byPhase.maxBy(_._2)._1)
@@ -197,7 +243,14 @@ object Model {
     * @param allocBytes          compiler-side heap bytes attributed to this phase (`Σ DefnStats.byPhaseAlloc`).
     * @param attributedWallNanos estimated attributed wall slice: `(threadSummed / parallelism).min(wall)`, mirroring [[Coverage]].
     */
-  final case class PhaseStats(phase: String, wallNanos: Long, threadSummedNanos: Long, allocBytes: Long, attributedWallNanos: Long) {
+  final case class PhaseStats(
+    phase: String,
+    wallNanos: Long,
+    threadSummedNanos: Long,
+    allocBytes: Long,
+    attributedWallNanos: Long
+  ) {
+
     /** Share of this phase's wall time the per-def table attributes (the per-phase `observed` figure). */
     def pctObserved: Double =
       if (wallNanos <= 0L) 0.0 else 100.0 * attributedWallNanos / wallNanos

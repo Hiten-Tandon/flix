@@ -16,7 +16,11 @@ import ca.uwaterloo.flix.language.ast.{SimpleType, *}
 import ca.uwaterloo.flix.language.jvm.ClassDescs.internalNameOf
 import ca.uwaterloo.flix.language.jvm.JavaClasses
 import ca.uwaterloo.flix.language.phase.jvm.Instructions.*
-import ca.uwaterloo.flix.language.phase.jvm.classes.{GenAbstractArrow, GenArrow, GenCastError, GenEffectCall, GenExtTag, GenExtTagged, GenFrames, GenFramesNil, GenHandler, GenHoleError, GenLazy, GenMatchError, GenNullaryTag, GenRecord, GenRecordEmpty, GenRecordExtend, GenRegion, GenResult, GenResumption, GenResumptionNil, GenStruct, GenSuspension, GenTag, GenTagged, GenThunk, GenTuple, GenUnit, GenValue}
+import ca.uwaterloo.flix.language.phase.jvm.classes.{
+  GenAbstractArrow, GenArrow, GenCastError, GenEffectCall, GenExtTag, GenExtTagged, GenFrames, GenFramesNil, GenHandler,
+  GenHoleError, GenLazy, GenMatchError, GenNullaryTag, GenRecord, GenRecordEmpty, GenRecordExtend, GenRegion, GenResult,
+  GenResumption, GenResumptionNil, GenStruct, GenSuspension, GenTag, GenTagged, GenThunk, GenTuple, GenUnit, GenValue
+}
 import java.lang.constant.{ClassDesc, MethodTypeDesc}
 import java.lang.constant.ConstantDescs.{CD_double, CD_int, CD_long, CD_void}
 import ca.uwaterloo.flix.language.phase.jvm.MethodTypeDescs.mkDescriptor
@@ -84,7 +88,7 @@ object GenExpression {
   case class DirectInstanceContext(
     entryPoint: Label,
     lenv: Map[Symbol.LabelSym, Label],
-    localOffset: Int,
+    localOffset: Int
   ) extends MethodContext
 
   /**
@@ -96,343 +100,392 @@ object GenExpression {
   case class DirectStaticContext(
     entryPoint: Label,
     lenv: Map[Symbol.LabelSym, Label],
-    localOffset: Int,
+    localOffset: Int
   ) extends MethodContext
 
   /**
     * Emits code for the given expression `exp0` to the given method `visitor` in the `currentClass`.
     */
-  def compileExpr(exp0: Expr)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = exp0 match {
-    case Expr.Cst(cst, loc) =>
-      compileConstant(cst, loc)
+  def compileExpr(exp0: Expr)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit =
+    exp0 match {
+      case Expr.Cst(cst, loc) =>
+        compileConstant(cst, loc)
 
-    case Expr.Var(_, offset, tpe, _) =>
-      xLoad(TypeDescs.toClassDesc(tpe), ctx.getIndex(offset))
+      case Expr.Var(_, offset, tpe, _) =>
+        xLoad(TypeDescs.toClassDesc(tpe), ctx.getIndex(offset))
 
-    case Expr.ApplyAtomic(op, exps, tpe, _, loc) =>
-      compileApplyAtomic(op, exps, tpe, loc)
+      case Expr.ApplyAtomic(op, exps, tpe, _, loc) =>
+        compileApplyAtomic(op, exps, tpe, loc)
 
-    case Expr.ApplyClo(exp1, exp2, ct, _, purity, loc) =>
-      compileApplyClo(exp1, exp2, ct, purity, loc)
+      case Expr.ApplyClo(exp1, exp2, ct, _, purity, loc) =>
+        compileApplyClo(exp1, exp2, ct, purity, loc)
 
-    case Expr.ApplyDef(sym, exps, ct, _, _, loc) =>
-      compileApplyDef(sym, exps, ct, loc)
+      case Expr.ApplyDef(sym, exps, ct, _, _, loc) =>
+        compileApplyDef(sym, exps, ct, loc)
 
-    case Expr.ApplyOp(sym, exps, tpe, _, loc) =>
-      compileApplyOp(sym, exps, tpe, loc)
+      case Expr.ApplyOp(sym, exps, tpe, _, loc) =>
+        compileApplyOp(sym, exps, tpe, loc)
 
-    case Expr.ApplySelfTail(sym, exps, _, _, _) =>
-      compileApplySelfTail(sym, exps)
+      case Expr.ApplySelfTail(sym, exps, _, _, _) =>
+        compileApplySelfTail(sym, exps)
 
-    case Expr.IfThenElse(exp1, exp2, Expr.JumpTo(sym, _, _, _), _, _, _) =>
-      // The else-branch only jumps, so we jump straight to its target when the condition is
-      // false and fall through into the then-branch. This leaves no unreachable `goto` behind.
-      val target = ctx.lenv(sym)
-      exp1 match {
-        case Expr.ApplyAtomic(AtomicOp.Is(caseSym), List(e), _, _, _) =>
-          // The condition is a tag test. We compare the ordinals and jump if they differ,
-          // without materializing a Bool.
-          compileExpr(e) // tag
-          CHECKCAST(GenTagged.Desc) // tag
-          GETFIELD(GenTagged.OrdinalField) // ordinal
-          pushInt(caseSym.ordinal) // ordinal, expected ordinal
-          mv.visitJumpInsn(Opcodes.IF_ICMPNE, target)
+      case Expr.IfThenElse(exp1, exp2, Expr.JumpTo(sym, _, _, _), _, _, _) =>
+        // The else-branch only jumps, so we jump straight to its target when the condition is
+        // false and fall through into the then-branch. This leaves no unreachable `goto` behind.
+        val target = ctx.lenv(sym)
+        exp1 match {
+          case Expr.ApplyAtomic(AtomicOp.Is(caseSym), List(e), _, _, _) =>
+            // The condition is a tag test. We compare the ordinals and jump if they differ,
+            // without materializing a Bool.
+            compileExpr(e) // tag
+            CHECKCAST(GenTagged.Desc) // tag
+            GETFIELD(GenTagged.OrdinalField) // ordinal
+            pushInt(caseSym.ordinal) // ordinal, expected ordinal
+            mv.visitJumpInsn(Opcodes.IF_ICMPNE, target)
 
-        case _ =>
-          // Any other condition leaves a Bool on the stack. We jump if it is false.
-          compileExpr(exp1) // Bool
-          mv.visitJumpInsn(Opcodes.IFEQ, target)
-      }
-      // The condition holds, so we continue with the then-branch.
-      compileExpr(exp2)
+          case _ =>
+            // Any other condition leaves a Bool on the stack. We jump if it is false.
+            compileExpr(exp1) // Bool
+            mv.visitJumpInsn(Opcodes.IFEQ, target)
+        }
+        // The condition holds, so we continue with the then-branch.
+        compileExpr(exp2)
 
-    case Expr.IfThenElse(exp1, exp2, exp3, _, _, _) =>
-      compileExpr(exp1)
-      branch(Condition.Bool) {
-        case Branch.TrueBranch => compileExpr(exp2)
-        case Branch.FalseBranch => compileExpr(exp3)
-      }
+      case Expr.IfThenElse(exp1, exp2, exp3, _, _, _) =>
+        compileExpr(exp1)
+        branch(Condition.Bool) {
+          case Branch.TrueBranch => compileExpr(exp2)
+          case Branch.FalseBranch => compileExpr(exp3)
+        }
 
-    case Expr.Branch(exp, branches, _, _, _) =>
-      // Calculating the updated jumpLabels map
-      val updatedJumpLabels = branches.map(branch => branch._1 -> new Label())
-      val ctx1 = ctx.addLabels(updatedJumpLabels)
-      // Compiling the exp
-      compileExpr(exp)(mv, ctx1, root, flix)
-      // Label for the end of all branches
-      val endLabel = new Label()
-      // Skip branches if `exp` does not jump
-      mv.visitJumpInsn(Opcodes.GOTO, endLabel)
-      // Compiling branches
-      branches.foreach { case (sym, branchExp) =>
-        // Label for the start of the branch
-        mv.visitLabel(updatedJumpLabels(sym))
-        // evaluating the expression for the branch
-        compileExpr(branchExp)(mv, ctx1, root, flix)
-        // Skip the rest of the branches
+      case Expr.Branch(exp, branches, _, _, _) =>
+        // Calculating the updated jumpLabels map
+        val updatedJumpLabels = branches.map(branch => branch._1 -> new Label())
+        val ctx1 = ctx.addLabels(updatedJumpLabels)
+        // Compiling the exp
+        compileExpr(exp)(mv, ctx1, root, flix)
+        // Label for the end of all branches
+        val endLabel = new Label()
+        // Skip branches if `exp` does not jump
         mv.visitJumpInsn(Opcodes.GOTO, endLabel)
-      }
-      // label for the end of branches
-      mv.visitLabel(endLabel)
+        // Compiling branches
+        branches.foreach { case (sym, branchExp) =>
+          // Label for the start of the branch
+          mv.visitLabel(updatedJumpLabels(sym))
+          // evaluating the expression for the branch
+          compileExpr(branchExp)(mv, ctx1, root, flix)
+          // Skip the rest of the branches
+          mv.visitJumpInsn(Opcodes.GOTO, endLabel)
+        }
+        // label for the end of branches
+        mv.visitLabel(endLabel)
 
-    case Expr.JumpTo(sym, _, _, _) =>
-      // Jumping to the label
-      mv.visitJumpInsn(Opcodes.GOTO, ctx.lenv(sym))
+      case Expr.JumpTo(sym, _, _, _) =>
+        // Jumping to the label
+        mv.visitJumpInsn(Opcodes.GOTO, ctx.lenv(sym))
 
-    case Expr.Switch(exp, enumSym, cases, defaultExp, _, _, _) =>
-      // Compile the scrutinee (pushes enum value onto stack)
-      compileExpr(exp)
-      // Extract ordinal: checkcast Tagged, getfield ordinal
-      mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenTagged.Desc))
-      mv.visitFieldInsn(Opcodes.GETFIELD, internalNameOf(GenTagged.Desc), "ordinal", CD_int.descriptorString())
-      // Build labels
-      val defaultLabel = new Label()
-      val endLabel = new Label()
-      val caseLabels = cases.map { case (sym, _) => sym.ordinal -> new Label() }.toMap
-      // Choose between tableswitch and lookupswitch based on bytecode size.
-      //
-      // A tableswitch allocates a slot for every ordinal in the range 0..N-1,
-      // even if most slots just point to the default label. A lookupswitch only
-      // stores the explicitly listed cases as sorted (key, label) pairs.
-      //
-      //   tableswitch cost:  12 + 4*N bytes  (N = total enum variants, O(1) dispatch)
-      //   lookupswitch cost:  8 + 8*E bytes  (E = explicit cases,  O(log E) dispatch)
-      //
-      // Example: an enum with 161 variants, matching on 5 cases + wildcard default.
-      //
-      //   tableswitch:  12 + 4*161 = 656 bytes — a 161-entry jump table, mostly
-      //                 pointing to the default. Exceeds the JVM JIT inlining
-      //                 threshold (~325 bytes).
-      //
-      //   lookupswitch:  8 + 8*5  =  48 bytes — 5 sorted (ordinal, label) pairs.
-      //                 The JVM binary-searches the keys (≈3 comparisons for 5 entries).
-      //
-      // The crossover point is when E < (N+1)/2, i.e. when fewer than half the
-      // ordinals have explicit cases.
-      val numTotal = root.enums(enumSym).cases.size
-      val numExplicit = cases.size
-      val tableswitchCost = 12 + 4 * numTotal
-      val lookupswitchCost = 8 + 8 * numExplicit
-      if (lookupswitchCost < tableswitchCost) {
-        val sorted = cases.sortBy(_._1.ordinal)
-        val keys = sorted.map(_._1.ordinal).toArray
-        val labels = sorted.map { case (sym, _) => caseLabels(sym.ordinal) }.toArray
-        mv.visitLookupSwitchInsn(defaultLabel, keys, labels)
-      } else {
-        val table = (0 until numTotal).map(i => caseLabels.getOrElse(i, defaultLabel)).toArray
-        mv.visitTableSwitchInsn(0, numTotal - 1, defaultLabel, table: _*)
-      }
-      // Emit each case branch
-      cases.foreach { case (sym, body) =>
-        mv.visitLabel(caseLabels(sym.ordinal))
-        compileExpr(body)
-        mv.visitJumpInsn(Opcodes.GOTO, endLabel)
-      }
-      // Default branch
-      mv.visitLabel(defaultLabel)
-      compileExpr(defaultExp)
-      // End label
-      mv.visitLabel(endLabel)
+      case Expr.Switch(exp, enumSym, cases, defaultExp, _, _, _) =>
+        // Compile the scrutinee (pushes enum value onto stack)
+        compileExpr(exp)
+        // Extract ordinal: checkcast Tagged, getfield ordinal
+        mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenTagged.Desc))
+        mv.visitFieldInsn(Opcodes.GETFIELD, internalNameOf(GenTagged.Desc), "ordinal", CD_int.descriptorString())
+        // Build labels
+        val defaultLabel = new Label()
+        val endLabel = new Label()
+        val caseLabels = cases.map { case (sym, _) => sym.ordinal -> new Label() }.toMap
+        // Choose between tableswitch and lookupswitch based on bytecode size.
+        //
+        // A tableswitch allocates a slot for every ordinal in the range 0..N-1,
+        // even if most slots just point to the default label. A lookupswitch only
+        // stores the explicitly listed cases as sorted (key, label) pairs.
+        //
+        //   tableswitch cost:  12 + 4*N bytes  (N = total enum variants, O(1) dispatch)
+        //   lookupswitch cost:  8 + 8*E bytes  (E = explicit cases,  O(log E) dispatch)
+        //
+        // Example: an enum with 161 variants, matching on 5 cases + wildcard default.
+        //
+        //   tableswitch:  12 + 4*161 = 656 bytes — a 161-entry jump table, mostly
+        //                 pointing to the default. Exceeds the JVM JIT inlining
+        //                 threshold (~325 bytes).
+        //
+        //   lookupswitch:  8 + 8*5  =  48 bytes — 5 sorted (ordinal, label) pairs.
+        //                 The JVM binary-searches the keys (≈3 comparisons for 5 entries).
+        //
+        // The crossover point is when E < (N+1)/2, i.e. when fewer than half the
+        // ordinals have explicit cases.
+        val numTotal = root.enums(enumSym).cases.size
+        val numExplicit = cases.size
+        val tableswitchCost = 12 + 4 * numTotal
+        val lookupswitchCost = 8 + 8 * numExplicit
+        if (lookupswitchCost < tableswitchCost) {
+          val sorted = cases.sortBy(_._1.ordinal)
+          val keys = sorted.map(_._1.ordinal).toArray
+          val labels = sorted.map { case (sym, _) => caseLabels(sym.ordinal) }.toArray
+          mv.visitLookupSwitchInsn(defaultLabel, keys, labels)
+        } else {
+          val table = (0 until numTotal).map(i => caseLabels.getOrElse(i, defaultLabel)).toArray
+          mv.visitTableSwitchInsn(0, numTotal - 1, defaultLabel, table: _*)
+        }
+        // Emit each case branch
+        cases.foreach { case (sym, body) =>
+          mv.visitLabel(caseLabels(sym.ordinal))
+          compileExpr(body)
+          mv.visitJumpInsn(Opcodes.GOTO, endLabel)
+        }
+        // Default branch
+        mv.visitLabel(defaultLabel)
+        compileExpr(defaultExp)
+        // End label
+        mv.visitLabel(endLabel)
 
-    case Expr.Let(_, offset, exp1, exp2, _) =>
-      val bType = TypeDescs.toClassDesc(exp1.tpe)
-      compileExpr(exp1)
-      // No cast needed in most cases: operations self-cast (Untag, Index, etc.),
-      // function calls are wrapped in Cast by the Eraser, and effect resume
-      // sites use narrowLocals. The exception is NewObject (anonymous Java
-      // classes) where the JVM verifier cannot resolve the generated subclass
-      // name and needs an explicit cast to the declared superclass type.
-      exp1 match {
-        case _: Expr.NewObject => castIfNotPrim(bType)
-        case _ => ()
-      }
-      xStore(bType, ctx.getIndex(offset))
-      compileExpr(exp2)
+      case Expr.Let(_, offset, exp1, exp2, _) =>
+        val bType = TypeDescs.toClassDesc(exp1.tpe)
+        compileExpr(exp1)
+        // No cast needed in most cases: operations self-cast (Untag, Index, etc.),
+        // function calls are wrapped in Cast by the Eraser, and effect resume
+        // sites use narrowLocals. The exception is NewObject (anonymous Java
+        // classes) where the JVM verifier cannot resolve the generated subclass
+        // name and needs an explicit cast to the declared superclass type.
+        exp1 match {
+          case _: Expr.NewObject => castIfNotPrim(bType)
+          case _ => ()
+        }
+        xStore(bType, ctx.getIndex(offset))
+        compileExpr(exp2)
 
-    case Expr.Stm(exps, exp, _) =>
-      exps.foreach { e =>
-        compileExpr(e)
-        xPop(TypeDescs.toClassDesc(e.tpe))
-      }
-      compileExpr(exp)
+      case Expr.Stm(exps, exp, _) =>
+        exps.foreach { e =>
+          compileExpr(e)
+          xPop(TypeDescs.toClassDesc(e.tpe))
+        }
+        compileExpr(exp)
 
-    case Expr.Region(_, offset, exp, _, _, loc) =>
-      // Adding source line number for debugging
-      addLoc(loc)
+      case Expr.Region(_, offset, exp, _, _, loc) =>
+        // Adding source line number for debugging
+        addLoc(loc)
 
-      // Introduce a label for before the try block.
-      val beforeTryBlock = new Label()
+        // Introduce a label for before the try block.
+        val beforeTryBlock = new Label()
 
-      // Introduce a label for after the try block.
-      val afterTryBlock = new Label()
+        // Introduce a label for after the try block.
+        val afterTryBlock = new Label()
 
-      // Introduce a label for the finally block.
-      val finallyBlock = new Label()
+        // Introduce a label for the finally block.
+        val finallyBlock = new Label()
 
-      // Introduce a label after the finally block.
-      val afterFinally = new Label()
+        // Introduce a label after the finally block.
+        val afterFinally = new Label()
 
-      // Create an instance of Region
-      mv.visitTypeInsn(Opcodes.NEW, internalNameOf(GenRegion.Desc))
-      mv.visitInsn(Opcodes.DUP)
-      mv.visitMethodInsn(Opcodes.INVOKESPECIAL, internalNameOf(GenRegion.Desc), ClassMaker.ConstructorMethodName,
-        MethodTypeDescs.NothingToVoid.descriptorString(), false)
+        // Create an instance of Region
+        mv.visitTypeInsn(Opcodes.NEW, internalNameOf(GenRegion.Desc))
+        mv.visitInsn(Opcodes.DUP)
+        mv.visitMethodInsn(
+          Opcodes.INVOKESPECIAL,
+          internalNameOf(GenRegion.Desc),
+          ClassMaker.ConstructorMethodName,
+          MethodTypeDescs.NothingToVoid.descriptorString(),
+          false
+        )
 
-      xStore(GenRegion.Desc, ctx.getIndex(offset))
+        xStore(GenRegion.Desc, ctx.getIndex(offset))
 
-      // Compile the scope body
-      mv.visitLabel(beforeTryBlock)
-      compileExpr(exp)
+        // Compile the scope body
+        mv.visitLabel(beforeTryBlock)
+        compileExpr(exp)
 
-      // Emit try finally block. It's important to do this after compiling sub-expressions to ensure
-      // correct catch case ordering.
-      mv.visitTryCatchBlock(beforeTryBlock, afterTryBlock, finallyBlock, null)
+        // Emit try finally block. It's important to do this after compiling sub-expressions to ensure
+        // correct catch case ordering.
+        mv.visitTryCatchBlock(beforeTryBlock, afterTryBlock, finallyBlock, null)
 
-      // When we exit the scope, call the region's `exit` method
-      xLoad(GenRegion.Desc, ctx.getIndex(offset))
-      mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenRegion.Desc))
-      mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, internalNameOf(GenRegion.Desc), GenRegion.ExitMethod.name,
-        GenRegion.ExitMethod.d.descriptorString(), false)
-      mv.visitLabel(afterTryBlock)
+        // When we exit the scope, call the region's `exit` method
+        xLoad(GenRegion.Desc, ctx.getIndex(offset))
+        mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenRegion.Desc))
+        mv.visitMethodInsn(
+          Opcodes.INVOKEVIRTUAL,
+          internalNameOf(GenRegion.Desc),
+          GenRegion.ExitMethod.name,
+          GenRegion.ExitMethod.d.descriptorString(),
+          false
+        )
+        mv.visitLabel(afterTryBlock)
 
-      // Compile the finally block which gets called if no exception is thrown
-      xLoad(GenRegion.Desc, ctx.getIndex(offset))
-      mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenRegion.Desc))
-      mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, internalNameOf(GenRegion.Desc), GenRegion.ReThrowChildExceptionMethod.name,
-        GenRegion.ReThrowChildExceptionMethod.d.descriptorString(), false)
-      mv.visitJumpInsn(Opcodes.GOTO, afterFinally)
+        // Compile the finally block which gets called if no exception is thrown
+        xLoad(GenRegion.Desc, ctx.getIndex(offset))
+        mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenRegion.Desc))
+        mv.visitMethodInsn(
+          Opcodes.INVOKEVIRTUAL,
+          internalNameOf(GenRegion.Desc),
+          GenRegion.ReThrowChildExceptionMethod.name,
+          GenRegion.ReThrowChildExceptionMethod.d.descriptorString(),
+          false
+        )
+        mv.visitJumpInsn(Opcodes.GOTO, afterFinally)
 
-      // Compile the finally block which gets called if an exception is thrown
-      mv.visitLabel(finallyBlock)
-      xLoad(GenRegion.Desc, ctx.getIndex(offset))
-      mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenRegion.Desc))
-      mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, internalNameOf(GenRegion.Desc), GenRegion.ReThrowChildExceptionMethod.name,
-        GenRegion.ReThrowChildExceptionMethod.d.descriptorString(), false)
-      mv.visitInsn(Opcodes.ATHROW)
-      mv.visitLabel(afterFinally)
+        // Compile the finally block which gets called if an exception is thrown
+        mv.visitLabel(finallyBlock)
+        xLoad(GenRegion.Desc, ctx.getIndex(offset))
+        mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(GenRegion.Desc))
+        mv.visitMethodInsn(
+          Opcodes.INVOKEVIRTUAL,
+          internalNameOf(GenRegion.Desc),
+          GenRegion.ReThrowChildExceptionMethod.name,
+          GenRegion.ReThrowChildExceptionMethod.d.descriptorString(),
+          false
+        )
+        mv.visitInsn(Opcodes.ATHROW)
+        mv.visitLabel(afterFinally)
 
-    case Expr.TryCatch(exp, rules, _, _, loc) =>
-      // Add source line number for debugging.
-      addLoc(loc)
+      case Expr.TryCatch(exp, rules, _, _, loc) =>
+        // Add source line number for debugging.
+        addLoc(loc)
 
-      // Introduce a label for before the try block.
-      val beforeTryBlock = new Label()
+        // Introduce a label for before the try block.
+        val beforeTryBlock = new Label()
 
-      // Introduce a label for after the try block.
-      val afterTryBlock = new Label()
+        // Introduce a label for after the try block.
+        val afterTryBlock = new Label()
 
-      // Introduce a label after the try block and after all catch rules.
-      val afterTryAndCatch = new Label()
+        // Introduce a label after the try block and after all catch rules.
+        val afterTryAndCatch = new Label()
 
-      // Introduce a label for each catch rule.
-      val rulesAndLabels = rules map {
-        rule => rule -> new Label()
-      }
+        // Introduce a label for each catch rule.
+        val rulesAndLabels = rules map {
+          rule => rule -> new Label()
+        }
 
-      // Emit code for the try block.
-      mv.visitLabel(beforeTryBlock)
-      compileExpr(exp)
-      mv.visitLabel(afterTryBlock)
-      mv.visitJumpInsn(Opcodes.GOTO, afterTryAndCatch)
-
-      // Emit code for each catch rule.
-      for ((CatchRule(_, offset, _, body), handlerLabel) <- rulesAndLabels) {
-        // Emit the label.
-        mv.visitLabel(handlerLabel)
-
-        // Store the exception in a local variable.
-        xStore(JavaClasses.Object, ctx.getIndex(offset))
-
-        // Emit code for the handler body expression.
-        compileExpr(body)
+        // Emit code for the try block.
+        mv.visitLabel(beforeTryBlock)
+        compileExpr(exp)
+        mv.visitLabel(afterTryBlock)
         mv.visitJumpInsn(Opcodes.GOTO, afterTryAndCatch)
-      }
 
-      // Emit a try catch block for each catch rule. It's important to do this after compiling
-      // sub-expressions to ensure correct catch case ordering.
-      for ((CatchRule(_, _, clazz, _), handlerLabel) <- rulesAndLabels) {
-        mv.visitTryCatchBlock(beforeTryBlock, afterTryBlock, handlerLabel, internalNameOf(clazz))
-      }
+        // Emit code for each catch rule.
+        for ((CatchRule(_, offset, _, body), handlerLabel) <- rulesAndLabels) {
+          // Emit the label.
+          mv.visitLabel(handlerLabel)
 
-      // Add the label after both the try and catch rules.
-      mv.visitLabel(afterTryAndCatch)
+          // Store the exception in a local variable.
+          xStore(JavaClasses.Object, ctx.getIndex(offset))
 
-    case Expr.RunWith(exp, effUse, rules, ct, _, _, loc) =>
-      // exp is a Unit -> exp.tpe closure
-      val effectName = GenEffectClasses.effectDesc(effUse.sym)
-      val effectInternalName = internalNameOf(effectName)
-      // eff name
-      pushString(effUse.sym.toString)
-      // handler
-      NEW(effectName)
-      DUP()
-      mv.visitMethodInsn(Opcodes.INVOKESPECIAL, effectInternalName, ClassMaker.ConstructorMethodName, MethodTypeDescs.NothingToVoid.descriptorString(), false)
-      // bind handler closures
-      for (HandlerRule(op, _, body) <- rules) {
-        mv.visitInsn(Opcodes.DUP)
-        compileExpr(body)
-        mv.visitFieldInsn(Opcodes.PUTFIELD, effectInternalName, GenEffectClasses.opName(op.sym), GenEffectClasses.opFieldType(op.sym).descriptorString())
-      }
-      // frames
-      NEW(GenFramesNil.Desc)
-      DUP()
-      INVOKESPECIAL(GenFramesNil.Constructor)
-      // continuation
-      compileExpr(exp)
-      // exp.arg0 should be set to unit here but from lifting we know that it is unused so the
-      // implicit null is fine.
-      // call installHandler
-      INVOKESTATIC(GenHandler.InstallHandlerMethod)
-      // handle value/suspend/thunk if in non-tail position
-      if (ct == ExpPosition.NonTail) {
-        ctx match {
-          case DirectInstanceContext(_, _, _) | DirectStaticContext(_, _, _) =>
-            GenResult.unwindSuspensionFreeThunk("in pure run-with call", loc)
-
-          case EffectContext(_, _, newFrame, setPc, narrowLocals, _, pcLabels, pcCounter) =>
-            val pcPoint = pcCounter(0) + 1
-            val pcPointLabel = pcLabels(pcPoint)
-            val afterUnboxing = new Label()
-            pcCounter(0) += 1
-            GenResult.unwindThunkToValue(pcPoint, newFrame, setPc)
-            mv.visitJumpInsn(Opcodes.GOTO, afterUnboxing)
-
-            mv.visitLabel(pcPointLabel)
-            narrowLocals(mv)
-            ALOAD(1)
-            mv.visitLabel(afterUnboxing)
+          // Emit code for the handler body expression.
+          compileExpr(body)
+          mv.visitJumpInsn(Opcodes.GOTO, afterTryAndCatch)
         }
-      } else {
-        ARETURN()
-      }
 
-    case Expr.NewObject(sym, _, _, _, constructors, methods, _) =>
-      val methodExps = methods.map(_.exp)
-      val className = internalNameOf(GenAnonymousClasses.desc(sym))
-      mv.visitTypeInsn(Opcodes.NEW, className)
-      mv.visitInsn(Opcodes.DUP)
-
-      // Handle constructors
-      if (constructors.nonEmpty) {
-        constructors.head.exp match {
-          case Expr.ApplyAtomic(AtomicOp.InvokeSuperConstructor(constructor), superArgs, _, _, _) =>
-            // Super-only: compile args and call parameterized <init>
-            compileJavaArgs(superArgs, constructor.descriptor)
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, className, ClassMaker.ConstructorMethodName, constructor.descriptor.descriptorString(), false)
-          case _ => throw InternalCompilerException(s"Unexpected non-super constructor body.", constructors.head.loc)
+        // Emit a try catch block for each catch rule. It's important to do this after compiling
+        // sub-expressions to ensure correct catch case ordering.
+        for ((CatchRule(_, _, clazz, _), handlerLabel) <- rulesAndLabels) {
+          mv.visitTryCatchBlock(beforeTryBlock, afterTryBlock, handlerLabel, internalNameOf(clazz))
         }
-      } else {
-        mv.visitMethodInsn(Opcodes.INVOKESPECIAL, className, ClassMaker.ConstructorMethodName, MethodTypeDescs.NothingToVoid.descriptorString(), false)
-      }
 
-      // For each method, compile the closure which implements the body of that method and store it in a field
-      methodExps.zipWithIndex.foreach { case (e, i) =>
+        // Add the label after both the try and catch rules.
+        mv.visitLabel(afterTryAndCatch)
+
+      case Expr.RunWith(exp, effUse, rules, ct, _, _, loc) =>
+        // exp is a Unit -> exp.tpe closure
+        val effectName = GenEffectClasses.effectDesc(effUse.sym)
+        val effectInternalName = internalNameOf(effectName)
+        // eff name
+        pushString(effUse.sym.toString)
+        // handler
+        NEW(effectName)
+        DUP()
+        mv.visitMethodInsn(
+          Opcodes.INVOKESPECIAL,
+          effectInternalName,
+          ClassMaker.ConstructorMethodName,
+          MethodTypeDescs.NothingToVoid.descriptorString(),
+          false
+        )
+        // bind handler closures
+        for (HandlerRule(op, _, body) <- rules) {
+          mv.visitInsn(Opcodes.DUP)
+          compileExpr(body)
+          mv.visitFieldInsn(
+            Opcodes.PUTFIELD,
+            effectInternalName,
+            GenEffectClasses.opName(op.sym),
+            GenEffectClasses.opFieldType(op.sym).descriptorString()
+          )
+        }
+        // frames
+        NEW(GenFramesNil.Desc)
+        DUP()
+        INVOKESPECIAL(GenFramesNil.Constructor)
+        // continuation
+        compileExpr(exp)
+        // exp.arg0 should be set to unit here but from lifting we know that it is unused so the
+        // implicit null is fine.
+        // call installHandler
+        INVOKESTATIC(GenHandler.InstallHandlerMethod)
+        // handle value/suspend/thunk if in non-tail position
+        if (ct == ExpPosition.NonTail) {
+          ctx match {
+            case DirectInstanceContext(_, _, _) | DirectStaticContext(_, _, _) =>
+              GenResult.unwindSuspensionFreeThunk("in pure run-with call", loc)
+
+            case EffectContext(_, _, newFrame, setPc, narrowLocals, _, pcLabels, pcCounter) =>
+              val pcPoint = pcCounter(0) + 1
+              val pcPointLabel = pcLabels(pcPoint)
+              val afterUnboxing = new Label()
+              pcCounter(0) += 1
+              GenResult.unwindThunkToValue(pcPoint, newFrame, setPc)
+              mv.visitJumpInsn(Opcodes.GOTO, afterUnboxing)
+
+              mv.visitLabel(pcPointLabel)
+              narrowLocals(mv)
+              ALOAD(1)
+              mv.visitLabel(afterUnboxing)
+          }
+        } else {
+          ARETURN()
+        }
+
+      case Expr.NewObject(sym, _, _, _, constructors, methods, _) =>
+        val methodExps = methods.map(_.exp)
+        val className = internalNameOf(GenAnonymousClasses.desc(sym))
+        mv.visitTypeInsn(Opcodes.NEW, className)
         mv.visitInsn(Opcodes.DUP)
-        compileExpr(e)
-        mv.visitFieldInsn(Opcodes.PUTFIELD, className, s"clo$i", GenAbstractArrow.descOfArrowType(e.tpe).descriptorString())
-      }
 
-  }
+        // Handle constructors
+        if (constructors.nonEmpty) {
+          constructors.head.exp match {
+            case Expr.ApplyAtomic(AtomicOp.InvokeSuperConstructor(constructor), superArgs, _, _, _) =>
+              // Super-only: compile args and call parameterized <init>
+              compileJavaArgs(superArgs, constructor.descriptor)
+              mv.visitMethodInsn(
+                Opcodes.INVOKESPECIAL,
+                className,
+                ClassMaker.ConstructorMethodName,
+                constructor.descriptor.descriptorString(),
+                false
+              )
+            case _ => throw InternalCompilerException(s"Unexpected non-super constructor body.", constructors.head.loc)
+          }
+        } else {
+          mv.visitMethodInsn(
+            Opcodes.INVOKESPECIAL,
+            className,
+            ClassMaker.ConstructorMethodName,
+            MethodTypeDescs.NothingToVoid.descriptorString(),
+            false
+          )
+        }
+
+        // For each method, compile the closure which implements the body of that method and store it in a field
+        methodExps.zipWithIndex.foreach { case (e, i) =>
+          mv.visitInsn(Opcodes.DUP)
+          compileExpr(e)
+          mv.visitFieldInsn(
+            Opcodes.PUTFIELD,
+            className,
+            s"clo$i",
+            GenAbstractArrow.descOfArrowType(e.tpe).descriptorString()
+          )
+        }
+
+    }
 
   /** Emits code for the constant `cst`. */
   private def compileConstant(cst: Constant, loc: SourceLocation)(implicit mv: MethodVisitor): Unit = cst match {
@@ -504,13 +557,18 @@ object GenExpression {
       GETSTATIC(GenRecordEmpty.SingletonField)
 
     case Constant.Static =>
-      //!TODO: For now, just emit null
+      // !TODO: For now, just emit null
       ACONST_NULL()
       CHECKCAST(GenRegion.Desc)
   }
 
   /** Emits code for the atomic operation `op` applied to `exps`, where `tpe` is the type of the result. */
-  private def compileApplyAtomic(op: AtomicOp, exps: List[Expr], tpe: SimpleType, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = op match {
+  private def compileApplyAtomic(op: AtomicOp, exps: List[Expr], tpe: SimpleType, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = op match {
     case AtomicOp.Closure(sym) =>
       // JvmType of the closure
       val closureName = internalNameOf(GenFunAndClosureClasses.closureDesc(sym))
@@ -518,7 +576,13 @@ object GenExpression {
       mv.visitTypeInsn(Opcodes.NEW, closureName)
       // Duplicate
       mv.visitInsn(Opcodes.DUP)
-      mv.visitMethodInsn(Opcodes.INVOKESPECIAL, closureName, ClassMaker.ConstructorMethodName, MethodTypeDescs.NothingToVoid.descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESPECIAL,
+        closureName,
+        ClassMaker.ConstructorMethodName,
+        MethodTypeDescs.NothingToVoid.descriptorString(),
+        false
+      )
       // Capturing free args
       for ((arg, i) <- exps.zipWithIndex) {
         val argType = TypeDescs.toClassDesc(arg.tpe)
@@ -597,7 +661,13 @@ object GenExpression {
       compileJavaArgs(exps, constructor.descriptor)
 
       // Call the constructor
-      mv.visitMethodInsn(Opcodes.INVOKESPECIAL, declaration, ClassMaker.ConstructorMethodName, constructor.descriptor.descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESPECIAL,
+        declaration,
+        ClassMaker.ConstructorMethodName,
+        constructor.descriptor.descriptorString(),
+        false
+      )
 
     case AtomicOp.InvokeSuperConstructor(constructor) =>
       // A InvokeSuperConstructor is handled directly in NewObject.
@@ -618,7 +688,13 @@ object GenExpression {
 
       // Check if we are invoking an interface or class.
       if (method.isInterface) {
-        mv.visitMethodInsn(Opcodes.INVOKEINTERFACE, declaration, method.name, method.descriptor.descriptorString(), true)
+        mv.visitMethodInsn(
+          Opcodes.INVOKEINTERFACE,
+          declaration,
+          method.name,
+          method.descriptor.descriptorString(),
+          true
+        )
       } else {
         mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, declaration, method.name, method.descriptor.descriptorString(), false)
       }
@@ -626,7 +702,12 @@ object GenExpression {
 
       // If the method is void, put a unit on top of the stack
       if (method.descriptor.returnType() == java.lang.constant.ConstantDescs.CD_void) {
-        mv.visitFieldInsn(Opcodes.GETSTATIC, internalNameOf(GenUnit.Desc), GenUnit.SingletonField.name, GenUnit.Desc.descriptorString())
+        mv.visitFieldInsn(
+          Opcodes.GETSTATIC,
+          internalNameOf(GenUnit.Desc),
+          GenUnit.SingletonField.name,
+          GenUnit.Desc.descriptorString()
+        )
       }
 
     case AtomicOp.InvokeSuperMethod(sym, method) =>
@@ -645,12 +726,23 @@ object GenExpression {
       compileJavaArgs(args, method.descriptor)
 
       // Call the bridge method super$methodName on the anonymous class.
-      mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, anonClassInternalName, GenAnonymousClasses.bridgeName(method), method.descriptor.descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKEVIRTUAL,
+        anonClassInternalName,
+        GenAnonymousClasses.bridgeName(method),
+        method.descriptor.descriptorString(),
+        false
+      )
       castJavaResult(method.descriptor.returnType(), tpe)
 
       // If the method is void, put a unit on top of the stack
       if (method.descriptor.returnType() == java.lang.constant.ConstantDescs.CD_void) {
-        mv.visitFieldInsn(Opcodes.GETSTATIC, internalNameOf(GenUnit.Desc), GenUnit.SingletonField.name, GenUnit.Desc.descriptorString())
+        mv.visitFieldInsn(
+          Opcodes.GETSTATIC,
+          internalNameOf(GenUnit.Desc),
+          GenUnit.SingletonField.name,
+          GenUnit.Desc.descriptorString()
+        )
       }
 
     case AtomicOp.InvokeStaticMethod(method) =>
@@ -658,10 +750,21 @@ object GenExpression {
       addLoc(loc)
       compileJavaArgs(exps, method.descriptor)
       val declaration = internalNameOf(method.owner)
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, declaration, method.name, method.descriptor.descriptorString(), method.isInterface)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        declaration,
+        method.name,
+        method.descriptor.descriptorString(),
+        method.isInterface
+      )
       castJavaResult(method.descriptor.returnType(), tpe)
       if (method.descriptor.returnType() == java.lang.constant.ConstantDescs.CD_void) {
-        mv.visitFieldInsn(Opcodes.GETSTATIC, internalNameOf(GenUnit.Desc), GenUnit.SingletonField.name, GenUnit.Desc.descriptorString())
+        mv.visitFieldInsn(
+          Opcodes.GETSTATIC,
+          internalNameOf(GenUnit.Desc),
+          GenUnit.SingletonField.name,
+          GenUnit.Desc.descriptorString()
+        )
       }
 
     case AtomicOp.GetField(field) =>
@@ -682,7 +785,12 @@ object GenExpression {
       mv.visitFieldInsn(Opcodes.PUTFIELD, declaration, field.name, TypeDescs.toClassDesc(exp2.tpe).descriptorString())
 
       // Push Unit on the stack.
-      mv.visitFieldInsn(Opcodes.GETSTATIC, internalNameOf(GenUnit.Desc), GenUnit.SingletonField.name, GenUnit.Desc.descriptorString())
+      mv.visitFieldInsn(
+        Opcodes.GETSTATIC,
+        internalNameOf(GenUnit.Desc),
+        GenUnit.SingletonField.name,
+        GenUnit.Desc.descriptorString()
+      )
 
     case AtomicOp.GetStaticField(field) =>
       // Add source line number for debugging (can fail when calling java)
@@ -699,7 +807,12 @@ object GenExpression {
       mv.visitFieldInsn(Opcodes.PUTSTATIC, declaration, field.name, TypeDescs.toClassDesc(exp.tpe).descriptorString())
 
       // Push Unit on the stack.
-      mv.visitFieldInsn(Opcodes.GETSTATIC, internalNameOf(GenUnit.Desc), GenUnit.SingletonField.name, GenUnit.Desc.descriptorString())
+      mv.visitFieldInsn(
+        Opcodes.GETSTATIC,
+        internalNameOf(GenUnit.Desc),
+        GenUnit.SingletonField.name,
+        GenUnit.Desc.descriptorString()
+      )
 
     case AtomicOp.Throw =>
       val List(exp) = exps
@@ -760,7 +873,12 @@ object GenExpression {
   }
 
   /** Emits code for the data operation `op` applied to `exps`, where `tpe` is the type of the result. */
-  private def compileDataOp(op: AtomicOp.DataOp, exps: List[Expr], tpe: SimpleType, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = op match {
+  private def compileDataOp(op: AtomicOp.DataOp, exps: List[Expr], tpe: SimpleType, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = op match {
     case AtomicOp.Is(sym) =>
       val List(exp) = exps
       compileIsTag(sym.ordinal, exp)
@@ -867,7 +985,11 @@ object GenExpression {
       val innerType = tpe.asInstanceOf[SimpleType.Array].tpe
       val erasedElmTpe = TypeDescs.toErasedClassDesc(innerType)
       val elmIs64BitWidth = erasedElmTpe == CD_long || erasedElmTpe == CD_double
-      val fillMethod = ClassMaker.StaticMethod(JavaClasses.Arrays, "fill", MethodTypeDesc.of(CD_void, erasedElmTpe.arrayType(), erasedElmTpe))
+      val fillMethod = ClassMaker.StaticMethod(
+        JavaClasses.Arrays,
+        "fill",
+        MethodTypeDesc.of(CD_void, erasedElmTpe.arrayType(), erasedElmTpe)
+      )
       compileExpr(exp1) // default
       compileExpr(exp2) // default, length
       xNewArray(TypeDescs.toClassDesc(innerType)) // default, arr
@@ -910,7 +1032,11 @@ object GenExpression {
       val innerType = tpe.asInstanceOf[SimpleType.Array].tpe
       val erasedElmTpe = TypeDescs.toErasedClassDesc(innerType)
       val erasedArrTpe = erasedElmTpe.arrayType()
-      val copyOfRangeMethod = ClassMaker.StaticMethod(JavaClasses.Arrays, "copyOfRange", MethodTypeDesc.of(erasedArrTpe, erasedArrTpe, CD_int, CD_int))
+      val copyOfRangeMethod = ClassMaker.StaticMethod(
+        JavaClasses.Arrays,
+        "copyOfRange",
+        MethodTypeDesc.of(erasedArrTpe, erasedArrTpe, CD_int, CD_int)
+      )
 
       // Add source line number for debugging (can fail with out of bounds).
       addLoc(loc)
@@ -1002,7 +1128,12 @@ object GenExpression {
   }
 
   /** Emits code for the unary operation `sop` applied to `exp`. */
-  private def compileUnary(sop: SemanticOp.UnaryOp, exp: Expr, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileUnary(sop: SemanticOp.UnaryOp, exp: Expr, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     compileExpr(exp)
     sop match {
       case SemanticOp.BoolOp.Not =>
@@ -1044,7 +1175,12 @@ object GenExpression {
   }
 
   /** Emits code for the binary operation `sop` applied to `exp1` and `exp2`. */
-  private def compileBinary(sop: SemanticOp.BinaryOp, exp1: Expr, exp2: Expr, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = sop match {
+  private def compileBinary(sop: SemanticOp.BinaryOp, exp1: Expr, exp2: Expr, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = sop match {
     case BoolOp.And =>
       val andEnd = new Label()
       compileExpr(exp1)
@@ -1068,23 +1204,38 @@ object GenExpression {
       mv.visitInsn(Opcodes.F2D) // Convert to double since "pow" is only defined for doubles
       compileExpr(exp2)
       mv.visitInsn(Opcodes.F2D) // Convert to double since "pow" is only defined for doubles
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, internalNameOf(JavaClasses.Math), "pow",
-        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        internalNameOf(JavaClasses.Math),
+        "pow",
+        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(),
+        false
+      )
       mv.visitInsn(Opcodes.D2F) // Convert double to float
 
     case Float64Op.Exp =>
       compileExpr(exp1)
       compileExpr(exp2)
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, internalNameOf(JavaClasses.Math), "pow",
-        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        internalNameOf(JavaClasses.Math),
+        "pow",
+        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(),
+        false
+      )
 
     case Int8Op.Exp =>
       compileExpr(exp1)
       mv.visitInsn(Opcodes.I2D) // Convert to double since "pow" is only defined for doubles
       compileExpr(exp2)
       mv.visitInsn(Opcodes.I2D) // Convert to double since "pow" is only defined for doubles
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, internalNameOf(JavaClasses.Math), "pow",
-        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        internalNameOf(JavaClasses.Math),
+        "pow",
+        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(),
+        false
+      )
       mv.visitInsn(Opcodes.D2I) // Convert to int
       mv.visitInsn(Opcodes.I2B) // Convert int to byte
 
@@ -1093,8 +1244,13 @@ object GenExpression {
       mv.visitInsn(Opcodes.I2D) // Convert to double since "pow" is only defined for doubles
       compileExpr(exp2)
       mv.visitInsn(Opcodes.I2D) // Convert to double since "pow" is only defined for doubles
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, internalNameOf(JavaClasses.Math), "pow",
-        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        internalNameOf(JavaClasses.Math),
+        "pow",
+        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(),
+        false
+      )
       mv.visitInsn(Opcodes.D2I) // Convert to int
       mv.visitInsn(Opcodes.I2S) // Convert int to short
 
@@ -1103,8 +1259,13 @@ object GenExpression {
       mv.visitInsn(Opcodes.I2D) // Convert to double since "pow" is only defined for doubles
       compileExpr(exp2)
       mv.visitInsn(Opcodes.I2D) // Convert to double since "pow" is only defined for doubles
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, internalNameOf(JavaClasses.Math), "pow",
-        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        internalNameOf(JavaClasses.Math),
+        "pow",
+        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(),
+        false
+      )
       mv.visitInsn(Opcodes.D2I) // Convert to int
 
     case Int64Op.Exp =>
@@ -1112,8 +1273,13 @@ object GenExpression {
       mv.visitInsn(Opcodes.L2D) // Convert to double since "pow" is only defined for doubles
       compileExpr(exp2)
       mv.visitInsn(Opcodes.L2D) // Convert to double since "pow" is only defined for doubles
-      mv.visitMethodInsn(Opcodes.INVOKESTATIC, internalNameOf(JavaClasses.Math), "pow",
-        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESTATIC,
+        internalNameOf(JavaClasses.Math),
+        "pow",
+        mkDescriptor(CD_double, CD_double)(CD_double).descriptorString(),
+        false
+      )
       mv.visitInsn(Opcodes.D2L) // Convert to long
 
     case Int8Op.And | Int16Op.And | Int32Op.And =>
@@ -1383,7 +1549,10 @@ object GenExpression {
       mv.visitInsn(Opcodes.LREM)
 
     case StringOp.Concat =>
-      throw InternalCompilerException(s"Unexpected BinaryOperator StringOp.Concat. It should have been eliminated by Simplifier", loc)
+      throw InternalCompilerException(
+        s"Unexpected BinaryOperator StringOp.Concat. It should have been eliminated by Simplifier",
+        loc
+      )
 
     case ObjectOp.RefEq =>
       val refEqElse = new Label()
@@ -1399,7 +1568,12 @@ object GenExpression {
   }
 
   /** Emits code for the application of the closure `exp1` to the argument `exp2`. */
-  private def compileApplyClo(exp1: Expr, exp2: Expr, ct: ExpPosition, purity: Purity, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileApplyClo(exp1: Expr, exp2: Expr, ct: ExpPosition, purity: Purity, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     // Type of the function abstract class
     val (fnArgs, fnResult) = GenArrow.erasedArgsAndResult(exp1.tpe)
     val closureAbstractClass = GenAbstractArrow.descOfArrowType(exp1.tpe)
@@ -1410,7 +1584,13 @@ object GenExpression {
         // Casting to JvmType of closure abstract class
         mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(closureAbstractClass))
         // retrieving the unique thread object
-        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, internalNameOf(closureAbstractClass), GenAbstractArrow.GetUniqueThreadClosureMethod(fnArgs, fnResult).name, mkDescriptor()(closureAbstractClass).descriptorString(), false)
+        mv.visitMethodInsn(
+          Opcodes.INVOKEVIRTUAL,
+          internalNameOf(closureAbstractClass),
+          GenAbstractArrow.GetUniqueThreadClosureMethod(fnArgs, fnResult).name,
+          mkDescriptor()(closureAbstractClass).descriptorString(),
+          false
+        )
         // Putting arg on the Fn class
         // Duplicate the FunctionInterface
         mv.visitInsn(Opcodes.DUP)
@@ -1425,7 +1605,13 @@ object GenExpression {
         // Casting to JvmType of closure abstract class
         mv.visitTypeInsn(Opcodes.CHECKCAST, internalNameOf(closureAbstractClass))
         // retrieving the unique thread object
-        mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, internalNameOf(closureAbstractClass), GenAbstractArrow.GetUniqueThreadClosureMethod(fnArgs, fnResult).name, mkDescriptor()(closureAbstractClass).descriptorString(), false)
+        mv.visitMethodInsn(
+          Opcodes.INVOKEVIRTUAL,
+          internalNameOf(closureAbstractClass),
+          GenAbstractArrow.GetUniqueThreadClosureMethod(fnArgs, fnResult).name,
+          mkDescriptor()(closureAbstractClass).descriptorString(),
+          false
+        )
         // Putting arg on the Fn class
         // Duplicate the FunctionInterface
         mv.visitInsn(Opcodes.DUP)
@@ -1461,7 +1647,12 @@ object GenExpression {
   }
 
   /** Emits code for the application of the def `sym` to the arguments `exps`. */
-  private def compileApplyDef(sym: Symbol.DefnSym, exps: List[Expr], ct: ExpPosition, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = ct match {
+  private def compileApplyDef(sym: Symbol.DefnSym, exps: List[Expr], ct: ExpPosition, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = ct match {
     case ExpPosition.Tail =>
       val defInternalName = internalNameOf(GenFunAndClosureClasses.defnDesc(sym))
       // Type of the function abstract class
@@ -1470,7 +1661,13 @@ object GenExpression {
       // Put the def on the stack
       mv.visitTypeInsn(Opcodes.NEW, defInternalName)
       mv.visitInsn(Opcodes.DUP)
-      mv.visitMethodInsn(Opcodes.INVOKESPECIAL, defInternalName, ClassMaker.ConstructorMethodName, MethodTypeDescs.NothingToVoid.descriptorString(), false)
+      mv.visitMethodInsn(
+        Opcodes.INVOKESPECIAL,
+        defInternalName,
+        ClassMaker.ConstructorMethodName,
+        MethodTypeDescs.NothingToVoid.descriptorString(),
+        false
+      )
       // Putting args on the Fn class
       for ((arg, i) <- exps.zipWithIndex) {
         // Duplicate the FunctionInterface
@@ -1492,9 +1689,15 @@ object GenExpression {
           compileExpr(arg)
           castIfNotPrim(tpe)
         }
-        val desc = mkDescriptor(paramTpes *)(GenResult.Desc)
+        val desc = mkDescriptor(paramTpes*)(GenResult.Desc)
         val className = internalNameOf(GenFunAndClosureClasses.defnDesc(sym))
-        mv.visitMethodInsn(Opcodes.INVOKESTATIC, className, ClassMaker.StaticApplyMethodName, desc.descriptorString(), false)
+        mv.visitMethodInsn(
+          Opcodes.INVOKESTATIC,
+          className,
+          ClassMaker.StaticApplyMethodName,
+          desc.descriptorString(),
+          false
+        )
         GenResult.unwindSuspensionFreeThunk("in pure function call", loc)
       } else {
         // JvmType of Def
@@ -1503,7 +1706,13 @@ object GenExpression {
         // Put the def on the stack
         mv.visitTypeInsn(Opcodes.NEW, defInternalName)
         mv.visitInsn(Opcodes.DUP)
-        mv.visitMethodInsn(Opcodes.INVOKESPECIAL, defInternalName, ClassMaker.ConstructorMethodName, MethodTypeDescs.NothingToVoid.descriptorString(), false)
+        mv.visitMethodInsn(
+          Opcodes.INVOKESPECIAL,
+          defInternalName,
+          ClassMaker.ConstructorMethodName,
+          MethodTypeDescs.NothingToVoid.descriptorString(),
+          false
+        )
 
         // Putting args on the Fn class
         for ((arg, i) <- exps.zipWithIndex) {
@@ -1511,8 +1720,12 @@ object GenExpression {
           mv.visitInsn(Opcodes.DUP)
           // Evaluating the expression
           compileExpr(arg)
-          mv.visitFieldInsn(Opcodes.PUTFIELD, defInternalName,
-            s"arg$i", TypeDescs.toErasedClassDesc(arg.tpe).descriptorString())
+          mv.visitFieldInsn(
+            Opcodes.PUTFIELD,
+            defInternalName,
+            s"arg$i",
+            TypeDescs.toErasedClassDesc(arg.tpe).descriptorString()
+          )
         }
         // Calling unwind and unboxing
         ctx match {
@@ -1541,7 +1754,12 @@ object GenExpression {
   }
 
   /** Emits code for the application of the effect operation `sym` to `exps`, where `tpe` is the type of the result. */
-  private def compileApplyOp(sym: Symbol.OpSym, exps: List[Expr], tpe: SimpleType, loc: SourceLocation)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = ctx match {
+  private def compileApplyOp(sym: Symbol.OpSym, exps: List[Expr], tpe: SimpleType, loc: SourceLocation)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = ctx match {
     case DirectInstanceContext(_, _, _) | DirectStaticContext(_, _, _) =>
       GenResult.crashIfSuspension("Unexpected do-expression in direct method context", loc)
 
@@ -1599,7 +1817,10 @@ object GenExpression {
   }
 
   /** Emits code for the self-recursive tail call of `sym` with the arguments `exps`. */
-  private def compileApplySelfTail(sym: Symbol.DefnSym, exps: List[Expr])(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = ctx match {
+  private def compileApplySelfTail(
+    sym: Symbol.DefnSym,
+    exps: List[Expr]
+  )(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = ctx match {
     case EffectContext(_, _, _, setPc, _, _, _, _) =>
       // The function abstract class name
       val (fnArgs, fnResult) = GenArrow.erasedArgsAndResult(root.defs(sym).arrowType)
@@ -1657,7 +1878,10 @@ object GenExpression {
     * Overload resolution admits no other conversion, so the erased argument type is either the parameter type
     * itself or a primitive that widens to it.
     */
-  private def compileJavaArgs(args: List[Expr], descriptor: MethodTypeDesc)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileJavaArgs(
+    args: List[Expr],
+    descriptor: MethodTypeDesc
+  )(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
     for ((arg, paramType) <- args.zip(descriptor.parameterList.asScala)) {
       compileExpr(arg)
       if (paramType.isPrimitive) xWidenPrimitive(TypeDescs.toClassDesc(arg.tpe), paramType)
@@ -1681,7 +1905,10 @@ object GenExpression {
     }
   }
 
-  private def compileIsTag(ordinal: Int, exp: Expr)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileIsTag(
+    ordinal: Int,
+    exp: Expr
+  )(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
     compileExpr(exp)
     CHECKCAST(GenTagged.Desc)
     GETFIELD(GenTagged.OrdinalField)
@@ -1689,7 +1916,12 @@ object GenExpression {
     ifConditionElse(Condition.ICMPEQ)(pushBool(true))(pushBool(false))
   }
 
-  private def compileTag(sym: Symbol.CaseSym, exps: List[Expr], tpes: List[ClassDesc])(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileTag(sym: Symbol.CaseSym, exps: List[Expr], tpes: List[ClassDesc])(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     tpes match {
       case Nil =>
         GETSTATIC(GenNullaryTag.SingletonField(sym))
@@ -1701,14 +1933,20 @@ object GenExpression {
         pushInt(sym.ordinal)
         PUTFIELD(GenTag.OrdinalField)
         exps.zipWithIndex.foreach {
-          case (e, i) => DUP()
+          case (e, i) =>
+            DUP()
             compileExpr(e)
             PUTFIELD(GenTag.IndexField(tpes, i))
         }
     }
   }
 
-  private def compileUntag(exp: Expr, idx: Int, tpes: List[ClassDesc])(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileUntag(exp: Expr, idx: Int, tpes: List[ClassDesc])(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     // GenNullaryTag cannot happen here since terms must be non-empty.
     if (tpes.isEmpty) throw InternalCompilerException(s"Unexpected empty tag types", exp.loc)
     compileExpr(exp)
@@ -1716,7 +1954,10 @@ object GenExpression {
     GETFIELD(GenTag.IndexField(tpes, idx))
   }
 
-  private def compileExtIsTag(name: String, exp: Expr)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileExtIsTag(
+    name: String,
+    exp: Expr
+  )(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
     compileExpr(exp)
     CHECKCAST(GenExtTagged.Desc)
     GETFIELD(GenExtTagged.NameField)
@@ -1724,7 +1965,12 @@ object GenExpression {
     GenExtTagged.eqTagName()
   }
 
-  private def compileExtTag(name: String, exps: List[Expr], tpes: List[ClassDesc])(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileExtTag(name: String, exps: List[Expr], tpes: List[ClassDesc])(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     NEW(GenExtTag.desc(tpes))
     DUP()
     INVOKESPECIAL(GenExtTag.Constructor(tpes))
@@ -1732,19 +1978,28 @@ object GenExpression {
     GenExtTagged.mkTagName(name)
     PUTFIELD(GenExtTag.NameField)
     exps.zipWithIndex.foreach {
-      case (e, i) => DUP()
+      case (e, i) =>
+        DUP()
         compileExpr(e)
         PUTFIELD(GenExtTag.IndexField(tpes, i))
     }
   }
 
-  private def compileExtUntag(exp: Expr, idx: Int, tpes: List[ClassDesc])(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def compileExtUntag(exp: Expr, idx: Int, tpes: List[ClassDesc])(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     compileExpr(exp)
     CHECKCAST(GenExtTag.desc(tpes))
     GETFIELD(GenExtTag.IndexField(tpes, idx))
   }
 
-  private def visitComparisonPrologue(exp1: Expr, exp2: Expr)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): (Label, Label) = {
+  private def visitComparisonPrologue(
+    exp1: Expr,
+    exp2: Expr
+  )(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): (Label, Label) = {
     compileExpr(exp1)
     compileExpr(exp2)
     val condElse = new Label()
@@ -1760,13 +2015,23 @@ object GenExpression {
     visitor.visitLabel(condEnd)
   }
 
-  private def visitComparison1(exp1: Expr, exp2: Expr, opcode: Int)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def visitComparison1(exp1: Expr, exp2: Expr, opcode: Int)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     val (condElse, condEnd) = visitComparisonPrologue(exp1, exp2)
     mv.visitJumpInsn(opcode, condElse)
     visitComparisonEpilogue(mv, condElse, condEnd)
   }
 
-  private def visitComparison2(exp1: Expr, exp2: Expr, opcode: Int, cmpOpcode: Int)(implicit mv: MethodVisitor, ctx: MethodContext, root: Root, flix: Flix): Unit = {
+  private def visitComparison2(exp1: Expr, exp2: Expr, opcode: Int, cmpOpcode: Int)(implicit
+    mv: MethodVisitor,
+    ctx: MethodContext,
+    root: Root,
+    flix: Flix
+  ): Unit = {
     val (condElse, condEnd) = visitComparisonPrologue(exp1, exp2)
     mv.visitInsn(opcode)
     mv.visitJumpInsn(cmpOpcode, condElse)

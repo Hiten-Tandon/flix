@@ -8,6 +8,7 @@
 package ca.uwaterloo.flix.api
 
 object Version {
+
   /**
     * Represents the current version of Flix.
     */

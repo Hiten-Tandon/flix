@@ -12,7 +12,8 @@ object SourceLocation {
     *
     * Must only be used if *absolutely necessary*.
     */
-  val Unknown: SourceLocation = SourceLocation(isReal = false, Source.Unknown, SourcePosition.Unknown, SourcePosition.Unknown)
+  val Unknown: SourceLocation =
+    SourceLocation(isReal = false, Source.Unknown, SourcePosition.Unknown, SourcePosition.Unknown)
 
   /** Returns the [[SourceLocation]] that refers the the zero-width location `sp`. */
   def zeroPoint(isReal: Boolean, src: Source, sp: SourcePosition): SourceLocation =
@@ -150,10 +151,10 @@ case class SourceLocation(isReal: Boolean, source: Source, start: SourcePosition
   override def equals(o: Any): Boolean = o match {
     case that: SourceLocation =>
       this.source == that.source &&
-        this.startLine == that.startLine &&
-        this.startCol == that.startCol &&
-        this.endLine == that.endLine &&
-        this.endCol == that.endCol
+      this.startLine == that.startLine &&
+      this.startCol == that.startCol &&
+      this.endLine == that.endLine &&
+      this.endCol == that.endCol
     case _ => false
   }
 

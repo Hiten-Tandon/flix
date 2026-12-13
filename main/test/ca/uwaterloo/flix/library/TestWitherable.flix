@@ -1,7 +1,7 @@
 mod TestWitherable {
 
-    use Assert.{assertEq};
-    use Witherable.{wither, sequenceWither};
+    use Assert.{assertEq}
+    use Witherable.{wither, sequenceWither}
 
     /////////////////////////////////////////////////////////////////////////////
     // wither                                                                  //
@@ -40,13 +40,12 @@ mod TestWitherable {
     @Test
     def wither07(): Unit \ Assert =
         let xs = 1 :: 2 :: Nil;
-        assertEq(expected = None, wither(_ ->( None: Option[Option[Int32]]), xs))
+        assertEq(expected = None, wither(_ -> (None: Option[Option[Int32]]), xs))
 
     @Test
     def wither08(): Unit \ Assert =
         let xs = 1 :: 2 :: 3 :: Nil;
         assertEq(expected = Some(Nil), wither(_ -> Some((None: Option[Int32])), xs))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // sequenceWither                                                          //

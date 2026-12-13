@@ -10,14 +10,14 @@ def main(): Unit \ IO =
         match Location.getLocation() {
             case Err(err) => Logger.fatal(err)
             case Ok(loc) => match Weather.getWeather(loc) {
-                case Err(err) => Logger.fatal(err)
+                case Err(err)    => Logger.fatal(err)
                 case Ok(weather) => Display.display(loc, weather)
             }
         }
     } with Weather.weatherWithHttpAndFile
-    with Location.locationWithHttp
-    with Display.displayWithIO
-    with Http.runWithIO
-    with Logger.runWithIO
-    with ReadFile.runWithFileRead
-    with FileRead.runWithIO
+      with Location.locationWithHttp
+      with Display.displayWithIO
+      with Http.runWithIO
+      with Logger.runWithIO
+      with ReadFile.runWithFileRead
+      with FileRead.runWithIO

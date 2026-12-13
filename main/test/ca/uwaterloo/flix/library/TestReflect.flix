@@ -1,6 +1,6 @@
 mod TestReflect {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     import java.lang.{Object => JObject}
     import java.util.Arrays

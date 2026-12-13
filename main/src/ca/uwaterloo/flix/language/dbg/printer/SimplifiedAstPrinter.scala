@@ -41,8 +41,10 @@ object SimplifiedAstPrinter {
     case Cst(cst, _, _) => ConstantPrinter.print(cst)
     case Var(sym, _, _) => printVarSym(sym)
     case Lambda(fparams, exp, _, _) => DocAst.Expr.Lambda(fparams.map(printFormalParam), print(exp))
-    case LambdaClosure(cparams, fparams, _, exp, _, _) => DocAst.Expr.Lambda((cparams ++ fparams).map(printFormalParam), print(exp))
-    case ApplyAtomic(op, exps, tpe, purity, _) => OpPrinter.print(op, exps.map(print), SimpleTypePrinter.print(tpe), PurityPrinter.print(purity))
+    case LambdaClosure(cparams, fparams, _, exp, _, _) =>
+      DocAst.Expr.Lambda((cparams ++ fparams).map(printFormalParam), print(exp))
+    case ApplyAtomic(op, exps, tpe, purity, _) =>
+      OpPrinter.print(op, exps.map(print), SimpleTypePrinter.print(tpe), PurityPrinter.print(purity))
     case ApplyClo(exp1, exp2, _, _, _) => DocAst.Expr.ApplyClo(print(exp1), List(print(exp2)))
     case ApplyDef(sym, exps, _, _, _) => DocAst.Expr.ApplyDef(sym, exps.map(print))
     case ApplyOp(sym, exps, _, _, _) => DocAst.Expr.ApplyOp(sym, exps.map(print))
@@ -55,17 +57,32 @@ object SimplifiedAstPrinter {
       val cs = cases.map { case (sym, body) => (DocAst.Expr.Meta(sym.toString), None, print(body)) }
       val d = (DocAst.Expr.Meta("_"), None, print(defaultExp))
       DocAst.Expr.Match(print(exp), cs :+ d)
-    case Let(sym, exp1, exp2, _, _, _) => DocAst.Expr.Let(printVarSym(sym), Some(SimpleTypePrinter.print(exp1.tpe)), print(exp1), print(exp2))
-    case LocalDef(sym, fparams, exp1, exp2, tpe, eff, _) => DocAst.Expr.LocalDef(printVarSym(sym), fparams.map(printFormalParam), Some(SimpleTypePrinter.print(tpe)), Some(PurityPrinter.print(eff)), print(exp1), print(exp2))
+    case Let(sym, exp1, exp2, _, _, _) =>
+      DocAst.Expr.Let(printVarSym(sym), Some(SimpleTypePrinter.print(exp1.tpe)), print(exp1), print(exp2))
+    case LocalDef(sym, fparams, exp1, exp2, tpe, eff, _) => DocAst.Expr.LocalDef(
+        printVarSym(sym),
+        fparams.map(printFormalParam),
+        Some(SimpleTypePrinter.print(tpe)),
+        Some(PurityPrinter.print(eff)),
+        print(exp1),
+        print(exp2)
+      )
     case Region(sym, exp, _, _, _) => DocAst.Expr.Region(printVarSym(sym), print(exp))
-    case TryCatch(exp, rules, _, _, _) => DocAst.Expr.TryCatch(print(exp), rules.map {
-      case SimplifiedAst.CatchRule(sym, clazz, body) =>
-        (sym, DocAst.Expr.javaClassName(clazz), print(body))
-    })
-    case RunWith(exp, effUse, rules, _, _, _) => DocAst.Expr.RunWithHandler(print(exp), effUse.sym, rules.map {
-      case SimplifiedAst.HandlerRule(op, fparams, body) =>
-        (op.sym, fparams.map(printFormalParam), print(body))
-    })
+    case TryCatch(exp, rules, _, _, _) => DocAst.Expr.TryCatch(
+        print(exp),
+        rules.map {
+          case SimplifiedAst.CatchRule(sym, clazz, body) =>
+            (sym, DocAst.Expr.javaClassName(clazz), print(body))
+        }
+      )
+    case RunWith(exp, effUse, rules, _, _, _) => DocAst.Expr.RunWithHandler(
+        print(exp),
+        effUse.sym,
+        rules.map {
+          case SimplifiedAst.HandlerRule(op, fparams, body) =>
+            (op.sym, fparams.map(printFormalParam), print(body))
+        }
+      )
     case NewObject(sym, clazz, tpe, _, constructors, methods, _) =>
       val cs = constructors.map {
         case SimplifiedAst.JvmConstructor(exp, retTpe, _, _) =>
@@ -73,7 +90,13 @@ object SimplifiedAstPrinter {
       }
       val ms = methods.map {
         case SimplifiedAst.JvmMethod(ann, ident, fparams, exp, retTpe, _, _, _) =>
-          DocAst.JvmMethod(ann.map(a => ClassDescs.simpleNameOf(a.clazz)), ident, fparams.map(printFormalParam), print(exp), SimpleTypePrinter.print(retTpe))
+          DocAst.JvmMethod(
+            ann.map(a => ClassDescs.simpleNameOf(a.clazz)),
+            ident,
+            fparams.map(printFormalParam),
+            print(exp),
+            SimpleTypePrinter.print(retTpe)
+          )
       }
       DocAst.Expr.NewObject(sym, DocAst.Expr.javaClassName(clazz.desc), SimpleTypePrinter.print(tpe), cs, ms)
   }

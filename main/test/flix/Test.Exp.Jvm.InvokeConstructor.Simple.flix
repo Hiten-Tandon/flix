@@ -76,7 +76,7 @@ mod Test.Exp.Jvm.InvokeConstructor.Simple {
     @CompileTest
     def testInvokeObjectConstructor01(): Object \ IO =
         let obj = new JString("Hello World");
-        (checked_cast(obj) : Object)
+        (checked_cast(obj): Object)
 
     @CompileTest
     def testInvokeProcessBuilderConstructor01(): ProcessBuilder \ IO =

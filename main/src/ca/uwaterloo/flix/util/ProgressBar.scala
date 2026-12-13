@@ -12,6 +12,7 @@ import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.{Executors, ScheduledExecutorService, TimeUnit}
 
 class ProgressBar(flix: Flix) {
+
   /**
     * The width of the progress bar in visible characters.
     */
@@ -212,7 +213,8 @@ class ProgressBar(flix: Flix) {
 
     // The visible width of the line, i.e. excluding ANSI escape codes: the spinner, memory, phase, bar, count,
     // and elapsed fields together with their brackets and spaces. Typically 76 chars, which fits within `Width`.
-    val visibleWidth = 5 + (memoryPadded.length + 3) + (PhaseWidth + 3) + (CompilerConstants.TotalPhases + 4) + (count.length + 1) + elapsed.length
+    val visibleWidth = 5 + (memoryPadded.length + 3) + (PhaseWidth + 3) + (CompilerConstants.TotalPhases + 4) +
+      (count.length + 1) + elapsed.length
 
     // Print the line, padded with spaces to `Width`, followed by a carriage return.
     // NB: We pad the line (rather than first clearing it) so that each frame overwrites the previous
@@ -259,8 +261,7 @@ class ProgressBar(flix: Flix) {
   /**
     * Linearly interpolates between `from` and `to` by `amount`.
     */
-  private def interpolate(from: Int, to: Int, amount: Double): Int =
-    (from + (to - from) * amount).round.toInt
+  private def interpolate(from: Int, to: Int, amount: Double): Int = (from + (to - from) * amount).round.toInt
 
   /**
     * Returns monotonic time in milliseconds.

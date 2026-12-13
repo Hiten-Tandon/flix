@@ -34,18 +34,25 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
 
   before {
     flix = new Flix().setOptions(Options.Default.copy(lib = LibLevel.Min))
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |pub def f(x: Bool): Bool = not x
          |
-         |""".stripMargin, sctx)
-    flix.addSource(FileB,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileB,
       raw"""
            |def main(): Unit \ IO =
            |    println(f(true));
            |    println(C.cd(1) |> C.cda)
-           |""".stripMargin, sctx)
-    flix.addSource(FileC,
+           |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Bool, y: a, z: a): a = if (f(x) == x) y else z
@@ -57,53 +64,79 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
          |        let G.G(r) = g;
          |        r#el
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileD,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileD,
       s"""
          |pub enum D[a] {
          |    case DA(a)
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileE,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileE,
       s"""
          |instance C[Int32] {}
-         |""".stripMargin, sctx)
-    flix.addSource(FileF,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileF,
       s"""
          |pub type alias L[a] = D[a]
-         |""".stripMargin, sctx)
-    flix.addSource(FileG,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileG,
       s"""
          |pub enum G[a]({ el = a })
-         |""".stripMargin, sctx)
-    flix.addSource(FileH,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileH,
       s"""
          |pub trait H[a] with C[a] {
          |    pub def cf(x: Bool, y: a, z: a): a = C.cf(x, y, z)
          |}
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
 
     flix.compile().unsafeGet
   }
 
   test("Incremental.01") {
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |pub def f(x: Int32): Int32 = x + 1i32
          |
-         |""".stripMargin, sctx)
-    flix.addSource(FileB,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileB,
       raw"""
            |def main(): Unit \ IO =
            |    println(f(123))
-           |""".stripMargin, sctx)
-    flix.addSource(FileC,
+           |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Int32, y: a, z: a): a = if (f(x) == x) y else z
          |    pub def cg(x: a): a
          |}
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     flix.remFile(FileE)
     flix.remFile(FileD)
     flix.remFile(FileF)
@@ -114,32 +147,45 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
   }
 
   test("Incremental.02") {
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |pub def f(x: String): String = x + x
-         |""".stripMargin, sctx)
-    flix.addSource(FileB,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileB,
       raw"""
            |def main(): Unit \ IO =
            |    println(f("Hello World"))
-           |""".stripMargin, sctx)
-    flix.addSource(FileC,
+           |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: String, y: a, z: a): a = if (f(x) == x) y else z
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileH,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileH,
       s"""
          |pub trait H[a] with C[a] {
          |    pub def cf(x: String, y: a, z: a): a = C.cf(x, y, z)
          |}
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     flix.compile().unsafeGet
   }
 
   test("Incremental.03") {
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Bool, y: a, z: a): a = if (f(x) == x) y else z
@@ -148,37 +194,52 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
          |        case D.DA(x) => x
          |    }
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileC,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileC,
       s"""
          |pub def f(x: Bool): Bool = not x
          |
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     flix.compile().unsafeGet
   }
 
   test("Incremental.04") {
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |pub def f(x: Int32): Bool = x == 0
          |
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     expectError[UnexpectedArg](flix.check())
   }
 
   test("Incremental.05") {
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |pub def f(x: Int64, y: Int64): Bool = x == y
          |
-         |""".stripMargin, sctx)
-    flix.addSource(FileB,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileB,
       raw"""
            |def main(): Unit \ IO =
            |    println(f(1i64, 2i64));
            |    println(C.cd(1i64) |> C.cda)
-           |""".stripMargin, sctx)
-    flix.addSource(FileC,
+           |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Int64, b: Int64, y: a, z: a): a = if (f(x, b)) y else z
@@ -189,15 +250,21 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
          |    }
          |    pub def cdaf(x: a, y: a, d: D[a]): Bool
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileD,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileD,
       s"""
          |pub enum D[a] {
          |    case DA(a, a)
          |    case DB(a, a, a)
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileE,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileE,
       s"""
          |instance C[Int64] {
          |    pub def cd(x: Int64): D[Int64] = D.DB(x, x, x)
@@ -206,30 +273,42 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
          |        case D.DB(_, _, _) => false
          |    }
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileH,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileH,
       s"""
          |pub trait H[a] with C[a] {
          |    pub def cf(x: Int64, b: Int64, y: a, z: a): a = C.cf(x, b, y, z)
          |}
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     flix.compile().unsafeGet
   }
 
   test("Incremental.06") {
-    flix.addSource(FileA,
+    flix.addSource(
+      FileA,
       s"""
          |mod F {
          |    pub def f(x: Bool): Bool = not x
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileB,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileB,
       raw"""
            |def main(): Unit \ IO =
            |    println(F.f(true));
            |    println(C.cd(1i8) |> C.cda)
-           |""".stripMargin, sctx)
-    flix.addSource(FileC,
+           |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Bool, y: a, z: a): a = if (F.f(x) == x) y else z
@@ -242,46 +321,64 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
          |          case D.DA(x) => x
          |        }
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileD,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileD,
       s"""
          |mod DDD {
          |    pub enum D[a] {
          |        case DA(a)
          |    }
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileE,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileE,
       s"""
          |instance C[Int8] {}
-         |""".stripMargin, sctx)
-    flix.addSource(FileF,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileF,
       s"""
          |pub type alias L[a] = DDD.D[a]
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
 
     flix.compile().unsafeGet
   }
 
   test("Incremental.07") {
-    flix.addSource(FileC,
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Bool, y: a, z: a): a = if (f(x) == x) y else z
          |    pub def cd(x: a): L[a] = { x = x }
          |    pub def cda(l: L[a]): a = l#x
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileF,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileF,
       s"""
          |pub type alias L[a] = { x = a }
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
 
     flix.compile().unsafeGet
   }
 
   test("Incremental.08") {
-    flix.addSource(FileC,
+    flix.addSource(
+      FileC,
       s"""
          |pub trait C[a] {
          |    pub def cf(x: Bool, y: a, z: a): a = if (f(x) == x) y else z
@@ -295,11 +392,16 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
                       case D.DA(x) => x
          |        }
          |}
-         |""".stripMargin, sctx)
-    flix.addSource(FileG,
+         |""".stripMargin,
+      sctx
+    )
+    flix.addSource(
+      FileG,
       s"""
          |pub enum G[a](D[a])
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
 
     flix.compile().unsafeGet
   }
@@ -310,10 +412,13 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
     val file = dir.resolve("FileI.flix")
     Files.writeString(file, "pub def i(): Int32 = 1")
     flix.addFile(file, sctx)
-    flix.addSource(FileJ,
+    flix.addSource(
+      FileJ,
       s"""
          |def useI(): Int32 = i()
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     flix.compile().unsafeGet
 
     Files.writeString(file, "pub def notI(): Int32 = 1")
@@ -331,10 +436,13 @@ class TestIncremental extends AnyFunSuite with BeforeAndAfter with TestUtils {
     Files.writeString(file, "pub def i(): Int32 = 1")
     val unnormalized = dir.resolve("sub").resolve("..").resolve("FileI.flix")
     flix.addFile(unnormalized, sctx)
-    flix.addSource(FileJ,
+    flix.addSource(
+      FileJ,
       s"""
          |def useI(): Int32 = i()
-         |""".stripMargin, sctx)
+         |""".stripMargin,
+      sctx
+    )
     flix.compile().unsafeGet
 
     flix.remFile(unnormalized)

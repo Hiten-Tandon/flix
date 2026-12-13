@@ -33,6 +33,7 @@ object HtmlDocumentor {
     * The "Pseudo-name" of the root namespace displayed on the pages.
     */
   private val RootNS: String = "Prelude"
+
   /**
     * The "Pseudo-name" of the root namespace used for its file name.
     */
@@ -71,7 +72,7 @@ object HtmlDocumentor {
     "check" -> "check",
     "close" -> "close",
     "open" -> "menu",
-    "theme" -> "palette",
+    "theme" -> "palette"
   )
 
   /**
@@ -86,7 +87,7 @@ object HtmlDocumentor {
     "dark" -> "Dark",
     "book-rust" -> "Book Rust",
     "book-navy" -> "Book Navy",
-    "book-ayu" -> "Book Ayu",
+    "book-ayu" -> "Book Ayu"
   )
 
   /**
@@ -102,7 +103,7 @@ object HtmlDocumentor {
     "Noto+Sans",
     "Open+Sans:wght@400;700",
     "Oswald",
-    "Source+Code+Pro:wght@400;700",
+    "Source+Code+Pro:wght@400;700"
   )
 
   /**
@@ -138,7 +139,7 @@ object HtmlDocumentor {
     TypeConstructor.Str,
     TypeConstructor.Regex,
     TypeConstructor.Array,
-    TypeConstructor.Vector,
+    TypeConstructor.Vector
   )
 
   /**
@@ -248,15 +249,18 @@ object HtmlDocumentor {
       case Some(sym) => Some(escUrl(moduleFileName(sym)))
     }
 
-    def link(sym: Symbol): Option[String] = if (!documented.contains(sym)) None else sym match {
+    def link(sym: Symbol): Option[String] = if (!documented.contains(sym)) None
+    else sym match {
       case s: Symbol.TraitSym => Some(escUrl(traitFileName(s)))
       case s: Symbol.EffSym => Some(escUrl(effectFileName(s)))
       case s: Symbol.EnumSym => Some(escUrl(enumFileName(s)))
       case s: Symbol.StructSym => Some(escUrl(structFileName(s)))
-      case s: Symbol.DefnSym => Some(s"${escUrl(moduleFileName(Symbol.mkModuleSym(s.namespace)))}#def-${escUrl(s.name)}")
+      case s: Symbol.DefnSym =>
+        Some(s"${escUrl(moduleFileName(Symbol.mkModuleSym(s.namespace)))}#def-${escUrl(s.name)}")
       case s: Symbol.SigSym => Some(s"${escUrl(traitFileName(s.trt))}#sig-${escUrl(s.name)}")
       case s: Symbol.OpSym => Some(s"${escUrl(effectFileName(s.eff))}#op-${escUrl(s.name)}")
-      case s: Symbol.TypeAliasSym => Some(s"${escUrl(moduleFileName(Symbol.mkModuleSym(s.namespace)))}#ta-${escUrl(s.name)}")
+      case s: Symbol.TypeAliasSym =>
+        Some(s"${escUrl(moduleFileName(Symbol.mkModuleSym(s.namespace)))}#ta-${escUrl(s.name)}")
       case s: Symbol.AssocTypeSym => Some(escUrl(traitFileName(s.trt)))
       case s: Symbol.CaseSym => Some(s"${escUrl(enumFileName(s.enumSym))}#case-${escUrl(s.name)}")
       case s: Symbol.StructFieldSym => Some(s"${escUrl(structFileName(s.structSym))}#field-${escUrl(s.name)}")
@@ -447,7 +451,7 @@ object HtmlDocumentor {
         enums,
         structs,
         typeAliases,
-        defs,
+        defs
       )
     }
 
@@ -587,7 +591,7 @@ object HtmlDocumentor {
         enums.filter(e => e.decl.mod.isPublic && isFrom(origin, e.decl.sym.loc)).map(e => filterEnum(e)),
         structs.filter(s => s.decl.mod.isPublic && isFrom(origin, s.decl.sym.loc)).map(s => filterStruct(s)),
         typeAliases.filter(t => t.mod.isPublic && isFrom(origin, t.sym.loc)),
-        defs.filter(d => d.spec.mod.isPublic && isFrom(origin, d.sym.loc)),
+        defs.filter(d => d.spec.mod.isPublic && isFrom(origin, d.sym.loc))
       )
   }
 
@@ -608,7 +612,15 @@ object HtmlDocumentor {
     * i.e. this should be called before `pairModules`.
     */
   private def filterTrait(trt: Trait): Trait = trt match {
-    case Trait(TypedAst.Trait(doc, ann, mod, sym, tparam, superTraits, assocs, _, loc), signatures, defs, instances, subTraits, parent, _) =>
+    case Trait(
+          TypedAst.Trait(doc, ann, mod, sym, tparam, superTraits, assocs, _, loc),
+          signatures,
+          defs,
+          instances,
+          subTraits,
+          parent,
+          _
+        ) =>
       Trait(
         TypedAst.Trait(
           doc,
@@ -630,7 +642,6 @@ object HtmlDocumentor {
       )
   }
 
-
   /**
     * Returns an `Effect` corresponding to the given `eff`,
     * but with all items that shouldn't appear in the documentation removed.
@@ -644,7 +655,7 @@ object HtmlDocumentor {
         e,
         defaultHandler,
         parent,
-        None,
+        None
       )
   }
 
@@ -661,7 +672,7 @@ object HtmlDocumentor {
         e,
         instances,
         parent,
-        None,
+        None
       )
   }
 
@@ -678,7 +689,7 @@ object HtmlDocumentor {
         s,
         instances,
         parent,
-        None,
+        None
       )
   }
 
@@ -691,6 +702,7 @@ object HtmlDocumentor {
     * i.e. this should be called before `pairModules`.
     */
   private def filterEmpty(mod: Module): Module = {
+
     /**
       * Recursively walks the module tree removing empty modules.
       */
@@ -737,7 +749,7 @@ object HtmlDocumentor {
         Nil,
         Nil,
         Nil,
-        Nil,
+        Nil
       ))
   }
 
@@ -786,7 +798,7 @@ object HtmlDocumentor {
         pairedEnums,
         pairedStructs,
         typeAliases,
-        defs,
+        defs
       )
   }
 
@@ -815,37 +827,37 @@ object HtmlDocumentor {
         "Traits",
         "traits",
         sortedTraits,
-        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>"),
+        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>")
       )
       docSideBarSection(
         "Effects",
         "effects",
         sortedEffs,
-        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Enums",
         "enums",
         sortedEnums,
-        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Structs",
         "structs",
         sortedStructs,
-        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>"),
+        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>")
       )
       docSideBarSection(
         "Type Aliases",
         "type-aliases",
         sortedTypeAliases,
-        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>"),
+        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>")
       )
       docSideBarSection(
         "Definitions",
         "definitions",
         sortedDefs,
-        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>"),
+        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>")
       )
     }
 
@@ -898,49 +910,49 @@ object HtmlDocumentor {
         "Signatures",
         "signatures",
         sortedSigs,
-        (s: TypedAst.Sig) => sb.append(s"<a href='#sig-${escUrl(s.sym.name)}'>${esc(s.sym.name)}</a>"),
+        (s: TypedAst.Sig) => sb.append(s"<a href='#sig-${escUrl(s.sym.name)}'>${esc(s.sym.name)}</a>")
       )
       docSideBarSection(
         "Trait Definitions",
         "trait-defs",
         sortedTraitDefs,
-        (d: TypedAst.Sig) => sb.append(s"<a href='#sig-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>"),
+        (d: TypedAst.Sig) => sb.append(s"<a href='#sig-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>")
       )
       docSideBarSection(
         "Traits",
         "traits",
         sortedTraits,
-        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>"),
+        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>")
       )
       docSideBarSection(
         "Effects",
         "effects",
         sortedEffs,
-        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Enums",
         "enums",
         sortedEnums,
-        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Structs",
         "structs",
         sortedStructs,
-        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>"),
+        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>")
       )
       docSideBarSection(
         "Type Aliases",
         "type-aliases",
         sortedTypeAliases,
-        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>"),
+        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>")
       )
       docSideBarSection(
         "Module Definitions",
         "definitions",
         sortedModuleDefs,
-        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>"),
+        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>")
       )
     }
 
@@ -1013,43 +1025,44 @@ object HtmlDocumentor {
       docSideBarSection(
         "Operations",
         "operations",
-        sortedOps, (o: TypedAst.Op) => sb.append(s"<a href='#op-${escUrl(o.sym.name)}'>${esc(o.sym.name)}</a>")
+        sortedOps,
+        (o: TypedAst.Op) => sb.append(s"<a href='#op-${escUrl(o.sym.name)}'>${esc(o.sym.name)}</a>")
       )
       docSideBarSection(
         "Traits",
         "traits",
         sortedTraits,
-        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>"),
+        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>")
       )
       docSideBarSection(
         "Effects",
         "effects",
         sortedEffs,
-        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Enums",
         "enums",
         sortedEnums,
-        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Structs",
         "structs",
         sortedStructs,
-        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>"),
+        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>")
       )
       docSideBarSection(
         "Type Aliases",
         "type-aliases",
         sortedTypeAliases,
-        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>"),
+        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>")
       )
       docSideBarSection(
         "Definitions",
         "definitions",
         sortedModuleDefs,
-        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>"),
+        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>")
       )
     }
 
@@ -1114,37 +1127,37 @@ object HtmlDocumentor {
         "Traits",
         "traits",
         sortedTraits,
-        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>"),
+        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>")
       )
       docSideBarSection(
         "Effects",
         "effects",
         sortedEffs,
-        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Enums",
         "enums",
         sortedEnums,
-        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Structs",
         "structs",
         sortedStructs,
-        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>"),
+        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>")
       )
       docSideBarSection(
         "Type Aliases",
         "type-aliases",
         sortedTypeAliases,
-        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>"),
+        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>")
       )
       docSideBarSection(
         "Definitions",
         "definitions",
         sortedModuleDefs,
-        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>"),
+        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>")
       )
     }
 
@@ -1209,37 +1222,37 @@ object HtmlDocumentor {
         "Traits",
         "traits",
         sortedTraits,
-        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>"),
+        (t: Trait) => sb.append(s"<a href='${escUrl(t.fileName)}'>${esc(t.name)}</a>")
       )
       docSideBarSection(
         "Effects",
         "effects",
         sortedEffs,
-        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Effect) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Enums",
         "enums",
         sortedEnums,
-        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>"),
+        (e: Enum) => sb.append(s"<a href='${escUrl(e.fileName)}'>${esc(e.name)}</a>")
       )
       docSideBarSection(
         "Structs",
         "structs",
         sortedStructs,
-        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>"),
+        (s: Struct) => sb.append(s"<a href='${escUrl(s.fileName)}'>${esc(s.name)}</a>")
       )
       docSideBarSection(
         "Type Aliases",
         "type-aliases",
         sortedTypeAliases,
-        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>"),
+        (t: TypedAst.TypeAlias) => sb.append(s"<a href='#ta-${escUrl(t.sym.name)}'>${esc(t.sym.name)}</a>")
       )
       docSideBarSection(
         "Definitions",
         "definitions",
         sortedModuleDefs,
-        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>"),
+        (d: TypedAst.Def) => sb.append(s"<a href='#def-${escUrl(d.sym.name)}'>${esc(d.sym.name)}</a>")
       )
     }
 
@@ -1409,7 +1422,9 @@ object HtmlDocumentor {
     *
     * The result will be appended to the given `StringBuilder`, `sb`.
     */
-  private def docSideBar(parent: Option[Symbol.ModuleSym], name: String)(docContents: () => Unit)(implicit sb: StringBuilder): Unit = {
+  private def docSideBar(parent: Option[Symbol.ModuleSym], name: String)(docContents: () => Unit)(implicit
+    sb: StringBuilder
+  ): Unit = {
     sb.append("<nav aria-label='Sidebar navigation'>")
     // The name of the item heads the sidebar, as the `h2` that the section `h3`s below sit under
     // in the outline of the nav landmark, with a link to the parent module beneath it.
@@ -1456,7 +1471,9 @@ object HtmlDocumentor {
     * @param docElt   A function taking a single item from `group` and generating the corresponding HTML string.
     *                 Note that they will each be wrapped in an `<li>` tag.
     */
-  private def docSideBarSection[T](name: String, cssClass: String, group: List[T], docElt: T => Unit)(implicit sb: StringBuilder): Unit = {
+  private def docSideBarSection[T](name: String, cssClass: String, group: List[T], docElt: T => Unit)(implicit
+    sb: StringBuilder
+  ): Unit = {
     if (group.isEmpty) {
       return
     }
@@ -1529,7 +1546,9 @@ object HtmlDocumentor {
     * @param group  The list of items in the section, in the order that they should appear.
     * @param getDoc A function returning the documentation comment of an item.
     */
-  private def docSummarySection[T <: Item](name: String, group: List[T], getDoc: T => Doc)(implicit sb: StringBuilder): Unit = {
+  private def docSummarySection[T <: Item](name: String, group: List[T], getDoc: T => Doc)(implicit
+    sb: StringBuilder
+  ): Unit = {
     if (group.isEmpty) {
       return
     }
@@ -1626,7 +1645,10 @@ object HtmlDocumentor {
     *
     * The result will be appended to the given `StringBuilder`, `sb`.
     */
-  private def docSpec(sym: QualifiedSym, spec: TypedAst.Spec, loc: SourceLocation, linkId: Option[String])(implicit links: Links, sb: StringBuilder): Unit = {
+  private def docSpec(sym: QualifiedSym, spec: TypedAst.Spec, loc: SourceLocation, linkId: Option[String])(implicit
+    links: Links,
+    sb: StringBuilder
+  ): Unit = {
     val sc = spec.declaredScheme
     docAnnotations(spec.ann)
     sb.append("<div class='decl'>")
@@ -1652,11 +1674,12 @@ object HtmlDocumentor {
     *
     * The result will be appended to the given `StringBuilder`, `sb`.
     */
-  private def docClause(cls: String, clause: Option[RichText])(implicit links: Links, sb: StringBuilder): Unit = clause.foreach { c =>
-    sb.append(s" <span class='clause $cls'>")
-    docRichText(c)
-    sb.append("</span>")
-  }
+  private def docClause(cls: String, clause: Option[RichText])(implicit links: Links, sb: StringBuilder): Unit =
+    clause.foreach { c =>
+      sb.append(s" <span class='clause $cls'>")
+      docRichText(c)
+      sb.append("</span>")
+    }
 
   /**
     * Documents the given associated type of a trait.
@@ -1749,7 +1772,10 @@ object HtmlDocumentor {
     *
     * If `instances` is empty, nothing will be generated.
     */
-  private def docPrimitiveInstances(instances: List[TypedAst.Instance])(implicit links: Links, sb: StringBuilder): Unit = {
+  private def docPrimitiveInstances(instances: List[TypedAst.Instance])(implicit
+    links: Links,
+    sb: StringBuilder
+  ): Unit = {
     if (instances.isEmpty) {
       return
     }
@@ -2106,14 +2132,15 @@ object HtmlDocumentor {
     * `align-left`, `align-center`, or `align-right` class, which the stylesheet maps to `text-align`.
     */
   private object TableCellAlignment extends AttributeProvider {
-    override def setAttributes(node: Node, tagName: String, attributes: java.util.Map[String, String]): Unit = node match {
-      case _: TableCell =>
-        val align = attributes.remove("align")
-        if (align != null) {
-          attributes.put("class", s"align-$align")
-        }
-      case _ => ()
-    }
+    override def setAttributes(node: Node, tagName: String, attributes: java.util.Map[String, String]): Unit =
+      node match {
+        case _: TableCell =>
+          val align = attributes.remove("align")
+          if (align != null) {
+            attributes.put("class", s"align-$align")
+          }
+        case _ => ()
+      }
   }
 
   /**
@@ -2275,6 +2302,7 @@ object HtmlDocumentor {
     * An item is a unit that is typically output to its own HTML file.
     */
   sealed trait Item {
+
     /** The shortest name of the item, e.g. 'StdOut' */
     def name: String
 
@@ -2291,17 +2319,19 @@ object HtmlDocumentor {
     * The `instances` are those of the built-in type that the module is the module of, e.g. of
     * `Int32` for the module `Int32`. Every other module has none.
     */
-  case class Module(sym: Symbol.ModuleSym,
-                    doc: Doc,
-                    instances: List[TypedAst.Instance],
-                    parent: Option[Symbol.ModuleSym],
-                    submodules: List[Module],
-                    traits: List[Trait],
-                    effects: List[Effect],
-                    enums: List[Enum],
-                    structs: List[Struct],
-                    typeAliases: List[TypedAst.TypeAlias],
-                    defs: List[TypedAst.Def]) extends Item {
+  case class Module(
+    sym: Symbol.ModuleSym,
+    doc: Doc,
+    instances: List[TypedAst.Instance],
+    parent: Option[Symbol.ModuleSym],
+    submodules: List[Module],
+    traits: List[Trait],
+    effects: List[Effect],
+    enums: List[Enum],
+    structs: List[Struct],
+    typeAliases: List[TypedAst.TypeAlias],
+    defs: List[TypedAst.Def]
+  ) extends Item {
     override def name: String = moduleName(this.sym)
 
     override def qualifiedName: String = moduleQualifiedName(this.sym)
@@ -2314,13 +2344,15 @@ object HtmlDocumentor {
     *
     * The `subTraits` are the traits that extend the trait directly, documented or not.
     */
-  case class Trait(decl: TypedAst.Trait,
-                   signatures: List[TypedAst.Sig],
-                   defs: List[TypedAst.Sig],
-                   instances: List[TypedAst.Instance],
-                   subTraits: List[Symbol.TraitSym],
-                   parent: Symbol.ModuleSym,
-                   companionMod: Option[Module]) extends Item {
+  case class Trait(
+    decl: TypedAst.Trait,
+    signatures: List[TypedAst.Sig],
+    defs: List[TypedAst.Sig],
+    instances: List[TypedAst.Instance],
+    subTraits: List[Symbol.TraitSym],
+    parent: Symbol.ModuleSym,
+    companionMod: Option[Module]
+  ) extends Item {
     override def name: String = traitName(this.decl.sym)
 
     override def qualifiedName: String = traitQualifiedName(this.decl.sym)
@@ -2331,10 +2363,12 @@ object HtmlDocumentor {
   /**
     * A representation of an effect that's easier to work with while generating documentation.
     */
-  case class Effect(decl: TypedAst.Effect,
-                    defaultHandler: Option[Symbol.DefnSym],
-                    parent: Symbol.ModuleSym,
-                    companionMod: Option[Module]) extends Item {
+  case class Effect(
+    decl: TypedAst.Effect,
+    defaultHandler: Option[Symbol.DefnSym],
+    parent: Symbol.ModuleSym,
+    companionMod: Option[Module]
+  ) extends Item {
     override def name: String = effectName(this.decl.sym)
 
     override def qualifiedName: String = effectQualifiedName(this.decl.sym)
@@ -2345,10 +2379,12 @@ object HtmlDocumentor {
   /**
     * A representation of an enum that's easier to work with while generating documentation.
     */
-  case class Enum(decl: TypedAst.Enum,
-                  instances: List[TypedAst.Instance],
-                  parent: Symbol.ModuleSym,
-                  companionMod: Option[Module]) extends Item {
+  case class Enum(
+    decl: TypedAst.Enum,
+    instances: List[TypedAst.Instance],
+    parent: Symbol.ModuleSym,
+    companionMod: Option[Module]
+  ) extends Item {
     override def name: String = enumName(this.decl.sym)
 
     override def qualifiedName: String = enumQualifiedName(this.decl.sym)
@@ -2359,10 +2395,12 @@ object HtmlDocumentor {
   /**
     * A representation of a struct that's easier to work with while generating documentation.
     */
-  case class Struct(decl: TypedAst.Struct,
-                    instances: List[TypedAst.Instance],
-                    parent: Symbol.ModuleSym,
-                    companionMod: Option[Module]) extends Item {
+  case class Struct(
+    decl: TypedAst.Struct,
+    instances: List[TypedAst.Instance],
+    parent: Symbol.ModuleSym,
+    companionMod: Option[Module]
+  ) extends Item {
     override def name: String = structName(this.decl.sym)
 
     override def qualifiedName: String = structQualifiedName(this.decl.sym)

@@ -140,15 +140,23 @@ object SimpleType {
       case Int32 => Int32
       case Int64 => Int64
       case Void | AnyType | Unit | BigDecimal | BigInt | String | Regex | Region | Array(_) |
-           Lazy(_) | Tuple(_) | Enum(_, _) | Struct(_, _) | Arrow(_, _) | RecordEmpty |
-           RecordExtend(_, _, _) | ExtensibleEmpty | ExtensibleExtend(_, _, _) | Native(_) | Null =>
+          Lazy(_) | Tuple(_) | Enum(_, _) | Struct(_, _) | Arrow(_, _) | RecordEmpty |
+          RecordExtend(_, _, _) | ExtensibleEmpty | ExtensibleExtend(_, _, _) | Native(_) | Null =>
         SimpleType.Object
     }
   }
 
   /** All the erased JVM types. */
   val ErasedTypes: Set[SimpleType] = Set(
-    Bool, Char, Float32, Float64, Int8, Int16, Int32, Int64, SimpleType.Object
+    Bool,
+    Char,
+    Float32,
+    Float64,
+    Int8,
+    Int16,
+    Int32,
+    Int64,
+    SimpleType.Object
   )
 
   /**

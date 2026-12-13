@@ -14,6 +14,7 @@ import ca.uwaterloo.flix.language.ast.shared.SymUse.*
 import ca.uwaterloo.flix.language.ast.{SourceLocation, Type}
 
 object Visitor {
+
   /**
     * Visits the root AST node and recursively visits
     * all children that are accepted by the acceptor,
@@ -507,7 +508,6 @@ object Visitor {
         asEff.foreach(visitType)
         visitExpr(exp)
 
-
       case Expr.TryCatch(exp, rules, _, _, _) =>
         visitExpr(exp)
         rules.foreach(visitCatchRule)
@@ -939,7 +939,6 @@ object Visitor {
     if (!afterStart) {
       return false
     }
-
 
     val beforeEnd = pos.line < loc.endLine ||
       (pos.line == loc.endLine && pos.character < loc.endCol)

@@ -96,12 +96,12 @@ mod Test.Dec.AssocEff {
         def println(s: String): Unit
     }
 
-    pub def serveDessert(): Unit \ {Console} = region rc {
+    pub def serveDessert(): Unit \ { Console } = region rc {
         let fruits = List#{"Apple", "Peach", "Mango"};
         let creams = MutList.empty(rc);
         MutList.push("Caramel", creams);
         MutList.push("Vanilla", creams);
-        foreach(fruit <- fruits; cream <- creams)
+        foreach (fruit <- fruits; cream <- creams)
             Console.println("${fruit} topped with ${cream}")
     }
 
@@ -125,7 +125,7 @@ mod Test.Dec.AssocEff {
         pub def iterator(rc: Region[r], x: LoudInt32): Iterator[Int32, Read[r] + Write[r] + Console, r] \ Console + Write[r] = {
             let LoudInt32.LoudInt32(i) = x;
             Console.println("${i}!");
-            Iterator.singleton(rc, i) |> Iterator.map(y -> {Console.println("${y}!"); y})
+            Iterator.singleton(rc, i) |> Iterator.map(y -> { Console.println("${y}!"); y })
         }
     }
 
@@ -136,7 +136,6 @@ mod Test.Dec.AssocEff {
             // this is needed because the nested Aef isn't actually executed when we flatMap
             let _ = (checked_ecast(123): _ \ DeepIterable.Aef[a]);
             List.iterator(rc, x) |> Iterator.flatMap(DeepIterable.iterator(rc))
-
         }
     }
 
@@ -164,7 +163,6 @@ mod Test.Dec.AssocEff {
         let l2 = Iterator.toList(it);
         assertEq(expected = l1, l2)
     }
-
 
     /////////////
     // Logging //
@@ -206,7 +204,6 @@ mod Test.Dec.AssocEff {
         let logger = PrintLogger.PrintLogger;
         Logger.log("Hello, world!", logger)
     }
-
 
     enum TimestampedConsoleLogger {
         case TimestampedConsoleLogger

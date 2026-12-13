@@ -5,7 +5,7 @@ struct S[r] {
 mod Test.Dec.Struct {
     pub struct Empty[r] {}
 
-    pub struct ShortEmpty[r]
+    pub struct ShortEmpty [r]
 
     pub struct Singleton[r] {
         singletonfield: Int32
@@ -13,29 +13,29 @@ mod Test.Dec.Struct {
 
     pub struct Poly[a, r] {
         zero: Int32,
-        one: a
+        one:  a
     }
 
     pub struct PolyMulti[a, b, r] {
         polymulti_zero: Int32,
         polymulti_oneA: a,
         polymulti_oneB: b,
-        polymulti_two: Map[a, b]
+        polymulti_two:  Map[a, b]
     }
 
     pub struct Recursive[r] {
-        base: Int32,
+        base:    Int32,
         recurse: Recursive[r]
     }
 
     pub struct PolyRecursive[a, r] {
-        poly_base: a,
+        poly_base:    a,
         poly_recurse: PolyRecursive[a, r]
     }
 
     pub struct BinaryTree[t, r] {
-        l: Option[BinaryTree[t, r]],
-        r: Option[BinaryTree[t, r]],
+        l:     Option[BinaryTree[t, r]],
+        r:     Option[BinaryTree[t, r]],
         value: t
     }
 }

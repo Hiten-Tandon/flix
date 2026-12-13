@@ -12,6 +12,7 @@ package ca.uwaterloo.flix.language.ast.shared
 sealed trait Decreasing
 
 object Decreasing {
+
   /**
     * The parameter is not observed as structurally decreasing.
     */

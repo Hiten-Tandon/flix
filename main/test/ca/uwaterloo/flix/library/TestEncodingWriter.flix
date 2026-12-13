@@ -1,5 +1,5 @@
 mod TestEncodingWriter {
-    use Assert.{assertEq};
+    use Assert.{assertEq}
     use LimitedTestWriter.mkLimitedEncodingWriter
     use TestWriter.mkEncodingWriter
 
@@ -23,10 +23,10 @@ mod TestEncodingWriter {
             EncodingWriter.wrap(utf8, testWriter)
 
         pub def fromMutList(stream: MutList[t, r]): TestWriter[t, r] =
-            TestWriter({ stream = stream })
+            TestWriter({stream = stream})
 
         pub def write(buffer: Array[t, rc], writer: TestWriter[t, r]): Result[IoError, Int32] \ Read[r] + Read[rc] + Write[r] =
-            let TestWriter({ stream }) = writer;
+            let TestWriter({stream}) = writer;
             let bufferSize = Array.size(buffer);
             stream |> MutList.pushAll(buffer |> Array.toList);
             Ok(bufferSize)
@@ -53,10 +53,10 @@ mod TestEncodingWriter {
             EncodingWriter.wrap(utf8, testWriter)
 
         pub def fromMutList(stream: Array[t, r]): LimitedTestWriter[t, r] =
-            LimitedTestWriter({ stream = stream })
+            LimitedTestWriter({stream = stream})
 
         pub def write(buffer: Array[t, rc], writer: LimitedTestWriter[t, r]): Result[IoError, Int32] \ Read[rc] + Write[r] =
-            let LimitedTestWriter({ stream }) = writer;
+            let LimitedTestWriter({stream}) = writer;
             let bufferSize = Array.size(buffer);
             let streamSize = Array.size(stream);
             let bytesToWrite = Int32.min(bufferSize, streamSize);
@@ -70,7 +70,6 @@ mod TestEncodingWriter {
             Ok(bytesToWrite)
 
     }
-
 
     @Test
     def write01(): Unit \ Assert + IO = region rc {

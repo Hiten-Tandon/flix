@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Unit {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -46,7 +46,7 @@ mod Test.Eff.Poly.Unit {
             State.put(());
             State.get()
         } with handler State {
-            def get(k) = k(())
+            def get(k)     = k(())
             def put(x, _k) = if (x == ()) () else ()
         };
         assertEq(expected = (), result)
@@ -57,7 +57,7 @@ mod Test.Eff.Poly.Unit {
             State.put(());
             State.get()
         } with handler State {
-            def get(k) = k(())
+            def get(k)    = k(())
             def put(x, k) = if (x == ()) k(()) else ()
         };
         assertEq(expected = (), result)
@@ -137,9 +137,12 @@ mod Test.Eff.Poly.Unit {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(()) with handler AskTell {
             def askTell(x, k) =
-                if (x == ()) k(())
-                else if (x == ()) k(())
-                else k(())
+                if (x == ())
+                    k(())
+                else if (x == ())
+                    k(())
+                else
+                    k(())
         };
         assertEq(expected = (), result)
 
@@ -157,8 +160,9 @@ mod Test.Eff.Poly.Unit {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth((), "before") with handler AskTell {
             def askTell(x, k) = if (x == ()) k(()) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                               with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = ((), "after"), result)

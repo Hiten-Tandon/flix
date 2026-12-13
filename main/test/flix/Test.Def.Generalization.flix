@@ -111,35 +111,35 @@ mod Test.Def.Generalization {
     def testFun18(): (Unit -> b \ IO) -> b \ IO = f -> f()
 
     @CompileTest
-    def testFun19(): (Unit -> b \ {e1, e2, e3}) -> b \ {e3, e2, e1} = f -> f()
+    def testFun19(): (Unit -> b \ { e1, e2, e3 }) -> b \ { e3, e2, e1 } = f -> f()
 
     ////////////////////////////////////////////////////////////////////////////////
     // Records
     ////////////////////////////////////////////////////////////////////////////////
 
     @CompileTest
-    def testRecord01(): { f = a } -> { f = a } = x -> x
+    def testRecord01(): {f = a} -> {f = a} = x -> x
 
     @CompileTest
-    def testRecord02(): { f = a | r } -> { f = a | r } = x -> x
+    def testRecord02(): {f = a | r} -> {f = a | r} = x -> x
 
     @CompileTest
-    def testRecord03(): { | r } -> { x = Int32 | r } = r -> { +x = 21 | r }
+    def testRecord03(): { | r} -> {x = Int32 | r} = r -> {+x = 21 | r}
 
     @CompileTest
-    def testRecord04(): { x = Int32 | r } -> { | r } = r -> { -x | r }
+    def testRecord04(): {x = Int32 | r} -> { | r} = r -> {-x | r}
 
     @CompileTest
-    def testRecord05(): { x = Int32 | r } -> { x = Int32 | r } = r -> { x = 21 | r }
+    def testRecord05(): {x = Int32 | r} -> {x = Int32 | r} = r -> {x = 21 | r}
 
     @CompileTest
-    def testRecord06(): { | } -> { x = Int32 } = r -> { +x = 21 | r }
+    def testRecord06(): { | } -> {x = Int32} = r -> {+x = 21 | r}
 
     @CompileTest
-    def testRecord07(): { x = Int32 } -> { | } = r -> { -x | r }
+    def testRecord07(): {x = Int32} -> { | } = r -> {-x | r}
 
     @CompileTest
-    def testRecord08(): { x = Int32 } -> { x = Int32 } = r -> { x = 21 | r }
+    def testRecord08(): {x = Int32} -> {x = Int32} = r -> {x = 21 | r}
 
     ////////////////////////////////////////////////////////////////////////////////
     // Schemas

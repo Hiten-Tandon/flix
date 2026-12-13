@@ -1,6 +1,6 @@
 mod Test.DefaultHandler.Poly {
 
-    eff Emit[t] {
+    eff Emit [t] {
         def emit(x: t): Unit
     }
 
@@ -56,7 +56,7 @@ mod Test.DefaultHandler.Poly {
     def testEmitString(): Unit \ Emit[String] =
         Emit.emit("hello")
 
-    eff Echo[t] {
+    eff Echo [t] {
         def echo(x: t): t
     }
 
@@ -122,7 +122,7 @@ mod Test.DefaultHandler.Poly {
         Assert.assertEq(expected = "hello", Echo.echo("hello"))
     }
 
-    eff Pair[a, b] {
+    eff Pair [a, b] {
         def first(x: a, y: b): a
     }
 

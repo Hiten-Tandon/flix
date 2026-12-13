@@ -1,6 +1,6 @@
 mod Test.Handler.SpawnContinuation {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     /// Tests that a captured continuation can be safely *moved* to another
     /// thread and *re-executed* there.

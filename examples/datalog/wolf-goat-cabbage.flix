@@ -33,16 +33,16 @@ def main(): Unit \ IO =
         Travel("east", "west").
 
         // The farmer crosses alone: from `f` to `f2`; `w`, `g`, and `c` stay put.
-        Step(f, w, g, c, "nothing", f2, w,  g,  c ) :- Travel(f, f2), Bank(w), Bank(g), Bank(c).
+        Step(f, w, g, c, "nothing", f2, w, g, c) :- Travel(f, f2), Bank(w), Bank(g), Bank(c).
 
         // The farmer crosses with the wolf: both go from `f` to `f2`; `g` and `c` stay put.
-        Step(f, f, g, c, "wolf",    f2, f2, g,  c ) :- Travel(f, f2), Bank(g), Bank(c).
+        Step(f, f, g, c, "wolf", f2, f2, g, c) :- Travel(f, f2), Bank(g), Bank(c).
 
         // The farmer crosses with the goat: both go from `f` to `f2`; `w` and `c` stay put.
-        Step(f, w, f, c, "goat",    f2, w,  f2, c ) :- Travel(f, f2), Bank(w), Bank(c).
+        Step(f, w, f, c, "goat", f2, w, f2, c) :- Travel(f, f2), Bank(w), Bank(c).
 
         // The farmer crosses with the cabbage: both go from `f` to `f2`; `w` and `g` stay put.
-        Step(f, w, g, f, "cabbage", f2, w,  g,  f2) :- Travel(f, f2), Bank(w), Bank(g).
+        Step(f, w, g, f, "cabbage", f2, w, g, f2) :- Travel(f, f2), Bank(w), Bank(g).
 
         // The goat is eaten if it is left with the wolf: both are on bank `x`
         // and the farmer is on the opposite bank.

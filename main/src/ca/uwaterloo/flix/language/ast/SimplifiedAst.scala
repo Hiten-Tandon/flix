@@ -19,24 +19,56 @@ object SimplifiedAst {
 
   val empty: Root = Root(Map.empty, Map.empty, Map.empty, Map.empty, None, Set.empty, Map.empty)
 
-  case class Root(defs: Map[Symbol.DefnSym, Def],
-                  enums: Map[Symbol.EnumSym, Enum],
-                  structs: Map[Symbol.StructSym, Struct],
-                  effects: Map[Symbol.EffSym, Effect],
-                  mainEntryPoint: Option[Symbol.DefnSym],
-                  entryPoints: Set[Symbol.DefnSym],
-                  sources: Map[Source, SourceLocation])
+  case class Root(
+    defs: Map[Symbol.DefnSym, Def],
+    enums: Map[Symbol.EnumSym, Enum],
+    structs: Map[Symbol.StructSym, Struct],
+    effects: Map[Symbol.EffSym, Effect],
+    mainEntryPoint: Option[Symbol.DefnSym],
+    entryPoints: Set[Symbol.DefnSym],
+    sources: Map[Source, SourceLocation]
+  )
 
-  case class Def(ann: Annotations, mod: Modifiers, sym: Symbol.DefnSym, fparams: List[FormalParam], exp: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation)
+  case class Def(
+    ann: Annotations,
+    mod: Modifiers,
+    sym: Symbol.DefnSym,
+    fparams: List[FormalParam],
+    exp: Expr,
+    tpe: SimpleType,
+    purity: Purity,
+    loc: SourceLocation
+  )
 
-  case class Enum(ann: Annotations, mod: Modifiers, sym: Symbol.EnumSym, tparams: List[TypeParam], cases: Map[Symbol.CaseSym, Case], loc: SourceLocation)
+  case class Enum(
+    ann: Annotations,
+    mod: Modifiers,
+    sym: Symbol.EnumSym,
+    tparams: List[TypeParam],
+    cases: Map[Symbol.CaseSym, Case],
+    loc: SourceLocation
+  )
 
-  case class Struct(ann: Annotations, mod: Modifiers, sym: Symbol.StructSym, tparams: List[TypeParam], fields: List[StructField], loc: SourceLocation)
+  case class Struct(
+    ann: Annotations,
+    mod: Modifiers,
+    sym: Symbol.StructSym,
+    tparams: List[TypeParam],
+    fields: List[StructField],
+    loc: SourceLocation
+  )
 
   case class Effect(ann: Annotations, mod: Modifiers, sym: Symbol.EffSym, ops: List[Op], loc: SourceLocation)
 
-  case class Op(sym: Symbol.OpSym, ann: Annotations, mod: Modifiers, fparams: List[FormalParam], tpe: SimpleType, purity: Purity, loc: SourceLocation)
-
+  case class Op(
+    sym: Symbol.OpSym,
+    ann: Annotations,
+    mod: Modifiers,
+    fparams: List[FormalParam],
+    tpe: SimpleType,
+    purity: Purity,
+    loc: SourceLocation
+  )
 
   sealed trait Expr {
     def tpe: SimpleType
@@ -61,41 +93,92 @@ object SimplifiedAst {
     }
 
     @IntroducedBy(ClosureConv.getClass)
-    case class LambdaClosure(cparams: List[FormalParam], fparams: List[FormalParam], freeVars: List[FreeVar], exp: Expr, tpe: SimpleType, loc: SourceLocation) extends Expr {
+    case class LambdaClosure(
+      cparams: List[FormalParam],
+      fparams: List[FormalParam],
+      freeVars: List[FreeVar],
+      exp: Expr,
+      tpe: SimpleType,
+      loc: SourceLocation
+    ) extends Expr {
       def purity: Purity = Pure
     }
 
-    case class ApplyAtomic(op: AtomicOp, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class ApplyAtomic(op: AtomicOp, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
     case class ApplyClo(exp1: Expr, exp2: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
 
-    case class ApplyDef(sym: Symbol.DefnSym, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class ApplyDef(sym: Symbol.DefnSym, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
-    case class ApplyLocalDef(sym: Symbol.VarSym, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class ApplyLocalDef(sym: Symbol.VarSym, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
-    case class ApplyOp(sym: Symbol.OpSym, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class ApplyOp(sym: Symbol.OpSym, exps: List[Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
-    case class IfThenElse(exp1: Expr, exp2: Expr, exp3: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class IfThenElse(exp1: Expr, exp2: Expr, exp3: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
     case class Stm(exps: List[Expr], exp: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
 
-    case class Branch(exp: Expr, branches: Map[Symbol.LabelSym, Expr], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class Branch(
+      exp: Expr,
+      branches: Map[Symbol.LabelSym, Expr],
+      tpe: SimpleType,
+      purity: Purity,
+      loc: SourceLocation
+    ) extends Expr
 
     case class JumpTo(sym: Symbol.LabelSym, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
 
-    case class Switch(exp: Expr, enumSym: Symbol.EnumSym, cases: List[(Symbol.CaseSym, Expr)], defaultExp: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class Switch(
+      exp: Expr,
+      enumSym: Symbol.EnumSym,
+      cases: List[(Symbol.CaseSym, Expr)],
+      defaultExp: Expr,
+      tpe: SimpleType,
+      purity: Purity,
+      loc: SourceLocation
+    ) extends Expr
 
-    case class Let(sym: Symbol.VarSym, exp1: Expr, exp2: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class Let(sym: Symbol.VarSym, exp1: Expr, exp2: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
-    case class LocalDef(sym: Symbol.VarSym, fparams: List[FormalParam], exp1: Expr, exp2: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class LocalDef(
+      sym: Symbol.VarSym,
+      fparams: List[FormalParam],
+      exp1: Expr,
+      exp2: Expr,
+      tpe: SimpleType,
+      purity: Purity,
+      loc: SourceLocation
+    ) extends Expr
 
     case class Region(sym: Symbol.VarSym, exp: Expr, tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
 
-    case class TryCatch(exp: Expr, rules: List[CatchRule], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class TryCatch(exp: Expr, rules: List[CatchRule], tpe: SimpleType, purity: Purity, loc: SourceLocation)
+        extends Expr
 
-    case class RunWith(exp: Expr, effUse: EffSymUse, rules: List[HandlerRule], tpe: SimpleType, purity: Purity, loc: SourceLocation) extends Expr
+    case class RunWith(
+      exp: Expr,
+      effUse: EffSymUse,
+      rules: List[HandlerRule],
+      tpe: SimpleType,
+      purity: Purity,
+      loc: SourceLocation
+    ) extends Expr
 
-    case class NewObject(sym: Symbol.AnonClassSym, clazz: JClass, tpe: SimpleType, purity: Purity, constructors: List[JvmConstructor], methods: List[JvmMethod], loc: SourceLocation) extends Expr
+    case class NewObject(
+      sym: Symbol.AnonClassSym,
+      clazz: JClass,
+      tpe: SimpleType,
+      purity: Purity,
+      constructors: List[JvmConstructor],
+      methods: List[JvmMethod],
+      loc: SourceLocation
+    ) extends Expr
 
   }
 
@@ -107,7 +190,16 @@ object SimplifiedAst {
 
   case class JvmConstructor(exp: Expr, retTpe: SimpleType, purity: Purity, loc: SourceLocation)
 
-  case class JvmMethod(ann: List[JvmAnnotation], ident: Name.Ident, fparams: List[FormalParam], exp: Expr, retTpe: SimpleType, purity: Purity, javaSig: Option[JMethod], loc: SourceLocation)
+  case class JvmMethod(
+    ann: List[JvmAnnotation],
+    ident: Name.Ident,
+    fparams: List[FormalParam],
+    exp: Expr,
+    retTpe: SimpleType,
+    purity: Purity,
+    javaSig: Option[JMethod],
+    loc: SourceLocation
+  )
 
   case class CatchRule(sym: Symbol.VarSym, clazz: ClassDesc, exp: Expr)
 

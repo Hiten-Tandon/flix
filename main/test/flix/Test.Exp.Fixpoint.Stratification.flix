@@ -1,6 +1,6 @@
 mod Test.Exp.Fixpoint.Stratification {
 
-    use Assert.assertEq;
+    use Assert.assertEq
 
     @Test
     def testStratification01(): Unit \ Assert = {
@@ -15,7 +15,6 @@ mod Test.Exp.Fixpoint.Stratification {
         assertEq(expected = Vector#{1}, query mm select (x) from B1(x));
         assertEq(expected = Vector#{1}, query mm select (x) from C1(x));
         assertEq(expected = Vector#{1}, query mm select (x) from D1(x))
-
     }
 
     @Test

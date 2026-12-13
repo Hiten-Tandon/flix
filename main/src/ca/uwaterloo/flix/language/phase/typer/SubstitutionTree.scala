@@ -20,7 +20,7 @@ import ca.uwaterloo.flix.util.collection.{ListOps, MapOps}
   * @param root     the substitutions at the top level
   * @param branches a map from region variables to the substitutions for those regions
   */
-class SubstitutionTree private(val root: Substitution, val branches: Map[Symbol.RegionSym, SubstitutionTree]) {
+class SubstitutionTree private (val root: Substitution, val branches: Map[Symbol.RegionSym, SubstitutionTree]) {
 
   def isEmpty: Boolean = root.isEmpty && branches.forall { case (_, tree) => tree.isEmpty }
 
@@ -37,14 +37,14 @@ class SubstitutionTree private(val root: Substitution, val branches: Map[Symbol.
     }
 
     constr match {
-      case eq@TypeConstraint.Equality(tpe1, tpe2, _) =>
+      case eq @ TypeConstraint.Equality(tpe1, tpe2, _) =>
         // Check whether the substitution has to be applied.
         val t1 = if (tpe1.typeVars.isEmpty) tpe1 else root(tpe1)
         val t2 = if (tpe2.typeVars.isEmpty) tpe2 else root(tpe2)
         // Performance: Reuse eq, if possible.
         eq.renew(t1, t2)
 
-      case sub@TypeConstraint.SubEff(eff1, eff2, _) =>
+      case sub @ TypeConstraint.SubEff(eff1, eff2, _) =>
         // Check whether the substitution has to be applied.
         val e1 = if (eff1.typeVars.isEmpty) eff1 else root(eff1)
         val e2 = if (eff2.typeVars.isEmpty) eff2 else root(eff2)
@@ -140,7 +140,8 @@ object SubstitutionTree {
   /**
     * Destructs the tree for pattern matching.
     */
-  def unapply(tree: SubstitutionTree): Option[(Substitution, Map[Symbol.RegionSym, SubstitutionTree])] = Some(tree.root, tree.branches)
+  def unapply(tree: SubstitutionTree): Option[(Substitution, Map[Symbol.RegionSym, SubstitutionTree])] =
+    Some(tree.root, tree.branches)
 
   /**
     * Creates a new substitution tree from the given root and branches.
@@ -156,7 +157,11 @@ object SubstitutionTree {
     *
     * Ensures the invariant holds: All substitutions in the root are present and applied in the branches.
     */
-  private def propogate(subst: Substitution, root: Substitution, branches: Map[Symbol.RegionSym, SubstitutionTree]): SubstitutionTree = {
+  private def propogate(
+    subst: Substitution,
+    root: Substitution,
+    branches: Map[Symbol.RegionSym, SubstitutionTree]
+  ): SubstitutionTree = {
     val newRoot = subst @@ root
     val newBranches = MapOps.mapValues(branches) {
       case SubstitutionTree(subRoot, subBranches) => propogate(newRoot, subRoot, subBranches)
@@ -172,7 +177,8 @@ object SubstitutionTree {
   /**
     * Returns a substitution tree mapping one key to one value.
     */
-  def singleton(key: Symbol.KindedTypeVarSym, value: Type): SubstitutionTree = new SubstitutionTree(Substitution.singleton(key, value), Map.empty)
+  def singleton(key: Symbol.KindedTypeVarSym, value: Type): SubstitutionTree =
+    new SubstitutionTree(Substitution.singleton(key, value), Map.empty)
 
   /**
     * Returns a substitution tree containing one branch.
@@ -192,4 +198,3 @@ object SubstitutionTree {
     }
   }
 }
-

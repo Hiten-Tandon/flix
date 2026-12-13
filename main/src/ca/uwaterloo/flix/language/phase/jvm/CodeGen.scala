@@ -13,11 +13,16 @@ import ca.uwaterloo.flix.language.ast.{BytecodeAst, SimpleType, SourceLocation}
 import ca.uwaterloo.flix.language.ast.JvmAst.*
 import ca.uwaterloo.flix.language.dbg.AstPrinter.DebugNoOp
 import ca.uwaterloo.flix.language.jvm.ClassDescs
-import ca.uwaterloo.flix.language.phase.jvm.classes.{GenAbstractArrow, GenArrow, GenCastError, GenEffectCall, GenExtTag, GenExtTagged, GenFlixError, GenFrame, GenFrames, GenFramesCons, GenFramesNil, GenHandler, GenHoleError, GenHost, GenLazy, GenMain, GenMatchError, GenNamespace, GenNullaryTag, GenRecord, GenRecordEmpty, GenRecordExtend, GenRegion, GenReifiedSourceLocation, GenResult, GenResumption, GenResumptionCons, GenResumptionNil, GenResumptionWrapper, GenStruct, GenSuspension, GenTag, GenTagged, GenThunk, GenTuple, GenUncaughtExceptionHandler, GenUnhandledEffectError, GenUnit, GenValue}
+import ca.uwaterloo.flix.language.phase.jvm.classes.{
+  GenAbstractArrow, GenArrow, GenCastError, GenEffectCall, GenExtTag, GenExtTagged, GenFlixError, GenFrame, GenFrames,
+  GenFramesCons, GenFramesNil, GenHandler, GenHoleError, GenHost, GenLazy, GenMain, GenMatchError, GenNamespace,
+  GenNullaryTag, GenRecord, GenRecordEmpty, GenRecordExtend, GenRegion, GenReifiedSourceLocation, GenResult,
+  GenResumption, GenResumptionCons, GenResumptionNil, GenResumptionWrapper, GenStruct, GenSuspension, GenTag, GenTagged,
+  GenThunk, GenTuple, GenUncaughtExceptionHandler, GenUnhandledEffectError, GenUnit, GenValue
+}
 import ca.uwaterloo.flix.util.{InternalCompilerException, ParOps}
 
 import java.lang.constant.ClassDesc
-
 
 object CodeGen {
 
@@ -35,7 +40,7 @@ object CodeGen {
       SimpleType.Arrow(List(SimpleType.Int64), SimpleType.Object), // by resumptionWrappers
       SimpleType.Arrow(List(SimpleType.Float32), SimpleType.Object), // by resumptionWrappers
       SimpleType.Arrow(List(SimpleType.Float64), SimpleType.Object), // by resumptionWrappers
-      SimpleType.Arrow(List(SimpleType.Object), SimpleType.Object), // by resumptionWrappers
+      SimpleType.Arrow(List(SimpleType.Object), SimpleType.Object) // by resumptionWrappers
     )
     val allTypes = root.types ++ requiredTypes
 
@@ -80,35 +85,36 @@ object CodeGen {
       () => TypeDescs.erasedTypes.map(GenResumptionWrapper.gen),
 
       // The fixed runtime classes. Each is a single class, so they share one thunk.
-      () => List(
-        GenTagged.gen(),
-        GenExtTagged.gen(),
-        GenRecord.gen(),
-        GenRecordEmpty.gen(),
-        GenUnit.gen(),
-        GenFlixError.gen(),
-        GenReifiedSourceLocation.gen(),
-        GenHoleError.gen(),
-        GenMatchError.gen(),
-        GenCastError.gen(),
-        GenUnhandledEffectError.gen(),
-        GenHost.gen(),
-        GenRegion.gen(),
-        GenUncaughtExceptionHandler.gen(),
-        GenResult.gen(),
-        GenValue.gen(),
-        GenFrame.gen(),
-        GenThunk.gen(),
-        GenSuspension.gen(),
-        GenFrames.gen(),
-        GenFramesCons.gen(),
-        GenFramesNil.gen(),
-        GenResumption.gen(),
-        GenResumptionCons.gen(),
-        GenResumptionNil.gen(),
-        GenHandler.gen(),
-        GenEffectCall.gen()
-      )
+      () =>
+        List(
+          GenTagged.gen(),
+          GenExtTagged.gen(),
+          GenRecord.gen(),
+          GenRecordEmpty.gen(),
+          GenUnit.gen(),
+          GenFlixError.gen(),
+          GenReifiedSourceLocation.gen(),
+          GenHoleError.gen(),
+          GenMatchError.gen(),
+          GenCastError.gen(),
+          GenUnhandledEffectError.gen(),
+          GenHost.gen(),
+          GenRegion.gen(),
+          GenUncaughtExceptionHandler.gen(),
+          GenResult.gen(),
+          GenValue.gen(),
+          GenFrame.gen(),
+          GenThunk.gen(),
+          GenSuspension.gen(),
+          GenFrames.gen(),
+          GenFramesCons.gen(),
+          GenFramesNil.gen(),
+          GenResumption.gen(),
+          GenResumptionCons.gen(),
+          GenResumptionNil.gen(),
+          GenHandler.gen(),
+          GenEffectCall.gen()
+        )
     )
 
     // A namespace class has one method per test of its namespace, which makes it far larger than
@@ -138,7 +144,7 @@ object CodeGen {
         val shim = GenNamespace.ShimMethod(defn.sym)
         defn.sym -> BytecodeAst.Test(shim.clazz, shim.name, defn.ann.isSkip)
     }.toMap
-    val main = root.mainEntryPoint.map{
+    val main = root.mainEntryPoint.map {
       case _ =>
         BytecodeAst.Def(GenMain.Desc, GenMain.MainMethod.name)
     }

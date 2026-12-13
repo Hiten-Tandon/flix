@@ -20,7 +20,10 @@ object Scheme {
   /**
     * Instantiate one of the variables in the scheme, adding new quantifiers as needed.
     */
-  def partiallyInstantiate(sc: Scheme, quantifier: Symbol.KindedTypeVarSym, value: Type, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): Scheme = sc match {
+  def partiallyInstantiate(sc: Scheme, quantifier: Symbol.KindedTypeVarSym, value: Type, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): Scheme = sc match {
     case Scheme(quantifiers, tconstrs, econstrs, base) =>
       if (!quantifiers.contains(quantifier)) {
         throw InternalCompilerException("Quantifier not in scheme.", loc)
@@ -35,7 +38,10 @@ object Scheme {
   /**
     * Instantiates the given type scheme `sc` by replacing all quantified variables with fresh type variables.
     */
-  def instantiate(sc: Scheme, loc: SourceLocation)(implicit scope: RegionScope, flix: Flix): (List[TraitConstraint], List[EqualityConstraint], Type, Map[Symbol.KindedTypeVarSym, Type.Var]) = {
+  def instantiate(sc: Scheme, loc: SourceLocation)(implicit
+    scope: RegionScope,
+    flix: Flix
+  ): (List[TraitConstraint], List[EqualityConstraint], Type, Map[Symbol.KindedTypeVarSym, Type.Var]) = {
     // Compute the base type.
     val baseType = sc.base
 
@@ -65,7 +71,7 @@ object Scheme {
         // Performance: Reuse tpe0.
         tpe0
 
-      case app@Type.Apply(tpe1, tpe2, _) =>
+      case app @ Type.Apply(tpe1, tpe2, _) =>
         val t1 = visitType(tpe1)
         val t2 = visitType(tpe2)
         // Performance: Reuse tpe0, if possible.
@@ -108,8 +114,14 @@ object Scheme {
   /**
     * Generalizes the given type `tpe0` with respect to the empty type environment.
     */
-  def generalize(tconstrs: List[TraitConstraint], econstrs: List[EqualityConstraint], tpe0: Type, renv: RigidityEnv)(implicit scope: RegionScope): Scheme = {
-    val tvars = tpe0.typeVars ++ tconstrs.flatMap(tconstr => tconstr.arg.typeVars) ++ econstrs.flatMap(econstr => econstr.tpe1.typeVars ++ econstr.tpe2.typeVars)
+  def generalize(
+    tconstrs: List[TraitConstraint],
+    econstrs: List[EqualityConstraint],
+    tpe0: Type,
+    renv: RigidityEnv
+  )(implicit scope: RegionScope): Scheme = {
+    val tvars = tpe0.typeVars ++ tconstrs.flatMap(tconstr => tconstr.arg.typeVars) ++
+      econstrs.flatMap(econstr => econstr.tpe1.typeVars ++ econstr.tpe2.typeVars)
     val quantifiers = renv.getFlexibleVarsOf(tvars.toList)
     Scheme(quantifiers.map(_.sym), tconstrs, econstrs, tpe0)
   }
@@ -120,8 +132,15 @@ object Scheme {
     * @param localEconstrs any constraints that, unlike those in `globalEqEnv`, contain free variables that appear bound in `sc1` or `sc2`.
     */
   // TODO can optimize?
-  def equal(sc1: Scheme, sc2: Scheme, traitEnv: TraitEnv, globalEqEnv: EqualityEnv, localEconstrs: List[EqualityConstraint])(implicit scope: RegionScope, flix: Flix): Boolean = {
-    lessThanEqual(sc1, sc2, traitEnv, globalEqEnv, localEconstrs) && lessThanEqual(sc2, sc1, traitEnv, globalEqEnv, localEconstrs)
+  def equal(
+    sc1: Scheme,
+    sc2: Scheme,
+    traitEnv: TraitEnv,
+    globalEqEnv: EqualityEnv,
+    localEconstrs: List[EqualityConstraint]
+  )(implicit scope: RegionScope, flix: Flix): Boolean = {
+    lessThanEqual(sc1, sc2, traitEnv, globalEqEnv, localEconstrs) &&
+    lessThanEqual(sc2, sc1, traitEnv, globalEqEnv, localEconstrs)
   }
 
   /**
@@ -134,11 +153,18 @@ object Scheme {
     *
     * @param localEconstrs any constraints that, unlike those in `globalEqEnv`, contain free variables that appear bound in `sc2`.
     */
-  def lessThanEqual(sc1: Scheme, sc2: Scheme, tenv0: TraitEnv, globalEqEnv0: EqualityEnv, localEconstrs: List[EqualityConstraint])(implicit scope: RegionScope, flix: Flix): Boolean = {
+  def lessThanEqual(
+    sc1: Scheme,
+    sc2: Scheme,
+    tenv0: TraitEnv,
+    globalEqEnv0: EqualityEnv,
+    localEconstrs: List[EqualityConstraint]
+  )(implicit scope: RegionScope, flix: Flix): Boolean = {
 
     // Instantiate sc2, creating [T/α₂]π₂ and [T/α₂]τ₂
     // We use the top scope because this function is only used for comparing schemes, which are at top-level.
-    val (cconstrs2_0, econstrs2_0, tpe2_0, substMap) = Scheme.instantiate(sc2, SourceLocation.Unknown)(RegionScope.Top, flix)
+    val (cconstrs2_0, econstrs2_0, tpe2_0, substMap) =
+      Scheme.instantiate(sc2, SourceLocation.Unknown)(RegionScope.Top, flix)
 
     // Since constraints in `localEconstrs` have free vars that appear in `sc2`, we must apply the same substitution
     // before including them in the equality env.
@@ -146,13 +172,16 @@ object Scheme {
     val eenv0 = ConstraintSolverInterface.expandEqualityEnv(globalEqEnv0, localEconstrs.map(subst0.apply))
 
     // Resolve what we can from the new econstrs
-    val tconstrs2_0 = econstrs2_0.map { case EqualityConstraint(symUse, t1, t2, loc) => TypeConstraint.Equality(Type.AssocType(symUse, t1, t2.kind, loc), t2, Provenance.Match(t1, t2, loc)) }
+    val tconstrs2_0 = econstrs2_0.map { case EqualityConstraint(symUse, t1, t2, loc) =>
+      TypeConstraint.Equality(Type.AssocType(symUse, t1, t2.kind, loc), t2, Provenance.Match(t1, t2, loc))
+    }
     val (econstrs2_1, subst) = ConstraintSolver2.solveAllTypes(tconstrs2_0)(scope, RigidityEnv.empty, eenv0, flix)
 
     // Anything we didn't solve must be a standard equality constraint
     // Apply the substitution to the new scheme 2
     val econstrs2 = econstrs2_1.map {
-      case TypeConstraint.Equality(Type.AssocType(symUse, t1, _, _), t2, prov) => EqualityConstraint(symUse, subst(t1), subst(t2), prov.loc)
+      case TypeConstraint.Equality(Type.AssocType(symUse, t1, _, _), t2, prov) =>
+        EqualityConstraint(symUse, subst(t1), subst(t2), prov.loc)
       case _ => throw InternalCompilerException("unexpected constraint", SourceLocation.Unknown)
     }
     val tpe2 = subst(tpe2_0)
@@ -177,9 +206,14 @@ object Scheme {
     // Check that the constraints from sc1 hold
     // And that the bases unify
     val cconstrs = sc1.tconstrs.map { case TraitConstraint(head, arg, loc) => TypeConstraint.Trait(head.sym, arg, loc) }
-    val econstrs = sc1.econstrs.map { case EqualityConstraint(symUse, t1, t2, loc) => TypeConstraint.Equality(Type.AssocType(symUse, t1, t2.kind, loc), t2, Provenance.Match(t1, t2, loc)) }
+    val econstrs = sc1.econstrs.map { case EqualityConstraint(symUse, t1, t2, loc) =>
+      TypeConstraint.Equality(Type.AssocType(symUse, t1, t2.kind, loc), t2, Provenance.Match(t1, t2, loc))
+    }
     val baseConstr = TypeConstraint.Equality(sc1.base, tpe2, Provenance.Match(sc1.base, tpe2, SourceLocation.Unknown))
-    ConstraintSolver2.solveAll(baseConstr :: cconstrs ::: econstrs, SubstitutionTree.shallow(subst))(scope, renv, cenv, eenv, flix) match {
+    ConstraintSolver2.solveAll(
+      baseConstr :: cconstrs ::: econstrs,
+      SubstitutionTree.shallow(subst)
+    )(scope, renv, cenv, eenv, flix) match {
       // We succeed only if there are no leftover constraints
       case (Nil, _) => true
       case (_ :: _, _) => false
@@ -197,7 +231,12 @@ object Scheme {
 /**
   * Representation of polytypes.
   */
-case class Scheme(quantifiers: List[Symbol.KindedTypeVarSym], tconstrs: List[TraitConstraint], econstrs: List[EqualityConstraint], base: Type) {
+case class Scheme(
+  quantifiers: List[Symbol.KindedTypeVarSym],
+  tconstrs: List[TraitConstraint],
+  econstrs: List[EqualityConstraint],
+  base: Type
+) {
 
   /**
     * Returns a human readable representation of the polytype.

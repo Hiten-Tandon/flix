@@ -1,6 +1,6 @@
 mod Test.Handler.OneShot.Enum {
 
-    use Assert.{assertEq, assertTrue};
+    use Assert.{assertEq, assertTrue}
 
     eff AskTell {
         def askTell(x: Int32): Option[Int32]

@@ -39,7 +39,9 @@ object MagicMatchCompleter {
     * @param range        The location of the completion.
     * @param baseLocation The location of the base expression, usually the expression before the '.'.
     */
-    def getCompletions(tpe: Type, range: Range, baseLocation: SourceLocation)(implicit root: TypedAst.Root): Iterable[Completion] = {
+  def getCompletions(tpe: Type, range: Range, baseLocation: SourceLocation)(implicit
+    root: TypedAst.Root
+  ): Iterable[Completion] = {
     for {
       baseExp <- baseLocation.text
       patternMatchBody <- mkPatternMatchBody(tpe)
@@ -91,7 +93,7 @@ object MagicMatchCompleter {
     */
   private def type2member(tpe: Type, idx: Int)(implicit root: TypedAst.Root): Member =
     getEnumSym(tpe) match {
-      case Some(sym1) => root.enums(sym1).cases.toList.map{case (sym, cas) => EnumMemberItem(sym, cas)}
+      case Some(sym1) => root.enums(sym1).cases.toList.map { case (sym, cas) => EnumMemberItem(sym, cas) }
       case None => OtherMemberItem(s"_member$idx") :: Nil
     }
 
@@ -196,7 +198,7 @@ object MagicMatchCompleter {
       case other =>
         val arity = other.length
         val elements = List.range(0, arity).map(i => s"$${${i + index}:_elem$i}").mkString(", ")
-        (s"$sym($elements)",  index + arity)
+        (s"$sym($elements)", index + arity)
     }
   }
 

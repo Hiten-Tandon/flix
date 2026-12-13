@@ -83,16 +83,17 @@ The TUI is turned off when the JVM has no console (`System.console() == null` in
    $p = Start-Process cmd.exe -ArgumentList '/c', 'chcp 65001 >nul & mode con: cols=170 lines=45 & java -Xms8g -Xmx8g -jar out\flix\assembly.dest\out.jar --top foo.flix' -WorkingDirectory $PWD -WindowStyle Hidden -PassThru
    ```
 
-2. Read that window's screen buffer through `kernel32` P/Invoke: `FreeConsole`, `AttachConsole($p.Id)`, open `CONOUT$` with `CreateFileW`, get the size from `GetConsoleScreenBufferInfo`, and read each row with `ReadConsoleOutputCharacterW`.
-3. Poll every 500 ms until the text contains `done`, read once more, then end the process with `taskkill /T /F /PID $p.Id`.
+1. Read that window's screen buffer through `kernel32` P/Invoke: `FreeConsole`, `AttachConsole($p.Id)`, open `CONOUT$` with `CreateFileW`, get the size from `GetConsoleScreenBufferInfo`, and read each row with `ReadConsoleOutputCharacterW`.
+
+1. Poll every 500 ms until the text contains `done`, read once more, then end the process with `taskkill /T /F /PID $p.Id`.
 
 `mode con` sets how much is captured: the table fills the window height and the def name column takes the spare width. `chcp 65001` keeps the progress bar and sparkline characters intact.
 
 On macOS, use a pseudo-terminal from Python instead:
 
 1. `pty.fork()`. In the child, set the size with a `TIOCSWINSZ` ioctl on fd 0, set `LC_ALL=en_US.UTF-8` (the `chcp 65001` counterpart) and `TERM=xterm-256color`, and `exec` the `java` command above.
-2. Read the master fd. Each repaint is one frame between `ESC[?2026h` and `ESC[?2026l`; strip the ANSI codes from it.
-3. When a frame contains `done`, keep the next one, write `q` to the master fd, and read to EOF.
+1. Read the master fd. Each repaint is one frame between `ESC[?2026h` and `ESC[?2026l`; strip the ANSI codes from it.
+1. When a frame contains `done`, keep the next one, write `q` to the master fd, and read to EOF.
 
 ## Commit Messages
 
@@ -123,7 +124,8 @@ Example: `refactor/simplify-type-reduction`
 - Omit the testing section from the PR description.
 - A PR that claims a performance change has a `## Performance` section with one `###` subsection per machine, in alphabetical order by machine name. Each subsection contains, in this order:
   1. One sentence with the setup: the Xperf command, the OS, the JDK, "heap pinned at 8 GB", one run per side, the master commit first and then the PR commit.
-  2. This table, every statistic over all iterations:
+
+  1. This table, every statistic over all iterations:
 
      | Throughput (lines/s) | master | this PR | Change |
      |---|---|---|---|
@@ -133,7 +135,7 @@ Example: `refactor/simplify-type-reduction`
      | Best | | | |
      | Iterations below 90% of median | | | |
 
-  3. One sentence naming the phase that moved, with its median before and after, and stating that every other phase is within N ms.
+  1. One sentence naming the phase that moved, with its median before and after, and stating that every other phase is within N ms.
 
 ## Writing Flix Code
 

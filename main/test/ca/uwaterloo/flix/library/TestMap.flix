@@ -1,8 +1,8 @@
 mod TestMap {
 
-    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone};
-    use ToString.toString;
-    use Hash.hash;
+    use Assert.{assertEq, assertNeq, assertTrue, assertFalse, assertSome, assertNone}
+    use ToString.toString
+    use Hash.hash
 
     /////////////////////////////////////////////////////////////////////////////
     // size                                                                    //
@@ -410,27 +410,27 @@ mod TestMap {
 
     @Test
     def adjust01(): Unit \ Assert =
-        assertEq(expected = Map#{}, Map.adjust(v -> 2*v, 1, Map#{}))
+        assertEq(expected = Map#{}, Map.adjust(v -> 2 * v, 1, Map#{}))
 
     @Test
     def adjust02(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 8}, Map.adjust(v -> 2*v, 1, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 8}, Map.adjust(v -> 2 * v, 1, Map#{1 => 4}))
 
     @Test
     def adjust03(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4}, Map.adjust(v -> 2*v, 2, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 4}, Map.adjust(v -> 2 * v, 2, Map#{1 => 4}))
 
     @Test
     def adjust04(): Unit \ Assert =
-        assertEq(expected = Map#{1 => -28, 5 => -2}, Map.adjust(v -> 2*v, 1, Map#{1 => -14, 5 => -2}))
+        assertEq(expected = Map#{1 => -28, 5 => -2}, Map.adjust(v -> 2 * v, 1, Map#{1 => -14, 5 => -2}))
 
     @Test
     def adjust05(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -4}, Map.adjust(v -> 2*v, 5, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -4}, Map.adjust(v -> 2 * v, 5, Map#{1 => 4, 5 => -2}))
 
     @Test
     def adjust06(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.adjust(v -> 2*v, 4, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.adjust(v -> 2 * v, 4, Map#{1 => 4, 5 => -2}))
 
     /////////////////////////////////////////////////////////////////////////////
     // adjustWithKey                                                           //
@@ -438,27 +438,27 @@ mod TestMap {
 
     @Test
     def adjustWithKey01(): Unit \ Assert =
-        assertEq(expected = Map#{}, Map.adjustWithKey((k, v) -> k+v, 1, Map#{}))
+        assertEq(expected = Map#{}, Map.adjustWithKey((k, v) -> k + v, 1, Map#{}))
 
     @Test
     def adjustWithKey02(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 5}, Map.adjustWithKey((k, v) -> k+v, 1, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 5}, Map.adjustWithKey((k, v) -> k + v, 1, Map#{1 => 4}))
 
     @Test
     def adjustWithKey03(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4}, Map.adjustWithKey((k, v) -> k+v, 2, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 4}, Map.adjustWithKey((k, v) -> k + v, 2, Map#{1 => 4}))
 
     @Test
     def adjustWithKey04(): Unit \ Assert =
-        assertEq(expected = Map#{1 => -13, 5 => -2}, Map.adjustWithKey((k, v) -> k+v, 1, Map#{1 => -14, 5 => -2}))
+        assertEq(expected = Map#{1 => -13, 5 => -2}, Map.adjustWithKey((k, v) -> k + v, 1, Map#{1 => -14, 5 => -2}))
 
     @Test
     def adjustWithKey05(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => 3}, Map.adjustWithKey((k, v) -> k+v, 5, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => 3}, Map.adjustWithKey((k, v) -> k + v, 5, Map#{1 => 4, 5 => -2}))
 
     @Test
     def adjustWithKey06(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.adjustWithKey((k, v) -> k+v, 4, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.adjustWithKey((k, v) -> k + v, 4, Map#{1 => 4, 5 => -2}))
 
     /////////////////////////////////////////////////////////////////////////////
     // update                                                                  //
@@ -466,39 +466,39 @@ mod TestMap {
 
     @Test
     def update01(): Unit \ Assert =
-        assertEq(expected = Map#{}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 1, Map#{}))
+        assertEq(expected = Map#{}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 1, Map#{}))
 
     @Test
     def update02(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 6}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 1, Map#{1 => 3}))
+        assertEq(expected = Map#{1 => 6}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 1, Map#{1 => 3}))
 
     @Test
     def update03(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 1, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 4}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 1, Map#{1 => 4}))
 
     @Test
     def update04(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 2, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 4}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 2, Map#{1 => 4}))
 
     @Test
     def update05(): Unit \ Assert =
-        assertEq(expected = Map#{1 => -14, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 1, Map#{1 => -14, 5 => -2}))
+        assertEq(expected = Map#{1 => -14, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 1, Map#{1 => -14, 5 => -2}))
 
     @Test
     def update06(): Unit \ Assert =
-        assertEq(expected = Map#{1 => -26, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 1, Map#{1 => -13, 5 => -2}))
+        assertEq(expected = Map#{1 => -26, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 1, Map#{1 => -13, 5 => -2}))
 
     @Test
     def update07(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 5, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 5, Map#{1 => 4, 5 => -2}))
 
     @Test
     def update08(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 5, Map#{1 => 4, 5 => -1}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 5, Map#{1 => 4, 5 => -1}))
 
     @Test
     def update09(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2*v) else None, 4, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.update(v -> if (v `Int32.remainder` 2 != 0) Some(2 * v) else None, 4, Map#{1 => 4, 5 => -2}))
 
     /////////////////////////////////////////////////////////////////////////////
     // updateWithKey                                                           //
@@ -506,39 +506,39 @@ mod TestMap {
 
     @Test
     def updateWithKey01(): Unit \ Assert =
-        assertEq(expected = Map#{}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 1, Map#{}))
+        assertEq(expected = Map#{}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 1, Map#{}))
 
     @Test
     def updateWithKey02(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 7}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 1, Map#{1 => 3}))
+        assertEq(expected = Map#{1 => 7}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 1, Map#{1 => 3}))
 
     @Test
     def updateWithKey03(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 1, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 4}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 1, Map#{1 => 4}))
 
     @Test
     def updateWithKey04(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 2, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 4}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 2, Map#{1 => 4}))
 
     @Test
     def updateWithKey05(): Unit \ Assert =
-        assertEq(expected = Map#{1 => -14, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 1, Map#{1 => -14, 5 => -2}))
+        assertEq(expected = Map#{1 => -14, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 1, Map#{1 => -14, 5 => -2}))
 
     @Test
     def updateWithKey06(): Unit \ Assert =
-        assertEq(expected = Map#{1 => -25, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 1, Map#{1 => -13, 5 => -2}))
+        assertEq(expected = Map#{1 => -25, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 1, Map#{1 => -13, 5 => -2}))
 
     @Test
     def updateWithKey07(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 5, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 5, Map#{1 => 4, 5 => -2}))
 
     @Test
     def updateWithKey08(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => 3}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 5, Map#{1 => 4, 5 => -1}))
+        assertEq(expected = Map#{1 => 4, 5 => 3}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 5, Map#{1 => 4, 5 => -1}))
 
     @Test
     def updateWithKey09(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k+2*v) else None, 4, Map#{1 => 4, 5 => -2}))
+        assertEq(expected = Map#{1 => 4, 5 => -2}, Map.updateWithKey((k, v) -> if (v `Int32.remainder` 2 != 0) Some(k + 2 * v) else None, 4, Map#{1 => 4, 5 => -2}))
 
     /////////////////////////////////////////////////////////////////////////////
     // remove                                                                  //
@@ -934,23 +934,23 @@ mod TestMap {
 
     @Test
     def map01(): Unit \ Assert =
-        assertEq(expected = Map#{}, Map.map(v -> 3*v, (Map#{}: Map[Unit, Int32])))
+        assertEq(expected = Map#{}, Map.map(v -> 3 * v, (Map#{}: Map[Unit, Int32])))
 
     @Test
     def map02(): Unit \ Assert =
-        assertEq(expected = Map#{1 => 12}, Map.map(v -> 3*v, Map#{1 => 4}))
+        assertEq(expected = Map#{1 => 12}, Map.map(v -> 3 * v, Map#{1 => 4}))
 
     @Test
     def map03(): Unit \ Assert =
-        assertEq(expected = Map#{2 => -3, 0 => 0}, Map.map(v -> 3*v, Map#{2 => -1, 0 => 0}))
+        assertEq(expected = Map#{2 => -3, 0 => 0}, Map.map(v -> 3 * v, Map#{2 => -1, 0 => 0}))
 
     @Test
     def map04(): Unit \ Assert =
-        assertEq(expected = Map#{2 => -3, 5 => 45, 11 => -27}, Map.map(v -> 3*v, Map#{2 => -1, 5 => 15, 11 => -9}))
+        assertEq(expected = Map#{2 => -3, 5 => 45, 11 => -27}, Map.map(v -> 3 * v, Map#{2 => -1, 5 => 15, 11 => -9}))
 
     @Test
     def map05(): Unit \ Assert =
-        assertEq(expected = Map#{2 => -3, 5 => 45, 11 => -27, 8 => 24}, Map.map(v -> 3*v, Map#{2 => -1, 5 => 15, 11 => -9, 8 => 8}))
+        assertEq(expected = Map#{2 => -3, 5 => 45, 11 => -27, 8 => 24}, Map.map(v -> 3 * v, Map#{2 => -1, 5 => 15, 11 => -9, 8 => 8}))
 
     /////////////////////////////////////////////////////////////////////////////
     // mapWithKey                                                              //
@@ -1203,7 +1203,7 @@ mod TestMap {
 
     @Test
     def reduceRightWithKey04(): Unit \ Assert =
-        assertEq(expected = Some((2 , 3)), Map.reduceRightWithKey((k1, v1, k2, v2) -> (k1 - k2, v1 - v2), Map#{1 => 2, 2 => 3, 3 => 4}))
+        assertEq(expected = Some((2, 3)), Map.reduceRightWithKey((k1, v1, k2, v2) -> (k1 - k2, v1 - v2), Map#{1 => 2, 2 => 3, 3 => 4}))
 
     /////////////////////////////////////////////////////////////////////////////
     // count                                                                   //
@@ -1246,7 +1246,6 @@ mod TestMap {
         assertEq(expected = range, MutList.toList(a))
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // sumWith                                                                 //
     /////////////////////////////////////////////////////////////////////////////
@@ -1283,7 +1282,6 @@ mod TestMap {
         discard Map.sumWith((k, _) -> { let b = MutList.empty(rc); MutList.push(k, b); MutList.append(MutList.toList(b), a); 1 }, m);
         assertEq(expected = range, MutList.toList(a))
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // exists                                                                  //
@@ -2076,7 +2074,7 @@ mod TestMap {
     }
 
     @Test
-    def toArray03(): Unit \ Assert =  region rc {
+    def toArray03(): Unit \ Assert = region rc {
         assertTrue(Array.sameElements(Map.toArray(rc, Map#{1 => 2, 3 => 4}), Array#{(1, 2), (3, 4)} @ rc))
     }
 
@@ -2091,7 +2089,7 @@ mod TestMap {
 
     @Test
     def toVector01(): Unit \ Assert =
-        assertEq(expected = (Vector#{} : Vector[(Unit, Unit)]), Map.toVector((Map#{}: Map[Unit, Unit])))
+        assertEq(expected = (Vector#{}: Vector[(Unit, Unit)]), Map.toVector((Map#{}: Map[Unit, Unit])))
 
     @Test
     def toVector02(): Unit \ Assert =
@@ -2494,7 +2492,7 @@ mod TestMap {
                 cmp
             else
                 Comparison.EqualTo
-            };
+        };
         assertEq(expected = ((1, 2), 0) :: ((1, 3), 1) :: ((2, 1), 2) :: ((2, 2), 3) :: Nil, Map.rangeQuery(f, m))
 
     @Test
@@ -2506,7 +2504,7 @@ mod TestMap {
                 cmp
             else
                 Comparison.EqualTo
-            };
+        };
         assertEq(expected = ((2, 2), 3) :: ((2, 3), 4) :: ((3, 1), 5) :: Nil, Map.rangeQuery(f, m))
 
     @Test
@@ -2518,7 +2516,7 @@ mod TestMap {
                 cmp
             else
                 Comparison.EqualTo
-            };
+        };
         assertEq(expected = ((1, 2, 3), 1) :: ((1, 2, 4), 2) :: ((2, 2, 4), 3) :: Nil, Map.rangeQuery(f, m))
 
     @Test
@@ -2530,7 +2528,7 @@ mod TestMap {
                 cmp
             else
                 Comparison.EqualTo
-            };
+        };
         assertEq(expected = ((1, 2, 2), 0) :: ((1, 2, 3), 1) :: Nil, Map.rangeQuery(f, m))
 
     /////////////////////////////////////////////////////////////////////////////
@@ -2687,7 +2685,6 @@ mod TestMap {
         assertEq(expected = List.reverse(List.range(1, 2000)), MutList.toList(a)) // The first / left most value is ignored
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // maximumKey                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -2707,7 +2704,6 @@ mod TestMap {
     @Test
     def maximumKey04(): Unit \ Assert =
         assertEq(expected = Some((107, -107)), Map.maximumKey(Map#{1 => 2, 2 => 3, 107 => -107, 5 => 5, 0 => 2}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // maximumKeyBy                                                            //
@@ -2738,7 +2734,6 @@ mod TestMap {
         assertEq(expected = List.range(1, 2000), MutList.toList(a)) // The first / left most value is ignored
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // maximumValue                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -2759,7 +2754,6 @@ mod TestMap {
     def maximumValue04(): Unit \ Assert =
         assertEq(expected = Some((-107, 107)), Map.maximumValue(Map#{1 => 2, 2 => 3, -107 => 107, 0 => 2}))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // maximumValueBy                                                          //
     /////////////////////////////////////////////////////////////////////////////
@@ -2778,7 +2772,7 @@ mod TestMap {
 
     @Test
     def maximumValueBy04(): Unit \ Assert =
-        assertEq(expected = Some((-107, 107)), Map.maximumValueBy((x, y) -> x <=> y, Map#{1 => 2, 2 => 3, -107 => 107,5 => 5, 0 => 2}))
+        assertEq(expected = Some((-107, 107)), Map.maximumValueBy((x, y) -> x <=> y, Map#{1 => 2, 2 => 3, -107 => 107, 5 => 5, 0 => 2}))
 
     @Test
     def maximumValueBy05(): Unit \ Assert = region rc {
@@ -2788,7 +2782,6 @@ mod TestMap {
         discard Map.maximumValueBy((x, y) -> { let b = MutList.empty(rc); MutList.push(y, b); MutList.append(MutList.toList(b), a); x <=> y }, m);
         assertEq(expected = List.range(1, 2000), MutList.toList(a)) // The first / left most value is ignored
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toChain                                                                 //
@@ -2809,7 +2802,6 @@ mod TestMap {
     @Test
     def toChain04(): Unit \ Assert =
         assertEq(expected = List.toChain((1, 1) :: (2, 2) :: (3, 3) :: Nil), Map.toChain(Map#{1 => 1, 2 => 2, 3 => 3}))
-
 
     /////////////////////////////////////////////////////////////////////////////
     // toMultiMap                                                              //
@@ -2847,7 +2839,6 @@ mod TestMap {
         assertEq(expected = List.zip(List.range(0, 100), List.reverse(List.range(0, 100))), List.zip(l, List.reverse(l)) |> List.toMap |> Map.iterator(rc) |> Iterator.toMap |> Map.toList)
     }
 
-
     /////////////////////////////////////////////////////////////////////////////
     // iteratorKeys                                                            //
     /////////////////////////////////////////////////////////////////////////////
@@ -2867,7 +2858,6 @@ mod TestMap {
         let l = List.range(0, 100);
         assertEq(expected = List.range(0, 100), List.zip(l, List.reverse(l)) |> List.toMap |> Map.iteratorKeys(rc) |> Iterator.toList)
     }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // iteratorValues                                                          //
@@ -2921,7 +2911,7 @@ mod TestMap {
     def traverse01(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let m: Map[Int32, Char] = Map#{};
-        let ans = Map.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, m);
+        let ans = Map.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, m);
         assertEq(expected = Identity.Identity(Map#{}), ans);
         assertTrue(Ref.get(st) == '#')
     }
@@ -2930,7 +2920,7 @@ mod TestMap {
     def traverse02(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let m = Map#{1 => 'a'};
-        let ans = Map.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, m);
+        let ans = Map.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, m);
         assertEq(expected = Identity.Identity(Map#{1 => 'a'}), ans);
         assertTrue(Ref.get(st) == 'a')
     }
@@ -2939,7 +2929,7 @@ mod TestMap {
     def traverse03(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let m = Map#{1 => 'a', 2 => 'b'};
-        let ans = Map.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, m);
+        let ans = Map.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, m);
         assertEq(expected = Identity.Identity(Map#{1 => 'a', 2 => 'b'}), ans);
         assertTrue(Ref.get(st) == 'b')
     }
@@ -2948,7 +2938,7 @@ mod TestMap {
     def traverse04(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, '#');
         let m = Map#{1 => 'a', 2 => 'b', 3 => 'c'};
-        let ans = Map.traverse(x -> {Ref.put(x, st); Identity.Identity(x)}, m);
+        let ans = Map.traverse(x -> { Ref.put(x, st); Identity.Identity(x) }, m);
         assertEq(expected = Identity.Identity(Map#{1 => 'a', 2 => 'b', 3 => 'c'}), ans);
         assertTrue(Ref.get(st) == 'c')
     }
@@ -2961,7 +2951,7 @@ mod TestMap {
     def traverseWithKey01(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, (0, '#'));
         let m: Map[Int32, Char] = Map#{};
-        let ans = Map.traverseWithKey((k, v) -> {Ref.put((k, v), st); Identity.Identity(v)}, m);
+        let ans = Map.traverseWithKey((k, v) -> { Ref.put((k, v), st); Identity.Identity(v) }, m);
         assertEq(expected = Identity.Identity(Map#{}), ans);
         assertTrue(Ref.get(st) == (0, '#'))
     }
@@ -2970,7 +2960,7 @@ mod TestMap {
     def traverseWithKey02(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, (0, '#'));
         let m = Map#{1 => 'a'};
-        let ans = Map.traverseWithKey((k, v) -> {Ref.put((k, v), st); Identity.Identity(v)}, m);
+        let ans = Map.traverseWithKey((k, v) -> { Ref.put((k, v), st); Identity.Identity(v) }, m);
         assertEq(expected = Identity.Identity(Map#{1 => 'a'}), ans);
         assertTrue(Ref.get(st) == (1, 'a'))
     }
@@ -2979,7 +2969,7 @@ mod TestMap {
     def traverseWithKey03(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, (0, '#'));
         let m = Map#{1 => 'a', 2 => 'b'};
-        let ans = Map.traverseWithKey((k, v) -> {Ref.put((k, v), st); Identity.Identity(v)}, m);
+        let ans = Map.traverseWithKey((k, v) -> { Ref.put((k, v), st); Identity.Identity(v) }, m);
         assertEq(expected = Identity.Identity(Map#{1 => 'a', 2 => 'b'}), ans);
         assertTrue(Ref.get(st) == (2, 'b'))
     }
@@ -2988,7 +2978,7 @@ mod TestMap {
     def traverseWithKey04(): Unit \ Assert = region rc {
         let st = Ref.fresh(rc, (0, '#'));
         let m = Map#{1 => 'a', 2 => 'b', 3 => 'c'};
-        let ans = Map.traverseWithKey((k, v) -> {Ref.put((k, v), st); Identity.Identity(v)}, m);
+        let ans = Map.traverseWithKey((k, v) -> { Ref.put((k, v), st); Identity.Identity(v) }, m);
         assertEq(expected = Identity.Identity(Map#{1 => 'a', 2 => 'b', 3 => 'c'}), ans);
         assertTrue(Ref.get(st) == (3, 'c'))
     }
@@ -3013,7 +3003,6 @@ mod TestMap {
     def joinKeys04(): Unit \ Assert =
         assertEq(expected = "0,1,2", Map#{"0" => 1, "1" => 2, "2" => 2} |> Map.joinKeys(","))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // joinValues                                                              //
     /////////////////////////////////////////////////////////////////////////////
@@ -3034,7 +3023,6 @@ mod TestMap {
     def joinValues04(): Unit \ Assert =
         assertEq(expected = "1,2,2", Map#{0 => "1", 1 => "2", 2 => "2"} |> Map.joinValues(","))
 
-
     /////////////////////////////////////////////////////////////////////////////
     // joinWith                                                                //
     /////////////////////////////////////////////////////////////////////////////
@@ -3045,19 +3033,24 @@ mod TestMap {
 
     @Test
     def joinWith02(): Unit \ Assert =
-        assertEq(expected = "1 => 1", Map#{1 => 1} |>
-            Map.joinWith((k, v) -> "${k} => ${v}", ", "))
+        assertEq(
+            expected = "1 => 1",
+            Map#{1 => 1} |> Map.joinWith((k, v) -> "${k} => ${v}", ", ")
+        )
 
     @Test
     def joinWith03(): Unit \ Assert =
-        assertEq(expected = "0 => 1, 1 => 2, 2 => 2", Map#{0 => 1, 1 => 2, 2 => 2} |>
-            Map.joinWith((k, v) -> "${k} => ${v}", ", "))
+        assertEq(
+            expected = "0 => 1, 1 => 2, 2 => 2",
+            Map#{0 => 1, 1 => 2, 2 => 2} |> Map.joinWith((k, v) -> "${k} => ${v}", ", ")
+        )
 
     @Test
     def joinWith04(): Unit \ Assert =
-        assertEq(expected = "0 => 1, 1 => 2, 2 => 2", Map#{0 => "1", 1 => "2", 2 => "2"} |>
-            Map.joinWith((k, v) -> "${k} => ${v}", ", "))
-
+        assertEq(
+            expected = "0 => 1, 1 => 2, 2 => 2",
+            Map#{0 => "1", 1 => "2", 2 => "2"} |> Map.joinWith((k, v) -> "${k} => ${v}", ", ")
+        )
 
     /////////////////////////////////////////////////////////////////////////////
     // explode                                                                 //

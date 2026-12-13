@@ -1,11 +1,10 @@
 mod Test.Exp.ExtMatch {
 
-    use Assert.{assertEq, assertTrue, success, fail};
+    use Assert.{assertEq, assertTrue, success, fail}
 
     ///////////////////////////////////////////////////////////////////////////
     /// `ematch` should support matching variants with different types.
     ///////////////////////////////////////////////////////////////////////////
-
     @Test
     def testExtMatch01BigInt(): Unit \ Assert = {
         ematch xvar A(1ii) {
@@ -309,7 +308,6 @@ mod Test.Exp.ExtMatch {
     ///////////////////////////////////////////////////////////////////////////
     /// `ematch` should support matching on variants with different arities.
     ///////////////////////////////////////////////////////////////////////////
-
     @Test
     def testExtMatchArities01(): Unit \ Assert = {
         ematch xvar A(42) {
@@ -360,7 +358,6 @@ mod Test.Exp.ExtMatch {
     ///////////////////////////////////////////////////////////////////////////
     /// `ematch` should support matching on nullary variants.
     ///////////////////////////////////////////////////////////////////////////
-
     @Test
     def testExtMatchNullary01(): Unit \ Assert = {
         ematch xvar A {
@@ -406,7 +403,6 @@ mod Test.Exp.ExtMatch {
     ///////////////////////////////////////////////////////////////////////////
     /// `ematch` should support matching on `Unit` variants.
     ///////////////////////////////////////////////////////////////////////////
-
     @Test
     def testExtMatchUnit01(): Unit \ Assert = {
         ematch xvar A(()) {
@@ -466,11 +462,9 @@ mod Test.Exp.ExtMatch {
         }
     }
 
-
     ///////////////////////////////////////////////////////////////////////////
     /// `ematch` should support matching on default patterns.
     ///////////////////////////////////////////////////////////////////////////
-
     @Test
     def testExtMatchDefault01(): Unit \ Assert = {
         ematch xvar A(1) {
@@ -482,7 +476,7 @@ mod Test.Exp.ExtMatch {
     def testExtMatchDefault02(): Unit \ Assert = {
         ematch xvar A(1) {
             case A(x) => assertEq(expected = 1, x)
-            case _ => fail("unexpected default")
+            case _    => fail("unexpected default")
         }
     }
 
@@ -490,15 +484,13 @@ mod Test.Exp.ExtMatch {
     def testExtMatchDefault03(): Unit \ Assert = {
         ematch xvar A(1) {
             case B(_) => fail("unexpected B")
-            case _ => success("matched default")
+            case _    => success("matched default")
         }
     }
-
 
     ///////////////////////////////////////////////////////////////////////////
     /// Unsorted.
     ///////////////////////////////////////////////////////////////////////////
-
     @Test
     def testExtMatchDatalog01(): Unit \ Assert = {
         let p = #{
@@ -544,7 +536,7 @@ mod Test.Exp.ExtMatch {
         let scrutinee = if (true) xvar A(1) else if (true) xvar B(2) else xvar C(false);
         ematch scrutinee {
             case B(_) => fail("unexpected B")
-            case _ => success("matched default")
+            case _    => success("matched default")
         }
     }
 
@@ -595,7 +587,7 @@ mod Test.Exp.ExtMatch {
     def matchesAOpen(var: #| A(Int32), B(Int32) | r |#): Bool = ematch var {
         case A(_) => true
         case B(_) => false
-        case _ => false
+        case _    => false
     }
 
 }

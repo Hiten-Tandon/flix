@@ -7,9 +7,10 @@ use Util.Json.JsonError
 pub enum Uuid({uuid = String})
 
 instance FromJson[Uuid] {
-    pub def fromJson(j: Json): Result[JsonError, Uuid] = forM (
-        u <- FromJson.decodeAtKey("uuid", j)
-    ) yield Uuid.Uuid({uuid = u})
+    pub def fromJson(j: Json): Result[JsonError, Uuid] =
+        forM (
+            u <- FromJson.decodeAtKey("uuid", j)
+        ) yield Uuid.Uuid({uuid = u})
 }
 
 /// Sends a GET request to a JSON API and decodes the response into a typed value.

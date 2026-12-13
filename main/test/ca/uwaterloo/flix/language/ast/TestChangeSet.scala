@@ -28,7 +28,9 @@ class TestChangeSet extends AnyFunSuite {
 
   private val dg1 = DependencyGraph.empty
   private val dg2 = DependencyGraph(MultiMap(Map(
-    name1 -> Set(name2, name3), name2 -> Set(name4), name3 -> Set(name5)
+    name1 -> Set(name2, name3),
+    name2 -> Set(name4),
+    name3 -> Set(name5)
   )))
 
   test("ChangeSet.Everything.partition should make everything stale") {
@@ -137,7 +139,8 @@ class TestChangeSet extends AnyFunSuite {
     val cs = ChangeSet.Everything.markChanged(name1, dg2)
     val (staleMap, freshMap) = cs.partitionOnValues(newMap, oldMap, (v1: MySourceable, v2: MySourceable) => v1 == v2)
 
-    assert(staleMap == ListMap(1 -> List(src2, src1), 2 -> List(src2), 3 -> List(src3), 4 -> List(src4), 5 -> List(src5)))
+    assert(staleMap ==
+      ListMap(1 -> List(src2, src1), 2 -> List(src2), 3 -> List(src3), 4 -> List(src4), 5 -> List(src5)))
     assert(freshMap == ListMap.empty)
   }
 

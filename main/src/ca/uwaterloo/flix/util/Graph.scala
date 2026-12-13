@@ -39,7 +39,6 @@ object Graph {
   def topologicalSort[N](nodes: Iterable[N], getAdj: (N => List[N])): TopologicalSort[N] = {
     val sorted = mutable.LinkedHashSet.empty[N]
 
-
     /**
       * Optionally returns a list of nodes forming a cycle.
       */
@@ -85,12 +84,12 @@ object Graph {
     */
   def stronglyConnectedComponents[N](nodes: Iterable[N], getAdj: (N => List[N])): Map[N, Int] = {
     var nextIndex = 0
-    val index    = mutable.Map.empty[N, Int]
-    val lowlink  = mutable.Map.empty[N, Int]
-    val onStack  = mutable.Set.empty[N]
-    val stack    = mutable.ArrayDeque.empty[N]
-    val sccId    = mutable.Map.empty[N, Int]
-    var nextScc  = 0
+    val index = mutable.Map.empty[N, Int]
+    val lowlink = mutable.Map.empty[N, Int]
+    val onStack = mutable.Set.empty[N]
+    val stack = mutable.ArrayDeque.empty[N]
+    val sccId = mutable.Map.empty[N, Int]
+    var nextScc = 0
 
     def strongConnect(v: N): Unit = {
       // Assign v the next unused index, and seed its lowlink (the smallest index

@@ -2,16 +2,16 @@ mod Test.Eff.Poly.Enum {
 
     use Assert.assertEq
 
-    eff AskTell[t] {
+    eff AskTell [t] {
         def askTell(x: t): t
     }
 
-    eff State[s] {
+    eff State [s] {
         def get(): s
         def put(x: s): Unit
     }
 
-    eff Result[e, a] {
+    eff Result [e, a] {
         def fail(error: e): a
     }
 
@@ -39,7 +39,8 @@ mod Test.Eff.Poly.Enum {
                 if (x == Some(42)) {
                     discard k(Some(43));
                     k(Some(44))
-                } else k(None)
+                } else
+                    k(None)
         };
         assertEq(expected = Some(44), result)
 
@@ -49,7 +50,7 @@ mod Test.Eff.Poly.Enum {
             State.put(Some(42));
             State.get()
         } with handler State {
-            def get(k) = k(Some(43))
+            def get(k)     = k(Some(43))
             def put(x, _k) = if (x == Some(42)) Some(43) else None
         };
         assertEq(expected = Some(43), result)
@@ -60,7 +61,7 @@ mod Test.Eff.Poly.Enum {
             State.put(Some(42));
             State.get()
         } with handler State {
-            def get(k) = k(Some(43))
+            def get(k)    = k(Some(43))
             def put(x, k) = if (x == Some(42)) k(()) else None
         };
         assertEq(expected = Some(43), result)
@@ -76,7 +77,8 @@ mod Test.Eff.Poly.Enum {
                 if (x == Some(42)) {
                     discard k(());
                     k(())
-                } else None
+                } else
+                    None
         };
         assertEq(expected = Some(43), result)
 
@@ -101,7 +103,8 @@ mod Test.Eff.Poly.Enum {
                 if (error == "boom") {
                     discard k(Some(43));
                     k(Some(44))
-                } else k(None)
+                } else
+                    k(None)
         };
         assertEq(expected = Some(44), result)
 
@@ -146,9 +149,12 @@ mod Test.Eff.Poly.Enum {
     def testAskTellPolymorphic(): Unit \ Assert =
         let result = run askTwice(Some(42)) with handler AskTell {
             def askTell(x, k) =
-                if (x == Some(42)) k(Some(43))
-                else if (x == Some(43)) k(Some(44))
-                else k(None)
+                if (x == Some(42))
+                    k(Some(43))
+                else if (x == Some(43))
+                    k(Some(44))
+                else
+                    k(None)
         };
         assertEq(expected = Some(44), result)
 
@@ -166,8 +172,9 @@ mod Test.Eff.Poly.Enum {
     def testMultipleEffects(): Unit \ Assert =
         let result = run useBoth(Some(42), "before") with handler AskTell {
             def askTell(x, k) = if (x == Some(42)) k(Some(43)) else unreachable!()
-        } with handler State {
-            def get(k) = k("after")
+        }
+                                                     with handler State {
+            def get(k)    = k("after")
             def put(x, k) = if (x == "before") k(()) else unreachable!()
         };
         assertEq(expected = (Some(43), "after"), result)

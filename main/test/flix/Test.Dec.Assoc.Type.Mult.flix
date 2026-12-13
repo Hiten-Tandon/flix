@@ -30,7 +30,6 @@ mod Test.Dec.Assoc.Type.Mult {
         pub def mul(x: Vector[a], y: Mult.Right[a]): Vector[Mult.Out[a]] = Vector.map(z -> Mult.mul(z, y), x)
     }
 
-
     ////////////////////////////////////////////////////////
     // Polymorphic functions using Mult                   //
     ////////////////////////////////////////////////////////
@@ -40,7 +39,6 @@ mod Test.Dec.Assoc.Type.Mult {
 
     pub def twiceRight(f: Mult.Out[a] -> a, x: a, y: Mult.Right[a]): Mult.Out[a] with Mult[a] =
         Mult.mul(f(Mult.mul(x, y)), y)
-
 
     ////////////////////////////////////////////////////////
     // Monomorphic functions using Mult                   //
@@ -59,7 +57,6 @@ mod Test.Dec.Assoc.Type.Mult {
 
     pub def twiceRightInt3202(x: Int32, y: Int32): Int32 =
         twiceRight(identity, x, y)
-
 
     // String
 
@@ -92,11 +89,9 @@ mod Test.Dec.Assoc.Type.Mult {
     pub def outerProduct(x: Vector[Int32], y: Vector[Int32]): Vector[Vector[Int32]] =
         Vector.map(z -> Mult.mul(y, z), x)
 
-
     ////////////////////////////////////////////////////////
     // Tests                                              //
     ////////////////////////////////////////////////////////
-
 
     // Int32
 
@@ -116,7 +111,6 @@ mod Test.Dec.Assoc.Type.Mult {
     pub def testInt3204(): Unit \ Assert =
         assertEq(expected = 18, twiceRightInt3202(2, 3))
 
-
     // String
 
     @Test
@@ -134,7 +128,6 @@ mod Test.Dec.Assoc.Type.Mult {
     @Test
     pub def testString04(): Unit \ Assert =
         assertEq(expected = "abcabcabcabcabcabcabcabcabc", twiceRightString02("abc", 3))
-
 
     // Vector
 
